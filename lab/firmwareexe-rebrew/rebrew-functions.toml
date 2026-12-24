@@ -343450,3 +343450,213 @@ similarity = 68.897637
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-24T19:50:44+00:00"
+
+["FIRMWAREEXE.0x001e1334"]
+size = 2328
+updated_by = "test"
+updated_at = "2026-12-24T21:49:50+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -DQT_NO_EXCEPTIONS"
+status = "RELOC"
+similarity = 82.860665
+
+["FIRMWAREEXE.0x001e1334".verification]
+source_hash = "ad1dac11c3b3251dcda1939fe28809d1b371e0d18a80bea007a0a3e7925a564c"
+reference_hash = "674df0f5cbe77524c21a759fc4cac6892e8efd3207bb7af1d8e9f6853a305e69"
+reference_size = "2328"
+headers_hash = "3e193b4ece43f06f14f6bde58b7b95f9bae01dc57499f70bdf0285e60bf96f8d"
+compiler_hash = "41892f4260565814d243c17c5a7cdec703ae7e015ed08047edddb0bbf28ba92d"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -DQT_NO_EXCEPTIONS"
+module = "FIRMWAREEXE"
+va = "0x1e1334"
+context_hash = ""
+defines = "(none)"
+input_hash = "80b30f54c85b72272f284fe7f474d04432c6c5da1c78bf248ef6569420ee8214"
+aligned_pairs = 672
+target_instructions = 811
+candidate_instructions = 811
+hunks = 114
+similarity = 82.860665
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-24T21:49:50+00:00"
+
+["FIRMWAREEXE.0x001dc5d8"]
+size = 4658
+updated_by = "test"
+updated_at = "2026-12-24T21:49:59+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -DQT_NO_EXCEPTIONS -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+status = "RELOC"
+similarity = 81.456129
+
+["FIRMWAREEXE.0x001dc5d8".verification]
+source_hash = "039532a8ccbfd191ea50f519b84533cae240b74428ae5cd688b82dd6a2d5d311"
+reference_hash = "1287baa1d7d6caaa92e341e7c4f00e40a83bf369f109bab7cd6539fe170f9f74"
+reference_size = "4658"
+headers_hash = "89b84a1c806134a9f0992394a2620549fffa7d0816bc2da7a33b6ae98a37ced2"
+compiler_hash = "41892f4260565814d243c17c5a7cdec703ae7e015ed08047edddb0bbf28ba92d"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -DQT_NO_EXCEPTIONS -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0x1dc5d8"
+context_hash = ""
+defines = "(none)"
+input_hash = "0226337a5aba51c8da48e43967dfc2c3984d4b1d32e875ca6b6c70b620e20ef0"
+aligned_pairs = 1309
+target_instructions = 1607
+candidate_instructions = 1607
+hunks = 260
+similarity = 81.456129
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-24T21:49:59+00:00"
+
+["FIRMWAREEXE.0x001d7fa0"]
+size = 1260
+updated_by = "test"
+updated_at = "2026-12-24T21:50:05+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -DQT_NO_EXCEPTIONS -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+status = "RELOC"
+similarity = 83.51893
+
+["FIRMWAREEXE.0x001d7fa0".verification]
+source_hash = "039532a8ccbfd191ea50f519b84533cae240b74428ae5cd688b82dd6a2d5d311"
+reference_hash = "afec85a09bb7703059f449a52ef977b75f2ec87dd498cdf866e51850c95b9f55"
+reference_size = "1260"
+headers_hash = "89b84a1c806134a9f0992394a2620549fffa7d0816bc2da7a33b6ae98a37ced2"
+compiler_hash = "41892f4260565814d243c17c5a7cdec703ae7e015ed08047edddb0bbf28ba92d"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -DQT_NO_EXCEPTIONS -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0x1d7fa0"
+context_hash = ""
+defines = "(none)"
+input_hash = "9df20e9f33debcdc4372196070e9afe8218693910dec73c17924e956a1e4e83b"
+aligned_pairs = 375
+target_instructions = 449
+candidate_instructions = 449
+hunks = 65
+similarity = 83.51893
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-24T21:50:05+00:00"
+
+["FIRMWAREEXE.0x000fa7e4"]
+size = 886
+updated_by = "test"
+updated_at = "2026-12-24T21:50:17+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -DQT_NO_EXCEPTIONS -ffunction-sections -fkeep-inline-functions -I../../build/upstream-libs/qt-4.8.6/include"
+status = "RELOC"
+similarity = 63.573883
+
+["FIRMWAREEXE.0x000fa7e4".verification]
+source_hash = "e274d1c376a35eb463aaddff04699eaf6869e9d1de24d8e67a6b9e3a765fc9b3"
+reference_hash = "5c2f34b4545c49a2e7655147a0d4e4359aa16e91aaece2f1f23d88d0ad16cb65"
+reference_size = "886"
+headers_hash = "7c52389544d3b40c3d57e1063461769074501e399000a8c98eade6c916ba2c6a"
+compiler_hash = "41892f4260565814d243c17c5a7cdec703ae7e015ed08047edddb0bbf28ba92d"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -DQT_NO_EXCEPTIONS -ffunction-sections -fkeep-inline-functions -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0xfa7e4"
+context_hash = ""
+defines = "(none)"
+input_hash = "6fca7e3f159f5e5951578e38b36c725847c13aa17ecf8d92bef4c126fb423c1a"
+aligned_pairs = 185
+target_instructions = 291
+candidate_instructions = 291
+hunks = 70
+similarity = 63.573883
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-24T21:50:17+00:00"
+
+["FIRMWAREEXE.0x00092e30"]
+size = 696
+updated_by = "test"
+updated_at = "2026-12-24T21:50:27+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -DQT_NO_EXCEPTIONS --param large-unit-insns=100 --param inline-unit-growth=85 -I../../build/upstream-libs/qt-4.8.6/include"
+status = "RELOC"
+similarity = 73.6
+
+["FIRMWAREEXE.0x00092e30".verification]
+source_hash = "febee81d47b36758f16bc57f130e178963f5c4e3ba3e20cf53cd8a47db46cf83"
+reference_hash = "4fa7423646dff6324917a089e2a1a2f142d0686db7d55ff944ff4828a566cee1"
+reference_size = "696"
+headers_hash = "e06eb2f7ed4a586ec074b57ffbe5bafe80f670bab0569854a15d9641c21ffe60"
+compiler_hash = "41892f4260565814d243c17c5a7cdec703ae7e015ed08047edddb0bbf28ba92d"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -DQT_NO_EXCEPTIONS --param large-unit-insns=100 --param inline-unit-growth=85 -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0x92e30"
+context_hash = ""
+defines = "(none)"
+input_hash = "25f682d140f69ce44715540ad849656e785fc2343bd7a10195399cdc2eaa53ce"
+aligned_pairs = 184
+target_instructions = 250
+candidate_instructions = 250
+hunks = 53
+similarity = 73.6
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-24T21:50:27+00:00"
+
+["FIRMWAREEXE.0x000930e8"]
+size = 660
+updated_by = "test"
+updated_at = "2026-12-24T21:50:34+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -DQT_NO_EXCEPTIONS --param large-unit-insns=100 --param inline-unit-growth=85 -I../../build/upstream-libs/qt-4.8.6/include"
+status = "RELOC"
+similarity = 72.950819
+
+["FIRMWAREEXE.0x000930e8".verification]
+source_hash = "febee81d47b36758f16bc57f130e178963f5c4e3ba3e20cf53cd8a47db46cf83"
+reference_hash = "94d6b639066555caba04f030dedeeef8fbadf8a590f94a2171c3a25e795c009a"
+reference_size = "660"
+headers_hash = "e06eb2f7ed4a586ec074b57ffbe5bafe80f670bab0569854a15d9641c21ffe60"
+compiler_hash = "41892f4260565814d243c17c5a7cdec703ae7e015ed08047edddb0bbf28ba92d"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -DQT_NO_EXCEPTIONS --param large-unit-insns=100 --param inline-unit-growth=85 -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0x930e8"
+context_hash = ""
+defines = "(none)"
+input_hash = "e0564ee79050f8307bda7c1aa21343952701cc6cb969d543a039639a193d30f3"
+aligned_pairs = 178
+target_instructions = 244
+candidate_instructions = 244
+hunks = 56
+similarity = 72.950819
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-24T21:50:34+00:00"
+
+["FIRMWAREEXE.0x000f6238"]
+size = 930
+updated_by = "test"
+updated_at = "2026-12-24T21:50:41+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -DQT_NO_EXCEPTIONS -I../../build/upstream-libs/qt-4.8.6/include --param large-unit-insns=100 --param inline-unit-growth=60"
+status = "RELOC"
+similarity = 73.636363
+
+["FIRMWAREEXE.0x000f6238".verification]
+source_hash = "fa3dcae30f184abf16cc8ec2f4aea309c9bb9ffe82b7296129bf925f3796118d"
+reference_hash = "f7f672c9005fbe343108b32695a1bf2b037842c313173eeac6c1ecb893caf044"
+reference_size = "930"
+headers_hash = "da923f167058832725152c98bdcdcb17dd926b85de2570d8b8c36ca241315a77"
+compiler_hash = "41892f4260565814d243c17c5a7cdec703ae7e015ed08047edddb0bbf28ba92d"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -DQT_NO_EXCEPTIONS -I../../build/upstream-libs/qt-4.8.6/include --param large-unit-insns=100 --param inline-unit-growth=60"
+module = "FIRMWAREEXE"
+va = "0xf6238"
+context_hash = ""
+defines = "(none)"
+input_hash = "d910d07c2b4e2fa220475ec1e773b39e541a2d76166d9fb05948283cecb99ac3"
+aligned_pairs = 243
+target_instructions = 330
+candidate_instructions = 330
+hunks = 72
+similarity = 73.636363
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-24T21:50:41+00:00"
