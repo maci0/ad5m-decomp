@@ -298,8 +298,8 @@ def apply_arm_reloc_masks(
         if rel_off + 4 > clen or rel_off + 4 > tlen:
             continue
         if r_type in THUMB_SPLIT_RELOCS:
-            hw1_mask = (mask >> 16) & 0xFFFF
-            hw2_mask = mask & 0xFFFF
+            hw1_mask = mask & 0xFFFF
+            hw2_mask = (mask >> 16) & 0xFFFF
             for buf in (mc, mt):
                 hw1, hw2 = struct.unpack_from("<HH", buf, rel_off)
                 hw1 &= ~hw1_mask

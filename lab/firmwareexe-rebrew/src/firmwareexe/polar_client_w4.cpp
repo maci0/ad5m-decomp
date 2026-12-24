@@ -721,7 +721,8 @@ void PolarClient::handleCmdDelete(const std::string &name, const std::shared_ptr
     m_client.m_clientObject->socket()->close();
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x00162140 _ZN11PolarClient27handleCmdUnregisterResponseERKSsRKSt10shared_ptrIN4ssio7messageEEbRNS4_4listE
+// ADDRESS: FIRMWAREEXE 0x00162140
+// SYMBOL: _ZN11PolarClient27handleCmdUnregisterResponseERKSsRKSt10shared_ptrIN4ssio7messageEEbRNS4_4listE
 void PolarClient::handleCmdUnregisterResponse(const std::string &name, const std::shared_ptr<ssio::message> &data, bool isAck, ssio::message::list &ack_resp)
 {
     (void)name;
@@ -738,6 +739,7 @@ void PolarClient::handleCmdUnregisterResponse(const std::string &name, const std
     getConfigFile()->configFile()->setPolarCloudStatus(false);
     emit sig_error_close_polarcloud();
     m_client.m_clientObject->socket()->close();
+    m_sendFlag = false;
 }
 
 // ADDRESS: FIRMWAREEXE 0x001625a0
