@@ -503,7 +503,8 @@ std::vector<std::string> ShowCameraPicture::currentSuffix() {
     return suffix;
 }
 
-// UNPROMOTED: FIRMWAREEXE 0x0016d458 _ZN17ShowCameraPictureD2Ev
+// ADDRESS: FIRMWAREEXE 0x0016d458
+// SYMBOL: _ZN17ShowCameraPictureD1Ev
 ShowCameraPicture::~ShowCameraPicture() {
     qCritical() << __FILE__ << __func__;
     m_files.clear();
