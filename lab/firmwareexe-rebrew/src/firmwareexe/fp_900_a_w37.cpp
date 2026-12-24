@@ -302,8 +302,8 @@ public:
     int saveLog(QtMsgType type, const QString &msg);
 };
 
-// UNPROMOTED: FIRMWAREEXE 0x000ccdd4
-// UNPROMOTED_SYMBOL: _ZN5QtLog7saveLogE9QtMsgTypeRK7QString
+// ADDRESS: FIRMWAREEXE 0x000ccdd4
+// SYMBOL: _ZN5QtLog7saveLogE9QtMsgTypeRK7QString
 int QtLog::saveLog(QtMsgType type, const QString &msg)
 {
     int ret;
