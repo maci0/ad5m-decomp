@@ -21,9 +21,7 @@ func FullDir(str string) string {
 }
 
 func MakeFullPath(str, root string) string {
-	if str == "." ||
-		(len(str) >= 2 && str[0] == '.' && str[1] == '/') ||
-		(len(str) >= 3 && str[0] == '.' && str[1] == '.' && str[2] == '/') {
+	if str == "." || (len(str) >= 2 && str[:2] == "./") || (len(str) >= 3 && str[:3] == "../") {
 		str = path.Join(root, str)
 	}
 	return str

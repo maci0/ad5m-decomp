@@ -592,8 +592,7 @@ std::string Config::getLogSaveDir()
     return *reinterpret_cast<std::string *>(raw + 0x01c);
 }
 
-// ADDRESS: FIRMWAREEXE 0x000ed67c
-// SYMBOL: _ZN6Config13initLogConfigEv
+// SUPERSEDED: moved to config_w10.cpp (FIRMWAREEXE 0x000ed67c _ZN6Config13initLogConfigEv)
 void Config::initLogConfig()
 {
     Json::Value &root = *reinterpret_cast<Json::Value *>(raw + 0x000);

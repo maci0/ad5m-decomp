@@ -83,7 +83,8 @@ func initVersionMap(rootPath, kernel, control, library, software string) bool {
 
 func initVersion(root, sub string, t int) bool {
 	p := path.Join(root, sub)
-	if _, err := os.Stat(p); err != nil {
+	_, err := os.Stat(p)
+	if err != nil {
 		logger.Error("path (%s) not exist", p)
 		return false
 	}

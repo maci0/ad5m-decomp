@@ -54,6 +54,12 @@ SKIP_BUILDROOT=0
 ROOTFS_TAR=""
 FAKE_TIME="${SOURCE_DATE_EPOCH:-1700000000}"
 WITH_UDISK=0
+WITH_STOCK_OPT=0
+STOCK_OPT_DIR="$REPO_ROOT/build/stock-opt-libs/rootfs"
+WITH_REBREW_TOOLS=0
+REBREW_TOOLS_DIR="$REPO_ROOT/build/tools-rebrew"
+WITH_FIRMWAREEXE=0
+FIRMWAREEXE_BIN="$REPO_ROOT/build/firmwareexe-rebrew/out/firmwareExe"
 DRY_RUN=0
 
 usage() {
@@ -75,6 +81,12 @@ Options:
   --rootfs-tar PATH         Prebuilt Buildroot rootfs.tar to unpack before ext4 packing
   --fake-time EPOCH         Deterministic E2FSPROGS_FAKE_TIME (default: SOURCE_DATE_EPOCH or 1700000000)
   --with-udisk              Also build p7 udisk.ext4 with factory /data/ skeleton
+  --with-stock-opt          Overlay staged 1:1 /opt/ runtime libs & OTA tools (from build-stock-opt-libs.sh)
+  --stock-opt-dir DIR       Custom staged /opt/ tree dir (default: build/stock-opt-libs/rootfs)
+  --with-rebrew-tools       Stage all 5 decompiled first-party ELF tools & stock ffstartup.cfg/env.cfg
+  --rebrew-tools-dir DIR    Custom built tools-rebrew dir (default: build/tools-rebrew)
+  --with-firmwareexe        Stage built firmwareExe into /opt/PROGRAM/software/5.2.0/firmwareExe
+  --firmwareexe-bin PATH    Custom firmwareExe binary path (default: build/firmwareexe-rebrew/out/firmwareExe)
   --dry-run                 Print planned stages and commands without executing
   -h, --help                Show this help message
 EOF
@@ -173,6 +185,45 @@ while (( $# > 0 )); do
             ;;
         --with-udisk)
             WITH_UDISK=1
+            shift
+            ;;
+        --with-stock-opt)
+            WITH_STOCK_OPT=1
+            shift
+            ;;
+        --stock-opt-dir)
+            (( $# >= 2 )) || { usage; exit 2; }
+            STOCK_OPT_DIR="$2"; WITH_STOCK_OPT=1
+            shift 2
+            ;;
+        --stock-opt-dir=*)
+            STOCK_OPT_DIR="${1#*=}"; WITH_STOCK_OPT=1
+            shift
+            ;;
+        --with-rebrew-tools)
+            WITH_REBREW_TOOLS=1
+            shift
+            ;;
+        --rebrew-tools-dir)
+            (( $# >= 2 )) || { usage; exit 2; }
+            REBREW_TOOLS_DIR="$2"; WITH_REBREW_TOOLS=1
+            shift 2
+            ;;
+        --rebrew-tools-dir=*)
+            REBREW_TOOLS_DIR="${1#*=}"; WITH_REBREW_TOOLS=1
+            shift
+            ;;
+        --with-firmwareexe)
+            WITH_FIRMWAREEXE=1
+            shift
+            ;;
+        --firmwareexe-bin)
+            (( $# >= 2 )) || { usage; exit 2; }
+            FIRMWAREEXE_BIN="$2"; WITH_FIRMWAREEXE=1
+            shift 2
+            ;;
+        --firmwareexe-bin=*)
+            FIRMWAREEXE_BIN="${1#*=}"; WITH_FIRMWAREEXE=1
             shift
             ;;
         --dry-run)
@@ -328,6 +379,39 @@ stage_rootfs_tree() {
     fi
     # Re-apply model overlay to guarantee selected printer.cfg/JSON/splashes are present
     cp -a "$MODEL_OVERLAY_DIR/." "$STAGED_ROOTFS_DIR/"
+
+    # Optional: overlay 1:1 cross-built stock /opt/ runtime libraries & OTA binaries
+    if (( WITH_STOCK_OPT == 1 )); then
+        [[ -d "$STOCK_OPT_DIR" ]] || { echo "ERROR: --stock-opt-dir not found: $STOCK_OPT_DIR" >&2; exit 1; }
+        echo "[stage:stock-opt] overlaying $STOCK_OPT_DIR -> $STAGED_ROOTFS_DIR"
+        cp -a "$STOCK_OPT_DIR/." "$STAGED_ROOTFS_DIR/"
+    fi
+
+    # Optional: stage all 5 decompiled first-party ELF tools + verbatim stock ffstartup.cfg/env.cfg
+    if (( WITH_REBREW_TOOLS == 1 )); then
+        [[ -d "$REBREW_TOOLS_DIR" ]] || { echo "ERROR: --rebrew-tools-dir not found: $REBREW_TOOLS_DIR" >&2; exit 1; }
+        echo "[stage:rebrew-tools] staging 5 first-party ELF tools from $REBREW_TOOLS_DIR"
+        mkdir -p \
+            "$STAGED_ROOTFS_DIR/usr/bin" \
+            "$STAGED_ROOTFS_DIR/opt/PROGRAM/control/2.2.3" \
+            "$STAGED_ROOTFS_DIR/opt/PROGRAM/library/2.5.0" \
+            "$STAGED_ROOTFS_DIR/opt/PROGRAM/software/5.2.0"
+        install -m 0755 "$REBREW_TOOLS_DIR/play/play" "$STAGED_ROOTFS_DIR/usr/bin/play"
+        install -m 0755 "$REBREW_TOOLS_DIR/ffstartup-arm/ffstartup-arm" "$STAGED_ROOTFS_DIR/opt/PROGRAM/ffstartup-arm"
+        install -m 0755 "$REBREW_TOOLS_DIR/nationscommand/NationsCommand" "$STAGED_ROOTFS_DIR/opt/PROGRAM/control/2.2.3/NationsCommand"
+        install -m 0755 "$REBREW_TOOLS_DIR/iapcommand/IAPCommand" "$STAGED_ROOTFS_DIR/opt/PROGRAM/control/2.2.3/IAPCommand"
+        install -m 0755 "$REBREW_TOOLS_DIR/serial-test/serial-test" "$STAGED_ROOTFS_DIR/opt/PROGRAM/software/5.2.0/serial-test"
+        install -m 0644 "$BR_EXTERNAL_DIR/board/ad5m/stock/stock-program-configs/ffstartup.cfg" "$STAGED_ROOTFS_DIR/opt/PROGRAM/ffstartup.cfg"
+        install -m 0644 "$BR_EXTERNAL_DIR/board/ad5m/stock/stock-program-configs/env.cfg" "$STAGED_ROOTFS_DIR/opt/PROGRAM/library/2.5.0/env.cfg"
+    fi
+
+    # Optional: stage built firmwareExe into stock software/5.2.0 path
+    if (( WITH_FIRMWAREEXE == 1 )); then
+        [[ -f "$FIRMWAREEXE_BIN" ]] || { echo "ERROR: --firmwareexe-bin not found: $FIRMWAREEXE_BIN" >&2; exit 1; }
+        echo "[stage:firmwareexe] staging $FIRMWAREEXE_BIN -> /opt/PROGRAM/software/5.2.0/firmwareExe"
+        mkdir -p "$STAGED_ROOTFS_DIR/opt/PROGRAM/software/5.2.0"
+        install -m 0755 "$FIRMWAREEXE_BIN" "$STAGED_ROOTFS_DIR/opt/PROGRAM/software/5.2.0/firmwareExe"
+    fi
 }
 
 run_stage "stage-rootfs" stage_rootfs_tree

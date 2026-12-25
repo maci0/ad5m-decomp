@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 860" width="1280" height="860" role="img" aria-label="AD5M Hardware Debug Interfaces and Unbrick Decision Map">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 876" width="1280" height="876" role="img" aria-label="AD5M Hardware Debug Interfaces and Unbrick Decision Map">
   <title>AD5M Hardware Debug Interfaces and Unbrick Decision Map</title>
   <defs>
     <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -20,176 +20,179 @@
     <marker id="arrowRightAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M1,1 L9,5 L1,9 z" fill="#f59e0b"/>
     </marker>
+    <marker id="arrowDownAmber" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1,1 L5,9 L9,1 z" fill="#f59e0b"/>
+    </marker>
 
   </defs>
-  <rect x="1" y="1" width="1278" height="858" rx="16" fill="url(#bgGrad)" stroke="#334155" stroke-width="1.5"/>
+  <rect x="1" y="1" width="1278" height="874" rx="16" fill="url(#bgGrad)" stroke="#334155" stroke-width="1.5"/>
   <text x="40.0" y="48.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#f8fafc" text-anchor="start">Hardware Debug Interfaces &amp; Unbrick Decision Map</text>
   <text x="40.0" y="72.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#94a3b8" text-anchor="start">FlashForge Adventurer 5M / 5M Pro — Host SoC (Allwinner T113-S3) &amp; External MCUs (Nations N32G455)</text>
   <line x1="40" y1="88" x2="1240" y2="88" stroke="#1e293b" stroke-width="1.5"/>
-  <rect x="40" y="104" width="1200" height="84" rx="12" fill="#162032" stroke="#2a3b55" stroke-width="1.2"/>
+  <rect x="40" y="104" width="1200" height="98" rx="12" fill="#162032" stroke="#2a3b55" stroke-width="1.2"/>
   <text x="58.0" y="126.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#94a3b8" text-anchor="start" letter-spacing="1">HARDWARE INTERCONNECT TOPOLOGY</text>
-  <rect x="58" y="136" width="224" height="40" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.3"/>
-  <text x="170.0" y="153.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="middle">Host PC / Lab Bench</text>
-  <text x="170.0" y="168.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#94a3b8" text-anchor="middle">USB · 3.3V UART · SWD Probe</text>
-  <rect x="364" y="136" width="240" height="40" rx="8" fill="#1e293b" stroke="#0369a1" stroke-width="1.3"/>
-  <text x="484.0" y="153.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#38bdf8" text-anchor="middle">Allwinner T113-S3 SoC</text>
-  <text x="484.0" y="168.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#94a3b8" text-anchor="middle">Dual Cortex-A7 · eMMC 7.8 GiB</text>
-  <rect x="718" y="136" width="226" height="40" rx="8" fill="#1e293b" stroke="#4338ca" stroke-width="1.3"/>
-  <text x="831.0" y="153.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#818cf8" text-anchor="middle">Mainboard N32G455</text>
-  <text x="831.0" y="168.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#94a3b8" text-anchor="middle">Cortex-M4 · Steppers / Bed</text>
-  <rect x="1002" y="136" width="220" height="40" rx="8" fill="#1e293b" stroke="#854d0e" stroke-width="1.3"/>
-  <text x="1112.0" y="153.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#fbbf24" text-anchor="middle">Extruder N32G455</text>
-  <text x="1112.0" y="168.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#94a3b8" text-anchor="middle">Cortex-M4 · Hotend / Loadcell</text>
-  <line x1="282" y1="156" x2="360" y2="156" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrowRightSky)"/>
-  <text x="321.0" y="149.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#38bdf8" text-anchor="middle">UART3 / FEL</text>
-  <line x1="604" y1="156" x2="714" y2="156" stroke="#818cf8" stroke-width="1.8" marker-end="url(#arrowRightIndigo)"/>
-  <text x="659.0" y="149.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#818cf8" text-anchor="middle">ttyS5 · 230400</text>
-  <path d="M 556 136 L 556 122 L 1112 122 L 1112 132" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrowDown)"/>
-  <text x="845.0" y="116.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#fbbf24" text-anchor="middle">UART ttyS1 · 230400 (Toolhead Umbilical)</text>
-  <rect x="40.0" y="208" width="386.7" height="608" rx="12" fill="#162032" stroke="#0369a1" stroke-width="1.3"/>
-  <rect x="54.0" y="208" width="358.7" height="3.5" rx="1.75" fill="#38bdf8"/>
-  <text x="56.0" y="238.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#f8fafc" text-anchor="start">Allwinner T113-S3 SoC</text>
-  <text x="56.0" y="256.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">Host Linux / U-Boot / BROM</text>
-  <rect x="324.7" y="224.0" width="88.0" height="22.0" rx="11.0" fill="#0f2c42" stroke="#0369a1" stroke-width="1"/>
-  <text x="368.7" y="238.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#38bdf8" text-anchor="middle">HOST SOC</text>
-  <rect x="56.0" y="272" width="354.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <text x="68.0" y="295.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#f8fafc" text-anchor="start">1. UART3 Serial Console</text>
-  <rect x="243.9" y="281.0" width="156.8" height="20.0" rx="10.0" fill="#0b1220" stroke="#334155" stroke-width="1"/>
-  <text x="322.3" y="294.4" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#38bdf8" text-anchor="middle">115200 8N1 · 3.3V TTL</text>
-  <circle cx="72.0" cy="314.5" r="2.2" fill="#38bdf8"/>
-  <text x="81.0" y="318.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">ttyS3 (PG8/PG9) — 3.3V TTL only (UART0 off)</text>
-  <circle cx="72.0" cy="335.5" r="2.2" fill="#38bdf8"/>
-  <text x="81.0" y="339.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">boot0 key &#x27;2&#x27; → BROM FEL · U-Boot bootdelay=3</text>
-  <circle cx="72.0" cy="356.5" r="2.2" fill="#38bdf8"/>
-  <text x="81.0" y="360.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Live Linux root shell for diagnostics &amp; recovery</text>
-  <rect x="56.0" y="394" width="354.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <text x="68.0" y="417.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#f8fafc" text-anchor="start">2. USB FEL Mode</text>
-  <rect x="277.9" y="403.0" width="122.8" height="20.0" rx="10.0" fill="#0b1220" stroke="#334155" stroke-width="1"/>
-  <text x="339.3" y="416.4" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#38bdf8" text-anchor="middle">sunxi-fel / xfel</text>
-  <circle cx="72.0" cy="436.5" r="2.2" fill="#38bdf8"/>
-  <text x="81.0" y="440.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Trigger: short eMMC CLK/CMD to GND on boot</text>
-  <circle cx="72.0" cy="457.5" r="2.2" fill="#38bdf8"/>
-  <text x="81.0" y="461.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">BROM falls back to USB FEL (VID 1f3a:efe8)</text>
-  <circle cx="72.0" cy="478.5" r="2.2" fill="#38bdf8"/>
-  <text x="81.0" y="482.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Load SPL + U-Boot to RAM without eMMC</text>
-  <rect x="56.0" y="516" width="354.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <text x="68.0" y="539.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#f8fafc" text-anchor="start">3. U-Boot ums &amp; USB OTA</text>
-  <rect x="311.9" y="525.0" width="88.8" height="20.0" rx="10.0" fill="#0b1220" stroke="#334155" stroke-width="1"/>
-  <text x="356.3" y="538.4" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#38bdf8" text-anchor="middle">ums 0 mmc 0</text>
-  <circle cx="72.0" cy="558.5" r="2.2" fill="#38bdf8"/>
-  <text x="81.0" y="562.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Exposes full 7.8 GiB eMMC as USB drive</text>
-  <circle cx="72.0" cy="579.5" r="2.2" fill="#38bdf8"/>
-  <text x="81.0" y="583.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Write partitions or full ad5m-stock.img</text>
-  <circle cx="72.0" cy="600.5" r="2.2" fill="#38bdf8"/>
-  <text x="81.0" y="604.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Healthy host: standard USB stick OTA update</text>
-  <rect x="56.0" y="660" width="354.7" height="140" rx="9" fill="#0c1526" stroke="#0369a1" stroke-width="1" stroke-dasharray="4 2"/>
-  <text x="68.0" y="682.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#38bdf8" text-anchor="start" letter-spacing="0.8">UNBRICK DECISION PATH</text>
-  <rect x="66.0" y="691" width="118" height="22" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <text x="125.0" y="705.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#f8fafc" text-anchor="middle">Linux boots?</text>
-  <line x1="186.0" y1="702" x2="208.0" y2="702" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowRight)"/>
-  <text x="216.0" y="705.5" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#cbd5e1" text-anchor="start">USB OTA or dd partition</text>
-  <rect x="66.0" y="722" width="118" height="22" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <text x="125.0" y="736.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#f8fafc" text-anchor="middle">U-Boot shell?</text>
-  <line x1="186.0" y1="733" x2="208.0" y2="733" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowRight)"/>
-  <text x="216.0" y="736.5" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#cbd5e1" text-anchor="start">Run ums 0 mmc 0 over USB</text>
-  <rect x="66.0" y="753" width="118" height="22" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <text x="125.0" y="767.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#f8fafc" text-anchor="middle">Dead / bad boot0?</text>
-  <line x1="186.0" y1="764" x2="208.0" y2="764" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowRight)"/>
-  <text x="216.0" y="767.5" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#cbd5e1" text-anchor="start">Short eMMC CLK→GND → xfel</text>
-  <rect x="446.7" y="208" width="386.7" height="608" rx="12" fill="#162032" stroke="#4338ca" stroke-width="1.3"/>
-  <rect x="460.7" y="208" width="358.7" height="3.5" rx="1.75" fill="#818cf8"/>
-  <text x="462.7" y="238.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#f8fafc" text-anchor="start">Mainboard N32G455 MCU</text>
-  <text x="462.7" y="256.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">Steppers · Heaters · Endstops</text>
-  <rect x="731.3" y="224.0" width="88.0" height="22.0" rx="11.0" fill="#1e2046" stroke="#4338ca" stroke-width="1"/>
-  <text x="775.3" y="238.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#818cf8" text-anchor="middle">MCU · ttyS5</text>
-  <rect x="462.7" y="272" width="354.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <text x="474.7" y="295.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#f8fafc" text-anchor="start">1. UART ttyS5 ROM ISP</text>
-  <rect x="698.1" y="281.0" width="109.2" height="20.0" rx="10.0" fill="#0b1220" stroke="#334155" stroke-width="1"/>
-  <text x="752.7" y="294.4" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#818cf8" text-anchor="middle">nations-isp.py</text>
-  <circle cx="478.7" cy="314.5" r="2.2" fill="#818cf8"/>
-  <text x="487.7" y="318.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">230400 8E1 via host /dev/ttyS5</text>
-  <circle cx="478.7" cy="335.5" r="2.2" fill="#818cf8"/>
-  <text x="487.7" y="339.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Uses GPIO BOOT0 + NRST sequencing</text>
-  <circle cx="478.7" cy="356.5" r="2.2" fill="#818cf8"/>
-  <text x="487.7" y="360.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Enters factory N32G455 ROM bootloader</text>
-  <rect x="462.7" y="394" width="354.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <text x="474.7" y="417.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#f8fafc" text-anchor="start">2. SWD Debug Header</text>
-  <rect x="704.9" y="403.0" width="102.4" height="20.0" rx="10.0" fill="#0b1220" stroke="#334155" stroke-width="1"/>
-  <text x="756.1" y="416.4" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#818cf8" text-anchor="middle">OpenOCD / SWD</text>
-  <circle cx="478.7" cy="436.5" r="2.2" fill="#818cf8"/>
-  <text x="487.7" y="440.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Pins: PA13 (SWDIO) · PA14 (SWCLK)</text>
-  <circle cx="478.7" cy="457.5" r="2.2" fill="#818cf8"/>
-  <text x="487.7" y="461.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Pins: NRST · GND (3.3V logic)</text>
-  <circle cx="478.7" cy="478.5" r="2.2" fill="#818cf8"/>
-  <text x="487.7" y="482.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Full flash read/write &amp; live GDB debug</text>
-  <rect x="462.7" y="516" width="354.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <text x="474.7" y="539.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#f8fafc" text-anchor="start">3. Stock Firmware Layout</text>
-  <rect x="725.3" y="525.0" width="82.0" height="20.0" rx="10.0" fill="#0b1220" stroke="#334155" stroke-width="1"/>
-  <text x="766.3" y="538.4" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#818cf8" text-anchor="middle">0x08000000</text>
-  <circle cx="478.7" cy="558.5" r="2.2" fill="#818cf8"/>
-  <text x="487.7" y="562.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Target: Mainboard-20230831.bin (38,812 B)</text>
-  <circle cx="478.7" cy="579.5" r="2.2" fill="#818cf8"/>
-  <text x="487.7" y="583.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Flashed directly at 0x08000000 (no IAP)</text>
-  <circle cx="478.7" cy="600.5" r="2.2" fill="#818cf8"/>
-  <text x="487.7" y="604.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Stock Klipper v0.11 (85.63% .text rebuilt)</text>
-  <rect x="462.7" y="660" width="354.7" height="140" rx="9" fill="#0c1526" stroke="#4338ca" stroke-width="1" stroke-dasharray="4 2"/>
-  <text x="474.7" y="682.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#818cf8" text-anchor="start" letter-spacing="0.8">UNBRICK DECISION PATH</text>
-  <rect x="472.7" y="691" width="118" height="22" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <text x="531.7" y="705.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#f8fafc" text-anchor="middle">Host Linux up?</text>
-  <line x1="592.7" y1="702" x2="614.7" y2="702" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowRight)"/>
-  <text x="622.7" y="705.5" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#cbd5e1" text-anchor="start">nations-isp.py on /dev/ttyS5</text>
-  <rect x="472.7" y="722" width="118" height="22" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <text x="531.7" y="736.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#f8fafc" text-anchor="middle">ISP / GPIO dead?</text>
-  <line x1="592.7" y1="733" x2="614.7" y2="733" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowRight)"/>
-  <text x="622.7" y="736.5" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#cbd5e1" text-anchor="start">Flash 0x08000000 via SWD</text>
-  <rect x="472.7" y="753" width="118" height="22" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <text x="531.7" y="767.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#f8fafc" text-anchor="middle">Verify state?</text>
-  <line x1="592.7" y1="764" x2="614.7" y2="764" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowRight)"/>
-  <text x="622.7" y="767.5" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#cbd5e1" text-anchor="start">Check Klippy handshake ttyS5</text>
-  <rect x="853.3" y="208" width="386.7" height="608" rx="12" fill="#162032" stroke="#854d0e" stroke-width="1.3"/>
-  <rect x="867.3" y="208" width="358.7" height="3.5" rx="1.75" fill="#f59e0b"/>
-  <text x="869.3" y="238.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#f8fafc" text-anchor="start">Extruder Board N32G455</text>
-  <text x="869.3" y="256.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">Hotend · Extruder · Load Cell</text>
-  <rect x="1138.0" y="224.0" width="88.0" height="22.0" rx="11.0" fill="#3b260b" stroke="#854d0e" stroke-width="1"/>
-  <text x="1182.0" y="238.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#fbbf24" text-anchor="middle">MCU · ttyS1</text>
-  <rect x="869.3" y="272" width="354.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <text x="881.3" y="295.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#f8fafc" text-anchor="start">1. UART ttyS1 64-KiB IAP</text>
-  <rect x="1111.6" y="281.0" width="102.4" height="20.0" rx="10.0" fill="#0b1220" stroke="#334155" stroke-width="1"/>
-  <text x="1162.8" y="294.4" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#fbbf24" text-anchor="middle">eboard-iap.py</text>
-  <circle cx="885.3" cy="314.5" r="2.2" fill="#f59e0b"/>
-  <text x="894.3" y="318.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">115200 8E1 (IAP) / 230400 8N1 (App) ttyS1</text>
-  <circle cx="885.3" cy="335.5" r="2.2" fill="#f59e0b"/>
-  <text x="894.3" y="339.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Custom 1,030 B XMODEM-1K framed protocol</text>
-  <circle cx="885.3" cy="356.5" r="2.2" fill="#f59e0b"/>
-  <text x="894.3" y="360.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Writes app to 0x08010000 (above IAP)</text>
-  <rect x="869.3" y="394" width="354.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <text x="881.3" y="417.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#f8fafc" text-anchor="start">2. SWD Debug Header</text>
-  <rect x="1111.6" y="403.0" width="102.4" height="20.0" rx="10.0" fill="#0b1220" stroke="#334155" stroke-width="1"/>
-  <text x="1162.8" y="416.4" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#fbbf24" text-anchor="middle">OpenOCD / SWD</text>
-  <circle cx="885.3" cy="436.5" r="2.2" fill="#f59e0b"/>
-  <text x="894.3" y="440.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Pins: PA13 (SWDIO) · PA14 (SWCLK)</text>
-  <circle cx="885.3" cy="457.5" r="2.2" fill="#f59e0b"/>
-  <text x="894.3" y="461.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Pins: NRST · GND (3.3V logic)</text>
-  <circle cx="885.3" cy="478.5" r="2.2" fill="#f59e0b"/>
-  <text x="894.3" y="482.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Required if 64-KiB IAP is erased/corrupt</text>
-  <rect x="869.3" y="516" width="354.7" height="110" rx="9" fill="#3c1418" stroke="#ef4444" stroke-width="1.5"/>
-  <text x="881.3" y="540.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#f87171" text-anchor="start">IAP RECOVERY: 100% 1:1 SHA-256 + GCC DROP-IN</text>
-  <text x="881.3" y="563.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#fecaca" text-anchor="start">Factory 64-KiB IAP 1:1 SHA-256 (ARMCC 5.06u6,</text>
-  <text x="881.3" y="583.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#fecaca" text-anchor="start">9,356/9,356 B, 0 diffs) + clean-room GCC 64 KiB.</text>
-  <text x="881.3" y="603.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#fecaca" text-anchor="start">Still back up 0x08000000..FFFF via SWD before erase.</text>
-  <rect x="869.3" y="660" width="354.7" height="140" rx="9" fill="#0c1526" stroke="#854d0e" stroke-width="1" stroke-dasharray="4 2"/>
-  <text x="881.3" y="682.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#fbbf24" text-anchor="start" letter-spacing="0.8">UNBRICK DECISION PATH</text>
-  <rect x="879.3" y="691" width="118" height="22" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <text x="938.3" y="705.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#f8fafc" text-anchor="middle">IAP alive?</text>
-  <line x1="999.3" y1="702" x2="1021.3" y2="702" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowRight)"/>
-  <text x="1029.3" y="705.5" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#cbd5e1" text-anchor="start">eboard-iap.py → 0x08010000</text>
-  <rect x="879.3" y="722" width="118" height="22" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <text x="938.3" y="736.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#f8fafc" text-anchor="middle">SWD access?</text>
-  <line x1="999.3" y1="733" x2="1021.3" y2="733" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowRight)"/>
-  <text x="1029.3" y="736.5" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#cbd5e1" text-anchor="start">Back up 0x08000000..FFFF</text>
-  <rect x="879.3" y="753" width="118" height="22" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <text x="938.3" y="767.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#f8fafc" text-anchor="middle">IAP bricked?</text>
-  <line x1="999.3" y1="764" x2="1021.3" y2="764" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowRight)"/>
-  <text x="1029.3" y="767.5" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#cbd5e1" text-anchor="start">Flash eboard_iap_64k.bin / dump</text>
-  <text x="40.0" y="842.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">Reference: docs/FLASHING-AND-RECOVERY.md · All UART &amp; SWD interfaces operate at 3.3V TTL — never apply 5V to T113-S3 or N32G455 pins.</text>
+  <rect x="58" y="148" width="224" height="42" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.3"/>
+  <text x="170.0" y="166.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="middle">Host PC / Lab Bench</text>
+  <text x="170.0" y="181.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#94a3b8" text-anchor="middle">USB · 3.3V UART · SWD Probe</text>
+  <rect x="364" y="148" width="240" height="42" rx="8" fill="#1e293b" stroke="#0369a1" stroke-width="1.3"/>
+  <text x="484.0" y="166.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#38bdf8" text-anchor="middle">Allwinner T113-S3 SoC</text>
+  <text x="484.0" y="181.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#94a3b8" text-anchor="middle">Dual Cortex-A7 · eMMC 7.8 GiB</text>
+  <rect x="718" y="148" width="226" height="42" rx="8" fill="#1e293b" stroke="#4338ca" stroke-width="1.3"/>
+  <text x="831.0" y="166.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#818cf8" text-anchor="middle">Mainboard N32G455</text>
+  <text x="831.0" y="181.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#94a3b8" text-anchor="middle">Cortex-M4 · Steppers / Bed</text>
+  <rect x="1002" y="148" width="220" height="42" rx="8" fill="#1e293b" stroke="#854d0e" stroke-width="1.3"/>
+  <text x="1112.0" y="166.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#fbbf24" text-anchor="middle">Extruder N32G455</text>
+  <text x="1112.0" y="181.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#94a3b8" text-anchor="middle">Cortex-M4 · Hotend / Loadcell</text>
+  <line x1="282" y1="169" x2="360" y2="169" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arrowRightSky)"/>
+  <text x="321.0" y="161.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#38bdf8" text-anchor="middle">UART3 / FEL</text>
+  <line x1="604" y1="169" x2="714" y2="169" stroke="#818cf8" stroke-width="1.8" marker-end="url(#arrowRightIndigo)"/>
+  <text x="659.0" y="161.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#818cf8" text-anchor="middle">ttyS5 · 230400</text>
+  <path d="M 556 148 L 556 130 L 1112 130 L 1112 144" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrowDownAmber)"/>
+  <text x="845.0" y="123.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#fbbf24" text-anchor="middle">UART ttyS1 · 230400 (Toolhead Umbilical)</text>
+  <rect x="40.0" y="220" width="386.7" height="612" rx="12" fill="#162032" stroke="#0369a1" stroke-width="1.3"/>
+  <rect x="54.0" y="220" width="358.7" height="3.5" rx="1.75" fill="#38bdf8"/>
+  <text x="56.0" y="250.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#f8fafc" text-anchor="start">Allwinner T113-S3 SoC</text>
+  <text x="56.0" y="268.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">Host Linux / U-Boot / BROM</text>
+  <rect x="324.7" y="236.0" width="88.0" height="22.0" rx="11.0" fill="#0f2c42" stroke="#0369a1" stroke-width="1"/>
+  <text x="368.7" y="250.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#38bdf8" text-anchor="middle">HOST SOC</text>
+  <rect x="56.0" y="284" width="354.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="68.0" y="307.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#f8fafc" text-anchor="start">1. UART3 Serial Console</text>
+  <rect x="271.1" y="293.0" width="129.6" height="20.0" rx="10.0" fill="#0b1220" stroke="#334155" stroke-width="1"/>
+  <text x="335.9" y="306.4" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#38bdf8" text-anchor="middle">115200 8N1 · 3.3V</text>
+  <circle cx="72.0" cy="326.5" r="2.2" fill="#38bdf8"/>
+  <text x="81.0" y="330.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">ttyS3 (PG8/PG9) — 3.3V TTL only (UART0 off)</text>
+  <circle cx="72.0" cy="347.5" r="2.2" fill="#38bdf8"/>
+  <text x="81.0" y="351.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">boot0 key &#x27;2&#x27; → BROM FEL · U-Boot bootdelay=3</text>
+  <circle cx="72.0" cy="368.5" r="2.2" fill="#38bdf8"/>
+  <text x="81.0" y="372.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Live Linux root shell for diagnostics &amp; recovery</text>
+  <rect x="56.0" y="406" width="354.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="68.0" y="429.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#f8fafc" text-anchor="start">2. USB FEL Mode</text>
+  <rect x="277.9" y="415.0" width="122.8" height="20.0" rx="10.0" fill="#0b1220" stroke="#334155" stroke-width="1"/>
+  <text x="339.3" y="428.4" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#38bdf8" text-anchor="middle">sunxi-fel / xfel</text>
+  <circle cx="72.0" cy="448.5" r="2.2" fill="#38bdf8"/>
+  <text x="81.0" y="452.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Trigger: short eMMC CLK/CMD to GND on boot</text>
+  <circle cx="72.0" cy="469.5" r="2.2" fill="#38bdf8"/>
+  <text x="81.0" y="473.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">BROM falls back to USB FEL (VID 1f3a:efe8)</text>
+  <circle cx="72.0" cy="490.5" r="2.2" fill="#38bdf8"/>
+  <text x="81.0" y="494.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Load SPL + U-Boot to RAM without eMMC</text>
+  <rect x="56.0" y="528" width="354.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="68.0" y="551.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#f8fafc" text-anchor="start">3. U-Boot ums &amp; USB OTA</text>
+  <rect x="311.9" y="537.0" width="88.8" height="20.0" rx="10.0" fill="#0b1220" stroke="#334155" stroke-width="1"/>
+  <text x="356.3" y="550.4" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#38bdf8" text-anchor="middle">ums 0 mmc 0</text>
+  <circle cx="72.0" cy="570.5" r="2.2" fill="#38bdf8"/>
+  <text x="81.0" y="574.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Exposes full 7.8 GiB eMMC as USB drive</text>
+  <circle cx="72.0" cy="591.5" r="2.2" fill="#38bdf8"/>
+  <text x="81.0" y="595.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Write partitions or full ad5m-stock.img</text>
+  <circle cx="72.0" cy="612.5" r="2.2" fill="#38bdf8"/>
+  <text x="81.0" y="616.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Healthy host: standard USB stick OTA update</text>
+  <rect x="56.0" y="676" width="354.7" height="140" rx="9" fill="#0c1526" stroke="#0369a1" stroke-width="1" stroke-dasharray="4 2"/>
+  <text x="68.0" y="698.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#38bdf8" text-anchor="start" letter-spacing="0.8">UNBRICK DECISION PATH</text>
+  <rect x="64.0" y="707" width="106" height="22" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="117.0" y="721.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#f8fafc" text-anchor="middle">Linux boots?</text>
+  <line x1="172.0" y1="718" x2="190.0" y2="718" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowRight)"/>
+  <text x="198.0" y="721.5" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#cbd5e1" text-anchor="start">USB OTA or dd partition</text>
+  <rect x="64.0" y="738" width="106" height="22" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="117.0" y="752.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#f8fafc" text-anchor="middle">U-Boot shell?</text>
+  <line x1="172.0" y1="749" x2="190.0" y2="749" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowRight)"/>
+  <text x="198.0" y="752.5" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#cbd5e1" text-anchor="start">Run ums 0 mmc 0 over USB</text>
+  <rect x="64.0" y="769" width="106" height="22" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="117.0" y="783.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#f8fafc" text-anchor="middle">Dead boot0?</text>
+  <line x1="172.0" y1="780" x2="190.0" y2="780" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowRight)"/>
+  <text x="198.0" y="783.5" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#cbd5e1" text-anchor="start">Short eMMC CLK→GND → xfel</text>
+  <rect x="446.7" y="220" width="386.7" height="612" rx="12" fill="#162032" stroke="#4338ca" stroke-width="1.3"/>
+  <rect x="460.7" y="220" width="358.7" height="3.5" rx="1.75" fill="#818cf8"/>
+  <text x="462.7" y="250.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#f8fafc" text-anchor="start">Mainboard N32G455 MCU</text>
+  <text x="462.7" y="268.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">Steppers · Heaters · Endstops</text>
+  <rect x="731.3" y="236.0" width="88.0" height="22.0" rx="11.0" fill="#1e2046" stroke="#4338ca" stroke-width="1"/>
+  <text x="775.3" y="250.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#818cf8" text-anchor="middle">MCU · ttyS5</text>
+  <rect x="462.7" y="284" width="354.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="474.7" y="307.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#f8fafc" text-anchor="start">1. UART ttyS5 ROM ISP</text>
+  <rect x="698.1" y="293.0" width="109.2" height="20.0" rx="10.0" fill="#0b1220" stroke="#334155" stroke-width="1"/>
+  <text x="752.7" y="306.4" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#818cf8" text-anchor="middle">nations-isp.py</text>
+  <circle cx="478.7" cy="326.5" r="2.2" fill="#818cf8"/>
+  <text x="487.7" y="330.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">230400 8E1 via host /dev/ttyS5</text>
+  <circle cx="478.7" cy="347.5" r="2.2" fill="#818cf8"/>
+  <text x="487.7" y="351.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Uses GPIO BOOT0 + NRST sequencing</text>
+  <circle cx="478.7" cy="368.5" r="2.2" fill="#818cf8"/>
+  <text x="487.7" y="372.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Enters factory N32G455 ROM bootloader</text>
+  <rect x="462.7" y="406" width="354.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="474.7" y="429.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#f8fafc" text-anchor="start">2. SWD Debug Header</text>
+  <rect x="704.9" y="415.0" width="102.4" height="20.0" rx="10.0" fill="#0b1220" stroke="#334155" stroke-width="1"/>
+  <text x="756.1" y="428.4" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#818cf8" text-anchor="middle">OpenOCD / SWD</text>
+  <circle cx="478.7" cy="448.5" r="2.2" fill="#818cf8"/>
+  <text x="487.7" y="452.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Pins: PA13 (SWDIO) · PA14 (SWCLK)</text>
+  <circle cx="478.7" cy="469.5" r="2.2" fill="#818cf8"/>
+  <text x="487.7" y="473.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Pins: NRST · GND (3.3V logic)</text>
+  <circle cx="478.7" cy="490.5" r="2.2" fill="#818cf8"/>
+  <text x="487.7" y="494.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Full flash read/write &amp; live GDB debug</text>
+  <rect x="462.7" y="528" width="354.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="474.7" y="551.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#f8fafc" text-anchor="start">3. Stock Firmware Layout</text>
+  <rect x="725.3" y="537.0" width="82.0" height="20.0" rx="10.0" fill="#0b1220" stroke="#334155" stroke-width="1"/>
+  <text x="766.3" y="550.4" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#818cf8" text-anchor="middle">0x08000000</text>
+  <circle cx="478.7" cy="570.5" r="2.2" fill="#818cf8"/>
+  <text x="487.7" y="574.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Target: Mainboard-20230831.bin (38,812 B)</text>
+  <circle cx="478.7" cy="591.5" r="2.2" fill="#818cf8"/>
+  <text x="487.7" y="595.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Flashed directly at 0x08000000 (no IAP)</text>
+  <circle cx="478.7" cy="612.5" r="2.2" fill="#818cf8"/>
+  <text x="487.7" y="616.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Stock Klipper v0.11 (100% 1:1 SHA-256)</text>
+  <rect x="462.7" y="676" width="354.7" height="140" rx="9" fill="#0c1526" stroke="#4338ca" stroke-width="1" stroke-dasharray="4 2"/>
+  <text x="474.7" y="698.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#818cf8" text-anchor="start" letter-spacing="0.8">UNBRICK DECISION PATH</text>
+  <rect x="470.7" y="707" width="106" height="22" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="523.7" y="721.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#f8fafc" text-anchor="middle">Host Linux up?</text>
+  <line x1="578.7" y1="718" x2="596.7" y2="718" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowRight)"/>
+  <text x="604.7" y="721.5" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#cbd5e1" text-anchor="start">nations-isp.py on /dev/ttyS5</text>
+  <rect x="470.7" y="738" width="106" height="22" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="523.7" y="752.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#f8fafc" text-anchor="middle">ISP/GPIO dead?</text>
+  <line x1="578.7" y1="749" x2="596.7" y2="749" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowRight)"/>
+  <text x="604.7" y="752.5" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#cbd5e1" text-anchor="start">Flash 0x08000000 via SWD</text>
+  <rect x="470.7" y="769" width="106" height="22" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="523.7" y="783.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#f8fafc" text-anchor="middle">Verify state?</text>
+  <line x1="578.7" y1="780" x2="596.7" y2="780" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowRight)"/>
+  <text x="604.7" y="783.5" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#cbd5e1" text-anchor="start">Check Klippy handshake ttyS5</text>
+  <rect x="853.3" y="220" width="386.7" height="612" rx="12" fill="#162032" stroke="#854d0e" stroke-width="1.3"/>
+  <rect x="867.3" y="220" width="358.7" height="3.5" rx="1.75" fill="#f59e0b"/>
+  <text x="869.3" y="250.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#f8fafc" text-anchor="start">Extruder Board N32G455</text>
+  <text x="869.3" y="268.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">Hotend · Extruder · Load Cell</text>
+  <rect x="1138.0" y="236.0" width="88.0" height="22.0" rx="11.0" fill="#3b260b" stroke="#854d0e" stroke-width="1"/>
+  <text x="1182.0" y="250.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#fbbf24" text-anchor="middle">MCU · ttyS1</text>
+  <rect x="869.3" y="284" width="354.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="881.3" y="307.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#f8fafc" text-anchor="start">1. UART ttyS1 64-KiB IAP</text>
+  <rect x="1111.6" y="293.0" width="102.4" height="20.0" rx="10.0" fill="#0b1220" stroke="#334155" stroke-width="1"/>
+  <text x="1162.8" y="306.4" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#fbbf24" text-anchor="middle">eboard-iap.py</text>
+  <circle cx="885.3" cy="326.5" r="2.2" fill="#f59e0b"/>
+  <text x="894.3" y="330.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">115200 8E1 (IAP) / 230400 8N1 (App) ttyS1</text>
+  <circle cx="885.3" cy="347.5" r="2.2" fill="#f59e0b"/>
+  <text x="894.3" y="351.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Custom 1,030 B XMODEM-1K framed protocol</text>
+  <circle cx="885.3" cy="368.5" r="2.2" fill="#f59e0b"/>
+  <text x="894.3" y="372.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Writes app to 0x08010000 (above IAP)</text>
+  <rect x="869.3" y="406" width="354.7" height="110" rx="9" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="881.3" y="429.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#f8fafc" text-anchor="start">2. SWD Debug Header</text>
+  <rect x="1111.6" y="415.0" width="102.4" height="20.0" rx="10.0" fill="#0b1220" stroke="#334155" stroke-width="1"/>
+  <text x="1162.8" y="428.4" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="600" fill="#fbbf24" text-anchor="middle">OpenOCD / SWD</text>
+  <circle cx="885.3" cy="448.5" r="2.2" fill="#f59e0b"/>
+  <text x="894.3" y="452.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Pins: PA13 (SWDIO) · PA14 (SWCLK)</text>
+  <circle cx="885.3" cy="469.5" r="2.2" fill="#f59e0b"/>
+  <text x="894.3" y="473.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Pins: NRST · GND (3.3V logic)</text>
+  <circle cx="885.3" cy="490.5" r="2.2" fill="#f59e0b"/>
+  <text x="894.3" y="494.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Required if 64-KiB IAP is erased/corrupt</text>
+  <rect x="869.3" y="528" width="354.7" height="110" rx="9" fill="#3b260b" stroke="#f59e0b" stroke-width="1.4"/>
+  <text x="881.3" y="552.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#fbbf24" text-anchor="start">IAP RECOVERY: 100% 1:1 SHA-256 + GCC DROP-IN</text>
+  <text x="881.3" y="575.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#fde68a" text-anchor="start">Factory 64-KiB IAP 1:1 SHA-256 (ARMCC 5.06u6,</text>
+  <text x="881.3" y="595.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#fde68a" text-anchor="start">9,356/9,356 B, 0 diffs) + clean-room GCC 64 KiB.</text>
+  <text x="881.3" y="615.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#fde68a" text-anchor="start">Back up 0x08000000..FFFF via SWD before erase.</text>
+  <rect x="869.3" y="676" width="354.7" height="140" rx="9" fill="#0c1526" stroke="#854d0e" stroke-width="1" stroke-dasharray="4 2"/>
+  <text x="881.3" y="698.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" fill="#fbbf24" text-anchor="start" letter-spacing="0.8">UNBRICK DECISION PATH</text>
+  <rect x="877.3" y="707" width="106" height="22" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="930.3" y="721.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#f8fafc" text-anchor="middle">IAP alive?</text>
+  <line x1="985.3" y1="718" x2="1003.3" y2="718" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowRight)"/>
+  <text x="1011.3" y="721.5" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#cbd5e1" text-anchor="start">eboard-iap.py → 0x08010000</text>
+  <rect x="877.3" y="738" width="106" height="22" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="930.3" y="752.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#f8fafc" text-anchor="middle">SWD access?</text>
+  <line x1="985.3" y1="749" x2="1003.3" y2="749" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowRight)"/>
+  <text x="1011.3" y="752.5" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#cbd5e1" text-anchor="start">Back up 0x08000000..FFFF</text>
+  <rect x="877.3" y="769" width="106" height="22" rx="5" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="930.3" y="783.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#f8fafc" text-anchor="middle">IAP bricked?</text>
+  <line x1="985.3" y1="780" x2="1003.3" y2="780" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrowRight)"/>
+  <text x="1011.3" y="783.5" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#cbd5e1" text-anchor="start">SWD flash eboard_iap_64k.bin</text>
+  <text x="40.0" y="858.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">Reference: docs/FLASHING-AND-RECOVERY.md · All UART &amp; SWD interfaces operate at 3.3V TTL — never apply 5V to T113-S3 or N32G455 pins.</text>
 </svg>

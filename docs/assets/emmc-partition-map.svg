@@ -20,6 +20,9 @@
     <marker id="arrowRightAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M1,1 L9,5 L1,9 z" fill="#f59e0b"/>
     </marker>
+    <marker id="arrowDownAmber" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1,1 L5,9 L9,1 z" fill="#f59e0b"/>
+    </marker>
 
   </defs>
   <rect x="1" y="1" width="1278" height="983" rx="16" fill="url(#bgGrad)" stroke="#334155" stroke-width="1.5"/>
@@ -72,162 +75,203 @@
   <text x="462.0" y="243.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="400" fill="#4ade80" text-anchor="start">p6 rootfs: 17.2% (1.28 GiB)</text>
   <circle cx="707" cy="239.5" r="4" fill="#3b82f6"/>
   <text x="717.0" y="243.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="400" fill="#93c5fd" text-anchor="start">p7 UDISK: 81.4% (6.07 GiB)</text>
-  <polygon points="40,200 216,200 1240,264 40,264" fill="#312e81" fill-opacity="0.12"/>
   <rect x="40" y="264" width="1200" height="148" rx="12" fill="#162032" stroke="#4338ca" stroke-width="1.3"/>
+  <rect x="54" y="264" width="1172" height="3" rx="1.5" fill="#818cf8"/>
   <text x="58.0" y="290.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#e0e7ff" text-anchor="start">Reserved 36 MiB Boot Prefix Breakdown (reserved-gpt.bin)</text>
-  <text x="1222.0" y="289.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#818cf8" text-anchor="end">LBA 0 .. 73,727  ·  37,748,736 bytes</text>
+  <text x="1222.0" y="289.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#818cf8" text-anchor="end">ZOOM: LBA 0 .. 73,727  ·  37,748,736 bytes</text>
   <rect x="56.0" y="306" width="184.7" height="90" rx="8" fill="#1e293b" stroke="#3b4269" stroke-width="1"/>
   <text x="66.0" y="326.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#818cf8" text-anchor="start">LBA 0 .. 33</text>
-  <text x="66.0" y="346.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="start">MBR + Primary GPT</text>
-  <text x="66.0" y="364.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#cbd5e1" text-anchor="start">17 KiB · reserved1=1</text>
-  <text x="66.0" y="380.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#94a3b8" text-anchor="start">128 GPT entries</text>
+  <rect x="188.7" y="314.0" width="44.0" height="16.0" rx="8.0" fill="#0d2e2b" stroke="#14b8a6" stroke-width="1"/>
+  <text x="210.7" y="324.9" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.0" font-weight="700" fill="#2dd4bf" text-anchor="middle">USED</text>
+  <text x="66.0" y="347.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="start">MBR + Primary GPT</text>
+  <text x="66.0" y="365.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#cbd5e1" text-anchor="start">17 KiB · reserved1=1</text>
+  <text x="66.0" y="381.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#94a3b8" text-anchor="start">128 GPT entries</text>
   <rect x="252.7" y="306" width="184.7" height="90" rx="8" fill="#1e293b" stroke="#3b4269" stroke-width="1"/>
   <text x="262.7" y="326.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#818cf8" text-anchor="start">LBA 16 &amp; 256</text>
-  <text x="262.7" y="346.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="start">boot0 SPL (×2)</text>
-  <text x="262.7" y="364.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#cbd5e1" text-anchor="start">Primary &amp; Backup</text>
-  <text x="262.7" y="380.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#94a3b8" text-anchor="start">DRAM + eMMC SPL</text>
+  <rect x="385.3" y="314.0" width="44.0" height="16.0" rx="8.0" fill="#0d2e2b" stroke="#14b8a6" stroke-width="1"/>
+  <text x="407.3" y="324.9" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.0" font-weight="700" fill="#2dd4bf" text-anchor="middle">USED</text>
+  <text x="262.7" y="347.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="start">boot0 SPL (×2)</text>
+  <text x="262.7" y="365.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#cbd5e1" text-anchor="start">Primary &amp; Backup</text>
+  <text x="262.7" y="381.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#94a3b8" text-anchor="start">DRAM + eMMC SPL</text>
   <rect x="449.3" y="306" width="184.7" height="90" rx="8" fill="#1e293b" stroke="#3b4269" stroke-width="1"/>
   <text x="459.3" y="326.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#818cf8" text-anchor="start">LBA 24,504</text>
-  <text x="459.3" y="346.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="start">sdmmc_arg</text>
-  <text x="459.3" y="364.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#cbd5e1" text-anchor="start">Boot parameters</text>
-  <text x="459.3" y="380.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#94a3b8" text-anchor="start">MMC tuning &amp; timing</text>
+  <rect x="582.0" y="314.0" width="44.0" height="16.0" rx="8.0" fill="#0d2e2b" stroke="#14b8a6" stroke-width="1"/>
+  <text x="604.0" y="324.9" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.0" font-weight="700" fill="#2dd4bf" text-anchor="middle">USED</text>
+  <text x="459.3" y="347.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="start">sdmmc_arg</text>
+  <text x="459.3" y="365.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#cbd5e1" text-anchor="start">Boot parameters</text>
+  <text x="459.3" y="381.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#94a3b8" text-anchor="start">MMC tuning &amp; timing</text>
   <rect x="646.0" y="306" width="184.7" height="90" rx="8" fill="#1e293b" stroke="#3b4269" stroke-width="1"/>
   <text x="656.0" y="326.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#818cf8" text-anchor="start">LBA 24,576</text>
-  <text x="656.0" y="346.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="start">TOC1 Primary</text>
-  <text x="656.0" y="364.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#cbd5e1" text-anchor="start">U-Boot 2023 + OP-TEE</text>
-  <text x="656.0" y="380.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#94a3b8" text-anchor="start">standby + DTB · 1.34 MiB</text>
+  <rect x="778.7" y="314.0" width="44.0" height="16.0" rx="8.0" fill="#0d2e2b" stroke="#14b8a6" stroke-width="1"/>
+  <text x="800.7" y="324.9" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.0" font-weight="700" fill="#2dd4bf" text-anchor="middle">USED</text>
+  <text x="656.0" y="347.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="start">TOC1 Primary</text>
+  <text x="656.0" y="365.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#cbd5e1" text-anchor="start">U-Boot 2023 + OP-TEE</text>
+  <text x="656.0" y="381.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#94a3b8" text-anchor="start">standby + DTB · 1.34M</text>
   <rect x="842.7" y="306" width="184.7" height="90" rx="8" fill="#1e293b" stroke="#3b4269" stroke-width="1"/>
   <text x="852.7" y="326.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#818cf8" text-anchor="start">LBA 32,800</text>
-  <text x="852.7" y="346.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="start">TOC1 Backup</text>
-  <text x="852.7" y="364.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#cbd5e1" text-anchor="start">U-Boot 2025 + OP-TEE</text>
-  <text x="852.7" y="380.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#94a3b8" text-anchor="start">standby + DTB · 1.34 MiB</text>
+  <rect x="963.3" y="314.0" width="56.0" height="16.0" rx="8.0" fill="#1e2046" stroke="#4f46e5" stroke-width="1"/>
+  <text x="991.3" y="324.9" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.0" font-weight="700" fill="#a5b4fc" text-anchor="middle">BACKUP</text>
+  <text x="852.7" y="347.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="start">TOC1 Backup</text>
+  <text x="852.7" y="365.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#cbd5e1" text-anchor="start">U-Boot 2025 + OP-TEE</text>
+  <text x="852.7" y="381.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#94a3b8" text-anchor="start">standby + DTB · 1.34M</text>
   <rect x="1039.3" y="306" width="184.7" height="90" rx="8" fill="#1e293b" stroke="#3b4269" stroke-width="1"/>
-  <text x="1049.3" y="326.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#818cf8" text-anchor="start">LBA 40,960..993</text>
-  <text x="1049.3" y="346.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="start">20-MiB GPT Mirror</text>
-  <text x="1049.3" y="364.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#cbd5e1" text-anchor="start">17,408 B</text>
-  <text x="1049.3" y="380.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#94a3b8" text-anchor="start">SUNXI logical offset</text>
-  <text x="40.0" y="428.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#94a3b8" text-anchor="start" letter-spacing="1">GPT PARTITIONS &amp; WHOLE-DISK TAIL DETAILS</text>
-  <rect x="40.0" y="444.0" width="288.0" height="152" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <rect x="52.0" y="444.0" width="264.0" height="3" rx="1.5" fill="#38bdf8"/>
-  <rect x="54.0" y="458.0" width="44.0" height="22.0" rx="11.0" fill="#0b1220" stroke="#38bdf8" stroke-width="1"/>
-  <text x="76.0" y="472.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#38bdf8" text-anchor="middle">p1</text>
-  <text x="106.0" y="473.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">boot-resource</text>
-  <rect x="266.0" y="458.0" width="50.0" height="22.0" rx="11.0" fill="#0f172a" stroke="#334155" stroke-width="1"/>
-  <text x="291.0" y="472.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#cbd5e1" text-anchor="middle">FAT16</text>
-  <text x="54.0" y="502.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#38bdf8" text-anchor="start">35.3 MiB (35,264,512 B)</text>
-  <text x="54.0" y="521.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="400" fill="#94a3b8" text-anchor="start">LBA 73,728 .. 142,603</text>
-  <line x1="54.0" y1="534.0" x2="314.0" y2="534.0" stroke="#2a3950" stroke-width="1"/>
-  <text x="54.0" y="555.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Active uImage, sunxi.dtb, 8821cu.ko,</text>
-  <text x="54.0" y="573.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">splash logos &amp; boot resources</text>
-  <rect x="344.0" y="444.0" width="288.0" height="152" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <rect x="356.0" y="444.0" width="264.0" height="3" rx="1.5" fill="#2dd4bf"/>
-  <rect x="358.0" y="458.0" width="54.0" height="22.0" rx="11.0" fill="#0b1220" stroke="#2dd4bf" stroke-width="1"/>
-  <text x="385.0" y="472.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#2dd4bf" text-anchor="middle">p2/p3</text>
-  <text x="420.0" y="473.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">env &amp; redund</text>
-  <rect x="564.0" y="458.0" width="56.0" height="22.0" rx="11.0" fill="#0f172a" stroke="#334155" stroke-width="1"/>
-  <text x="592.0" y="472.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#cbd5e1" text-anchor="middle">Raw ×2</text>
-  <text x="358.0" y="502.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#2dd4bf" text-anchor="start">1 MiB ×2 (1,048,576 B ea)</text>
-  <text x="358.0" y="521.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="400" fill="#94a3b8" text-anchor="start">LBA 142,604 .. 146,699</text>
-  <line x1="358.0" y1="534.0" x2="618.0" y2="534.0" stroke="#2a3950" stroke-width="1"/>
-  <text x="358.0" y="555.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Dual-redundant U-Boot environment</text>
-  <text x="358.0" y="573.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">blocks protected by CRC32</text>
-  <rect x="648.0" y="444.0" width="288.0" height="152" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <rect x="660.0" y="444.0" width="264.0" height="3" rx="1.5" fill="#a78bfa"/>
-  <rect x="662.0" y="458.0" width="44.0" height="22.0" rx="11.0" fill="#0b1220" stroke="#a78bfa" stroke-width="1"/>
-  <text x="684.0" y="472.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#a78bfa" text-anchor="middle">p4</text>
-  <text x="714.0" y="473.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">boot</text>
-  <rect x="854.0" y="458.0" width="70.0" height="22.0" rx="11.0" fill="#0f172a" stroke="#334155" stroke-width="1"/>
-  <text x="889.0" y="472.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#cbd5e1" text-anchor="middle">boot.img</text>
-  <text x="662.0" y="502.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#a78bfa" text-anchor="start">34.4 MiB (36,044,800 B)</text>
-  <text x="662.0" y="521.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="400" fill="#94a3b8" text-anchor="start">LBA 146,700 .. 217,099</text>
-  <line x1="662.0" y1="534.0" x2="922.0" y2="534.0" stroke="#2a3950" stroke-width="1"/>
-  <text x="662.0" y="555.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Android boot.img container built</text>
-  <text x="662.0" y="573.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">by deterministic image packer</text>
-  <rect x="952.0" y="444.0" width="288.0" height="152" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <rect x="964.0" y="444.0" width="264.0" height="3" rx="1.5" fill="#fb923c"/>
-  <rect x="966.0" y="458.0" width="44.0" height="22.0" rx="11.0" fill="#0b1220" stroke="#fb923c" stroke-width="1"/>
-  <text x="988.0" y="472.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#fb923c" text-anchor="middle">p5</text>
-  <text x="1018.0" y="473.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">dsp0</text>
-  <rect x="1151.0" y="458.0" width="77.0" height="22.0" rx="11.0" fill="#0f172a" stroke="#334155" stroke-width="1"/>
-  <text x="1189.5" y="472.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#cbd5e1" text-anchor="middle">HiFi4 ELF</text>
-  <text x="966.0" y="502.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#fb923c" text-anchor="start">1 MiB (1,048,576 B)</text>
-  <text x="966.0" y="521.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="400" fill="#94a3b8" text-anchor="start">LBA 217,100 .. 219,147</text>
-  <line x1="966.0" y1="534.0" x2="1226.0" y2="534.0" stroke="#2a3950" stroke-width="1"/>
-  <text x="966.0" y="555.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Cadence HiFi4 FreeRTOS firmware</text>
-  <text x="966.0" y="573.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">dsp0.elf (261,240 B) + padding</text>
-  <rect x="40.0" y="612.0" width="288.0" height="152" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <rect x="52.0" y="612.0" width="264.0" height="3" rx="1.5" fill="#22c55e"/>
-  <rect x="54.0" y="626.0" width="44.0" height="22.0" rx="11.0" fill="#0b1220" stroke="#22c55e" stroke-width="1"/>
-  <text x="76.0" y="640.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#22c55e" text-anchor="middle">p6</text>
-  <text x="106.0" y="641.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">rootfs</text>
-  <rect x="266.0" y="626.0" width="50.0" height="22.0" rx="11.0" fill="#0f172a" stroke="#334155" stroke-width="1"/>
-  <text x="291.0" y="640.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#cbd5e1" text-anchor="middle">ext4</text>
-  <text x="54.0" y="670.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#22c55e" text-anchor="start">1.28 GiB (1,342,177,280 B)</text>
-  <text x="54.0" y="689.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="400" fill="#94a3b8" text-anchor="start">LBA 219,148 .. 2,840,587</text>
-  <line x1="54.0" y1="702.0" x2="314.0" y2="702.0" stroke="#2a3950" stroke-width="1"/>
-  <text x="54.0" y="723.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Stock-ABI Buildroot OS, Klipper v0.11,</text>
-  <text x="54.0" y="741.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">ad5m-tools &amp; /opt/PROGRAM/firmwareExe</text>
-  <rect x="344.0" y="612.0" width="288.0" height="152" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <rect x="356.0" y="612.0" width="264.0" height="3" rx="1.5" fill="#60a5fa"/>
-  <rect x="358.0" y="626.0" width="44.0" height="22.0" rx="11.0" fill="#0b1220" stroke="#60a5fa" stroke-width="1"/>
-  <text x="380.0" y="640.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#60a5fa" text-anchor="middle">p7</text>
-  <text x="410.0" y="641.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">UDISK</text>
-  <rect x="570.0" y="626.0" width="50.0" height="22.0" rx="11.0" fill="#0f172a" stroke="#334155" stroke-width="1"/>
-  <text x="595.0" y="640.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#cbd5e1" text-anchor="middle">ext4</text>
-  <text x="358.0" y="670.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#60a5fa" text-anchor="start">6.07 GiB (6,363,784,704 B)</text>
-  <text x="358.0" y="689.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="400" fill="#94a3b8" text-anchor="start">LBA 2,840,588 .. 15,269,854</text>
-  <line x1="358.0" y1="702.0" x2="618.0" y2="702.0" stroke="#2a3950" stroke-width="1"/>
-  <text x="358.0" y="723.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Mounted at /data/ — printer configs,</text>
-  <text x="358.0" y="741.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">user G-code, logs &amp; OTA staging</text>
-  <rect x="648.0" y="612.0" width="288.0" height="152" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <rect x="660.0" y="612.0" width="264.0" height="3" rx="1.5" fill="#94a3b8"/>
-  <rect x="662.0" y="626.0" width="46.0" height="22.0" rx="11.0" fill="#0b1220" stroke="#94a3b8" stroke-width="1"/>
-  <text x="685.0" y="640.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#94a3b8" text-anchor="middle">Tail</text>
-  <text x="716.0" y="641.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">Backup GPT</text>
-  <rect x="868.0" y="626.0" width="56.0" height="22.0" rx="11.0" fill="#0f172a" stroke="#334155" stroke-width="1"/>
-  <text x="896.0" y="640.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#cbd5e1" text-anchor="middle">33 sec</text>
-  <text x="662.0" y="670.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#94a3b8" text-anchor="start">16.5 KiB (16,896 B)</text>
-  <text x="662.0" y="689.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="400" fill="#94a3b8" text-anchor="start">LBA 15,269,855 .. 15,269,887</text>
-  <line x1="662.0" y1="702.0" x2="922.0" y2="702.0" stroke="#2a3950" stroke-width="1"/>
-  <text x="662.0" y="723.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Mirrors 128-entry partition array +</text>
-  <text x="662.0" y="741.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">backup header with recomputed CRC32</text>
-  <rect x="952.0" y="612.0" width="288.0" height="152" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1"/>
-  <rect x="964.0" y="612.0" width="264.0" height="3" rx="1.5" fill="#f59e0b"/>
-  <rect x="966.0" y="626.0" width="44.0" height="22.0" rx="11.0" fill="#0b1220" stroke="#f59e0b" stroke-width="1"/>
-  <text x="988.0" y="640.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#f59e0b" text-anchor="middle">IMG</text>
-  <text x="1018.0" y="641.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">ad5m-stock.img</text>
-  <rect x="1172.0" y="626.0" width="56.0" height="22.0" rx="11.0" fill="#0f172a" stroke="#334155" stroke-width="1"/>
-  <text x="1200.0" y="640.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#cbd5e1" text-anchor="middle">Sparse</text>
-  <text x="966.0" y="670.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#f59e0b" text-anchor="start">7.82 GB (7,818,182,656 B)</text>
-  <text x="966.0" y="689.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="400" fill="#94a3b8" text-anchor="start">15,269,888 sectors total</text>
-  <line x1="966.0" y1="702.0" x2="1226.0" y2="702.0" stroke="#2a3950" stroke-width="1"/>
-  <text x="966.0" y="723.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Rootlessly assembled &amp; verified via</text>
-  <text x="966.0" y="741.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">build-stock-disk-image.py --verify</text>
-  <rect x="40" y="786" width="1200" height="154" rx="12" fill="#162032" stroke="#2a3b55" stroke-width="1.2"/>
-  <text x="58.0" y="811.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#f8fafc" text-anchor="start">External N32G455 MCU Internal Flash Maps (Cortex-M4 · Base 0x08000000)</text>
-  <text x="1222.0" y="810.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="end">Stock Klipper v0.11 · Unified #ifdef Tree</text>
-  <rect x="56.0" y="824" width="576.0" height="102" rx="9" fill="#1e293b" stroke="#4338ca" stroke-width="1.1"/>
-  <text x="70.0" y="846.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">Mainboard N32G455</text>
-  <rect x="436.0" y="832.0" width="182.0" height="20.0" rx="10.0" fill="#1e2046" stroke="#4338ca" stroke-width="1"/>
-  <text x="527.0" y="845.4" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#818cf8" text-anchor="middle">ttyS5 · 230400 8E1 ROM ISP</text>
-  <rect x="70.0" y="860" width="318" height="32" rx="5" fill="#312e81" stroke="#818cf8" stroke-width="1.2"/>
-  <text x="229.0" y="873.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#e0e7ff" text-anchor="middle">0x08000000 · Mainboard-20230831.bin</text>
-  <text x="229.0" y="886.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#818cf8" text-anchor="middle">38.8 KiB (38,812 B) · Klipper v0.11 · No IAP</text>
-  <rect x="392.0" y="860" width="226.0" height="32" rx="5" fill="#0b1220" stroke="#334155" stroke-width="1" stroke-dasharray="3 3"/>
-  <text x="505.0" y="880.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#94a3b8" text-anchor="middle">Unused Flash (to 512 KiB)</text>
-  <text x="70.0" y="912.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#cbd5e1" text-anchor="start">Flashed directly via nations-isp.py (factory ROM bootloader) or SWD · 100.00% 1:1 SHA-256</text>
-  <rect x="648.0" y="824" width="576.0" height="102" rx="9" fill="#1e293b" stroke="#1f6a3c" stroke-width="1.1"/>
-  <text x="662.0" y="846.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">Extruder Board N32G455</text>
-  <rect x="1028.0" y="832.0" width="182.0" height="20.0" rx="10.0" fill="#3b260b" stroke="#854d0e" stroke-width="1"/>
-  <text x="1119.0" y="845.4" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#fbbf24" text-anchor="middle">ttyS1 · 115200 8E1 IAP</text>
-  <rect x="662.0" y="860" width="194" height="32" rx="5" fill="#3b260b" stroke="#f59e0b" stroke-width="1.2"/>
-  <text x="759.0" y="873.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#fbbf24" text-anchor="middle">0x08000000 · 64-KiB IAP</text>
-  <text x="759.0" y="886.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" font-weight="400" fill="#fde68a" text-anchor="middle">Drop-in + 9.4 KiB SWD dump</text>
-  <rect x="860.0" y="860" width="224" height="32" rx="5" fill="#123524" stroke="#22c55e" stroke-width="1.2"/>
-  <text x="972.0" y="873.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#4ade80" text-anchor="middle">0x08010000 · Eboard-20231012</text>
-  <text x="972.0" y="886.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" font-weight="400" fill="#bbf7d0" text-anchor="middle">33.6 KiB · 100% 1:1 SHA-256</text>
-  <rect x="1088.0" y="860" width="122.0" height="32" rx="5" fill="#0b1220" stroke="#334155" stroke-width="1" stroke-dasharray="3 3"/>
-  <text x="1149.0" y="880.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#94a3b8" text-anchor="middle">Unused Flash</text>
-  <text x="662.0" y="912.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#cbd5e1" text-anchor="start">App 100.00% 1:1 SHA-256 @ 0x08010000 · IAP 100.00% code+data (ARMCC 5.06u6, +0 B) + GCC drop-in</text>
+  <text x="1049.3" y="326.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#818cf8" text-anchor="start">LBA 40,960</text>
+  <rect x="1160.0" y="314.0" width="56.0" height="16.0" rx="8.0" fill="#1e2046" stroke="#4f46e5" stroke-width="1"/>
+  <text x="1188.0" y="324.9" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.0" font-weight="700" fill="#a5b4fc" text-anchor="middle">BACKUP</text>
+  <text x="1049.3" y="347.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="start">20-MiB GPT Mirror</text>
+  <text x="1049.3" y="365.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#cbd5e1" text-anchor="start">17,408 B (..40,993)</text>
+  <text x="1049.3" y="381.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#94a3b8" text-anchor="start">SUNXI logical offset</text>
+  <text x="40.0" y="430.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" fill="#94a3b8" text-anchor="start" letter-spacing="1">GPT PARTITIONS &amp; WHOLE-DISK TAIL DETAILS</text>
+  <rect x="926.0" y="416.0" width="44.0" height="18.0" rx="9.0" fill="#0d2e2b" stroke="#14b8a6" stroke-width="1"/>
+  <text x="948.0" y="428.1" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#2dd4bf" text-anchor="middle">USED</text>
+  <text x="975.0" y="428.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#94a3b8" text-anchor="start">Active</text>
+  <rect x="1024.0" y="416.0" width="56.0" height="18.0" rx="9.0" fill="#1e2046" stroke="#4f46e5" stroke-width="1"/>
+  <text x="1052.0" y="428.1" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#a5b4fc" text-anchor="middle">BACKUP</text>
+  <text x="1085.0" y="428.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#94a3b8" text-anchor="start">Fallback</text>
+  <rect x="1146.0" y="416.0" width="56.0" height="18.0" rx="9.0" fill="#272320" stroke="#78716c" stroke-width="1"/>
+  <text x="1174.0" y="428.1" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#d6d3d1" text-anchor="middle">UNUSED</text>
+  <text x="1207.0" y="428.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#94a3b8" text-anchor="start">Idle</text>
+  <rect x="40.0" y="446.0" width="288.0" height="152" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <rect x="52.0" y="446.0" width="264.0" height="3" rx="1.5" fill="#38bdf8"/>
+  <rect x="54.0" y="460.0" width="44.0" height="22.0" rx="11.0" fill="#0b1220" stroke="#38bdf8" stroke-width="1"/>
+  <text x="76.0" y="474.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#38bdf8" text-anchor="middle">p1</text>
+  <text x="106.0" y="475.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">boot-resource</text>
+  <rect x="266.0" y="460.0" width="50.0" height="22.0" rx="11.0" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="291.0" y="474.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#cbd5e1" text-anchor="middle">FAT16</text>
+  <text x="54.0" y="504.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#38bdf8" text-anchor="start">35.3 MiB (35,264,512 B)</text>
+  <text x="54.0" y="523.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="400" fill="#94a3b8" text-anchor="start">LBA 73,728 .. 142,603</text>
+  <rect x="272.0" y="508.0" width="44.0" height="18.0" rx="9.0" fill="#0d2e2b" stroke="#14b8a6" stroke-width="1"/>
+  <text x="294.0" y="520.1" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#2dd4bf" text-anchor="middle">USED</text>
+  <line x1="54.0" y1="536.0" x2="314.0" y2="536.0" stroke="#2a3950" stroke-width="1"/>
+  <text x="54.0" y="557.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Active uImage, sunxi.dtb, 8821cu.ko,</text>
+  <text x="54.0" y="575.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">splash logos &amp; boot resources</text>
+  <rect x="344.0" y="446.0" width="288.0" height="152" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <rect x="356.0" y="446.0" width="264.0" height="3" rx="1.5" fill="#2dd4bf"/>
+  <rect x="358.0" y="460.0" width="54.0" height="22.0" rx="11.0" fill="#0b1220" stroke="#2dd4bf" stroke-width="1"/>
+  <text x="385.0" y="474.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#2dd4bf" text-anchor="middle">p2/p3</text>
+  <text x="420.0" y="475.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">env &amp; redund</text>
+  <rect x="564.0" y="460.0" width="56.0" height="22.0" rx="11.0" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="592.0" y="474.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#cbd5e1" text-anchor="middle">Raw ×2</text>
+  <text x="358.0" y="504.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#2dd4bf" text-anchor="start">1 MiB ×2 (1,048,576 B ea)</text>
+  <text x="358.0" y="523.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="400" fill="#94a3b8" text-anchor="start">LBA 142,604 .. 146,699</text>
+  <rect x="576.0" y="508.0" width="44.0" height="18.0" rx="9.0" fill="#0d2e2b" stroke="#14b8a6" stroke-width="1"/>
+  <text x="598.0" y="520.1" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#2dd4bf" text-anchor="middle">USED</text>
+  <line x1="358.0" y1="536.0" x2="618.0" y2="536.0" stroke="#2a3950" stroke-width="1"/>
+  <text x="358.0" y="557.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Dual-redundant U-Boot environment</text>
+  <text x="358.0" y="575.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">blocks protected by CRC32</text>
+  <rect x="648.0" y="446.0" width="288.0" height="152" rx="10" fill="#1e293b" stroke="#4b4642" stroke-width="1"/>
+  <rect x="660.0" y="446.0" width="264.0" height="3" rx="1.5" fill="#a78bfa"/>
+  <rect x="662.0" y="460.0" width="44.0" height="22.0" rx="11.0" fill="#0b1220" stroke="#a78bfa" stroke-width="1"/>
+  <text x="684.0" y="474.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#a78bfa" text-anchor="middle">p4</text>
+  <text x="714.0" y="475.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">boot</text>
+  <rect x="854.0" y="460.0" width="70.0" height="22.0" rx="11.0" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="889.0" y="474.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#cbd5e1" text-anchor="middle">boot.img</text>
+  <text x="662.0" y="504.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#a78bfa" text-anchor="start">34.4 MiB (36,044,800 B)</text>
+  <text x="662.0" y="523.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="400" fill="#94a3b8" text-anchor="start">LBA 146,700 .. 217,099</text>
+  <rect x="868.0" y="508.0" width="56.0" height="18.0" rx="9.0" fill="#272320" stroke="#78716c" stroke-width="1"/>
+  <text x="896.0" y="520.1" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#d6d3d1" text-anchor="middle">UNUSED</text>
+  <line x1="662.0" y1="536.0" x2="922.0" y2="536.0" stroke="#2a3950" stroke-width="1"/>
+  <text x="662.0" y="557.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Inactive Android boot.img container;</text>
+  <text x="662.0" y="575.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">never booted by stock U-Boot</text>
+  <rect x="952.0" y="446.0" width="288.0" height="152" rx="10" fill="#1e293b" stroke="#4b4642" stroke-width="1"/>
+  <rect x="964.0" y="446.0" width="264.0" height="3" rx="1.5" fill="#fb923c"/>
+  <rect x="966.0" y="460.0" width="44.0" height="22.0" rx="11.0" fill="#0b1220" stroke="#fb923c" stroke-width="1"/>
+  <text x="988.0" y="474.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#fb923c" text-anchor="middle">p5</text>
+  <text x="1018.0" y="475.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">dsp0</text>
+  <rect x="1151.0" y="460.0" width="77.0" height="22.0" rx="11.0" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="1189.5" y="474.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#cbd5e1" text-anchor="middle">HiFi4 ELF</text>
+  <text x="966.0" y="504.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#fb923c" text-anchor="start">1 MiB (1,048,576 B)</text>
+  <text x="966.0" y="523.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="400" fill="#94a3b8" text-anchor="start">LBA 217,100 .. 219,147</text>
+  <rect x="1172.0" y="508.0" width="56.0" height="18.0" rx="9.0" fill="#272320" stroke="#78716c" stroke-width="1"/>
+  <text x="1200.0" y="520.1" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#d6d3d1" text-anchor="middle">UNUSED</text>
+  <line x1="966.0" y1="536.0" x2="1226.0" y2="536.0" stroke="#2a3950" stroke-width="1"/>
+  <text x="966.0" y="557.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Cadence HiFi4 FreeRTOS (261 KB);</text>
+  <text x="966.0" y="575.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">unused at runtime (audio on CPU)</text>
+  <rect x="40.0" y="614.0" width="288.0" height="152" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <rect x="52.0" y="614.0" width="264.0" height="3" rx="1.5" fill="#22c55e"/>
+  <rect x="54.0" y="628.0" width="44.0" height="22.0" rx="11.0" fill="#0b1220" stroke="#22c55e" stroke-width="1"/>
+  <text x="76.0" y="642.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#22c55e" text-anchor="middle">p6</text>
+  <text x="106.0" y="643.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">rootfs</text>
+  <rect x="266.0" y="628.0" width="50.0" height="22.0" rx="11.0" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="291.0" y="642.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#cbd5e1" text-anchor="middle">ext4</text>
+  <text x="54.0" y="672.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#22c55e" text-anchor="start">1.28 GiB (1,342,177,280 B)</text>
+  <text x="54.0" y="691.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="400" fill="#94a3b8" text-anchor="start">LBA 219,148 .. 2,840,587</text>
+  <rect x="272.0" y="676.0" width="44.0" height="18.0" rx="9.0" fill="#0d2e2b" stroke="#14b8a6" stroke-width="1"/>
+  <text x="294.0" y="688.1" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#2dd4bf" text-anchor="middle">USED</text>
+  <line x1="54.0" y1="704.0" x2="314.0" y2="704.0" stroke="#2a3950" stroke-width="1"/>
+  <text x="54.0" y="725.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Stock-ABI Buildroot OS, Klipper v0.11,</text>
+  <text x="54.0" y="743.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">ad5m-tools &amp; /opt/PROGRAM/firmwareExe</text>
+  <rect x="344.0" y="614.0" width="288.0" height="152" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <rect x="356.0" y="614.0" width="264.0" height="3" rx="1.5" fill="#60a5fa"/>
+  <rect x="358.0" y="628.0" width="44.0" height="22.0" rx="11.0" fill="#0b1220" stroke="#60a5fa" stroke-width="1"/>
+  <text x="380.0" y="642.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#60a5fa" text-anchor="middle">p7</text>
+  <text x="410.0" y="643.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">UDISK</text>
+  <rect x="570.0" y="628.0" width="50.0" height="22.0" rx="11.0" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="595.0" y="642.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#cbd5e1" text-anchor="middle">ext4</text>
+  <text x="358.0" y="672.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#60a5fa" text-anchor="start">6.07 GiB (6,363,784,704 B)</text>
+  <text x="358.0" y="691.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="400" fill="#94a3b8" text-anchor="start">LBA 2,840,588 .. 15,269,854</text>
+  <rect x="576.0" y="676.0" width="44.0" height="18.0" rx="9.0" fill="#0d2e2b" stroke="#14b8a6" stroke-width="1"/>
+  <text x="598.0" y="688.1" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#2dd4bf" text-anchor="middle">USED</text>
+  <line x1="358.0" y1="704.0" x2="618.0" y2="704.0" stroke="#2a3950" stroke-width="1"/>
+  <text x="358.0" y="725.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Mounted at /data/ — printer configs,</text>
+  <text x="358.0" y="743.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">user G-code, logs &amp; OTA staging</text>
+  <rect x="648.0" y="614.0" width="288.0" height="152" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <rect x="660.0" y="614.0" width="264.0" height="3" rx="1.5" fill="#94a3b8"/>
+  <rect x="662.0" y="628.0" width="46.0" height="22.0" rx="11.0" fill="#0b1220" stroke="#94a3b8" stroke-width="1"/>
+  <text x="685.0" y="642.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#94a3b8" text-anchor="middle">Tail</text>
+  <text x="716.0" y="643.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">Backup GPT</text>
+  <rect x="868.0" y="628.0" width="56.0" height="22.0" rx="11.0" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="896.0" y="642.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#cbd5e1" text-anchor="middle">33 sec</text>
+  <text x="662.0" y="672.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#94a3b8" text-anchor="start">16.5 KiB (16,896 B)</text>
+  <text x="662.0" y="691.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="400" fill="#94a3b8" text-anchor="start">LBA 15,269,855 .. 15,269,887</text>
+  <rect x="868.0" y="676.0" width="56.0" height="18.0" rx="9.0" fill="#1e2046" stroke="#4f46e5" stroke-width="1"/>
+  <text x="896.0" y="688.1" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#a5b4fc" text-anchor="middle">BACKUP</text>
+  <line x1="662.0" y1="704.0" x2="922.0" y2="704.0" stroke="#2a3950" stroke-width="1"/>
+  <text x="662.0" y="725.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Mirrors 128-entry partition array +</text>
+  <text x="662.0" y="743.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">backup header with recomputed CRC32</text>
+  <rect x="952.0" y="614.0" width="288.0" height="152" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <rect x="964.0" y="614.0" width="264.0" height="3" rx="1.5" fill="#f59e0b"/>
+  <rect x="966.0" y="628.0" width="44.0" height="22.0" rx="11.0" fill="#0b1220" stroke="#f59e0b" stroke-width="1"/>
+  <text x="988.0" y="642.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#f59e0b" text-anchor="middle">IMG</text>
+  <text x="1018.0" y="643.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">ad5m-stock.img</text>
+  <rect x="1172.0" y="628.0" width="56.0" height="22.0" rx="11.0" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text x="1200.0" y="642.6" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600" fill="#cbd5e1" text-anchor="middle">Sparse</text>
+  <text x="966.0" y="672.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#f59e0b" text-anchor="start">7.82 GB (7,818,182,656 B)</text>
+  <text x="966.0" y="691.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="400" fill="#94a3b8" text-anchor="start">15,269,888 sectors total</text>
+  <rect x="1184.0" y="676.0" width="44.0" height="18.0" rx="9.0" fill="#0d2e2b" stroke="#14b8a6" stroke-width="1"/>
+  <text x="1206.0" y="688.1" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#2dd4bf" text-anchor="middle">USED</text>
+  <line x1="966.0" y1="704.0" x2="1226.0" y2="704.0" stroke="#2a3950" stroke-width="1"/>
+  <text x="966.0" y="725.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">Rootlessly assembled &amp; verified via</text>
+  <text x="966.0" y="743.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#cbd5e1" text-anchor="start">build-stock-disk-image.py --verify</text>
+  <rect x="40" y="788" width="1200" height="154" rx="12" fill="#162032" stroke="#2a3b55" stroke-width="1.2"/>
+  <text x="58.0" y="813.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#f8fafc" text-anchor="start">External N32G455 MCU Internal Flash Maps (Cortex-M4 · Base 0x08000000)</text>
+  <text x="1222.0" y="812.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="end">Stock Klipper v0.11 · Unified #ifdef Tree</text>
+  <rect x="56.0" y="826" width="576.0" height="102" rx="9" fill="#1e293b" stroke="#4338ca" stroke-width="1.1"/>
+  <text x="70.0" y="848.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">Mainboard N32G455</text>
+  <rect x="384.0" y="835.0" width="44.0" height="18.0" rx="9.0" fill="#0d2e2b" stroke="#14b8a6" stroke-width="1"/>
+  <text x="406.0" y="847.1" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#2dd4bf" text-anchor="middle">USED</text>
+  <rect x="436.0" y="834.0" width="182.0" height="20.0" rx="10.0" fill="#1e2046" stroke="#4338ca" stroke-width="1"/>
+  <text x="527.0" y="847.4" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#818cf8" text-anchor="middle">ttyS5 · 230400 8E1 ROM ISP</text>
+  <rect x="70.0" y="862" width="318" height="32" rx="5" fill="#312e81" stroke="#818cf8" stroke-width="1.2"/>
+  <text x="229.0" y="875.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="700" fill="#e0e7ff" text-anchor="middle">0x08000000 · Mainboard-20230831.bin</text>
+  <text x="229.0" y="888.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#818cf8" text-anchor="middle">38.8 KiB (38,812 B) · Klipper v0.11 · No IAP</text>
+  <rect x="392.0" y="862" width="226.0" height="32" rx="5" fill="#0b1220" stroke="#334155" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="505.0" y="882.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#94a3b8" text-anchor="middle">Unused Flash (to 512 KiB)</text>
+  <text x="70.0" y="914.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#cbd5e1" text-anchor="start">Flashed via nations-isp.py (factory ROM bootloader) or SWD · 100% 1:1 SHA-256</text>
+  <rect x="648.0" y="826" width="576.0" height="102" rx="9" fill="#1e293b" stroke="#1f6a3c" stroke-width="1.1"/>
+  <text x="662.0" y="848.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="700" fill="#f8fafc" text-anchor="start">Extruder Board N32G455</text>
+  <rect x="976.0" y="835.0" width="44.0" height="18.0" rx="9.0" fill="#0d2e2b" stroke="#14b8a6" stroke-width="1"/>
+  <text x="998.0" y="847.1" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8.5" font-weight="700" fill="#2dd4bf" text-anchor="middle">USED</text>
+  <rect x="1028.0" y="834.0" width="182.0" height="20.0" rx="10.0" fill="#3b260b" stroke="#854d0e" stroke-width="1"/>
+  <text x="1119.0" y="847.4" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#fbbf24" text-anchor="middle">ttyS1 · 115200 8E1 IAP</text>
+  <rect x="662.0" y="862" width="200" height="32" rx="5" fill="#11333b" stroke="#2dd4bf" stroke-width="1.2"/>
+  <text x="762.0" y="875.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#2dd4bf" text-anchor="middle">0x08000000 · 64-KiB IAP</text>
+  <text x="762.0" y="888.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" font-weight="400" fill="#ccfbf1" text-anchor="middle">9.4 KiB 100% 1:1 + GCC drop-in</text>
+  <rect x="866.0" y="862" width="222" height="32" rx="5" fill="#123524" stroke="#22c55e" stroke-width="1.2"/>
+  <text x="977.0" y="875.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" fill="#4ade80" text-anchor="middle">0x08010000 · Eboard-20231012</text>
+  <text x="977.0" y="888.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" font-weight="400" fill="#bbf7d0" text-anchor="middle">33.6 KiB · 100% 1:1 SHA-256</text>
+  <rect x="1092.0" y="862" width="118.0" height="32" rx="5" fill="#0b1220" stroke="#334155" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="1151.0" y="882.0" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="400" fill="#94a3b8" text-anchor="middle">Unused Flash</text>
+  <text x="662.0" y="914.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#cbd5e1" text-anchor="start">App 100% 1:1 @ 0x08010000 · IAP 100% 1:1 (ARMCC 5.06u6) + GCC drop-in</text>
   <text x="40.0" y="967.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#94a3b8" text-anchor="start">Geometry matches tools/build/build-stock-reserved-gpt.py and tools/build/build-stock-disk-image.py (DISK_GUID ab6f3888-569a-4926-9668-80941dcb40bc).</text>
 </svg>

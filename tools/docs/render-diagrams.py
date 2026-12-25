@@ -100,6 +100,10 @@ def svg_header(width: int, height: int, title: str, defs: str = "") -> list[str]
         'markerWidth="7" markerHeight="7" orient="auto">',
         f'      <path d="M1,1 L9,5 L1,9 z" fill="{C_AMBER}"/>',
         "    </marker>",
+        '    <marker id="arrowDownAmber" viewBox="0 0 10 10" refX="5" refY="8" '
+        'markerWidth="7" markerHeight="7" orient="auto">',
+        f'      <path d="M1,1 L5,9 L9,1 z" fill="{C_AMBER}"/>',
+        "    </marker>",
         defs,
         "  </defs>",
         f'  <rect x="1" y="1" width="{width - 2}" height="{height - 2}" rx="16" '
@@ -156,6 +160,30 @@ def pill_badge(
     ]
 
 
+def usage_badge(
+    x: float,
+    y: float,
+    usage: str,
+    *,
+    h: float = 18,
+    size: float = 9.0,
+) -> tuple[float, list[str]]:
+    """Render a compact runtime-usage pill ('used' | 'unused' | 'backup' | 'debug').
+
+    Returns (width, svg_elements).
+    """
+    u = usage.lower()
+    if u == "used":
+        label, bg, bd, fg, w = "USED", "#0d2e2b", "#14b8a6", C_TEAL, 44.0
+    elif u == "unused":
+        label, bg, bd, fg, w = "UNUSED", "#272320", "#78716c", "#d6d3d1", 56.0
+    elif u == "backup":
+        label, bg, bd, fg, w = "BACKUP", "#1e2046", "#4f46e5", "#a5b4fc", 56.0
+    else:
+        label, bg, bd, fg, w = u.upper(), "#172536", "#475569", C_TEXT_MUTED, max(46.0, len(u) * 6.5 + 14.0)
+    return w, pill_badge(x, y, w, h, label, bg=bg, border=bd, fg=fg, size=size, weight="700")
+
+
 # ---------------------------------------------------------------------------
 # Diagram 1: Stack Architecture & Reconstruction Progress (L0 -> L4)
 # ---------------------------------------------------------------------------
@@ -169,6 +197,7 @@ class StackCard:
     pct: float
     pct_label: str
     status: str  # "done" | "wip" | "todo"
+    usage: str = "used"  # "used" | "unused"
     weight: float = 1.0
 
 
@@ -190,7 +219,7 @@ def status_colors(status: str) -> tuple[str, str, str, str]:
 
 
 def render_stack_architecture() -> str:
-    W, H = 1280, 1264
+    W, H = 1280, 1296
     out = svg_header(
         W,
         H,
@@ -218,28 +247,59 @@ def render_stack_architecture() -> str:
         )
     )
 
-    # Legend (top-right, generous clearance from title)
-    legend_items = [
-        (770, C_GREEN, C_GREEN_TXT, C_GREEN_BG, C_GREEN_BD, "100% Byte-Identical / Rebuilt", 220),
-        (1000, C_AMBER, C_AMBER_TXT, C_AMBER_BG, C_AMBER_BD, "In Progress", 106),
-        (1116, C_RED, C_RED_TXT, C_RED_BG, C_RED_BD, "0% No Dump", 124),
+    # Legend (top-right, generous clearance from title): Rebuild Status | Runtime Usage
+    status_legend = [
+        (728, C_GREEN, C_GREEN_TXT, C_GREEN_BG, C_GREEN_BD, "100% Rebuilt", 112),
+        (848, C_AMBER, C_AMBER_TXT, C_AMBER_BG, C_AMBER_BD, "In Progress", 102),
     ]
-    for lx, dot_c, fg, bg, bd, label, lw in legend_items:
+    for lx, dot_c, fg, bg, bd, label, lw in status_legend:
         out.append(
-            f'  <rect x="{lx}" y="28" width="{lw}" height="28" rx="14" '
+            f'  <rect x="{lx}" y="26" width="{lw}" height="28" rx="14" '
             f'fill="{bg}" stroke="{bd}" stroke-width="1"/>'
         )
-        out.append(f'  <circle cx="{lx + 15}" cy="42" r="4.5" fill="{dot_c}"/>')
+        out.append(f'  <circle cx="{lx + 15}" cy="40" r="4.5" fill="{dot_c}"/>')
         out.append(
             text_el(
                 lx + 26,
-                46,
+                44,
                 label,
                 size=11,
                 weight="600",
                 fill=fg,
             )
         )
+
+    # Subtle divider between status and runtime-usage legends
+    out.append(f'  <line x1="964" y1="28" x2="964" y2="52" stroke="{C_BG_BORDER}" stroke-width="1.2"/>')
+
+    out.extend(
+        pill_badge(
+            978,
+            26,
+            124,
+            28,
+            "USED · Runtime",
+            bg="#0d2e2b",
+            border="#14b8a6",
+            fg=C_TEAL,
+            size=10.5,
+            weight="600",
+        )
+    )
+    out.extend(
+        pill_badge(
+            1110,
+            26,
+            130,
+            28,
+            "UNUSED · Idle",
+            bg="#272320",
+            border="#78716c",
+            fg="#d6d3d1",
+            size=10.5,
+            weight="600",
+        )
+    )
 
     out.append(f'  <line x1="40" y1="88" x2="{W - 40}" y2="88" stroke="{C_CARD}" stroke-width="1.5"/>')
 
@@ -256,6 +316,7 @@ def render_stack_architecture() -> str:
                     pct=100.0,
                     pct_label="100%",
                     status="done",
+                    usage="used",
                 ),
                 StackCard(
                     title="boot0 SPL (Primary & Backup)",
@@ -264,6 +325,7 @@ def render_stack_architecture() -> str:
                     pct=100.0,
                     pct_label="100%",
                     status="done",
+                    usage="used",
                 ),
             ),
         ),
@@ -279,30 +341,34 @@ def render_stack_architecture() -> str:
                     pct=100.0,
                     pct_label="100%",
                     status="done",
+                    usage="used",
                 ),
                 StackCard(
                     title="OP-TEE SRAM Standby",
                     line1="standby.bin (8,400 B)",
-                    line2="16-KiB SRAM wrapper",
+                    line2="16-KiB SRAM · deep sleep idle",
                     pct=100.0,
                     pct_label="100%",
                     status="done",
+                    usage="unused",
                 ),
                 StackCard(
                     title="OP-TEE Carrier",
                     line1="optee.bin (300,248 B)",
-                    line2="0 diffs · 7/7 sections",
+                    line2="0 diffs · PSCI SMP & reboot",
                     pct=100.0,
-                    pct_label="100.00%",
+                    pct_label="100%",
                     status="done",
+                    usage="used",
                 ),
                 StackCard(
                     title="TOC1 Packages (×2)",
                     line1="sunxi-package*.bin",
                     line2="Primary & Backup · 0 diffs",
                     pct=100.0,
-                    pct_label="100.00%",
+                    pct_label="100%",
                     status="done",
+                    usage="used",
                 ),
             ),
         ),
@@ -318,6 +384,7 @@ def render_stack_architecture() -> str:
                     pct=100.0,
                     pct_label="100%",
                     status="done",
+                    usage="used",
                 ),
                 StackCard(
                     title="Linux 5.4.61",
@@ -326,6 +393,7 @@ def render_stack_architecture() -> str:
                     pct=100.0,
                     pct_label="100%",
                     status="done",
+                    usage="used",
                 ),
                 StackCard(
                     title="p2 / p3 env",
@@ -334,22 +402,25 @@ def render_stack_architecture() -> str:
                     pct=100.0,
                     pct_label="100%",
                     status="done",
+                    usage="used",
                 ),
                 StackCard(
                     title="p4 boot.img",
-                    line1="Android boot.img",
-                    line2="34.4 MiB · deterministic",
+                    line1="Android boot.img (inactive)",
+                    line2="34.4 MiB · never booted",
                     pct=100.0,
                     pct_label="100%",
                     status="done",
+                    usage="unused",
                 ),
                 StackCard(
                     title="p5 HiFi4 DSP0",
                     line1="dsp0.elf (261,240 B)",
-                    line2="dsp0.part · 1 MiB FreeRTOS",
+                    line2="1 MiB FreeRTOS · audio on CPU",
                     pct=100.0,
                     pct_label="100%",
                     status="done",
+                    usage="unused",
                 ),
             ),
         ),
@@ -360,29 +431,32 @@ def render_stack_architecture() -> str:
             cards=(
                 StackCard(
                     title="firmwareExe (Qt 4.8.6 UI)",
-                    line1="56.66% funcs (13,344/23,553 · 1.17 MB .text)",
-                    line2="100% Qt4 metacalls · 4,832 TUs linked 1:1",
-                    pct=56.66,
-                    pct_label="56.66%",
+                    line1="98.15% funcs (18,637/18,989) · 77.79% .text",
+                    line2="2.77/3.56 MB .text · 881/881 TUs (1.66 MB)",
+                    pct=77.79,
+                    pct_label="77.79%",
                     status="wip",
+                    usage="used",
                     weight=1.15,
                 ),
                 StackCard(
                     title="First-Party ELF Tools (×5)",
-                    line1="play, serial-test, NationsCmd 100% · IAP 25/26",
-                    line2="ffstartup-arm (Go 1.10.4) 35/37 · 268/271 funcs",
-                    pct=98.9,
-                    pct_label="98.9%",
-                    status="wip",
-                    weight=1.15,
-                ),
-                StackCard(
-                    title="Stock /opt/ Runtime Libs (×10)",
-                    line1="Qt4, tslib, OpenSSL, cURL, Boost, socketio, x264",
-                    line2="FFmpeg 4.0.2, ntpclient, mjpg-streamer · 27/27 PASS",
+                    line1="play, serial-test, NationsCmd, ffstartup, IAPCmd",
+                    line2="271/271 funcs EXACT · 5/5 binaries 100%",
                     pct=100.0,
                     pct_label="100%",
                     status="done",
+                    usage="used",
+                    weight=1.15,
+                ),
+                StackCard(
+                    title="Stock /opt/ & OTA Libs (×15)",
+                    line1="Qt4, tslib, OpenSSL, cURL, Boost, socketio, FFmpeg",
+                    line2="x264, mencoder, mjpg, nim, zip, hostapd · 33/33",
+                    pct=100.0,
+                    pct_label="100%",
+                    status="done",
+                    usage="used",
                     weight=1.15,
                 ),
             ),
@@ -399,6 +473,7 @@ def render_stack_architecture() -> str:
                     pct=100.0,
                     pct_label="100%",
                     status="done",
+                    usage="used",
                     weight=1.0,
                 ),
                 StackCard(
@@ -408,6 +483,7 @@ def render_stack_architecture() -> str:
                     pct=100.0,
                     pct_label="100%",
                     status="done",
+                    usage="used",
                     weight=1.0,
                 ),
             ),
@@ -424,6 +500,7 @@ def render_stack_architecture() -> str:
                     pct=100.0,
                     pct_label="100%",
                     status="done",
+                    usage="used",
                 ),
                 StackCard(
                     title="Eboard Klipper v0.11",
@@ -432,6 +509,7 @@ def render_stack_architecture() -> str:
                     pct=100.0,
                     pct_label="100%",
                     status="done",
+                    usage="used",
                 ),
                 StackCard(
                     title="Eboard 64-KiB IAP",
@@ -440,6 +518,7 @@ def render_stack_architecture() -> str:
                     pct=100.0,
                     pct_label="100%",
                     status="done",
+                    usage="used",
                 ),
             ),
         ),
@@ -448,15 +527,17 @@ def render_stack_architecture() -> str:
     rail_x = 64
     panel_x = 104
     panel_w = W - panel_x - 40  # 1136
-    layer_h = 166
+    layer_h = 172
     layer_gap = 18
     top_y = 108
 
-    # Vertical boot-flow label on left rail
+    # Vertical boot-flow label centered across all 6 layers
+    total_layers_h = len(layers) * layer_h + (len(layers) - 1) * layer_gap
+    rail_mid_y = top_y + total_layers_h / 2
     out.append(
-        f'  <text x="24" y="{top_y + 440}" font-family="{FONT_MONO}" font-size="11" '
+        f'  <text x="24" y="{rail_mid_y:.1f}" font-family="{FONT_MONO}" font-size="11" '
         f'font-weight="700" fill="{C_SLATE_ACCENT}" text-anchor="middle" letter-spacing="3" '
-        f'transform="rotate(-90 24 {top_y + 440})">BOOT &amp; EXECUTION FLOW</text>'
+        f'transform="rotate(-90 24 {rail_mid_y:.1f})">BOOT &amp; EXECUTION FLOW</text>'
     )
 
     layer_centers: list[float] = []
@@ -499,7 +580,7 @@ def render_stack_architecture() -> str:
         pad_x = 16
         card_gap = 14
         card_y = ly + 42
-        card_h = layer_h - 56  # 110
+        card_h = layer_h - 56  # 116
         avail_w = panel_w - 2 * pad_x - card_gap * (len(layer.cards) - 1)
         total_weight = sum(c.weight for c in layer.cards)
 
@@ -508,10 +589,11 @@ def render_stack_architecture() -> str:
             cw = avail_w * (card.weight / total_weight)
             bar_c, fg_c, bg_c, bd_c = status_colors(card.status)
 
-            # Card box
+            # Card box (subtle warm-slate border for UNUSED components)
+            card_bd = "#4b4642" if card.usage == "unused" else C_CARD_BORDER
             out.append(
                 f'  <rect x="{cx:.1f}" y="{card_y}" width="{cw:.1f}" height="{card_h}" rx="9" '
-                f'fill="{C_CARD}" stroke="{C_CARD_BORDER}" stroke-width="1"/>'
+                f'fill="{C_CARD}" stroke="{card_bd}" stroke-width="1"/>'
             )
             # Left status accent bar
             out.append(
@@ -519,15 +601,15 @@ def render_stack_architecture() -> str:
                 f'rx="1.75" fill="{bar_c}"/>'
             )
 
-            # Title & status pill
-            pill_w = 64 if len(card.pct_label) >= 6 else 52
-            pill_x = cx + cw - pill_w - 12
+            # Title & completion status pill
+            pill_w = 58 if len(card.pct_label) >= 6 else 48
+            pill_x = cx + cw - pill_w - 11
             out.extend(
                 pill_badge(
                     pill_x,
-                    card_y + 12,
+                    card_y + 11,
                     pill_w,
-                    22,
+                    21,
                     card.pct_label,
                     bg=bg_c,
                     border=bd_c,
@@ -541,7 +623,7 @@ def render_stack_architecture() -> str:
             out.append(
                 text_el(
                     cx + 14,
-                    card_y + 27,
+                    card_y + 26,
                     card.title,
                     size=title_size,
                     weight="700",
@@ -549,7 +631,7 @@ def render_stack_architecture() -> str:
                 )
             )
 
-            # Detail lines
+            # Detail lines (compact sizing so text never overflows card borders)
             sub_size = 10 if cw < 230 else 11
             out.append(
                 text_el(
@@ -560,36 +642,43 @@ def render_stack_architecture() -> str:
                     fill=C_TEXT_SEC,
                 )
             )
+            use_mono_line2 = cw >= 250 and len(card.line2) <= 44
+            line2_size = 10 if use_mono_line2 else sub_size
             out.append(
                 text_el(
                     cx + 14,
-                    card_y + 68,
+                    card_y + 69,
                     card.line2,
-                    size=sub_size,
+                    size=line2_size,
                     fill=C_TEXT_MUTED,
-                    font=FONT_MONO if cw >= 250 else FONT_SANS,
+                    font=FONT_MONO if use_mono_line2 else FONT_SANS,
                 )
             )
 
-            # Progress bar
+            # Bottom row: Progress bar (left) + Runtime USED/UNUSED badge (right)
+            u_w_est = 56.0 if card.usage == "unused" else 44.0
+            u_x = cx + cw - u_w_est - 11
+            u_y = card_y + card_h - 27
+            u_w, u_els = usage_badge(u_x, u_y, card.usage, h=18, size=8.5)
+            out.extend(u_els)
+
             bar_x = cx + 14
-            bar_y = card_y + card_h - 22
-            bar_w = cw - 28
+            bar_y = u_y + 5  # vertically centered with 18px pill
+            bar_w = max(40.0, u_x - bar_x - 10)
             bar_h = 8
             out.append(
-                f'  <rect x="{bar_x:.1f}" y="{bar_y}" width="{bar_w:.1f}" height="{bar_h}" '
+                f'  <rect x="{bar_x:.1f}" y="{bar_y:.1f}" width="{bar_w:.1f}" height="{bar_h}" '
                 f'rx="4" fill="{C_TRACK}"/>'
             )
             if card.pct > 0:
                 fill_w = max(8.0, bar_w * (card.pct / 100.0))
                 out.append(
-                    f'  <rect x="{bar_x:.1f}" y="{bar_y}" width="{fill_w:.1f}" height="{bar_h}" '
+                    f'  <rect x="{bar_x:.1f}" y="{bar_y:.1f}" width="{fill_w:.1f}" height="{bar_h}" '
                     f'rx="4" fill="{bar_c}"/>'
                 )
             else:
-                # Subtle red outline indicator for 0%
                 out.append(
-                    f'  <rect x="{bar_x:.1f}" y="{bar_y}" width="{bar_w:.1f}" height="{bar_h}" '
+                    f'  <rect x="{bar_x:.1f}" y="{bar_y:.1f}" width="{bar_w:.1f}" height="{bar_h}" '
                     f'rx="4" fill="none" stroke="{C_RED_BD}" stroke-width="1"/>'
                 )
 
@@ -635,9 +724,9 @@ def render_stack_architecture() -> str:
     out.append(
         text_el(
             40,
-            H - 22,
+            H - 20,
             "Note: Stock AD5M MCUs run Klipper v0.11; ReForge's Klipper 13 is a separate replacement OS upgrade. "
-            "Metrics verified against stock 7.8 GiB eMMC image & Rebrew suites.",
+            "UNUSED badges mark stock components idle on the printer (standby, p4 boot.img, p5 DSP0).",
             size=11,
             fill=C_TEXT_MUTED,
         )
@@ -852,14 +941,13 @@ def render_emmc_partition_map() -> str:
     # --- Zoom-in Panel: Reserved 36 MiB Boot Prefix ---
     zoom_y = 264
     zoom_h = 148
-    # Subtle connector polygon from Reserved segment down to zoom panel
-    out.append(
-        f'  <polygon points="{bar_x},{bar_y + bar_h + 2} {reserved_end_x},{bar_y + bar_h + 2} '
-        f'{bar_x + bar_w},{zoom_y} {bar_x},{zoom_y}" fill="#312e81" fill-opacity="0.12"/>'
-    )
     out.append(
         f'  <rect x="{bar_x}" y="{zoom_y}" width="{bar_w}" height="{zoom_h}" rx="12" '
         f'fill="{C_PANEL}" stroke="{C_INDIGO_BD}" stroke-width="1.3"/>'
+    )
+    out.append(
+        f'  <rect x="{bar_x + 14}" y="{zoom_y}" width="{bar_w - 28}" height="3" '
+        f'rx="1.5" fill="{C_INDIGO}"/>'
     )
     out.append(
         text_el(
@@ -875,7 +963,7 @@ def render_emmc_partition_map() -> str:
         text_el(
             bar_x + bar_w - 18,
             zoom_y + 25,
-            "LBA 0 .. 73,727  ·  37,748,736 bytes",
+            "ZOOM: LBA 0 .. 73,727  ·  37,748,736 bytes",
             size=11,
             fill=C_INDIGO,
             font=FONT_MONO,
@@ -884,12 +972,12 @@ def render_emmc_partition_map() -> str:
     )
 
     prefix_items = [
-        ("LBA 0 .. 33", "MBR + Primary GPT", "17 KiB · reserved1=1", "128 GPT entries"),
-        ("LBA 16 & 256", "boot0 SPL (×2)", "Primary & Backup", "DRAM + eMMC SPL"),
-        ("LBA 24,504", "sdmmc_arg", "Boot parameters", "MMC tuning & timing"),
-        ("LBA 24,576", "TOC1 Primary", "U-Boot 2023 + OP-TEE", "standby + DTB · 1.34 MiB"),
-        ("LBA 32,800", "TOC1 Backup", "U-Boot 2025 + OP-TEE", "standby + DTB · 1.34 MiB"),
-        ("LBA 40,960..993", "20-MiB GPT Mirror", "17,408 B", "SUNXI logical offset"),
+        ("LBA 0 .. 33", "MBR + Primary GPT", "17 KiB · reserved1=1", "128 GPT entries", "used"),
+        ("LBA 16 & 256", "boot0 SPL (×2)", "Primary & Backup", "DRAM + eMMC SPL", "used"),
+        ("LBA 24,504", "sdmmc_arg", "Boot parameters", "MMC tuning & timing", "used"),
+        ("LBA 24,576", "TOC1 Primary", "U-Boot 2023 + OP-TEE", "standby + DTB · 1.34M", "used"),
+        ("LBA 32,800", "TOC1 Backup", "U-Boot 2025 + OP-TEE", "standby + DTB · 1.34M", "backup"),
+        ("LBA 40,960", "20-MiB GPT Mirror", "17,408 B (..40,993)", "SUNXI logical offset", "backup"),
     ]
     p_pad = 16
     p_gap = 12
@@ -897,7 +985,7 @@ def render_emmc_partition_map() -> str:
     p_card_y = zoom_y + 42
     p_card_h = 90
     px = bar_x + p_pad
-    for lba_lbl, title, sub1, sub2 in prefix_items:
+    for lba_lbl, title, sub1, sub2, usage in prefix_items:
         out.append(
             f'  <rect x="{px:.1f}" y="{p_card_y}" width="{p_card_w:.1f}" height="{p_card_h}" rx="8" '
             f'fill="{C_CARD}" stroke="#3b4269" stroke-width="1"/>'
@@ -913,10 +1001,13 @@ def render_emmc_partition_map() -> str:
                 font=FONT_MONO,
             )
         )
+        uw_est = 44.0 if usage == "used" else 56.0
+        _, u_els = usage_badge(px + p_card_w - uw_est - 8, p_card_y + 8, usage, h=16, size=8.0)
+        out.extend(u_els)
         out.append(
             text_el(
                 px + 10,
-                p_card_y + 40,
+                p_card_y + 41,
                 title,
                 size=12,
                 weight="700",
@@ -926,7 +1017,7 @@ def render_emmc_partition_map() -> str:
         out.append(
             text_el(
                 px + 10,
-                p_card_y + 58,
+                p_card_y + 59,
                 sub1,
                 size=10,
                 fill=C_TEXT_SEC,
@@ -935,7 +1026,7 @@ def render_emmc_partition_map() -> str:
         out.append(
             text_el(
                 px + 10,
-                p_card_y + 74,
+                p_card_y + 75,
                 sub2,
                 size=9.5,
                 fill=C_TEXT_MUTED,
@@ -945,7 +1036,7 @@ def render_emmc_partition_map() -> str:
         px += p_card_w + p_gap
 
     # --- Partition Detail Cards Grid (2 rows × 4 cols) ---
-    grid_y = 436
+    grid_y = 438
     out.append(
         text_el(
             bar_x,
@@ -958,6 +1049,16 @@ def render_emmc_partition_map() -> str:
             letter_spacing="1",
         )
     )
+    # Inline runtime usage legend on the right of section header
+    _, leg_used = usage_badge(bar_x + bar_w - 314, grid_y - 22, "used", h=18, size=8.5)
+    _, leg_bak = usage_badge(bar_x + bar_w - 216, grid_y - 22, "backup", h=18, size=8.5)
+    _, leg_un = usage_badge(bar_x + bar_w - 94, grid_y - 22, "unused", h=18, size=8.5)
+    out.extend(leg_used)
+    out.append(text_el(bar_x + bar_w - 265, grid_y - 10, "Active", size=10, fill=C_TEXT_MUTED))
+    out.extend(leg_bak)
+    out.append(text_el(bar_x + bar_w - 155, grid_y - 10, "Fallback", size=10, fill=C_TEXT_MUTED))
+    out.extend(leg_un)
+    out.append(text_el(bar_x + bar_w - 33, grid_y - 10, "Idle", size=10, fill=C_TEXT_MUTED))
 
     detail_cards = [
         (
@@ -969,6 +1070,7 @@ def render_emmc_partition_map() -> str:
             "Active uImage, sunxi.dtb, 8821cu.ko,",
             "splash logos & boot resources",
             C_SKY,
+            "used",
         ),
         (
             "p2/p3",
@@ -979,6 +1081,7 @@ def render_emmc_partition_map() -> str:
             "Dual-redundant U-Boot environment",
             "blocks protected by CRC32",
             C_TEAL,
+            "used",
         ),
         (
             "p4",
@@ -986,9 +1089,10 @@ def render_emmc_partition_map() -> str:
             "boot.img",
             "34.4 MiB (36,044,800 B)",
             "LBA 146,700 .. 217,099",
-            "Android boot.img container built",
-            "by deterministic image packer",
+            "Inactive Android boot.img container;",
+            "never booted by stock U-Boot",
             C_VIOLET,
+            "unused",
         ),
         (
             "p5",
@@ -996,9 +1100,10 @@ def render_emmc_partition_map() -> str:
             "HiFi4 ELF",
             "1 MiB (1,048,576 B)",
             "LBA 217,100 .. 219,147",
-            "Cadence HiFi4 FreeRTOS firmware",
-            "dsp0.elf (261,240 B) + padding",
+            "Cadence HiFi4 FreeRTOS (261 KB);",
+            "unused at runtime (audio on CPU)",
             C_ORANGE,
+            "unused",
         ),
         (
             "p6",
@@ -1009,6 +1114,7 @@ def render_emmc_partition_map() -> str:
             "Stock-ABI Buildroot OS, Klipper v0.11,",
             "ad5m-tools & /opt/PROGRAM/firmwareExe",
             C_GREEN,
+            "used",
         ),
         (
             "p7",
@@ -1019,6 +1125,7 @@ def render_emmc_partition_map() -> str:
             "Mounted at /data/ — printer configs,",
             "user G-code, logs & OTA staging",
             "#60a5fa",
+            "used",
         ),
         (
             "Tail",
@@ -1029,6 +1136,7 @@ def render_emmc_partition_map() -> str:
             "Mirrors 128-entry partition array +",
             "backup header with recomputed CRC32",
             C_TEXT_MUTED,
+            "backup",
         ),
         (
             "IMG",
@@ -1039,6 +1147,7 @@ def render_emmc_partition_map() -> str:
             "Rootlessly assembled & verified via",
             "build-stock-disk-image.py --verify",
             C_AMBER,
+            "used",
         ),
     ]
 
@@ -1048,15 +1157,16 @@ def render_emmc_partition_map() -> str:
     c_w = (bar_w - c_gap_x * (cols - 1)) / cols  # 288
     c_h = 152
 
-    for i, (tag, name, fs, sz, lba, d1, d2, accent) in enumerate(detail_cards):
+    for i, (tag, name, fs, sz, lba, d1, d2, accent, usage) in enumerate(detail_cards):
         row = i // cols
         col = i % cols
         x = bar_x + col * (c_w + c_gap_x)
         y = grid_y + 8 + row * (c_h + c_gap_y)
 
+        card_bd = "#4b4642" if usage == "unused" else C_CARD_BORDER
         out.append(
             f'  <rect x="{x:.1f}" y="{y:.1f}" width="{c_w:.1f}" height="{c_h}" rx="10" '
-            f'fill="{C_CARD}" stroke="{C_CARD_BORDER}" stroke-width="1"/>'
+            f'fill="{C_CARD}" stroke="{card_bd}" stroke-width="1"/>'
         )
         # Top accent stripe
         out.append(
@@ -1105,13 +1215,13 @@ def render_emmc_partition_map() -> str:
             )
         )
 
-        # Size & LBA
+        # Size & LBA + Runtime usage badge on the right
         out.append(
             text_el(
                 x + 14,
                 y + 58,
                 sz,
-                size=12,
+                size=11.5,
                 weight="700",
                 fill=accent,
                 font=FONT_MONO,
@@ -1122,11 +1232,15 @@ def render_emmc_partition_map() -> str:
                 x + 14,
                 y + 77,
                 lba,
-                size=10.5,
+                size=10,
                 fill=C_TEXT_MUTED,
                 font=FONT_MONO,
             )
         )
+        uw_est = 44.0 if usage == "used" else 56.0
+        _, u_els = usage_badge(x + c_w - uw_est - 12, y + 62, usage, h=18, size=8.5)
+        out.extend(u_els)
+
         out.append(
             f'  <line x1="{x + 14:.1f}" y1="{y + 90:.1f}" x2="{x + c_w - 14:.1f}" y2="{y + 90:.1f}" '
             f'stroke="#2a3950" stroke-width="1"/>'
@@ -1135,7 +1249,7 @@ def render_emmc_partition_map() -> str:
         out.append(text_el(x + 14, y + 129, d2, size=11, fill=C_TEXT_SEC))
 
     # --- Lower Strip: External N32G455 MCU Flash Maps ---
-    mcu_y = 786
+    mcu_y = 788
     mcu_h = 154
     out.append(
         f'  <rect x="{bar_x}" y="{mcu_y}" width="{bar_w}" height="{mcu_h}" rx="12" '
@@ -1175,6 +1289,8 @@ def render_emmc_partition_map() -> str:
         f'fill="{C_CARD}" stroke="{C_INDIGO_BD}" stroke-width="1.1"/>'
     )
     out.append(text_el(mx1 + 14, m_y + 22, "Mainboard N32G455", size=13, weight="700", fill=C_TEXT))
+    _, u_mb = usage_badge(mx1 + m_w - 248, m_y + 9, "used", h=18, size=8.5)
+    out.extend(u_mb)
     out.extend(
         pill_badge(
             mx1 + m_w - 196,
@@ -1238,7 +1354,7 @@ def render_emmc_partition_map() -> str:
         text_el(
             mx1 + 14,
             m_y + 88,
-            "Flashed directly via nations-isp.py (factory ROM bootloader) or SWD · 100.00% 1:1 SHA-256",
+            "Flashed via nations-isp.py (factory ROM bootloader) or SWD · 100% 1:1 SHA-256",
             size=10.5,
             fill=C_TEXT_SEC,
         )
@@ -1251,6 +1367,8 @@ def render_emmc_partition_map() -> str:
         f'fill="{C_CARD}" stroke="{C_GREEN_BD}" stroke-width="1.1"/>'
     )
     out.append(text_el(mx2 + 14, m_y + 22, "Extruder Board N32G455", size=13, weight="700", fill=C_TEXT))
+    _, u_eb = usage_badge(mx2 + m_w - 248, m_y + 9, "used", h=18, size=8.5)
+    out.extend(u_eb)
     out.extend(
         pill_badge(
             mx2 + m_w - 196,
@@ -1264,44 +1382,44 @@ def render_emmc_partition_map() -> str:
             size=9.5,
         )
     )
-    # Eboard flash bar: 64-KiB IAP (amber: clean-room + SWD dump) + 33.6 KiB App (green: 100% 1:1) + Unused
+    # Eboard flash bar: 64-KiB IAP (100% 1:1 + GCC drop-in) + 33.6 KiB App (100% 1:1) + Unused
     fb2_x = mx2 + 14
     fb2_y = m_y + 36
     fb2_w = m_w - 28  # 548
     out.append(
-        f'  <rect x="{fb2_x:.1f}" y="{fb2_y}" width="194" height="32" rx="5" '
-        f'fill="{C_AMBER_BG}" stroke="{C_AMBER}" stroke-width="1.2"/>'
+        f'  <rect x="{fb2_x:.1f}" y="{fb2_y}" width="200" height="32" rx="5" '
+        f'fill="#11333b" stroke="{C_TEAL}" stroke-width="1.2"/>'
     )
     out.append(
         text_el(
-            fb2_x + 97,
+            fb2_x + 100,
             fb2_y + 13,
             "0x08000000 · 64-KiB IAP",
             size=9.5,
             weight="700",
-            fill=C_AMBER_TXT,
+            fill=C_TEAL,
             font=FONT_MONO,
             anchor="middle",
         )
     )
     out.append(
         text_el(
-            fb2_x + 97,
+            fb2_x + 100,
             fb2_y + 26,
-            "Drop-in + 9.4 KiB SWD dump",
+            "9.4 KiB 100% 1:1 + GCC drop-in",
             size=9,
-            fill="#fde68a",
+            fill="#ccfbf1",
             font=FONT_MONO,
             anchor="middle",
         )
     )
     out.append(
-        f'  <rect x="{fb2_x + 198:.1f}" y="{fb2_y}" width="224" height="32" rx="5" '
+        f'  <rect x="{fb2_x + 204:.1f}" y="{fb2_y}" width="222" height="32" rx="5" '
         f'fill="{C_GREEN_BG}" stroke="{C_GREEN}" stroke-width="1.2"/>'
     )
     out.append(
         text_el(
-            fb2_x + 198 + 112,
+            fb2_x + 204 + 111,
             fb2_y + 13,
             "0x08010000 · Eboard-20231012",
             size=9.5,
@@ -1313,7 +1431,7 @@ def render_emmc_partition_map() -> str:
     )
     out.append(
         text_el(
-            fb2_x + 198 + 112,
+            fb2_x + 204 + 111,
             fb2_y + 26,
             "33.6 KiB · 100% 1:1 SHA-256",
             size=9,
@@ -1323,12 +1441,12 @@ def render_emmc_partition_map() -> str:
         )
     )
     out.append(
-        f'  <rect x="{fb2_x + 426:.1f}" y="{fb2_y}" width="{fb2_w - 426:.1f}" height="32" rx="5" '
+        f'  <rect x="{fb2_x + 430:.1f}" y="{fb2_y}" width="{fb2_w - 430:.1f}" height="32" rx="5" '
         f'fill="{C_TRACK}" stroke="{C_BG_BORDER}" stroke-width="1" stroke-dasharray="3 3"/>'
     )
     out.append(
         text_el(
-            fb2_x + 426 + (fb2_w - 426) / 2,
+            fb2_x + 430 + (fb2_w - 430) / 2,
             fb2_y + 20,
             "Unused Flash",
             size=9.5,
@@ -1341,7 +1459,7 @@ def render_emmc_partition_map() -> str:
         text_el(
             mx2 + 14,
             m_y + 88,
-            "App 100.00% 1:1 SHA-256 @ 0x08010000 · IAP 100.00% code+data (ARMCC 5.06u6, +0 B) + GCC drop-in",
+            "App 100% 1:1 @ 0x08010000 · IAP 100% 1:1 (ARMCC 5.06u6) + GCC drop-in",
             size=10.5,
             fill=C_TEXT_SEC,
         )
@@ -1368,7 +1486,7 @@ def render_emmc_partition_map() -> str:
 
 
 def render_debug_and_recovery_flow() -> str:
-    W, H = 1280, 860
+    W, H = 1280, 876
     out = svg_header(
         W,
         H,
@@ -1399,7 +1517,7 @@ def render_debug_and_recovery_flow() -> str:
 
     # --- Top Hardware Interconnect Strip ---
     strip_y = 104
-    strip_h = 84
+    strip_h = 98
     out.append(
         f'  <rect x="40" y="{strip_y}" width="{W - 80}" height="{strip_h}" rx="12" '
         f'fill="{C_PANEL}" stroke="{C_PANEL_BORDER}" stroke-width="1.2"/>'
@@ -1418,43 +1536,43 @@ def render_debug_and_recovery_flow() -> str:
     )
 
     nodes = [
-        (58, strip_y + 32, 224, 40, "Host PC / Lab Bench", "USB · 3.3V UART · SWD Probe", C_BG_BORDER, C_TEXT),
-        (364, strip_y + 32, 240, 40, "Allwinner T113-S3 SoC", "Dual Cortex-A7 · eMMC 7.8 GiB", C_SKY_BD, C_SKY),
-        (718, strip_y + 32, 226, 40, "Mainboard N32G455", "Cortex-M4 · Steppers / Bed", C_INDIGO_BD, C_INDIGO),
-        (1002, strip_y + 32, 220, 40, "Extruder N32G455", "Cortex-M4 · Hotend / Loadcell", C_AMBER_BD, C_AMBER_TXT),
+        (58, strip_y + 44, 224, 42, "Host PC / Lab Bench", "USB · 3.3V UART · SWD Probe", C_BG_BORDER, C_TEXT),
+        (364, strip_y + 44, 240, 42, "Allwinner T113-S3 SoC", "Dual Cortex-A7 · eMMC 7.8 GiB", C_SKY_BD, C_SKY),
+        (718, strip_y + 44, 226, 42, "Mainboard N32G455", "Cortex-M4 · Steppers / Bed", C_INDIGO_BD, C_INDIGO),
+        (1002, strip_y + 44, 220, 42, "Extruder N32G455", "Cortex-M4 · Hotend / Loadcell", C_AMBER_BD, C_AMBER_TXT),
     ]
     for nx, ny, nw, nh, nt, ns, nbd, nfg in nodes:
         out.append(
             f'  <rect x="{nx}" y="{ny}" width="{nw}" height="{nh}" rx="8" '
             f'fill="{C_CARD}" stroke="{nbd}" stroke-width="1.3"/>'
         )
-        out.append(text_el(nx + nw / 2, ny + 17, nt, size=12, weight="700", fill=nfg, anchor="middle"))
-        out.append(text_el(nx + nw / 2, ny + 32, ns, size=10, fill=C_TEXT_MUTED, anchor="middle"))
+        out.append(text_el(nx + nw / 2, ny + 18, nt, size=12, weight="700", fill=nfg, anchor="middle"))
+        out.append(text_el(nx + nw / 2, ny + 33, ns, size=10, fill=C_TEXT_MUTED, anchor="middle"))
 
     # Connecting arrows in topology strip
     # PC -> T113
     out.append(
-        f'  <line x1="282" y1="{strip_y + 52}" x2="360" y2="{strip_y + 52}" '
+        f'  <line x1="282" y1="{strip_y + 65}" x2="360" y2="{strip_y + 65}" '
         f'stroke="{C_SKY}" stroke-width="1.8" marker-end="url(#arrowRightSky)"/>'
     )
-    out.append(text_el(321, strip_y + 45, "UART3 / FEL", size=9.5, fill=C_SKY, font=FONT_MONO, anchor="middle"))
+    out.append(text_el(321, strip_y + 57, "UART3 / FEL", size=9.5, fill=C_SKY, font=FONT_MONO, anchor="middle"))
 
     # T113 -> Mainboard
     out.append(
-        f'  <line x1="604" y1="{strip_y + 52}" x2="714" y2="{strip_y + 52}" '
+        f'  <line x1="604" y1="{strip_y + 65}" x2="714" y2="{strip_y + 65}" '
         f'stroke="{C_INDIGO}" stroke-width="1.8" marker-end="url(#arrowRightIndigo)"/>'
     )
-    out.append(text_el(659, strip_y + 45, "ttyS5 · 230400", size=9.5, fill=C_INDIGO, font=FONT_MONO, anchor="middle"))
+    out.append(text_el(659, strip_y + 57, "ttyS5 · 230400", size=9.5, fill=C_INDIGO, font=FONT_MONO, anchor="middle"))
 
-    # T113 -> Eboard (routed cleanly via top arc or direct label between Mainboard & Eboard)
+    # T113 -> Eboard (routed cleanly via top arc with matching amber arrowhead)
     out.append(
-        f'  <path d="M 556 {strip_y + 32} L 556 {strip_y + 18} L 1112 {strip_y + 18} L 1112 {strip_y + 28}" '
-        f'fill="none" stroke="{C_AMBER}" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrowDown)"/>'
+        f'  <path d="M 556 {strip_y + 44} L 556 {strip_y + 26} L 1112 {strip_y + 26} L 1112 {strip_y + 40}" '
+        f'fill="none" stroke="{C_AMBER}" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrowDownAmber)"/>'
     )
     out.append(
         text_el(
             845,
-            strip_y + 12,
+            strip_y + 19,
             "UART ttyS1 · 230400 (Toolhead Umbilical)",
             size=9.5,
             fill=C_AMBER_TXT,
@@ -1464,8 +1582,8 @@ def render_debug_and_recovery_flow() -> str:
     )
 
     # --- 3 Columns ---
-    col_y = 208
-    col_h = 608
+    col_y = 220
+    col_h = 612
     col_gap = 20
     col_w = (W - 80 - 2 * col_gap) / 3  # 386.67
 
@@ -1481,7 +1599,7 @@ def render_debug_and_recovery_flow() -> str:
             "interfaces": [
                 (
                     "1. UART3 Serial Console",
-                    "115200 8N1 · 3.3V TTL",
+                    "115200 8N1 · 3.3V",
                     [
                         "ttyS3 (PG8/PG9) — 3.3V TTL only (UART0 off)",
                         "boot0 key '2' → BROM FEL · U-Boot bootdelay=3",
@@ -1511,7 +1629,7 @@ def render_debug_and_recovery_flow() -> str:
             "decisions": [
                 ("Linux boots?", "USB OTA or dd partition"),
                 ("U-Boot shell?", "Run ums 0 mmc 0 over USB"),
-                ("Dead / bad boot0?", "Short eMMC CLK→GND → xfel"),
+                ("Dead boot0?", "Short eMMC CLK→GND → xfel"),
             ],
         },
         {
@@ -1547,14 +1665,14 @@ def render_debug_and_recovery_flow() -> str:
                     [
                         "Target: Mainboard-20230831.bin (38,812 B)",
                         "Flashed directly at 0x08000000 (no IAP)",
-                        "Stock Klipper v0.11 (85.63% .text rebuilt)",
+                        "Stock Klipper v0.11 (100% 1:1 SHA-256)",
                     ],
                 ),
             ],
             "warning": None,
             "decisions": [
                 ("Host Linux up?", "nations-isp.py on /dev/ttyS5"),
-                ("ISP / GPIO dead?", "Flash 0x08000000 via SWD"),
+                ("ISP/GPIO dead?", "Flash 0x08000000 via SWD"),
                 ("Verify state?", "Check Klippy handshake ttyS5"),
             ],
         },
@@ -1590,12 +1708,12 @@ def render_debug_and_recovery_flow() -> str:
                 "IAP RECOVERY: 100% 1:1 SHA-256 + GCC DROP-IN",
                 "Factory 64-KiB IAP 1:1 SHA-256 (ARMCC 5.06u6,",
                 "9,356/9,356 B, 0 diffs) + clean-room GCC 64 KiB.",
-                "Still back up 0x08000000..FFFF via SWD before erase.",
+                "Back up 0x08000000..FFFF via SWD before erase.",
             ),
             "decisions": [
                 ("IAP alive?", "eboard-iap.py → 0x08010000"),
                 ("SWD access?", "Back up 0x08000000..FFFF"),
-                ("IAP bricked?", "Flash eboard_iap_64k.bin / dump"),
+                ("IAP bricked?", "SWD flash eboard_iap_64k.bin"),
             ],
         },
     ]
@@ -1665,13 +1783,13 @@ def render_debug_and_recovery_flow() -> str:
                 by += 21
             iy += ch + 12
 
-        # Optional red critical warning box (Eboard column)
+        # Optional amber caution/info box (Eboard IAP recovery note)
         if col["warning"] is not None:
             w_title, w1, w2, w3 = col["warning"]
             wh = 110
             out.append(
                 f'  <rect x="{x + 16:.1f}" y="{iy}" width="{card_w:.1f}" height="{wh}" rx="9" '
-                f'fill="{C_RED_BG}" stroke="{C_RED}" stroke-width="1.5"/>'
+                f'fill="{C_AMBER_BG}" stroke="{C_AMBER}" stroke-width="1.4"/>'
             )
             out.append(
                 text_el(
@@ -1680,13 +1798,13 @@ def render_debug_and_recovery_flow() -> str:
                     w_title,
                     size=11.5,
                     weight="700",
-                    fill=C_RED_TXT,
+                    fill=C_AMBER_TXT,
                     font=FONT_MONO,
                 )
             )
-            out.append(text_el(x + 28, iy + 47, w1, size=11, fill="#fecaca"))
-            out.append(text_el(x + 28, iy + 67, w2, size=11, fill="#fecaca"))
-            out.append(text_el(x + 28, iy + 87, w3, size=11, fill="#fecaca"))
+            out.append(text_el(x + 28, iy + 47, w1, size=11, fill="#fde68a"))
+            out.append(text_el(x + 28, iy + 67, w2, size=11, fill="#fde68a"))
+            out.append(text_el(x + 28, iy + 87, w3, size=11, fill="#fde68a"))
             iy += wh + 12
 
         # Unbrick Decision Box at bottom of column
@@ -1711,12 +1829,12 @@ def render_debug_and_recovery_flow() -> str:
         dy = dec_y + 44
         for cond, action in col["decisions"]:
             out.append(
-                f'  <rect x="{x + 26:.1f}" y="{dy - 13}" width="118" height="22" rx="5" '
+                f'  <rect x="{x + 24:.1f}" y="{dy - 13}" width="106" height="22" rx="5" '
                 f'fill="{C_CARD}" stroke="{C_BG_BORDER}" stroke-width="1"/>'
             )
             out.append(
                 text_el(
-                    x + 85,
+                    x + 77,
                     dy + 1.5,
                     cond,
                     size=10,
@@ -1726,15 +1844,15 @@ def render_debug_and_recovery_flow() -> str:
                 )
             )
             out.append(
-                f'  <line x1="{x + 146:.1f}" y1="{dy - 2}" x2="{x + 168:.1f}" y2="{dy - 2}" '
+                f'  <line x1="{x + 132:.1f}" y1="{dy - 2}" x2="{x + 150:.1f}" y2="{dy - 2}" '
                 f'stroke="{C_SLATE_ACCENT}" stroke-width="1.5" marker-end="url(#arrowRight)"/>'
             )
             out.append(
                 text_el(
-                    x + 176,
+                    x + 158,
                     dy + 1.5,
                     action,
-                    size=10.5,
+                    size=10,
                     weight="600",
                     fill=C_TEXT_SEC,
                     font=FONT_MONO,
@@ -1762,7 +1880,7 @@ def render_debug_and_recovery_flow() -> str:
 
 
 def render_memory_mmio_map() -> str:
-    W, H = 1280, 1090
+    W, H = 1280, 1106
     out = svg_header(
         W,
         H,
@@ -1805,7 +1923,7 @@ def render_memory_mmio_map() -> str:
     out.append(f'  <line x1="40" y1="88" x2="{W - 40}" y2="88" stroke="{C_CARD}" stroke-width="1.5"/>')
 
     col_y = 104
-    col_h = 944
+    col_h = 958
     col_gap = 20
     left_x = 40
     left_w = 620
@@ -1841,7 +1959,7 @@ def render_memory_mmio_map() -> str:
 
     # --- T113 Section 1: On-Chip SRAM & BROM ---
     s1_y = col_y + 64
-    s1_h = 132
+    s1_h = 134
     in_w = left_w - 32  # 588
     out.append(
         f'  <rect x="{left_x + 16}" y="{s1_y}" width="{in_w}" height="{s1_h}" rx="9" '
@@ -1851,21 +1969,24 @@ def render_memory_mmio_map() -> str:
     out.append(text_el(left_x + 16 + in_w - 12, s1_y + 21, "0x00000000 .. 0x004FFFFF", size=10, fill=C_TEXT_MUTED, font=FONT_MONO, anchor="end"))
 
     sram_rows = [
-        ("0x00000000", "Mask BROM", "Primary boot ROM & USB0 FEL fallback"),
-        ("0x00020000", "SRAM A1", "boot0 SPL & OP-TEE standby.bin (8,400 B)"),
-        ("0x00045000", "FEL Scratchpad", "BROM USB FEL scratchpad (xfel ver)"),
-        ("0x00400000", "DSP0 Local SRAM", "HiFi4 IRAM / DRAM coprocessor SRAM"),
+        ("0x00000000", "Mask BROM", "Primary boot ROM & USB0 FEL fallback", "used"),
+        ("0x00020000", "SRAM A1", "boot0 SPL & OP-TEE standby.bin (8,400 B)", "used"),
+        ("0x00045000", "FEL Scratchpad", "BROM USB FEL scratchpad (xfel ver)", "debug"),
+        ("0x00400000", "DSP0 Local SRAM", "HiFi4 IRAM / DRAM (idle on stock)", "unused"),
     ]
     ry = s1_y + 44
-    for addr, name, desc in sram_rows:
+    for addr, name, desc, usage in sram_rows:
         out.append(text_el(left_x + 28, ry, addr, size=10.5, weight="700", fill=C_INDIGO, font=FONT_MONO))
-        out.append(text_el(left_x + 124, ry, name, size=11, weight="700", fill=C_TEXT))
-        out.append(text_el(left_x + 244, ry, desc, size=10.5, fill=C_TEXT_SEC))
-        ry += 22
+        out.append(text_el(left_x + 118, ry, name, size=11, weight="700", fill=C_TEXT))
+        out.append(text_el(left_x + 232, ry, desc, size=10, fill=C_TEXT_SEC))
+        uw_est = 44.0 if usage == "used" else (56.0 if usage == "unused" else 48.0)
+        _, u_els = usage_badge(left_x + 16 + in_w - uw_est - 10, ry - 12, usage, h=16, size=8.0)
+        out.extend(u_els)
+        ry += 23
 
     # --- T113 Section 2: MMIO Peripherals (2-col compact table) ---
     s2_y = s1_y + s1_h + 12
-    s2_h = 204
+    s2_h = 202
     out.append(
         f'  <rect x="{left_x + 16}" y="{s2_y}" width="{in_w}" height="{s2_h}" rx="9" '
         f'fill="{C_CARD}" stroke="{C_CARD_BORDER}" stroke-width="1"/>'
@@ -1877,31 +1998,31 @@ def render_memory_mmio_map() -> str:
         ("0x02000000", "PIO / GPIO", "pinctrl@2000000"),
         ("0x02000C00", "PWM", "Buzzer & CPU reg"),
         ("0x02001000", "CCU", "Clock Control Unit"),
-        ("0x02500400", "UART1 (ttyS1)", "Eboard 230400 8N1"),
+        ("0x02500400", "UART1 (ttyS1)", "Eboard 230400"),
         ("0x02500C00", "UART3 (ttyS3)", "Console PG8/PG9"),
         ("0x02501400", "UART5 (ttyS5)", "Mainboard 230400"),
     ]
     mmio_right = [
         ("0x03006000", "SID / eFuse", "Chip ID & keys"),
         ("0x03021000", "GIC-400", "GICD / GICC"),
-        ("0x03040000", "Crypto Engine", "CE NS / S (+0x800)"),
+        ("0x03040000", "Crypto Engine", "CE NS/S (+0x800)"),
         ("0x04022000", "SMHC2 (eMMC)", "7.8 GiB eMMC"),
         ("0x04100000", "USB0 OTG", "FEL / ums gadget"),
         ("0x05000000", "DE / TCON", "LCD / TCON0"),
     ]
     my = s2_y + 45
-    mid_x = left_x + 16 + in_w / 2 + 4
-    out.append(f'  <line x1="{mid_x - 8:.1f}" y1="{s2_y + 34}" x2="{mid_x - 8:.1f}" y2="{s2_y + s2_h - 12}" stroke="#2a3950" stroke-width="1"/>')
+    mid_x = left_x + 16 + in_w / 2 + 2
+    out.append(f'  <line x1="{mid_x - 6:.1f}" y1="{s2_y + 34}" x2="{mid_x - 6:.1f}" y2="{s2_y + s2_h - 12}" stroke="#2a3950" stroke-width="1"/>')
     for i in range(len(mmio_left)):
         la, ln, ld = mmio_left[i]
         ra, rn, rd = mmio_right[i]
-        out.append(text_el(left_x + 28, my, la, size=10, weight="700", fill=C_TEAL, font=FONT_MONO))
-        out.append(text_el(left_x + 112, my, ln, size=10.5, weight="700", fill=C_TEXT))
-        out.append(text_el(left_x + 206, my, ld, size=10, fill=C_TEXT_MUTED))
+        out.append(text_el(left_x + 26, my, la, size=10, weight="700", fill=C_TEAL, font=FONT_MONO))
+        out.append(text_el(left_x + 106, my, ln, size=10.5, weight="700", fill=C_TEXT))
+        out.append(text_el(left_x + 196, my, ld, size=10, fill=C_TEXT_MUTED))
 
-        out.append(text_el(mid_x + 4, my, ra, size=10, weight="700", fill=C_TEAL, font=FONT_MONO))
-        out.append(text_el(mid_x + 88, my, rn, size=10.5, weight="700", fill=C_TEXT))
-        out.append(text_el(mid_x + 184, my, rd, size=10, fill=C_TEXT_MUTED))
+        out.append(text_el(mid_x + 6, my, ra, size=10, weight="700", fill=C_TEAL, font=FONT_MONO))
+        out.append(text_el(mid_x + 86, my, rn, size=10.5, weight="700", fill=C_TEXT))
+        out.append(text_el(mid_x + 180, my, rd, size=10, fill=C_TEXT_MUTED))
         my += 25
 
     # --- T113 Section 3: DDR3 DRAM Map (128 MB Stock + 256 MB T113-S4) ---
@@ -1923,29 +2044,29 @@ def render_memory_mmio_map() -> str:
             "#102a43",
             C_SKY,
             "#e0f2fe",
-            "LINUX",
+            "USED · LINUX",
             C_SKY,
             False,
         ),
         (
             "0x41000000",
             "Ramdisk Load Address",
-            "boot.img ramdisk_addr = 0x41000000",
+            "boot.img ramdisk_addr — unused (boots p6 ext4 directly)",
             "#172536",
             "#475569",
             C_TEXT,
-            "BOOT",
-            C_TEXT_SEC,
+            "UNUSED · BOOT",
+            C_TEXT_MUTED,
             False,
         ),
         (
             "0x41900000..41AFFFFF",
             "OP-TEE Shared Memory (SHM · 2 MiB)",
-            "Unused by stock kernel — reclaimed by Forge-X (+2,048 kB)",
+            "No OP-TEE client in kernel — Forge-X reclaims (+2,048 kB)",
             C_AMBER_BG,
             C_AMBER,
             C_AMBER_TXT,
-            "RECLAIM +2M",
+            "UNUSED · +2M",
             C_AMBER_TXT,
             False,
         ),
@@ -1956,29 +2077,29 @@ def render_memory_mmio_map() -> str:
             C_GREEN_BG,
             C_GREEN,
             C_GREEN_TXT,
-            "KEEP 1M",
+            "USED · KEEP 1M",
             C_GREEN_TXT,
             False,
         ),
         (
             "0x41C00000..41FFFFFF",
             "OP-TEE Trusted App RAM (TA · 4 MiB)",
-            "No TAs loaded on stock — reclaimed by Forge-X (+4,096 kB)",
+            "No TAs loaded on stock — Forge-X reclaims (+4,096 kB)",
             C_AMBER_BG,
             C_AMBER,
             C_AMBER_TXT,
-            "RECLAIM +4M",
+            "UNUSED · +4M",
             C_AMBER_TXT,
             False,
         ),
         (
             "0x42000000..4210FFFF",
-            "HiFi4 DSP0 + Share Space (1 MiB + 64 KiB)",
+            "HiFi4 DSP0 + Share (1.06 MiB)",
             "dsp0 /memreserve/ — skip boot_dsp0 to reclaim (+1,088 kB)",
             C_AMBER_BG,
             C_AMBER,
             C_AMBER_TXT,
-            "RECLAIM +1.1M",
+            "UNUSED · +1.1M",
             C_AMBER_TXT,
             False,
         ),
@@ -1989,7 +2110,7 @@ def render_memory_mmio_map() -> str:
             "#1e1b4b",
             C_INDIGO,
             "#e0e7ff",
-            "U-BOOT",
+            "USED · U-BOOT",
             C_INDIGO,
             False,
         ),
@@ -2000,18 +2121,18 @@ def render_memory_mmio_map() -> str:
             "#172536",
             "#475569",
             C_TEXT,
-            "DTB / RAM",
+            "USED · DTB/RAM",
             C_TEXT_SEC,
             False,
         ),
         (
             "0x48000000..4FFFFFFF",
-            "T113-S4 256 MB Hardware Upgrade (+128 MB)",
+            "T113-S4 256 MB Hardware Mod (+128 MB)",
             "Pin-compatible T113M4020DC0 SoC swap + 256 MB boot0 SPL",
             "#13263a",
             C_TEAL,
             C_TEAL,
-            "256 MB MOD",
+            "HW MOD · +128M",
             C_TEAL,
             True,
         ),
@@ -2029,9 +2150,9 @@ def render_memory_mmio_map() -> str:
             f'fill="{fill_c}" stroke="{bd_c}" stroke-width="1.1"{dash_attr}/>'
         )
         out.append(text_el(bx + 10, dy + 17, addr, size=10, weight="700", fill=fg_c, font=FONT_MONO))
-        out.append(text_el(bx + 162, dy + 17, title, size=11, weight="700", fill=C_TEXT))
+        out.append(text_el(bx + 156, dy + 17, title, size=11, weight="700", fill=C_TEXT))
         out.append(text_el(bx + 10, dy + 35, desc, size=10, fill=C_TEXT_SEC))
-        b_w = max(64, len(b_txt) * 6.8 + 14)
+        b_w = max(78, len(b_txt) * 6.4 + 16)
         out.extend(
             pill_badge(
                 bx + bw - b_w - 8,
@@ -2042,7 +2163,7 @@ def render_memory_mmio_map() -> str:
                 bg=C_TRACK,
                 border=bd_c,
                 fg=b_fg,
-                size=9,
+                size=8.8,
             )
         )
         dy += bh + bgap
@@ -2095,7 +2216,7 @@ def render_memory_mmio_map() -> str:
     out.append(text_el(right_x + 38, mb_y + 19, "Mainboard (ttyS5 · ROM ISP)", size=11.5, weight="700", fill="#e0e7ff"))
     out.append(text_el(right_x + r_in_w - 6, mb_y + 18, "VTOR = 0x08000000", size=9.5, fill=C_INDIGO, font=FONT_MONO, anchor="end"))
     out.append(text_el(right_x + 38, mb_y + 38, "0x08000000..0x0800979B  Mainboard-20230831.bin (38.8 KiB)", size=10, fill=C_TEXT_SEC, font=FONT_MONO))
-    out.append(text_el(right_x + 38, mb_y + 53, "Direct boot (no custom IAP) · Stock Klipper v0.11 (100.00% 1:1)", size=10, fill=C_GREEN_TXT))
+    out.append(text_el(right_x + 38, mb_y + 53, "Direct boot (no custom IAP) · Stock Klipper v0.11 (100% 1:1)", size=10, fill=C_GREEN_TXT))
 
     # Eboard Flash sub-box
     eb_y = mb_y + 72
@@ -2105,8 +2226,8 @@ def render_memory_mmio_map() -> str:
     )
     out.append(text_el(right_x + 38, eb_y + 19, "Extruder Board (ttyS1 · 64-KiB IAP)", size=11.5, weight="700", fill=C_AMBER_TXT))
     out.append(text_el(right_x + r_in_w - 6, eb_y + 18, "App VTOR = 0x08010000", size=9.5, fill=C_AMBER_TXT, font=FONT_MONO, anchor="end"))
-    out.append(text_el(right_x + 38, eb_y + 39, "0x08000000..0x0800FFFF  64-KiB IAP (63/63 C 100% + GCC drop-in)", size=10, fill=C_GREEN_TXT, font=FONT_MONO))
-    out.append(text_el(right_x + 38, eb_y + 57, "0x08010000..0x08018347  Eboard-20231012.hex (33.6 KiB · 100.00%)", size=10, fill=C_GREEN_TXT, font=FONT_MONO))
+    out.append(text_el(right_x + 38, eb_y + 39, "0x08000000..0x0800FFFF  64-KiB IAP (63/63 C 100% + GCC drop-in)", size=9.5, fill=C_GREEN_TXT, font=FONT_MONO))
+    out.append(text_el(right_x + 38, eb_y + 57, "0x08010000..0x08018347  Eboard-20231012.hex (33.6 KiB · 100%)", size=9.5, fill=C_GREEN_TXT, font=FONT_MONO))
 
     # --- N32G455 Section 2: Internal SRAM ---
     r2_y = r1_y + r1_h + 12
@@ -2146,7 +2267,7 @@ def render_memory_mmio_map() -> str:
                 ("0x40003000", "IWDG", "Independent watchdog timer"),
                 ("0x40003800", "SPI2 / SPI3", "Peripheral SPI buses"),
                 ("0x40004C00", "UART4 / UART5 (+0x400)", "Mainboard / TMC serial"),
-                ("0x40005400", "I2C1 / I2C2 · PWR (+0x1C00)", "Sensors & power control"),
+                ("0x40005400", "I2C1/2 · PWR (+0x1C00)", "Sensors & power control"),
             ],
         ),
         (
@@ -2154,7 +2275,7 @@ def render_memory_mmio_map() -> str:
             C_VIOLET,
             [
                 ("0x40010000", "AFIO / EXTI (+0x400)", "Pin remap & external IRQs"),
-                ("0x40010800", "GPIOA .. GPIOE", "0x40010800..0x40011800 (+0x400)"),
+                ("0x40010800", "GPIOA .. GPIOE", "Port A–E banks (+0x400 ea)"),
                 ("0x40012C00", "TIM1 / SPI1 (+0x400)", "Advanced PWM & SPI1"),
                 ("0x40013800", "USART1", "Primary host UART link"),
             ],
@@ -2177,14 +2298,14 @@ def render_memory_mmio_map() -> str:
         py += 18
         for p_addr, p_name, p_desc in rows:
             out.append(text_el(right_x + 36, py, p_addr, size=10, weight="700", fill=C_TEXT_SEC, font=FONT_MONO))
-            out.append(text_el(right_x + 124, py, p_name, size=10.5, weight="700", fill=C_TEXT))
-            out.append(text_el(right_x + 308, py, p_desc, size=10, fill=C_TEXT_MUTED))
+            out.append(text_el(right_x + 122, py, p_name, size=10.5, weight="700", fill=C_TEXT))
+            out.append(text_el(right_x + 300, py, p_desc, size=10, fill=C_TEXT_MUTED))
             py += 20
         py += 8
 
     # --- N32G455 Section 4: Cortex-M4 PPB ---
     r4_y = r3_y + r3_h + 12
-    r4_h = 160
+    r4_h = 164
     out.append(
         f'  <rect x="{right_x + 16}" y="{r4_y}" width="{r_in_w}" height="{r4_h}" rx="9" '
         f'fill="{C_CARD}" stroke="{C_CARD_BORDER}" stroke-width="1"/>'
@@ -2199,7 +2320,7 @@ def render_memory_mmio_map() -> str:
         ("0xE000ED00", "SCB / VTOR", "System Control Block & Vector Table Offset"),
         ("0xE000ED88", "CPACR", "Cortex-M4F FPU coprocessor access control"),
     ]
-    ky = r4_y + 44
+    ky = r4_y + 46
     for addr, name, desc in ppb_rows:
         out.append(text_el(right_x + 28, ky, addr, size=10.5, weight="700", fill=C_PINK, font=FONT_MONO))
         out.append(text_el(right_x + 124, ky, name, size=11, weight="700", fill=C_TEXT))

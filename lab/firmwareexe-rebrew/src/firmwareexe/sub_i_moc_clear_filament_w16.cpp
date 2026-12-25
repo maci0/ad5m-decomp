@@ -1,0 +1,17 @@
+#include <QtCore/QString>
+
+static const QString ICON_PATH = ":/res/icon/";
+
+#include <iostream>
+#include <QtCore/QObject>
+
+class ClearFilament {
+public:
+    static void qt_static_metacall(QObject *, QMetaObject::Call, int, void **);
+};
+
+// ADDRESS: FIRMWAREEXE 0x00039dfc
+// SYMBOL: _GLOBAL__sub_I__ZN13ClearFilament18qt_static_metacallEP7QObjectN11QMetaObject4CallEiPPv
+void ClearFilament::qt_static_metacall(QObject *o, QMetaObject::Call c, int id, void **a) {
+    (void)o; (void)c; (void)id; (void)a;
+}

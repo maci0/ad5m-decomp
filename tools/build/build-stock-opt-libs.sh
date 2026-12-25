@@ -2,7 +2,7 @@
 # Reproducible Linaro GCC 4.9.4 cross-build script for stock AD5M / 5M Pro
 # /opt/ runtime libraries (Track 2 of docs/board-notes/stock-p6-rootfs-manifest.md).
 #
-# Target libraries (exact stock versions & /opt/ staging paths):
+# Target libraries & stock OTA userspace binaries (exact stock versions & staging paths):
 #   1. tslib         1.12       -> /opt/tslib-1.12/lib/libts.so.0
 #   2. openssl       1.0.2d     -> /opt/openssl-1.0.2d/lib/{libssl.so.1.0.0,libcrypto.so.1.0.0}
 #   3. curl          7.55.1     -> /opt/cloud/curl-7.55.1-https/lib/libcurl.so.4
@@ -13,6 +13,11 @@
 #   8. qt            4.8.6 QWS  -> /opt/qt-4.8.6/lib/libQt{Core,Gui,Network}.so.4 (from third_party/qt, out-of-tree)
 #   9. ntpclient     v2015_PRE  -> /opt/ntpclient
 #  10. mjpg-streamer v2.0       -> /opt/mjpg-streamer/{mjpg_streamer,input_uvc.so,output_http.so,input_file.so,output_file.so}
+#  11. nim-stubs     clean-room -> /opt/nim/lib/{libnim.so,libnim_chatroom.so}
+#  12. zip           3.0        -> /bin/zip
+#  13. iwlist        wt.29      -> /sbin/iwlist
+#  14. hostapd       2.7        -> /opt/PROGRAM/software/5.2.0/network/hostapd
+#  15. mencoder      1.2.1      -> /opt/mencoder (static)
 
 set -euo pipefail
 
@@ -84,9 +89,32 @@ MJPG_STREAMER_VER="2.0-${MJPG_STREAMER_COMMIT:0:8}"
 MJPG_STREAMER_TARBALL="mjpg-streamer-${MJPG_STREAMER_COMMIT:0:12}.tar.gz"
 MJPG_STREAMER_URL="https://github.com/jacksonliam/mjpg-streamer/archive/${MJPG_STREAMER_COMMIT}.tar.gz"
 
-QT_SRC_DIR="$REPO_ROOT/third_party/qt"
+NIM_STUBS_VER="clean-room-abi"
 
-ALL_LIBS=(tslib openssl curl boost socketio x264 ffmpeg qt ntpclient mjpg-streamer)
+ZIP_VER="3.0"
+ZIP_TARBALL="zip30.tar.gz"
+ZIP_URL="https://downloads.sourceforge.net/project/infozip/Zip%203.x%20%28latest%29/3.0/zip30.tar.gz"
+
+WIRELESS_TOOLS_VER="29"
+WIRELESS_TOOLS_TARBALL="wireless_tools.29.tar.gz"
+WIRELESS_TOOLS_URL="https://hewlettpackard.github.io/wireless-tools/wireless_tools.29.tar.gz"
+
+LIBNL_VER="3.2.25"
+LIBNL_TARBALL="libnl-3.2.25.tar.gz"
+LIBNL_URL="https://github.com/thom311/libnl/releases/download/libnl3_2_25/libnl-3.2.25.tar.gz"
+
+HOSTAPD_VER="2.7"
+HOSTAPD_TARBALL="hostapd-2.7.tar.gz"
+HOSTAPD_URL="https://w1.fi/releases/hostapd-2.7.tar.gz"
+
+MENCODER_VER="1.2.1"
+MENCODER_TARBALL="MPlayer-1.2.1.tar.xz"
+MENCODER_URL="https://mplayerhq.hu/MPlayer/releases/MPlayer-1.2.1.tar.xz"
+
+QT_SRC_DIR="$REPO_ROOT/third_party/qt"
+ZLIB_SRC_DIR="$REPO_ROOT/third_party/zlib"
+
+ALL_LIBS=(tslib openssl curl boost socketio x264 ffmpeg qt ntpclient mjpg-streamer nim-stubs zip iwlist hostapd mencoder)
 
 DO_ALL=0
 DO_VERIFY=0
@@ -98,15 +126,16 @@ usage() {
     cat >&2 <<EOF
 usage: $0 [OPTIONS]
 
-Cross-compile and verify stock AD5M / 5M Pro /opt/ runtime libraries using
-Linaro GCC 4.9.4 (${STOCK_ARCH_FLAGS}).
+Cross-compile and verify stock AD5M / 5M Pro /opt/ runtime libraries and stock
+OTA userspace binaries using Linaro GCC 4.9.4 (${STOCK_ARCH_FLAGS}).
 
 Options:
-  --all                       Build all 10 packages in dependency order
+  --all                       Build all ${#ALL_LIBS[@]} packages in dependency order
   --only LIB1,LIB2,...        Build specific packages (comma-separated)
                               Valid: ${ALL_LIBS[*]}
   --verify                    Verify ELF ABI (0x5000202), /lib/ld-linux.so.3,
-                              and exact DT_SONAME matching firmwareExe DT_NEEDED
+                              exact DT_SONAME matching firmwareExe DT_NEEDED, and
+                              full 29/29 firmwareExe DT_NEEDED library resolution
   --list                      List supported packages, versions, and target paths
   --clean                     Clean build directories for selected packages before building
   --work-dir DIR              Work/downloads/build directory (default: build/stock-opt-libs)
@@ -119,20 +148,25 @@ EOF
 
 list_libs() {
     cat <<EOF
-Package        Version        Target Path(s)
--------------  -------------  -------------------------------------------------------------------------
-tslib          1.12           /opt/tslib-1.12/lib/libts.so.0
-openssl        1.0.2d         /opt/openssl-1.0.2d/lib/{libssl.so.1.0.0,libcrypto.so.1.0.0}, bin/openssl
-curl           7.55.1         /opt/cloud/curl-7.55.1-https/lib/libcurl.so.4
-boost          1.58.0         /opt/cloud/boost/lib/libboost_{random,system,date_time}.so.1.58.0
-socketio       1.6.1          /opt/cloud/socketio/lib/libssioclient_arm.so.1
-x264           API 148        /opt/x264/lib/libx264.so.148
-ffmpeg         4.0.2          /opt/ffmpeg-4.0.2/lib/lib{avutil.so.56,avformat.so.58,avcodec.so.58,
-                                avdevice.so.58,avfilter.so.7,postproc.so.55,swresample.so.3,swscale.so.5}
-qt             4.8.6 QWS      /opt/qt-4.8.6/lib/libQt{Core,Gui,Network}.so.4
-ntpclient      v2015_PRE      /opt/ntpclient
-mjpg-streamer  ${MJPG_STREAMER_VER}  /opt/mjpg-streamer/{mjpg_streamer,input_uvc.so,output_http.so,
-                                input_file.so,output_file.so}
+Package        Version         Target Path(s)
+-------------  --------------  -------------------------------------------------------------------------
+tslib          1.12            /opt/tslib-1.12/lib/libts.so.0
+openssl        1.0.2d          /opt/openssl-1.0.2d/lib/{libssl.so.1.0.0,libcrypto.so.1.0.0}, bin/openssl
+curl           7.55.1          /opt/cloud/curl-7.55.1-https/lib/libcurl.so.4
+boost          1.58.0          /opt/cloud/boost/lib/libboost_{random,system,date_time}.so.1.58.0
+socketio       1.6.1           /opt/cloud/socketio/lib/libssioclient_arm.so.1
+x264           API 148         /opt/x264/lib/libx264.so.148
+ffmpeg         4.0.2           /opt/ffmpeg-4.0.2/lib/lib{avutil.so.56,avformat.so.58,avcodec.so.58,
+                                 avdevice.so.58,avfilter.so.7,postproc.so.55,swresample.so.3,swscale.so.5}
+qt             4.8.6 QWS       /opt/qt-4.8.6/lib/libQt{Core,Gui,Network}.so.4
+ntpclient      v2015_PRE       /opt/ntpclient
+mjpg-streamer  ${MJPG_STREAMER_VER}    /opt/mjpg-streamer/{mjpg_streamer,input_uvc.so,output_http.so,
+                                 input_file.so,output_file.so}
+nim-stubs      ${NIM_STUBS_VER}  /opt/nim/lib/{libnim.so,libnim_chatroom.so}
+zip            ${ZIP_VER}             /bin/zip
+iwlist         wt.${WIRELESS_TOOLS_VER}           /sbin/iwlist
+hostapd        ${HOSTAPD_VER}             /opt/PROGRAM/software/5.2.0/network/hostapd
+mencoder       ${MENCODER_VER}           /opt/mencoder (static)
 EOF
 }
 
@@ -801,6 +835,357 @@ build_mjpg_streamer() {
 }
 
 # =============================================================================
+# 11. nim-stubs (clean-room ABI stubs) -> /opt/nim/lib/{libnim.so,libnim_chatroom.so}
+# =============================================================================
+build_nim_stubs() {
+    log "=== Building nim-stubs (${NIM_STUBS_VER}) ==="
+    local bdir="$BLD_DIR/nim-stubs"
+    rm -rf "$bdir" && mkdir -p "$bdir"
+
+    cat > "$bdir/libnim_stub.c" <<'EOF'
+/* Clean-room no-op ABI stubs for NetEase Yunxin NIM SDK (libnim.so).
+ * Exports all 15 nim_* symbols imported (UND) by stock AD5M firmwareExe so it
+ * links and starts cleanly without closed-source NetEase binaries.
+ */
+#include <stdbool.h>
+#include <stddef.h>
+
+bool nim_client_init(const char *app_data_dir, const char *app_install_dir, const char *json_extension) {
+    (void)app_data_dir; (void)app_install_dir; (void)json_extension;
+    return false;
+}
+
+void nim_client_cleanup(const char *json_extension) {
+    (void)json_extension;
+}
+
+void nim_client_login(const char *app_key, const char *account, const char *token,
+                      const char *json_extension, void (*cb)(const char *, const void *),
+                      const void *user_data) {
+    (void)app_key; (void)account; (void)token; (void)json_extension; (void)cb; (void)user_data;
+}
+
+void nim_client_logout(int logout_type, const char *json_extension,
+                       void (*cb)(const char *, const void *), const void *user_data) {
+    (void)logout_type; (void)json_extension; (void)cb; (void)user_data;
+}
+
+void nim_client_reg_auto_relogin_cb(const char *json_extension,
+                                    void (*cb)(const char *, const void *), const void *user_data) {
+    (void)json_extension; (void)cb; (void)user_data;
+}
+
+void nim_client_reg_disconnect_cb(const char *json_extension,
+                                  void (*cb)(const char *, const void *), const void *user_data) {
+    (void)json_extension; (void)cb; (void)user_data;
+}
+
+void nim_client_reg_kickout_cb(const char *json_extension,
+                               void (*cb)(const char *, const void *), const void *user_data) {
+    (void)json_extension; (void)cb; (void)user_data;
+}
+
+void nim_client_reg_multispot_login_notify_cb(const char *json_extension,
+                                              void (*cb)(const char *, const void *),
+                                              const void *user_data) {
+    (void)json_extension; (void)cb; (void)user_data;
+}
+
+void nim_data_sync_reg_complete_cb(void (*cb)(int, int, const char *, const void *),
+                                   const void *user_data) {
+    (void)cb; (void)user_data;
+}
+
+void nim_subscribe_event(int event_type, long long ttl, int sync_event,
+                         const char *accid_list_json, const char *json_extension,
+                         void (*cb)(int, int, const char *, const char *, const void *),
+                         const void *user_data) {
+    (void)event_type; (void)ttl; (void)sync_event; (void)accid_list_json;
+    (void)json_extension; (void)cb; (void)user_data;
+}
+
+void nim_subscribe_event_reg_batch_push_event_cb(const char *json_extension,
+                                                 void (*cb)(int, const char *, const char *, const void *),
+                                                 const void *user_data) {
+    (void)json_extension; (void)cb; (void)user_data;
+}
+
+void nim_subscribe_event_reg_push_event_cb(const char *json_extension,
+                                           void (*cb)(int, const char *, const char *, const void *),
+                                           const void *user_data) {
+    (void)json_extension; (void)cb; (void)user_data;
+}
+
+void nim_talk_reg_ack_cb(const char *json_extension,
+                         void (*cb)(const char *, const void *), const void *user_data) {
+    (void)json_extension; (void)cb; (void)user_data;
+}
+
+void nim_talk_reg_receive_cb(const char *json_extension,
+                             void (*cb)(const char *, const char *, const void *),
+                             const void *user_data) {
+    (void)json_extension; (void)cb; (void)user_data;
+}
+
+void nim_talk_send_msg(const char *json_msg, const char *json_extension,
+                       void (*cb)(long long, long long, const char *, const void *),
+                       const void *user_data) {
+    (void)json_msg; (void)json_extension; (void)cb; (void)user_data;
+}
+EOF
+
+    cat > "$bdir/libnim_chatroom_stub.c" <<'EOF'
+/* Clean-room no-op ABI stub for NetEase Yunxin NIM Chatroom SDK (libnim_chatroom.so).
+ * Stock AD5M firmwareExe carries DT_NEEDED: libnim_chatroom.so with 0 UND chatroom
+ * symbols; provide safe baseline entry points and exact DT_SONAME.
+ */
+#include <stdbool.h>
+#include <stddef.h>
+
+bool nim_chatroom_init(const char *json_extension) {
+    (void)json_extension;
+    return false;
+}
+
+void nim_chatroom_cleanup(const char *json_extension) {
+    (void)json_extension;
+}
+EOF
+
+    local cc="${TOOLCHAIN_PREFIX}gcc"
+    (
+        cd "$bdir"
+        "$cc" $STOCK_CFLAGS -Wall -Wextra -fPIC -shared \
+            -Wl,-soname,libnim.so \
+            "$bdir/libnim_stub.c" \
+            -o "$bdir/libnim.so"
+        "$cc" $STOCK_CFLAGS -Wall -Wextra -fPIC -shared \
+            -Wl,-soname,libnim_chatroom.so \
+            "$bdir/libnim_chatroom_stub.c" \
+            -o "$bdir/libnim_chatroom.so"
+
+        mkdir -p "$STAGE_DIR/opt/nim/lib"
+        install -m 0755 "$bdir/libnim.so" "$STAGE_DIR/opt/nim/lib/libnim.so"
+        install -m 0755 "$bdir/libnim_chatroom.so" "$STAGE_DIR/opt/nim/lib/libnim_chatroom.so"
+    )
+    log "Installed nim-stubs -> $STAGE_DIR/opt/nim/lib/{libnim.so,libnim_chatroom.so}"
+}
+
+# =============================================================================
+# 12. Info-ZIP Zip 3.0 -> /bin/zip
+# =============================================================================
+build_zip() {
+    log "=== Building Info-ZIP Zip ${ZIP_VER} ==="
+    download_file "$ZIP_URL" "$ZIP_TARBALL"
+    local bdir="$BLD_DIR/zip-${ZIP_VER}"
+    extract_tarball "$ZIP_TARBALL" "$bdir"
+    (
+        cd "$bdir"
+        # Cross-compile Info-ZIP 3.0 directly without running host-executed unix/configure tests
+        make -j"$JOBS" -f unix/Makefile \
+            CC="${TOOLCHAIN_PREFIX}gcc" \
+            CPP="${TOOLCHAIN_PREFIX}gcc -E" \
+            AS="${TOOLCHAIN_PREFIX}gcc -c" \
+            CFLAGS_NOOPT="-I. -DUNIX ${STOCK_CFLAGS}" \
+            CFLAGS="-I. -DUNIX ${STOCK_CFLAGS} -DNO_BZIP2_SUPPORT -DLARGE_FILE_SUPPORT -DUNICODE_SUPPORT -DHAVE_DIRENT_H -DHAVE_TERMIOS_H" \
+            LFLAGS1="${STOCK_ARCH_FLAGS}" \
+            LFLAGS2="${STOCK_ARCH_FLAGS}" \
+            zip
+        mkdir -p "$STAGE_DIR/bin"
+        install -m 0755 "$bdir/zip" "$STAGE_DIR/bin/zip"
+    )
+    log "Installed Info-ZIP Zip ${ZIP_VER} -> $STAGE_DIR/bin/zip"
+}
+
+# =============================================================================
+# 13. wireless_tools.29 (iwlist) -> /sbin/iwlist
+# =============================================================================
+build_iwlist() {
+    log "=== Building iwlist (wireless_tools.${WIRELESS_TOOLS_VER}) ==="
+    download_file "$WIRELESS_TOOLS_URL" "$WIRELESS_TOOLS_TARBALL"
+    local bdir="$BLD_DIR/wireless_tools.${WIRELESS_TOOLS_VER}"
+    extract_tarball "$WIRELESS_TOOLS_TARBALL" "$bdir"
+
+    # Stock iwlist was built with Linaro GCC 5.3.1; use it if installed in build/toolchains/,
+    # otherwise fall back to the configured Linaro GCC 4.9.4 toolchain (both produce 0x5000202).
+    local iw_prefix="$TOOLCHAIN_PREFIX"
+    local tc531
+    tc531="$(find "$REPO_ROOT/build/toolchains" -maxdepth 3 -path '*/gcc-linaro-5.3.1*/bin/arm-linux-gnueabi-gcc' 2>/dev/null | head -n 1 || true)"
+    if [[ -n "$tc531" && -x "$tc531" ]]; then
+        iw_prefix="${tc531%gcc}"
+        log "iwlist: using Linaro GCC 5.3.1 toolchain (${iw_prefix}gcc)"
+    else
+        log "iwlist: Linaro GCC 5.3.1 not in build/toolchains/; using ${iw_prefix}gcc"
+    fi
+
+    (
+        cd "$bdir"
+        make -j"$JOBS" \
+            CC="${iw_prefix}gcc" \
+            AR="${iw_prefix}ar" \
+            RANLIB="${iw_prefix}ranlib" \
+            BUILD_STATIC=y \
+            CFLAGS="${STOCK_CFLAGS} -Wall -Wstrict-prototypes" \
+            iwlist
+        mkdir -p "$STAGE_DIR/sbin"
+        install -m 0755 "$bdir/iwlist" "$STAGE_DIR/sbin/iwlist"
+    )
+    log "Installed iwlist (wireless_tools.${WIRELESS_TOOLS_VER}) -> $STAGE_DIR/sbin/iwlist"
+}
+
+# =============================================================================
+# 14. hostapd 2.7 -> /opt/PROGRAM/software/5.2.0/network/hostapd
+# =============================================================================
+build_hostapd() {
+    log "=== Building hostapd ${HOSTAPD_VER} ==="
+    local ssl_dir="$STAGE_DIR/opt/openssl-1.0.2d"
+    if [[ ! -f "$ssl_dir/lib/libssl.so.1.0.0" || ! -f "$ssl_dir/lib/libcrypto.so.1.0.0" ]]; then
+        log "OpenSSL 1.0.2d not staged yet; building openssl first..."
+        build_openssl
+    fi
+
+    # Build static libnl-3.2.25 for CONFIG_DRIVER_NL80211=y without adding runtime .so deps
+    local libnl_prefix="$BLD_DIR/libnl-${LIBNL_VER}-install"
+    if [[ ! -f "$libnl_prefix/lib/libnl-genl-3.a" || "$DO_CLEAN" -eq 1 ]]; then
+        log "Building static libnl ${LIBNL_VER} for hostapd nl80211 driver..."
+        download_file "$LIBNL_URL" "$LIBNL_TARBALL"
+        local nl_bdir="$BLD_DIR/libnl-${LIBNL_VER}"
+        extract_tarball "$LIBNL_TARBALL" "$nl_bdir"
+        rm -rf "$libnl_prefix"
+        (
+            cd "$nl_bdir"
+            CC="${TOOLCHAIN_PREFIX}gcc" \
+            AR="${TOOLCHAIN_PREFIX}ar" \
+            RANLIB="${TOOLCHAIN_PREFIX}ranlib" \
+            STRIP="${TOOLCHAIN_PREFIX}strip" \
+            CFLAGS="$STOCK_CFLAGS" \
+            LDFLAGS="$STOCK_ARCH_FLAGS" \
+            ./configure \
+                --host=arm-linux-gnueabi \
+                --prefix="$libnl_prefix" \
+                --enable-static \
+                --disable-shared \
+                --disable-cli \
+                --disable-pthreads
+            make -j"$JOBS"
+            make install
+        )
+    fi
+
+    download_file "$HOSTAPD_URL" "$HOSTAPD_TARBALL"
+    local bdir="$BLD_DIR/hostapd-${HOSTAPD_VER}"
+    extract_tarball "$HOSTAPD_TARBALL" "$bdir"
+    (
+        cd "$bdir/hostapd"
+        cat > .config <<EOF
+CONFIG_DRIVER_HOSTAP=y
+CONFIG_DRIVER_NL80211=y
+CONFIG_LIBNL32=y
+CONFIG_DRIVER_NONE=y
+CONFIG_RSN_PREAUTH=y
+CONFIG_IEEE80211N=y
+CONFIG_IEEE80211AC=y
+CONFIG_IEEE80211W=y
+CONFIG_TLS=openssl
+CONFIG_INTERNAL_LIBTOMMATH=y
+CFLAGS += -I${libnl_prefix}/include/libnl3 -I${ssl_dir}/include
+LIBS += -L${libnl_prefix}/lib -L${ssl_dir}/lib -Wl,-rpath-link,${ssl_dir}/lib -lnl-genl-3 -lnl-3 -lm -ldl
+EOF
+        PKG_CONFIG_LIBDIR="${libnl_prefix}/lib/pkgconfig:${ssl_dir}/lib/pkgconfig" \
+        make -j"$JOBS" \
+            CC="${TOOLCHAIN_PREFIX}gcc" \
+            EXTRA_CFLAGS="$STOCK_CFLAGS" \
+            LDFLAGS="$STOCK_ARCH_FLAGS" \
+            hostapd
+        mkdir -p "$STAGE_DIR/opt/PROGRAM/software/5.2.0/network"
+        install -m 0755 "$bdir/hostapd/hostapd" "$STAGE_DIR/opt/PROGRAM/software/5.2.0/network/hostapd"
+    )
+    log "Installed hostapd ${HOSTAPD_VER} -> $STAGE_DIR/opt/PROGRAM/software/5.2.0/network/hostapd"
+}
+
+# =============================================================================
+# 15. MPlayer/MEncoder 1.2.1 (static) -> /opt/mencoder
+# =============================================================================
+build_mencoder() {
+    log "=== Building MPlayer/MEncoder ${MENCODER_VER} (static) ==="
+    if [[ ! -f "$ZLIB_SRC_DIR/zlib.h" ]]; then
+        echo "ERROR: zlib source not found at $ZLIB_SRC_DIR" >&2
+        exit 1
+    fi
+
+    # Build static libz.a out-of-tree from third_party/zlib (leaves third_party/zlib untouched)
+    local zlib_prefix="$BLD_DIR/zlib-mencoder-install"
+    if [[ ! -f "$zlib_prefix/lib/libz.a" || "$DO_CLEAN" -eq 1 ]]; then
+        log "Building static zlib from third_party/zlib for mencoder..."
+        local z_bdir="$BLD_DIR/zlib-mencoder"
+        rm -rf "$z_bdir" "$zlib_prefix"
+        cp -a "$ZLIB_SRC_DIR" "$z_bdir"
+        (
+            cd "$z_bdir"
+            CC="${TOOLCHAIN_PREFIX}gcc" \
+            AR="${TOOLCHAIN_PREFIX}ar" \
+            RANLIB="${TOOLCHAIN_PREFIX}ranlib" \
+            CFLAGS="$STOCK_CFLAGS" \
+            ./configure --static --prefix="$zlib_prefix"
+            make -j"$JOBS" libz.a
+            make install
+        )
+    fi
+
+    download_file "$MENCODER_URL" "$MENCODER_TARBALL"
+    local bdir="$BLD_DIR/MPlayer-${MENCODER_VER}"
+    extract_tarball "$MENCODER_TARBALL" "$bdir"
+    (
+        cd "$bdir"
+        # Match stock OTA 5.2.0 /opt/mencoder configure flags (MPlayer 1.2.1, static ARMv7 soft-float,
+        # internal FFmpeg lavc/lavf + mf:// timelapse + static zlib, mencoder-only).
+        ./configure \
+            --enable-cross-compile \
+            --host-cc=gcc \
+            --cc="${TOOLCHAIN_PREFIX}gcc" \
+            --as="${TOOLCHAIN_PREFIX}as" \
+            --ar="${TOOLCHAIN_PREFIX}ar" \
+            --ranlib="${TOOLCHAIN_PREFIX}ranlib" \
+            --target=arm-linux-gnueabi \
+            --extra-cflags="${STOCK_CFLAGS} -I${zlib_prefix}/include" \
+            --extra-ldflags="${STOCK_ARCH_FLAGS} -L${zlib_prefix}/lib" \
+            --enable-static \
+            --disable-mplayer \
+            --enable-mencoder \
+            --disable-dvdread \
+            --disable-win32dll \
+            --enable-fbdev \
+            --disable-live \
+            --disable-mp3lame \
+            --disable-armv5te \
+            --disable-ivtv \
+            --disable-libdirac-lavc \
+            --disable-libschroedinger-lavc \
+            --disable-mpg123 \
+            --disable-liba52 \
+            --disable-sortsub \
+            --disable-w32threads \
+            --disable-os2threads \
+            --disable-gnutls \
+            --disable-tga \
+            --disable-pnm \
+            --disable-md5sum \
+            --disable-x11 \
+            --disable-xv \
+            --disable-gl \
+            --disable-alsa \
+            --disable-pulse \
+            --disable-sdl \
+            --disable-freetype \
+            --disable-fontconfig
+        make -j"$JOBS" mencoder
+        mkdir -p "$STAGE_DIR/opt"
+        install -m 0755 "$bdir/mencoder" "$STAGE_DIR/opt/mencoder"
+    )
+    log "Installed MEncoder ${MENCODER_VER} (static) -> $STAGE_DIR/opt/mencoder"
+}
+
+# =============================================================================
 # Verification: ELF ABI 0x5000202, /lib/ld-linux.so.3, exact DT_SONAME vs firmwareExe DT_NEEDED
 # =============================================================================
 verify_artifacts() {
@@ -809,7 +1194,7 @@ verify_artifacts() {
         libs_to_verify=("${ALL_LIBS[@]}")
     fi
 
-    log "=== Verifying staged /opt/ artifacts in $STAGE_DIR ==="
+    log "=== Verifying staged /opt/ & userspace artifacts in $STAGE_DIR ==="
 
     local fw_needed=""
     if [[ -f "$FIRMWARE_EXE_REF" ]]; then
@@ -824,7 +1209,7 @@ verify_artifacts() {
 
     check_elf() {
         local relpath="$1"
-        local kind="$2"          # "so" (firmwareExe DT_NEEDED), "plugin" (dlopen .so), or "exec"
+        local kind="$2"          # "so" (firmwareExe DT_NEEDED), "plugin" (dlopen .so), "exec", or "static-exec"
         local expected_soname="$3"
         local fullpath="$STAGE_DIR/$relpath"
 
@@ -839,8 +1224,9 @@ verify_artifacts() {
         realp="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$fullpath")"
         local hdr
         hdr="$(readelf -h "$realp" 2>/dev/null || true)"
-        local machine flags elf_class
+        local machine flags elf_class elf_type
         elf_class="$(echo "$hdr" | awk -F: '/Class:/ { gsub(/^[ \t]+/, "", $2); print $2 }')"
+        elf_type="$(echo "$hdr" | awk -F: '/Type:/ { gsub(/^[ \t]+/, "", $2); print $2 }')"
         machine="$(echo "$hdr" | awk -F: '/Machine:/ { gsub(/^[ \t]+/, "", $2); print $2 }')"
         flags="$(echo "$hdr" | awk -F: '/Flags:/ { gsub(/^[ \t]+/, "", $2); print $2 }')"
 
@@ -861,6 +1247,15 @@ verify_artifacts() {
             if [[ "$interp" != "/lib/ld-linux.so.3" ]]; then
                 errs+=("interp='$interp' (expected /lib/ld-linux.so.3)")
             fi
+        elif [[ "$kind" == "static-exec" ]]; then
+            if [[ "$elf_type" != EXEC* ]]; then
+                errs+=("type='$elf_type' (expected EXEC)")
+            fi
+            local phdrs
+            phdrs="$(readelf -l "$realp" 2>/dev/null || true)"
+            if grep -qE '^[[:space:]]+(INTERP|DYNAMIC)[[:space:]]' <<< "$phdrs"; then
+                errs+=("not statically linked (found PT_INTERP or PT_DYNAMIC)")
+            fi
         else
             local soname
             soname="$(readelf -d "$realp" 2>/dev/null | awk '/\(SONAME\)/ { gsub(/^\[|\]$/, "", $NF); print $NF }' | head -n 1)"
@@ -877,6 +1272,8 @@ verify_artifacts() {
         if [[ ${#errs[@]} -eq 0 ]]; then
             if [[ "$kind" == "exec" ]]; then
                 echo "  [PASS] $relpath (ELF32 ARM, flags=0x5000202, interp=/lib/ld-linux.so.3)"
+            elif [[ "$kind" == "static-exec" ]]; then
+                echo "  [PASS] $relpath (ELF32 ARM, flags=0x5000202, static executable)"
             else
                 echo "  [PASS] $relpath (ELF32 ARM, flags=0x5000202, DT_SONAME=$expected_soname)"
             fi
@@ -935,8 +1332,78 @@ verify_artifacts() {
                 check_elf "opt/mjpg-streamer/input_file.so" "plugin" "input_file.so"
                 check_elf "opt/mjpg-streamer/output_file.so" "plugin" "output_file.so"
                 ;;
+            nim-stubs)
+                check_elf "opt/nim/lib/libnim.so" "so" "libnim.so"
+                check_elf "opt/nim/lib/libnim_chatroom.so" "so" "libnim_chatroom.so"
+                if [[ -f "$FIRMWARE_EXE_REF" && -f "$STAGE_DIR/opt/nim/lib/libnim.so" ]]; then
+                    local nim_syms nim_exp nim_missing=0 nim_total=0
+                    nim_syms="$(readelf -Ws --wide "$FIRMWARE_EXE_REF" | awk '$7 == "UND" && $8 ~ /^nim_/ { print $8 }' | sort -u)"
+                    nim_exp="$(readelf -Ws --wide "$STAGE_DIR/opt/nim/lib/libnim.so" | awk '$7 != "UND" && $5 == "GLOBAL" { print $8 }' | sort -u)"
+                    while IFS= read -r sym; do
+                        [[ -n "$sym" ]] || continue
+                        nim_total=$((nim_total + 1))
+                        if ! grep -qxF "$sym" <<< "$nim_exp"; then
+                            echo "  [FAIL] libnim.so missing firmwareExe UND symbol: $sym"
+                            nim_missing=$((nim_missing + 1))
+                        fi
+                    done <<< "$nim_syms"
+                    if [[ "$nim_missing" -eq 0 ]]; then
+                        echo "  [PASS] opt/nim/lib/libnim.so exports ${nim_total}/${nim_total} firmwareExe nim_* UND symbols"
+                    else
+                        fail=$((fail + 1))
+                    fi
+                fi
+                ;;
+            zip)
+                check_elf "bin/zip" "exec" ""
+                ;;
+            iwlist)
+                check_elf "sbin/iwlist" "exec" ""
+                ;;
+            hostapd)
+                check_elf "opt/PROGRAM/software/5.2.0/network/hostapd" "exec" ""
+                ;;
+            mencoder)
+                check_elf "opt/mencoder" "static-exec" ""
+                ;;
         esac
     done
+
+    # Full firmwareExe DT_NEEDED resolution check across staged rootfs + Linaro GCC 4.9.4 sysroot (/lib/)
+    if [[ -n "$fw_needed" && "${#libs_to_verify[@]}" -eq "${#ALL_LIBS[@]}" ]]; then
+        local sysroot_lib=""
+        if [[ -x "${TOOLCHAIN_PREFIX}gcc" ]]; then
+            local sr
+            sr="$("${TOOLCHAIN_PREFIX}gcc" -print-sysroot 2>/dev/null || true)"
+            if [[ -n "$sr" && -d "$sr/lib" ]]; then
+                sysroot_lib="$sr/lib"
+            fi
+        fi
+
+        local needed_total=0
+        local needed_ok=0
+        local missing_libs=()
+        while IFS= read -r libname; do
+            [[ -n "$libname" ]] || continue
+            needed_total=$((needed_total + 1))
+            local found_staged=""
+            found_staged="$(find "$STAGE_DIR" -name "$libname" 2>/dev/null | head -n 1 || true)"
+            if [[ -n "$found_staged" && -e "$found_staged" ]]; then
+                needed_ok=$((needed_ok + 1))
+            elif [[ -n "$sysroot_lib" && -e "$sysroot_lib/$libname" ]]; then
+                needed_ok=$((needed_ok + 1))
+            else
+                missing_libs+=("$libname")
+            fi
+        done <<< "$fw_needed"
+
+        if [[ ${#missing_libs[@]} -eq 0 ]]; then
+            echo "  [PASS] firmwareExe DT_NEEDED resolution: ${needed_ok}/${needed_total} libraries satisfied"
+        else
+            echo "  [FAIL] firmwareExe DT_NEEDED resolution: ${needed_ok}/${needed_total} satisfied; missing: ${missing_libs[*]}"
+            fail=$((fail + 1))
+        fi
+    fi
 
     echo "Verification summary: $((checked - fail))/$checked passed, $fail failed"
     [[ "$fail" -eq 0 ]]
@@ -957,6 +1424,11 @@ if [[ "$DO_BUILD" -eq 1 ]]; then
             qt)            build_qt ;;
             ntpclient)     build_ntpclient ;;
             mjpg-streamer) build_mjpg_streamer ;;
+            nim-stubs)     build_nim_stubs ;;
+            zip)           build_zip ;;
+            iwlist)        build_iwlist ;;
+            hostapd)       build_hostapd ;;
+            mencoder)      build_mencoder ;;
         esac
     done
 fi

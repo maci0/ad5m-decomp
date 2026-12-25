@@ -28,7 +28,7 @@ help:
 	@echo "  make test-firmwareexe       Run Rebrew tests across lab/firmwareexe-rebrew"
 	@echo "  make build-firmwareexe      Compile, link, and verify reconstructed firmwareExe TUs into ELF"
 	@echo "  make test-tools-rebrew      Build & verify all 5 first-party ELF tools (play, serial-test, NationsCommand, IAPCommand, ffstartup-arm)"
-	@echo "  make build-opt-libs         Cross-build & ABI-verify all 10 stock /opt/ runtime packages (27 ELFs, Linaro GCC 4.9.4)"
+	@echo "  make build-opt-libs         Cross-build & ABI-verify all 15 stock /opt/ & OTA packages (33 ELFs, 29/29 firmwareExe DT_NEEDED)"
 	@echo "  make import-firmwareexe-meta Regenerate firmwareExe C++/Qt4/DWARF headers, metadata, and TU skeletons"
 	@echo "  make test-release           Run pytest release verification suites"
 	@echo "  make diagrams               Re-render SVG architecture/layout diagrams in docs/assets/"

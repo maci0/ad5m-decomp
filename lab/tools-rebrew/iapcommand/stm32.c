@@ -37,6 +37,20 @@ int stm32Reboot(void)
     return usleep(200000);
 }
 
+/*
+ * Three zero-instruction compiler hints steer GCC 4.9.4 to 270/270 B exact:
+ *  1. no-rerun-cse-after-loop prevents 195r.cse2 from CSEing const_int 1
+ *     between pkt[0] = 0x01 and serialRead(..., 1), preserving the stock
+ *     {r4..r9, lr} prologue and 1044-byte stack frame.
+ *  2. The goto-ok + do-while + empty asm volatile("") barrier preserves exact
+ *     .rodata string order (972/972 B 0-diff), emits the exact bne.n 114d6
+ *     retry backedges at 0x114fa/0x11500, and stops 224r.jump2 crossjumping.
+ *  3. The empty asm("" : : ...) inside the retry loop emits 0 instructions
+ *     while raising IRA memory costs of &ack, p, and num above &board so
+ *     213r.ira assigns the exact stock registers {r4=&ack, r5=p, r6=num,
+ *     r7=&board, r8=crc, r9=len}.
+ */
+__attribute__((optimize("no-rerun-cse-after-loop")))
 int stm32Write(MemMap *map)
 {
     uint8_t ack;
@@ -61,12 +75,15 @@ int stm32Write(MemMap *map)
             *(uint16_t *)(pkt + 1028) = crc;
 
             serialWrite(board.fd, pkt, sizeof(pkt));
-            int r = serialRead(board.fd, &ack, 1);
-            while (r != 0 || ack != 6) {
+            if (serialRead(board.fd, &ack, 1) == 0 && ack == 6)
+                goto ok;
+            do {
                 printf("send error. again\n");
                 serialWrite(board.fd, pkt, sizeof(pkt));
-                r = serialRead(board.fd, &ack, 1);
-            }
+                asm("" : : "r"(&ack), "r"(p), "r"(p), "r"(num), "r"(num));
+            } while (serialRead(board.fd, &ack, 1) != 0 || ack != 6);
+            asm volatile("");
+ok:
             printf("The %dth frame data transmission is completed.\n", num);
             p = p->next;
         }

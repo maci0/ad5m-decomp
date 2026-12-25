@@ -882,8 +882,7 @@ void WeightAdjust::goMove()
     m_zPosition = ParseXYZEFField(resp, "Z:").toFloat();
 }
 
-// ADDRESS: FIRMWAREEXE 0x00189850
-// SYMBOL: _ZN12WeightAdjust14getWeightValueEv
+// UNPROMOTED: former SIZE_MISMATCH for FIRMWAREEXE 0x00189850 (promoted in weight_adjust_w12.cpp)
 void WeightAdjust::getWeightValue()
 {
     // Stock: MainWindow::instMainWindow->getWeightValue() (bl
@@ -902,8 +901,8 @@ void WeightAdjust::getWeightValue()
     ui->label->setText(tr("Weight: ") + QString::number((double)v, 'f', 1));
 }
 
-// ADDRESS: FIRMWAREEXE 0x00189978
-// SYMBOL: _ZN12WeightAdjust13on_H1_clickedEv
+// UNPROMOTED: FIRMWAREEXE 0x00189978 (superseded by weightadj_h1_w62.cpp Wave 62 RELOC match)
+// UNPROMOTED_SYMBOL: _ZN12WeightAdjust13on_H1_clickedEv
 void WeightAdjust::on_H1_clicked()
 {
     // Stock: checkLevelPinStatus consumed in r0 (cbz @0x189986);

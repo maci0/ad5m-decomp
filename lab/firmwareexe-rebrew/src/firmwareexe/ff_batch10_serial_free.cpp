@@ -358,16 +358,16 @@ static __attribute__((used)) size_t onWriteData(void *buffer, size_t size, size_
 // symbol mode skipping it is not a mis-tag. Probe only; --apply
 // would mis-tag the six FUNCTION rows LIBRARY, so never apply.
 
-// ADDRESS: FIRMWAREEXE 0x0027c18c
-// SYMBOL: _ZL12decrypt_bytePmPKj
+// MOVED_TO_ZIP_KEYS_W17: FIRMWAREEXE 0x0027c18c
+// MOVED_SYMBOL: _ZL12decrypt_bytePmPKj
 static __attribute__((used, optimize("O0"))) unsigned char decrypt_byte(unsigned long *pkeys, const unsigned int *key)
 {
     unsigned int v = ((*(pkeys + 2)) & 0xffff) | 2;
     return (unsigned char)((v * (v ^ 1)) >> 8);
 }
 
-// ADDRESS: FIRMWAREEXE 0x0027c1c0
-// SYMBOL: _ZL11update_keysPmPKji
+// MOVED_TO_ZIP_KEYS_W17: FIRMWAREEXE 0x0027c1c0
+// MOVED_SYMBOL: _ZL11update_keysPmPKji
 static __attribute__((used, optimize("O0"))) int update_keys(unsigned long *pkeys, const unsigned int *pcrc_32_tab, int c)
 {
     (*(pkeys + 0)) = (*(pcrc_32_tab + (((int)(*(pkeys + 0)) ^ (c)) & 0xff))) ^ ((*(pkeys + 0)) >> 8);
@@ -384,8 +384,8 @@ static __attribute__((used, optimize("O0"))) int update_keys(unsigned long *pkey
 // similarity 100.0) under this TU's -O0-attr + -O2 flags; toml carries
 // only a sourceless RELOC verdict row (no kind/file/symbol) — see
 // trio note above; do not invent a toml row here.
-// ADDRESS: FIRMWAREEXE 0x0027c254
-// SYMBOL: _ZL9init_keysPKcPmPKj
+// MOVED_TO_ZIP_KEYS_W17: FIRMWAREEXE 0x0027c254
+// MOVED_SYMBOL: _ZL9init_keysPKcPmPKj
 static __attribute__((used, optimize("O0"))) void init_keys(const char *password, unsigned long *keys, const unsigned int *pcrc_32_tab)
 {
     keys[0] = 0x12345678UL;

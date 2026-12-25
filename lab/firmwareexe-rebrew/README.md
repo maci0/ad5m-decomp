@@ -4,6 +4,7 @@ Tracked [Rebrew](https://github.com/maci0/rebrew) workspace and forensic toolcha
 
 > **Important:** Never commit stock binaries. Extract `firmwareExe` into gitignored `../../build/firmwareexe-rebrew/` via [`extract-firmwareexe.py`](extract-firmwareexe.py).
 > **Dependencies & Attribution:** [`DEPENDENCIES.md`](DEPENDENCIES.md) lists all 29 dynamic (`DT_NEEDED`) libraries, 6 statically linked third-party libraries (with `.symtab` counts), upstream URLs, and Rebrew `LIBRARY` vs `FUNCTION` rules.
+> **Codegen Patterns:** [`CODEGEN-PATTERNS.md`](CODEGEN-PATTERNS.md) documents GCC 4.9.4 (Thumb-2) / Qt 4.8.6 / `rebrew` matching patterns (EH split, `.bss`/`.rodata` anchors, inlining budgets, `QDebug`, `_GLOBAL__sub_I_*`).
 
 ## Reconstruction Metrics
 
