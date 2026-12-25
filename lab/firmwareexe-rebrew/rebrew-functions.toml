@@ -347605,3 +347605,33 @@ similarity = 85.063559
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-25T19:08:36+00:00"
+
+["FIRMWAREEXE.0x001f0b30"]
+size = 2022
+updated_by = "test"
+updated_at = "2026-12-25T19:51:01+00:00"
+cflags = "-O2 -std=gnu++11 -ffunction-sections -Iinclude/qt_outline_overrides -Iinclude -I../../build/upstream-libs/qt-4.8.6/include -DREBREW_OUTLINE_QDEBUG_STR -DREBREW_OUTLINE_QDEBUG_DTOR -DREBREW_OUTLINE_QDEBUG_QSTR -DREBREW_OUTLINE_QSTRING_DTOR --param inline-unit-growth=25"
+status = "RELOC"
+similarity = 73.099415
+
+["FIRMWAREEXE.0x001f0b30".verification]
+source_hash = "e4e625773b0b402a4cafa0c53f622a9b401dbcf0d836a214896d94319e92e9cf"
+reference_hash = "fdeac1c939fa805da6a0fe73ec9cb71465c0c4bc8135100786a51877826f659f"
+reference_size = "2022"
+headers_hash = "dc41d5d56db6c09bf7cfb3b25e4bd94f7693ffc7e3b6cf14e58c5a0e9a728eaf"
+compiler_hash = "41892f4260565814d243c17c5a7cdec703ae7e015ed08047edddb0bbf28ba92d"
+toolchain = "(default)"
+cflags = "-O2 -std=gnu++11 -ffunction-sections -Iinclude/qt_outline_overrides -Iinclude -I../../build/upstream-libs/qt-4.8.6/include -DREBREW_OUTLINE_QDEBUG_STR -DREBREW_OUTLINE_QDEBUG_DTOR -DREBREW_OUTLINE_QDEBUG_QSTR -DREBREW_OUTLINE_QSTRING_DTOR --param inline-unit-growth=25"
+module = "FIRMWAREEXE"
+va = "0x1f0b30"
+context_hash = ""
+defines = "(none)"
+input_hash = "85c28ac0e1723ae465daf54eed8aed8db0acb888ff191ae84d7e441a7743e506"
+aligned_pairs = 500
+target_instructions = 684
+candidate_instructions = 684
+hunks = 128
+similarity = 73.099415
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-25T19:51:01+00:00"
