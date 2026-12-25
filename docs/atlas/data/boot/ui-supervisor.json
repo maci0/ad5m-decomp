@@ -1,0 +1,170 @@
+{
+  "id": "ui-supervisor",
+  "title": "Application supervisor",
+  "level": 3,
+  "parent": "linux-init",
+  "subsystem": "boot",
+  "kind": "fsm",
+  "summary": "The stock supervisor starts the newest installed version of the touchscreen application. If it fails, the supervisor tries the version before it. Once a version has run for 30 seconds, the other one is deleted, and with it the way back.",
+  "sources": [
+    { "function": "Startup", "file": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go", "basis": "source" },
+    { "function": "runApplication", "file": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go", "basis": "source" },
+    { "function": "testApplication", "file": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go", "basis": "source" },
+    { "function": "removeVersions", "file": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go", "basis": "source" },
+    { "function": "Duration", "file": "br-external/board/ad5m/stock/stock-program-configs/ffstartup.cfg", "basis": "source" }
+  ],
+  "variables": [
+    { "name": "versions_found", "role": "input", "type": "bool", "init": 1, "doc": "The library and software folders contain at least one numbered version." },
+    { "name": "newest_starts", "role": "input", "type": "bool", "init": 1, "doc": "The program file of the newest version can be started." },
+    { "name": "previous_starts", "role": "input", "type": "bool", "init": 1, "doc": "The program file of the previous version can be started." },
+    { "name": "previous_installed", "role": "input", "type": "bool", "init": 1, "doc": "A version before the newest one is installed when the supervisor starts." },
+    { "name": "previous_kept", "role": "internal", "type": "bool", "init": 1, "doc": "The previous version is still on the eMMC." },
+    { "name": "newest_kept", "role": "internal", "type": "bool", "init": 1, "doc": "The newest version is still on the eMMC." },
+    { "name": "uptime_s", "role": "internal", "type": "int", "init": 0, "doc": "Seconds since the application was started." }
+  ],
+  "events": [
+    { "id": "step", "label": "Step", "doc": "The current action finishes." },
+    { "id": "ten-seconds", "label": "10 s pass", "doc": "The watcher sees the application alive for ten more seconds." },
+    { "id": "app-crash", "label": "Application fails", "doc": "The application ends with an error or a signal." },
+    { "id": "app-exit", "label": "Application ends", "doc": "The application ends normally." }
+  ],
+  "initial": "read-versions",
+  "states": [
+    { "id": "read-versions", "label": "Read versions", "doc": "The program folders are searched for version numbers." },
+    { "id": "start-newest", "label": "Start newest", "doc": "Leftovers and all but the two newest versions are deleted, then the newest is started." },
+    { "id": "newest-running", "label": "Newest runs", "doc": "The newest application is on the screen. A second thread watches it." },
+    { "id": "start-previous", "label": "Start previous", "doc": "The newest version failed, and the one before it is started." },
+    { "id": "previous-running", "label": "Previous runs", "doc": "The older application is on the screen." },
+    { "id": "ended", "label": "Supervisor ends", "kind": "final", "doc": "The application ended without an error, and so does the supervisor." },
+    { "id": "gave-up", "label": "Supervisor gives up", "kind": "final", "doc": "An error goes to the log. Nothing starts the application again before the next reboot." }
+  ],
+  "transitions": [
+    {
+      "from": "read-versions",
+      "to": "gave-up",
+      "event": "step",
+      "guard": "!versions_found",
+      "doc": "Without a numbered folder there is nothing to start.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:34"
+    },
+    {
+      "from": "read-versions",
+      "to": "start-newest",
+      "event": "step",
+      "actions": ["previous_kept = previous_installed"],
+      "calls": ["removeTempFolder", "removeOldVersions"],
+      "doc": "Old versions beyond the last two are removed.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:39"
+    },
+    {
+      "from": "start-newest",
+      "to": "newest-running",
+      "event": "step",
+      "guard": "newest_starts",
+      "actions": ["uptime_s = 0"],
+      "doc": "The application process exists, and the 30 second watch begins.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:287"
+    },
+    {
+      "from": "start-newest",
+      "to": "start-previous",
+      "event": "step",
+      "guard": "previous_kept",
+      "doc": "The newest program file cannot be started.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:49"
+    },
+    {
+      "from": "start-newest",
+      "to": "gave-up",
+      "event": "step",
+      "doc": "The newest version cannot be started, and there is no other.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:57"
+    },
+    {
+      "from": "newest-running",
+      "to": "newest-running",
+      "event": "ten-seconds",
+      "guard": "uptime_s >= 30 && previous_kept",
+      "actions": ["previous_kept = 0"],
+      "calls": ["removeVersions"],
+      "doc": "The newest version counts as good. The previous version is deleted from the eMMC.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:348"
+    },
+    {
+      "from": "newest-running",
+      "to": "newest-running",
+      "event": "ten-seconds",
+      "actions": ["uptime_s = min(uptime_s + 10, 40)"],
+      "doc": "The application is still alive.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:329"
+    },
+    {
+      "from": "newest-running",
+      "to": "start-previous",
+      "event": "app-crash",
+      "guard": "previous_kept",
+      "doc": "An early crash leads back to the previous version.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:296"
+    },
+    {
+      "from": "newest-running",
+      "to": "gave-up",
+      "event": "app-crash",
+      "doc": "No previous version is left. Nothing starts the application again until the printer is restarted.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:296"
+    },
+    {
+      "from": "newest-running",
+      "to": "ended",
+      "event": "app-exit",
+      "doc": "A normal end is not treated as a failure.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:311"
+    },
+    {
+      "from": "start-previous",
+      "to": "previous-running",
+      "event": "step",
+      "guard": "previous_starts",
+      "actions": ["uptime_s = 0"],
+      "doc": "The older application takes the screen.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:287"
+    },
+    { "from": "start-previous", "to": "gave-up", "event": "step", "doc": "Neither version can be started.", "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:53" },
+    {
+      "from": "previous-running",
+      "to": "previous-running",
+      "event": "ten-seconds",
+      "guard": "uptime_s >= 30 && newest_kept",
+      "actions": ["newest_kept = 0"],
+      "calls": ["removeVersions"],
+      "doc": "The older version counts as good, so the newer one is deleted. This is an automatic downgrade.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:344"
+    },
+    {
+      "from": "previous-running",
+      "to": "previous-running",
+      "event": "ten-seconds",
+      "actions": ["uptime_s = min(uptime_s + 10, 40)"],
+      "doc": "The application is still alive.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:329"
+    },
+    {
+      "from": "previous-running",
+      "to": "gave-up",
+      "event": "app-crash",
+      "doc": "There is no third version to try.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:53"
+    },
+    {
+      "from": "previous-running",
+      "to": "ended",
+      "event": "app-exit",
+      "doc": "A normal end is not treated as a failure.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:311"
+    }
+  ],
+  "notes": [
+    "Kernel, controller and library folders follow the same rule: their older versions are deleted together with the older application.",
+    "The open replacement supervisor works differently. It restarts a crashed application after a pause of one second and keeps no second version."
+  ]
+}

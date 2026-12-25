@@ -1,0 +1,62 @@
+{
+  "id": "wifi-internet-monitor",
+  "title": "Internet check on Wi-Fi",
+  "level": 3,
+  "parent": "wifi-radio-mode",
+  "subsystem": "network",
+  "kind": "sequence",
+  "summary": "While Wi-Fi is on, a thread sends two pings every ten seconds and tells the screen when internet access changes. After the first success it also adapts the radio region to the country of the printer.",
+  "stateVar": "m_44, m_45, m_46",
+  "sources": [
+    {"function": "WIFINAMESPACE::Wifi::startWifiNoNetMonitor", "file": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp", "va": "0xd8908", "basis": "source"},
+    {"function": "WIFINAMESPACE::Wifi::doWifiNoNetMonitor", "file": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp", "va": "0xd8acc", "basis": "source"},
+    {"function": "WIFINAMESPACE::Wifi::ping_net_address", "file": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp", "va": "0xd736c", "basis": "source"},
+    {"function": "WIFINAMESPACE::Wifi::setCountry", "file": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp", "va": "0xd74a8", "basis": "source"},
+    {"function": "WIFINAMESPACE::Wifi::getUrlCountry", "file": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp", "va": "0xd855c", "basis": "source"},
+    {"function": "MainWindow::slotWifiNoNet", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x56d14", "basis": "source"}
+  ],
+  "variables": [
+    {"name": "threadStarts", "role": "input", "type": "bool", "init": 1, "doc": "The system can create the monitor thread."},
+    {"name": "stationOn", "role": "input", "type": "bool", "init": 1, "doc": "The radio runs as a station."},
+    {"name": "joined", "role": "input", "type": "bool", "init": 1, "doc": "The printer is part of a Wi-Fi network."},
+    {"name": "replies", "role": "input", "type": "int", "init": 2, "min": 0, "max": 2, "doc": "Answers to the two pings."},
+    {"name": "lookup", "role": "input", "type": "int", "init": 2, "min": 0, "max": 2, "values": {"0": "no usable answer", "1": "same as the radio region", "2": "another country"}, "doc": "Answer of the web service that names the country."},
+    {"name": "regionSet", "role": "input", "type": "bool", "init": 1, "doc": "wpa_cli accepts the new radio region."},
+    {"name": "firstRound", "role": "internal", "type": "bool", "init": 1, "doc": "No result was reported yet."},
+    {"name": "online", "role": "internal", "type": "bool", "init": 0, "doc": "Result of the last ping round."},
+    {"name": "countryDone", "role": "internal", "type": "bool", "init": 0, "doc": "The radio region was checked and needs no further look."},
+    {"name": "noNetIcon", "role": "output", "type": "bool", "init": 0, "doc": "The status bar shows Wi-Fi without internet."}
+  ],
+  "events": [
+    {"id": "start", "label": "Start", "doc": "The Wi-Fi code starts the monitor."},
+    {"id": "ten-seconds", "label": "10 s", "doc": "The pause between two rounds ends."}
+  ],
+  "initial": "not-started",
+  "states": [
+    {"id": "not-started", "label": "Not started", "doc": "The monitor thread does not exist."},
+    {"id": "look", "label": "Look at Wi-Fi", "doc": "The thread checks whether there is a connection to test.", "kind": "choice"},
+    {"id": "compare", "label": "Compare result", "doc": "The thread compares this result with the last one.", "kind": "choice"},
+    {"id": "region", "label": "Region check", "doc": "The thread decides whether the radio region needs a look.", "kind": "choice"},
+    {"id": "sleeping", "label": "Sleeping", "doc": "The thread waits ten seconds."}
+  ],
+  "transitions": [
+    {"from": "not-started", "to": "not-started", "event": "start", "guard": "!threadStarts", "doc": "The thread could not be created. The next start request tries again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp:501"},
+    {"from": "not-started", "to": "look", "event": "start", "doc": "The thread starts and stays for the life of the application.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp:503"},
+    {"from": "sleeping", "to": "sleeping", "event": "start", "doc": "The thread already runs, so the request is ignored.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp:494"},
+    {"from": "sleeping", "to": "look", "event": "ten-seconds", "doc": "The next round begins.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp:512"},
+    {"from": "look", "to": "sleeping", "guard": "!stationOn", "doc": "Wi-Fi is off, so nothing is tested and the icon stays as it was.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp:514"},
+    {"from": "look", "to": "sleeping", "guard": "!joined", "doc": "The printer is in no network, so nothing is tested.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp:519"},
+    {"from": "look", "to": "compare", "actions": ["online = replies > 0"], "doc": "Two pings go to a public address. One answer is enough to count as online.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp:523"},
+    {"from": "compare", "to": "region", "guard": "firstRound || noNetIcon == online", "actions": ["firstRound = 0", "noNetIcon = !online"], "doc": "The result is new, so the status bar is updated.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp:528"},
+    {"from": "compare", "to": "region", "doc": "The result is the same as before. The screen is left alone.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp:525"},
+    {"from": "region", "to": "sleeping", "guard": "!online || countryDone", "doc": "There is no internet, or the region was already checked.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp:531"},
+    {"from": "region", "to": "sleeping", "guard": "lookup == 0", "doc": "The web service gave no usable country. The next round asks again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp:535"},
+    {"from": "region", "to": "sleeping", "guard": "lookup == 1", "actions": ["countryDone = 1"], "doc": "The radio region already fits and is not checked again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp:547"},
+    {"from": "region", "to": "sleeping", "guard": "regionSet", "actions": ["countryDone = 1"], "doc": "The radio region is changed to the country of the internet address.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp:541"},
+    {"from": "region", "to": "sleeping", "doc": "The region could not be stored. The next round tries again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp:543"}
+  ],
+  "findings": [
+    "The country comes from an outside web service, and the certificate of that service is not checked.",
+    "A round with one lost ping still counts as online."
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "lan-tcp-control",
+  "title": "LAN control session",
+  "level": 2,
+  "parent": "network-overview",
+  "subsystem": "network",
+  "kind": "fsm",
+  "summary": "FlashPrint and older tools talk to the printer over plain TCP with G and M codes. M601 takes control, M602 releases it, and 12 seconds without a command end the session.",
+  "stateVar": "m_flag110",
+  "sources": [
+    {"function": "ServerListener::cmd_M601", "file": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w4.cpp", "va": "0xfdbf4", "basis": "source"},
+    {"function": "ServerListener::cmd_M602", "file": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w4.cpp", "va": "0xfde24", "basis": "source"},
+    {"function": "ServerListener::cmdReceived", "file": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w4.cpp", "va": "0x101d04", "basis": "source"},
+    {"function": "ServerListener::slot_checkHeartBeat", "file": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w7.cpp", "va": "0xfab5c", "basis": "source"},
+    {"function": "ServerListener::setHeatBeatValue", "file": "lab/firmwareexe-rebrew/src/firmwareexe/polar_flash_client.cpp", "va": "0xf9a48", "basis": "source"},
+    {"function": "ServerListener::ServerListener", "file": "lab/firmwareexe-rebrew/src/firmwareexe/tu_server_listener_w65.cpp", "va": "0xfa7e4", "basis": "source"},
+    {"function": "LAN protocol and discovery", "file": "docs/reverse-engineering/stock-ui/firmwareexe-lan-protocol-and-crypto.md", "basis": "doc"}
+  ],
+  "variables": [
+    {"name": "link", "role": "input", "type": "int", "init": 1, "min": 0, "max": 2, "values": {"0": "none", "1": "Wi-Fi", "2": "Ethernet"}, "doc": "Interface that LAN discovery uses."},
+    {"name": "active", "role": "internal", "type": "bool", "init": 0, "doc": "A command or file data arrived since the last check."},
+    {"name": "silent", "role": "internal", "type": "int", "init": 0, "min": 0, "max": 12, "doc": "Checks in a row without a command."},
+    {"name": "watch", "role": "internal", "type": "bool", "init": 1, "doc": "The one-second watch timer runs. It starts together with the application."},
+    {"name": "status", "role": "output", "type": "int", "init": 0, "min": 0, "max": 3, "values": {"0": "not connected", "2": "controlled over Wi-Fi", "3": "controlled over Ethernet"}, "doc": "Connection status that LAN discovery announces."},
+    {"name": "codesRun", "role": "output", "type": "int", "init": 0, "min": 0, "doc": "Other G and M codes that were carried out."}
+  ],
+  "events": [
+    {"id": "m601", "label": "M601", "doc": "A program on the network asks for control."},
+    {"id": "m602", "label": "M602", "doc": "A program on the network releases control."},
+    {"id": "code", "label": "Other code", "doc": "Any other G or M code arrives, for example a movement or a temperature."},
+    {"id": "one-second", "label": "1 s", "doc": "The watch timer fires."}
+  ],
+  "initial": "free",
+  "states": [
+    {"id": "free", "label": "Free", "value": "m_flag110 = 0", "doc": "No program holds the control session."},
+    {"id": "controlled", "label": "Controlled", "value": "m_flag110 = 1", "doc": "A program holds the control session."}
+  ],
+  "transitions": [
+    {"from": "free", "to": "controlled", "event": "m601", "actions": ["status = link == 1 ? 2 : (link == 2 ? 3 : 0)", "active = 0", "silent = 0", "watch = 1"], "returns": "0", "doc": "The program gets a success message, and discovery announces the printer as connected.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w4.cpp:685"},
+    {"from": "controlled", "to": "controlled", "event": "m601", "actions": ["active = 1"], "returns": "0", "doc": "Another session is active. The request is refused, but it counts as activity.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w4.cpp:660"},
+    {"from": "controlled", "to": "free", "event": "m602", "actions": ["status = 0", "active = 0", "silent = 0", "watch = 0"], "returns": "0", "doc": "The session ends. The printer does not check who sent the release.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w4.cpp:708"},
+    {"from": "free", "to": "free", "event": "m602", "actions": ["status = 0", "active = 0", "silent = 0", "watch = 0"], "returns": "0", "doc": "Nobody holds control. The release is confirmed and the watch timer stops.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w4.cpp:712"},
+    {"from": "free", "to": "free", "event": "code", "actions": ["active = 1", "codesRun++"], "doc": "The code is carried out although nobody took control. The dispatcher does not check for a session.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w4.cpp:851"},
+    {"from": "controlled", "to": "controlled", "event": "code", "actions": ["active = 1", "codesRun++"], "doc": "The code is carried out, whichever program sent it, and keeps the session alive.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w4.cpp:851"},
+    {"from": "*", "to": "*", "event": "one-second", "guard": "watch && active", "actions": ["active = 0", "silent = 0"], "doc": "There was a command since the last check, so the count starts over.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w7.cpp:214"},
+    {"from": "controlled", "to": "free", "event": "one-second", "guard": "watch && silent >= 11", "actions": ["status = 0", "silent = 0", "watch = 0"], "doc": "Twelve checks passed without a command. The session ends as if M602 had arrived.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w7.cpp:229"},
+    {"from": "free", "to": "free", "event": "one-second", "guard": "watch && silent >= 11", "actions": ["status = 0", "silent = 0", "watch = 0"], "doc": "The time-out runs although nobody holds control. It happens once after each start of the application.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w7.cpp:228"},
+    {"from": "*", "to": "*", "event": "one-second", "guard": "watch", "actions": ["silent++"], "doc": "No command arrived in the last second.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w7.cpp:216"}
+  ],
+  "notes": [
+    "The documented protocol lists no password or other sign-in for this port."
+  ],
+  "findings": [
+    "The control flag only decides the answer to M601. All other codes work without it."
+  ]
+}

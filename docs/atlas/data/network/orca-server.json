@@ -1,0 +1,76 @@
+{
+  "id": "orca-server",
+  "title": "LAN HTTP server",
+  "level": 2,
+  "parent": "network-overview",
+  "subsystem": "network",
+  "kind": "lifecycle",
+  "summary": "OrcaSlicer controls the printer through an HTTP server inside the application. It restarts one second after every address change and accepts requests only in LAN-only mode, with serial number and access code.",
+  "stateVar": "m_orcaServer",
+  "sources": [
+    {"function": "MainWindow::startOrcaServerAlwayOpen", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x4dd30", "basis": "source"},
+    {"function": "NetworkMode::on_switchMode_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ui_methods_1k_w17.cpp", "va": "0x1e6540", "basis": "source"},
+    {"function": "MainWindow::doStartOrcaServer", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_w23.cpp", "va": "0x4e2b0", "basis": "source"},
+    {"function": "OrcaServer::request_product", "file": "lab/firmwareexe-rebrew/src/firmwareexe/orca_server_w4.cpp", "va": "0x1ec3b0", "basis": "source"},
+    {"function": "MainWindow::stopOrcaServer", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x4e5c8", "basis": "source"},
+    {"function": "OrcaServer::stopServer", "file": "lab/firmwareexe-rebrew/src/firmwareexe/orca_server_w4.cpp", "va": "0x1e8d54", "basis": "source"},
+    {"function": "OrcaServer::startOrcaServer", "file": "lab/firmwareexe-rebrew/src/firmwareexe/orca_server_w4.cpp", "va": "0x1e8e88", "basis": "source"},
+    {"function": "orcaListenThread", "file": "lab/firmwareexe-rebrew/src/firmwareexe/orca_server_w4.cpp", "va": "0x1e9944", "basis": "source"},
+    {"function": "MainWindow::setMainNetworkIp", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_w13.cpp", "va": "0x50558", "basis": "source"},
+    {"function": "OrcaServer LAN API", "file": "docs/reverse-engineering/stock-ui/firmwareexe-orcaserver-lan-api.md", "basis": "doc"}
+  ],
+  "variables": [
+    {"name": "hasAddress", "role": "input", "type": "bool", "init": 1, "doc": "The printer still has an address when the delayed start runs."},
+    {"name": "jsonOk", "role": "input", "type": "bool", "init": 1, "doc": "The request body is valid JSON."},
+    {"name": "serialOk", "role": "input", "type": "bool", "init": 1, "doc": "The request carries the serial number of this printer."},
+    {"name": "codeOk", "role": "input", "type": "bool", "init": 1, "doc": "The request carries the LAN access code."},
+    {"name": "lanMode", "role": "internal", "type": "bool", "init": 0, "doc": "LAN-only mode is on."},
+    {"name": "planned", "role": "internal", "type": "int", "init": 0, "min": 0, "max": 9, "doc": "Delayed starts that have not run yet."},
+    {"name": "servers", "role": "output", "type": "int", "init": 0, "min": 0, "max": 9, "doc": "Server objects that exist."},
+    {"name": "answer", "role": "output", "type": "int", "init": 0, "min": 0, "max": 5, "values": {"0": "none", "1": "Success", "2": "Lan mode error", "3": "unreadable request", "4": "SN is different", "5": "Access code is different"}, "doc": "Answer to the last request."}
+  ],
+  "events": [
+    {"id": "address", "label": "Address set", "doc": "The main window stores a printer address, new or unchanged."},
+    {"id": "one-second", "label": "1 s", "doc": "The delay of one planned start ends."},
+    {"id": "request", "label": "Capability request", "doc": "A slicer asks what this printer can control."},
+    {"id": "lan-mode-on", "label": "LAN mode on", "doc": "The user turns on LAN-only mode while a network is up."},
+    {"id": "lan-mode-off", "label": "LAN mode off", "doc": "The user turns off LAN-only mode."}
+  ],
+  "initial": "down",
+  "states": [
+    {"id": "down", "label": "Down", "doc": "No server runs."},
+    {"id": "restarting", "label": "Restarting", "doc": "The old server is gone and a new one follows within a second."},
+    {"id": "listening", "label": "Listening", "doc": "The server waits for requests from the local network."},
+    {"id": "checking", "label": "Check request", "doc": "The server checks the request before it answers.", "kind": "choice"}
+  ],
+  "transitions": [
+    {"from": "down", "to": "restarting", "event": "address", "actions": ["planned = min(planned + 1, 9)"], "doc": "A server start is planned.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1391"},
+    {"from": "restarting", "to": "restarting", "event": "address", "actions": ["planned = min(planned + 1, 9)"], "doc": "No server exists yet, so a second start is planned beside the first.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1391"},
+    {"from": "listening", "to": "restarting", "event": "address", "actions": ["servers--", "planned = min(planned + 1, 9)"], "doc": "The server is stopped and deleted, even if the address is the same as before.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1386"},
+    {"from": "down", "to": "restarting", "event": "lan-mode-on", "actions": ["lanMode = 1", "planned = min(planned + 1, 9)"], "doc": "A server start is planned.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ui_methods_1k_w17.cpp:198"},
+    {"from": "restarting", "to": "restarting", "event": "lan-mode-on", "actions": ["lanMode = 1", "planned = min(planned + 1, 9)"], "doc": "Another server start is planned.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ui_methods_1k_w17.cpp:198"},
+    {"from": "listening", "to": "restarting", "event": "lan-mode-on", "actions": ["lanMode = 1", "servers--", "planned = min(planned + 1, 9)"], "doc": "The server is replaced by one that accepts requests.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1386"},
+    {"from": "restarting", "to": "listening", "event": "one-second", "guard": "hasAddress", "actions": ["planned--", "servers = min(servers + 1, 9)"], "doc": "A new server object is created and its thread starts to listen.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_w23.cpp:224"},
+    {"from": "restarting", "to": "restarting", "event": "one-second", "guard": "planned > 1", "actions": ["planned--"], "doc": "The address is gone, so this start does nothing. Another one is still planned.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_w23.cpp:219"},
+    {"from": "restarting", "to": "down", "event": "one-second", "actions": ["planned--"], "doc": "The address is gone, so no server is created.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_w23.cpp:219"},
+    {"from": "listening", "to": "listening", "event": "one-second", "guard": "planned > 0 && hasAddress", "actions": ["planned--", "servers = min(servers + 1, 9)"], "doc": "A second planned start runs. Its server replaces the pointer to the first one, which is never deleted.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_w23.cpp:220"},
+    {"from": "listening", "to": "listening", "event": "one-second", "guard": "planned > 0", "actions": ["planned--"], "doc": "The address is gone, so this start does nothing.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_w23.cpp:219"},
+    {"from": "listening", "to": "checking", "event": "request", "doc": "The request is checked first.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/orca_server_w4.cpp:531"},
+    {"from": "checking", "to": "listening", "guard": "!lanMode", "actions": ["answer = 2"], "doc": "LAN-only mode is off. The server refuses all such requests.", "src": "docs/reverse-engineering/stock-ui/firmwareexe-orcaserver-lan-api.md:33"},
+    {"from": "checking", "to": "listening", "guard": "!jsonOk", "actions": ["answer = 3"], "doc": "The body cannot be read, so the slicer gets an error.", "src": "docs/reverse-engineering/stock-ui/firmwareexe-orcaserver-lan-api.md:34"},
+    {"from": "checking", "to": "listening", "guard": "!serialOk", "actions": ["answer = 4"], "doc": "The serial number belongs to another printer.", "src": "docs/reverse-engineering/stock-ui/firmwareexe-orcaserver-lan-api.md:35"},
+    {"from": "checking", "to": "listening", "guard": "!codeOk", "actions": ["answer = 5"], "doc": "The access code is wrong.", "src": "docs/reverse-engineering/stock-ui/firmwareexe-orcaserver-lan-api.md:37"},
+    {"from": "checking", "to": "listening", "actions": ["answer = 1"], "doc": "The slicer learns that nozzle, bed, light and fans can be controlled and the chamber heater cannot.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/orca_server_w4.cpp:552"},
+    {"from": "listening", "to": "listening", "event": "lan-mode-off", "actions": ["lanMode = 0"], "doc": "The server keeps running and answers with an error from now on.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1441"},
+    {"from": "*", "to": "*", "event": "lan-mode-off", "actions": ["lanMode = 0"], "doc": "No server object exists. Only the setting changes.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1443"}
+  ],
+  "notes": [
+    "The function that checks requests (check_sn_access) is not matched. Its steps come from the documented API. The exact answer to unreadable JSON is not documented.",
+    "The capability request stands for all requests that use this check.",
+    "Whether two server objects can listen on the same port at once was not tested."
+  ],
+  "findings": [
+    "The function named stopOrcaServer does not stop the server.",
+    "Serial number and access code are the only protection, and the connection is not encrypted."
+  ]
+}

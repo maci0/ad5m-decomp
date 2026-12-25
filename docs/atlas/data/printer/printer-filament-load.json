@@ -1,0 +1,538 @@
+{
+  "id": "printer-filament-load",
+  "title": "Loading and changing filament",
+  "level": 2,
+  "parent": "printer-overview",
+  "subsystem": "printer",
+  "kind": "fsm",
+  "summary": "The Load and Change panels heat the nozzle to 220 degrees, push 200 or 300 mm of filament and count down. The state number advances once a second. Overheating and a limit of ten minutes stop the run.",
+  "stateVar": "LoadFilament::m_state",
+  "sources": [
+    {
+      "function": "LoadFilament::initWidget",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp",
+      "va": "0x11ab64",
+      "basis": "source"
+    },
+    {
+      "function": "LoadFilament::on_start_clicked",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp",
+      "va": "0x11b55c",
+      "basis": "source"
+    },
+    {
+      "function": "LoadFilament::doLoadProgress",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp",
+      "va": "0x11ad54",
+      "basis": "source"
+    },
+    {
+      "function": "LoadFilament::closeWidget",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/small_sweep_w45.cpp",
+      "va": "0x11b3e0",
+      "basis": "source"
+    },
+    {
+      "function": "LoadFilament::on_again_clicked",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui2.cpp",
+      "va": "0x11b944",
+      "basis": "source"
+    },
+    {
+      "function": "LoadFilament::showFilamentType",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/load_filament_type_w39.cpp",
+      "va": "0x11a5fc",
+      "basis": "source"
+    },
+    {
+      "function": "ChangeFilament::on_start_clicked",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp",
+      "va": "0x1a66ec",
+      "basis": "source"
+    },
+    {
+      "function": "ChangeFilament::doLoadProgress",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp",
+      "va": "0x1a5ee4",
+      "basis": "source"
+    },
+    {
+      "function": "ChangeFilament::showFilamentType",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/change_filament_type_w49.cpp",
+      "va": "0x1a5800",
+      "basis": "source"
+    },
+    {
+      "function": "Filament::initUnloadWidget",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/filament_w15.cpp",
+      "va": "0x8b658",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "panel",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "values": {
+        "0": "Load",
+        "1": "Change"
+      },
+      "doc": "Panel in use."
+    },
+    {
+      "name": "tpu",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "The filament type is TPU, which is pushed more slowly."
+    },
+    {
+      "name": "nozzle",
+      "role": "input",
+      "type": "int",
+      "init": 25,
+      "min": -50,
+      "max": 600,
+      "doc": "Measured nozzle temperature."
+    },
+    {
+      "name": "target",
+      "role": "internal",
+      "type": "int",
+      "init": 220,
+      "doc": "Nozzle target in degrees."
+    },
+    {
+      "name": "heater",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "The nozzle heater has a target."
+    },
+    {
+      "name": "ticks",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "doc": "Seconds since the start."
+    },
+    {
+      "name": "too_hot",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "doc": "Readings above 400 degrees in a row."
+    },
+    {
+      "name": "countdown",
+      "role": "output",
+      "type": "int",
+      "init": 40,
+      "min": 0,
+      "doc": "Seconds until the panel reports success."
+    },
+    {
+      "name": "feed_left",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "doc": "Seconds of extrusion that remain, computed from length and speed of the G-code."
+    }
+  ],
+  "events": [
+    {
+      "id": "start",
+      "label": "Tap Start",
+      "doc": "The owner starts the run."
+    },
+    {
+      "id": "tick",
+      "label": "One second",
+      "doc": "The timer of the panel runs out."
+    },
+    {
+      "id": "three-seconds",
+      "label": "Three seconds",
+      "doc": "The delay after an abort is over."
+    },
+    {
+      "id": "cancel",
+      "label": "Cancel and confirm",
+      "doc": "The owner closes the panel and answers the question with Yes."
+    },
+    {
+      "id": "close",
+      "label": "Tap Start or Close",
+      "doc": "The owner leaves the finished run."
+    },
+    {
+      "id": "again",
+      "label": "Tap Again",
+      "doc": "The owner repeats the run."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Idle",
+      "value": "0",
+      "doc": "The panel shows the filament type and the start key."
+    },
+    {
+      "id": "heating",
+      "label": "Heating",
+      "value": "1",
+      "doc": "The panel shows the measured and the wanted temperature."
+    },
+    {
+      "id": "hot",
+      "label": "Hot",
+      "value": "2",
+      "doc": "The nozzle is between 2 degrees below and 19 degrees above the target."
+    },
+    {
+      "id": "feeding",
+      "label": "Feed command",
+      "value": "3",
+      "doc": "The next tick sends the extrusion."
+    },
+    {
+      "id": "extruding",
+      "label": "Countdown",
+      "value": "4",
+      "doc": "The extruder pushes filament while the panel counts down."
+    },
+    {
+      "id": "finishing",
+      "label": "Countdown over",
+      "value": "5",
+      "doc": "The next tick ends the run."
+    },
+    {
+      "id": "finished",
+      "label": "Finished",
+      "value": "5",
+      "doc": "The panel says \"Loading finished.\". The heater is off and the timer stands still."
+    },
+    {
+      "id": "aborting",
+      "label": "Aborted",
+      "doc": "The panel resets itself after three seconds."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "idle",
+      "to": "heating",
+      "event": "start",
+      "actions": [
+        "heater = 1",
+        "ticks = 0",
+        "too_hot = 0",
+        "countdown = panel ? (tpu ? 75 : 45) : (tpu ? 100 : 40)"
+      ],
+      "doc": "The nozzle heats and the timer starts. Without a print the motors are released, with an open print page the head moves to X 108, Y 108.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:1681"
+    },
+    {
+      "from": "heating",
+      "to": "aborting",
+      "event": "tick",
+      "guard": "nozzle > 400 && too_hot >= 2",
+      "actions": [
+        "ticks += 1",
+        "too_hot += 1"
+      ],
+      "doc": "A third reading above 400 degrees in a row ends the run. The timer stops.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp:163"
+    },
+    {
+      "from": "heating",
+      "to": "heating",
+      "event": "tick",
+      "guard": "nozzle > 400",
+      "actions": [
+        "ticks += 1",
+        "too_hot += 1"
+      ],
+      "doc": "A reading above 400 degrees is counted and nothing else happens in this second.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp:159"
+    },
+    {
+      "from": "heating",
+      "to": "aborting",
+      "event": "tick",
+      "guard": "ticks >= 600",
+      "actions": [
+        "ticks += 1",
+        "too_hot = 0"
+      ],
+      "doc": "The run has taken more than 600 seconds. The timer stops.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp:171"
+    },
+    {
+      "from": "hot",
+      "to": "aborting",
+      "event": "tick",
+      "guard": "nozzle > 400 && too_hot >= 2",
+      "actions": [
+        "ticks += 1",
+        "too_hot += 1"
+      ],
+      "doc": "A third reading above 400 degrees in a row ends the run. The timer stops.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp:163"
+    },
+    {
+      "from": "hot",
+      "to": "hot",
+      "event": "tick",
+      "guard": "nozzle > 400",
+      "actions": [
+        "ticks += 1",
+        "too_hot += 1"
+      ],
+      "doc": "A reading above 400 degrees is counted and nothing else happens in this second.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp:159"
+    },
+    {
+      "from": "hot",
+      "to": "aborting",
+      "event": "tick",
+      "guard": "ticks >= 600",
+      "actions": [
+        "ticks += 1",
+        "too_hot = 0"
+      ],
+      "doc": "The run has taken more than 600 seconds. The timer stops.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp:171"
+    },
+    {
+      "from": "feeding",
+      "to": "aborting",
+      "event": "tick",
+      "guard": "nozzle > 400 && too_hot >= 2",
+      "actions": [
+        "ticks += 1",
+        "too_hot += 1"
+      ],
+      "doc": "A third reading above 400 degrees in a row ends the run. The timer stops.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp:163"
+    },
+    {
+      "from": "feeding",
+      "to": "feeding",
+      "event": "tick",
+      "guard": "nozzle > 400",
+      "actions": [
+        "ticks += 1",
+        "too_hot += 1"
+      ],
+      "doc": "A reading above 400 degrees is counted and nothing else happens in this second.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp:159"
+    },
+    {
+      "from": "feeding",
+      "to": "aborting",
+      "event": "tick",
+      "guard": "ticks >= 600",
+      "actions": [
+        "ticks += 1",
+        "too_hot = 0"
+      ],
+      "doc": "The run has taken more than 600 seconds. The timer stops.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp:171"
+    },
+    {
+      "from": "extruding",
+      "to": "aborting",
+      "event": "tick",
+      "guard": "nozzle > 400 && too_hot >= 2",
+      "actions": [
+        "ticks += 1",
+        "too_hot += 1"
+      ],
+      "doc": "A third reading above 400 degrees in a row ends the run. The timer stops.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp:163"
+    },
+    {
+      "from": "extruding",
+      "to": "extruding",
+      "event": "tick",
+      "guard": "nozzle > 400",
+      "actions": [
+        "ticks += 1",
+        "too_hot += 1"
+      ],
+      "doc": "A reading above 400 degrees is counted and nothing else happens in this second.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp:159"
+    },
+    {
+      "from": "extruding",
+      "to": "aborting",
+      "event": "tick",
+      "guard": "ticks >= 600",
+      "actions": [
+        "ticks += 1",
+        "too_hot = 0"
+      ],
+      "doc": "The run has taken more than 600 seconds. The timer stops.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp:171"
+    },
+    {
+      "from": "heating",
+      "to": "hot",
+      "event": "tick",
+      "guard": "nozzle >= target - 2 && nozzle <= target + 19",
+      "actions": [
+        "ticks += 1",
+        "too_hot = 0"
+      ],
+      "doc": "The nozzle is close enough to its target.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp:179"
+    },
+    {
+      "from": "heating",
+      "to": "heating",
+      "event": "tick",
+      "actions": [
+        "ticks += 1",
+        "too_hot = 0"
+      ],
+      "doc": "The panel shows the new temperature.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp:176"
+    },
+    {
+      "from": "hot",
+      "to": "feeding",
+      "event": "tick",
+      "actions": [
+        "ticks += 1",
+        "too_hot = 0"
+      ],
+      "doc": "The panel says \"Heating completed. Loading...\".",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp:188"
+    },
+    {
+      "from": "feeding",
+      "to": "extruding",
+      "event": "tick",
+      "guard": "panel == 1",
+      "actions": [
+        "ticks += 1",
+        "too_hot = 0",
+        "feed_left = 300 * 60 / (tpu ? 120 : 300)"
+      ],
+      "returns": "G1 E300 F<speed>",
+      "doc": "The Change panel pushes 300 mm.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp:263"
+    },
+    {
+      "from": "feeding",
+      "to": "extruding",
+      "event": "tick",
+      "actions": [
+        "ticks += 1",
+        "too_hot = 0",
+        "feed_left = 200 * 60 / (tpu ? 120 : 300)"
+      ],
+      "returns": "G1 E200 F<speed>",
+      "doc": "The Load panel pushes 200 mm.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp:192"
+    },
+    {
+      "from": "extruding",
+      "to": "finishing",
+      "event": "tick",
+      "guard": "countdown <= 1",
+      "actions": [
+        "ticks += 1",
+        "too_hot = 0",
+        "countdown = 0",
+        "feed_left = max(0, feed_left - 1)"
+      ],
+      "doc": "The countdown has reached zero.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp:199"
+    },
+    {
+      "from": "extruding",
+      "to": "extruding",
+      "event": "tick",
+      "actions": [
+        "ticks += 1",
+        "too_hot = 0",
+        "countdown -= 1",
+        "feed_left = max(0, feed_left - 1)"
+      ],
+      "doc": "One second less remains.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp:196"
+    },
+    {
+      "from": "finishing",
+      "to": "finished",
+      "event": "tick",
+      "actions": [
+        "ticks += 1",
+        "too_hot = 0",
+        "heater = 0",
+        "feed_left = max(0, feed_left - 1)"
+      ],
+      "doc": "The timer stops, the heater goes off and the pages are unlocked.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp:209"
+    },
+    {
+      "from": "heating",
+      "to": "idle",
+      "event": "cancel",
+      "actions": [
+        "heater = 0"
+      ],
+      "doc": "The owner answers Yes to \"Are you sure to cancel load?\". The heater goes off and the panel resets.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/small_sweep_w45.cpp:407"
+    },
+    {
+      "from": "aborting",
+      "to": "idle",
+      "event": "three-seconds",
+      "actions": [
+        "heater = 0"
+      ],
+      "doc": "The heater goes off and the panel resets without a question.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/small_sweep_w45.cpp:392"
+    },
+    {
+      "from": "finished",
+      "to": "idle",
+      "event": "close",
+      "doc": "The panel resets without a question.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:1696"
+    },
+    {
+      "from": "finished",
+      "to": "heating",
+      "event": "again",
+      "actions": [
+        "heater = 1",
+        "feed_left = 0",
+        "countdown = panel ? (tpu ? 75 : 45) : (tpu ? 100 : 40)"
+      ],
+      "doc": "The state returns to 0 and the start key is pressed by the program.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui2.cpp:879"
+    }
+  ],
+  "notes": [
+    "Both panels have the same steps. The cited lines are those of the Load panel unless the text names the Change panel.",
+    "The time of the extrusion is length divided by speed. It ignores acceleration and any limit in the Klipper config.",
+    "The checks for heat and time also run in the last second of the countdown. The model leaves that out."
+  ],
+  "findings": [
+    "The Load panel counts exactly as long as the extrusion takes: 40 seconds for 200 mm, 100 seconds for TPU. The Change panel counts 45 seconds for an extrusion of 60 seconds, and 75 seconds for 150 seconds with TPU. It reports success and switches the heater off while the extruder still pushes.",
+    "The type PAHT sets a name but no speed and no countdown, so the values of the type chosen before stay in use.",
+    "Again restores the countdown but not the second counter. Several runs in a row without closing the panel share one limit of 600 seconds, so a later run can stop early."
+  ]
+}

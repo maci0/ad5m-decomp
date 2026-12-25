@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 866 618" width="866" height="618" role="img" aria-labelledby="t d" data-machine="ui-set-temp" data-body="0 82 866 536">
+<title id="t">Temperature entry dialog</title><desc id="d">The dialog behind the nozzle and bed fields. Its plus and minus keys respect both limits, the digit keys only the upper one, and OK checks nothing.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#f0689e;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#f0689e;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#f0689e}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H866 V618 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Temperature entry dialog</text>
+<text class="fa-sub" x="24" y="58">State machine, level 2, ui: 2 states, 15 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="842" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M445,40 L445,84" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M445,40 L445,84"/>
+</g>
+<g class="fa-edge" data-edge="0">
+<path class="fa-line" d="M419,128 L419,155 L410,164 L168,164 L159,173 L159,275 L168,284 L354,284 L363,293 L363,320" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M419,128 L419,155 L410,164 L168,164 L159,173 L159,275 L168,284 L354,284 L363,293 L363,320"/>
+<rect class="fa-lbg" x="90" y="200" width="138" height="48"/>
+<text class="fa-ev" x="159" y="214" text-anchor="middle">open-nozzle</text>
+<text class="fa-gd" x="159" y="228" text-anchor="middle">[currentTarget == 0]</text>
+<text class="fa-ac" x="159" y="242" text-anchor="middle">/ minTemp = 100 …</text>
+</g>
+<g class="fa-edge" data-edge="1">
+<path class="fa-line" d="M432,128 L432,169 L423,178 L311,178 L302,187 L302,261 L311,270 L395,270 L404,279 L404,320" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M432,128 L432,169 L423,178 L311,178 L302,187 L302,261 L311,270 L395,270 L404,279 L404,320"/>
+<rect class="fa-lbg" x="242" y="207" width="120" height="34"/>
+<text class="fa-ev" x="302" y="221" text-anchor="middle">open-nozzle</text>
+<text class="fa-ac" x="302" y="235" text-anchor="middle">/ minTemp = 100 …</text>
+</g>
+<g class="fa-edge" data-edge="2">
+<path class="fa-line" d="M445,128 L445,320" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M445,128 L445,320"/>
+<rect class="fa-lbg" x="376" y="200" width="138" height="48"/>
+<text class="fa-ev" x="445" y="214" text-anchor="middle">open-bed</text>
+<text class="fa-gd" x="445" y="228" text-anchor="middle">[currentTarget == 0]</text>
+<text class="fa-ac" x="445" y="242" text-anchor="middle">/ minTemp = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M458,128 L458,169 L467,178 L573,178 L582,187 L582,261 L573,270 L495,270 L486,279 L486,320" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M458,128 L458,169 L467,178 L573,178 L582,187 L582,261 L573,270 L495,270 L486,279 L486,320"/>
+<rect class="fa-lbg" x="528" y="207" width="107" height="34"/>
+<text class="fa-ev" x="581.5" y="221" text-anchor="middle">open-bed</text>
+<text class="fa-ac" x="581.5" y="235" text-anchor="middle">/ minTemp = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="12">
+<path class="fa-line" d="M527,320 L527,293 L536,284 L691,284 L700,275 L700,173 L691,164 L480,164 L471,155 L471,128" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M527,320 L527,293 L536,284 L691,284 L700,275 L700,173 L691,164 L480,164 L471,155 L471,128"/>
+<rect class="fa-lbg" x="649" y="207" width="101" height="34"/>
+<text class="fa-ev" x="699.5" y="221" text-anchor="middle">ok</text>
+<text class="fa-ac" x="699.5" y="235" text-anchor="middle">/ sent = field</text>
+</g>
+<g class="fa-edge" data-edge="13">
+<path class="fa-line" d="M568,320 L568,307 L577,298 L794,298 L803,289 L803,159 L794,150 L493,150 L484,141 L484,128" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M568,320 L568,307 L577,298 L794,298 L803,289 L803,159 L794,150 L493,150 L484,141 L484,128"/>
+<rect class="fa-lbg" x="764" y="207" width="78" height="34"/>
+<text class="fa-ev" x="803" y="221" text-anchor="middle">heater-off</text>
+<text class="fa-ac" x="803" y="235" text-anchor="middle">/ sent = 0</text>
+</g>
+<g class="fa-edge" data-edge="14">
+<path class="fa-line" d="M322,320 L322,307 L313,298 L59,298 L50,289 L50,159 L59,150 L397,150 L406,141 L406,128" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M322,320 L322,307 L313,298 L59,298 L50,289 L50,159 L59,150 L397,150 L406,141 L406,128"/>
+<rect class="fa-lbg" x="24" y="214" width="52" height="20"/>
+<text class="fa-ev" x="50" y="228" text-anchor="middle">cancel</text>
+</g>
+<rect class="fa-dot" x="440" y="27" width="10" height="10"/>
+<g class="fa-state fa-initial" data-state="closed">
+<path d="M403,84 H497 V128 H393 V94 Z"/>
+<text x="445" y="111" text-anchor="middle">Closed</text>
+</g>
+<g class="fa-state" data-state="editing">
+<path d="M291,320 H609 V512 H281 V330 Z"/>
+<text x="445" y="347" text-anchor="middle">Editing</text>
+</g>
+<line class="fa-split" x1="281" y1="364" x2="609" y2="364"/>
+<g class="fa-edge fa-stay" data-edge="4"><rect class="fa-hit" x="285" y="370" width="320" height="17"/><text x="295" y="382.5"><tspan class="fa-ev">plus</tspan><tspan class="fa-gd" dx="7">/ field = min(field + 1, maxTemp)</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="5"><rect class="fa-hit" x="285" y="387" width="320" height="17"/><text x="295" y="399.5"><tspan class="fa-ev">minus</tspan><tspan class="fa-gd" dx="7">/ field = max(field - 1, minTemp)</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="6"><rect class="fa-hit" x="285" y="404" width="320" height="17"/><text x="295" y="416.5"><tspan class="fa-ev">digit-zero</tspan><tspan class="fa-gd" dx="7">[field * 10 &gt; maxTemp] / field = 0</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="7"><rect class="fa-hit" x="285" y="421" width="320" height="17"/><text x="295" y="433.5"><tspan class="fa-ev">digit-zero</tspan><tspan class="fa-gd" dx="7">/ field = field * 10</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="8"><rect class="fa-hit" x="285" y="438" width="320" height="17"/><text x="295" y="450.5"><tspan class="fa-ev">digit-one</tspan><tspan class="fa-gd" dx="7">[field * 10 + 1 &gt; maxTemp] / field = 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="9"><rect class="fa-hit" x="285" y="455" width="320" height="17"/><text x="295" y="467.5"><tspan class="fa-ev">digit-one</tspan><tspan class="fa-gd" dx="7">/ field = field * 10 + 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="10"><rect class="fa-hit" x="285" y="472" width="320" height="17"/><text x="295" y="484.5"><tspan class="fa-ev">delete-digit</tspan><tspan class="fa-gd" dx="7">/ field = field / 10</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="11"><rect class="fa-hit" x="285" y="489" width="320" height="17"/><text x="295" y="501.5"><tspan class="fa-ev">clear-field</tspan><tspan class="fa-gd" dx="7">/ field = 0</tspan></text></g>
+</g></svg>

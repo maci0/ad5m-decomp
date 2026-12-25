@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 997 1133" width="997" height="1133" role="img" aria-labelledby="t d" data-machine="ui-guide-filament" data-body="0 82 997 1051">
+<title id="t">Guide: load the filament</title><desc id="d">A one-second timer walks through six numbered states: heat to 220 degrees, push 200 mm of filament, count down 40 seconds. It gives up after three hot readings in a row or ten minutes.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#f0689e;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#f0689e;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#f0689e}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H997 V1133 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Guide: load the filament</text>
+<text class="fa-sub" x="24" y="58">State machine, level 3, ui: 7 states, 15 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="973" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M567,730 L567,757 L576,766 L704,766 L713,775 L713,788" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M567,730 L567,757 L576,766 L704,766 L713,775 L713,788"/>
+</g>
+<g class="fa-edge" data-edge="0">
+<path class="fa-line" d="M732,832 L732,845 L723,854 L664,854 L655,863 L655,954" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M732,832 L732,845 L723,854 L664,854 L655,863 L655,954"/>
+<rect class="fa-lbg" x="598" y="876" width="114" height="34"/>
+<text class="fa-ev" x="655" y="890" text-anchor="middle">tap-load</text>
+<text class="fa-ac" x="655" y="904" text-anchor="middle">/ target = 220 …</text>
+</g>
+<g class="fa-edge" data-edge="1">
+<path class="fa-line" d="M395,429 L395,534 L404,543 L553,543 L562,552 L562,574.7" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M395,429 L395,534 L404,543 L553,543 L562,552 L562,574.7"/>
+<rect class="fa-lbg" x="276" y="473" width="238" height="48"/>
+<text class="fa-ev" x="395" y="487" text-anchor="middle">tick</text>
+<text class="fa-gd" x="395" y="501" text-anchor="middle">[timerOn &amp;&amp; nozzle &gt; 400 &amp;&amp; hotCou…]</text>
+<text class="fa-ac" x="395" y="515" text-anchor="middle">/ ticks += 1 …</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M498,429 L498,442 L507,451 L604,451 L613,460 L613,535 L605,543 L605,543 L597,551 L597,574.7" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M498,429 L498,442 L507,451 L604,451 L613,460 L613,535 L605,543 L605,543 L597,551 L597,574.7"/>
+<rect class="fa-lbg" x="528" y="473" width="169" height="48"/>
+<text class="fa-ev" x="612.5" y="487" text-anchor="middle">tick</text>
+<text class="fa-gd" x="612.5" y="501" text-anchor="middle">[timerOn &amp;&amp; ticks &gt;= 600]</text>
+<text class="fa-ac" x="612.5" y="515" text-anchor="middle">/ ticks += 1 …</text>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M618,954 L618,941 L609,932 L152,932 L143,923 L143,99 L152,90 L730,90 L739,81 L739,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M618,954 L618,941 L609,932 L152,932 L143,923 L143,99 L152,90 L730,90 L739,81 L739,68"/>
+<rect class="fa-lbg" x="24" y="473" width="238" height="48"/>
+<text class="fa-ev" x="143" y="487" text-anchor="middle">tick</text>
+<text class="fa-gd" x="143" y="501" text-anchor="middle">[nozzle &gt;= target - 2 &amp;&amp; nozzle &lt;=…]</text>
+<text class="fa-ac" x="143" y="515" text-anchor="middle">/ ticks += 1 …</text>
+</g>
+<g class="fa-edge" data-edge="6">
+<path class="fa-line" d="M768,68 L768,190" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M768,68 L768,190"/>
+<rect class="fa-lbg" x="717" y="112" width="101" height="34"/>
+<text class="fa-ev" x="767.5" y="126" text-anchor="middle">tick</text>
+<text class="fa-ac" x="767.5" y="140" text-anchor="middle">/ ticks += 1 …</text>
+</g>
+<g class="fa-edge" data-edge="7">
+<path class="fa-line" d="M768,234 L768,356" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M768,234 L768,356"/>
+<rect class="fa-lbg" x="717" y="278" width="101" height="34"/>
+<text class="fa-ev" x="767.5" y="292" text-anchor="middle">tick</text>
+<text class="fa-ac" x="767.5" y="306" text-anchor="middle">/ ticks += 1 …</text>
+</g>
+<g class="fa-edge" data-edge="8">
+<path class="fa-line" d="M768,429 L768,565" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M768,429 L768,565"/>
+<rect class="fa-lbg" x="711" y="473" width="114" height="48"/>
+<text class="fa-ev" x="768" y="487" text-anchor="middle">tick</text>
+<text class="fa-gd" x="768" y="501" text-anchor="middle">[countdown &lt;= 1]</text>
+<text class="fa-ac" x="768" y="515" text-anchor="middle">/ ticks += 1 …</text>
+</g>
+<g class="fa-edge" data-edge="11">
+<path class="fa-line" d="M692,954 L692,941 L701,932 L768,932 L777,923 L777,832" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M692,954 L692,941 L701,932 L768,932 L777,923 L777,832"/>
+<rect class="fa-lbg" x="726" y="876" width="101" height="34"/>
+<text class="fa-ev" x="776.5" y="890" text-anchor="middle">tap-cancel</text>
+<text class="fa-ac" x="776.5" y="904" text-anchor="middle">/ target = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="12">
+<path class="fa-line" d="M796,68 L796,81 L805,90 L914,90 L923,99 L923,743 L914,752 L805,752 L796,761 L796,788" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M796,68 L796,81 L805,90 L914,90 L923,99 L923,743 L914,752 L805,752 L796,761 L796,788"/>
+<rect class="fa-lbg" x="872" y="375.5" width="101" height="34"/>
+<text class="fa-ev" x="922.5" y="389.5" text-anchor="middle">tap-cancel</text>
+<text class="fa-ac" x="922.5" y="403.5" text-anchor="middle">/ target = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="13">
+<path class="fa-line" d="M580,618.7 L580,651 L589,660 L647,660 L656,669 L656,743 L665,752 L732,752 L741,761 L741,788" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M580,618.7 L580,651 L589,660 L647,660 L656,669 L656,743 L665,752 L732,752 L741,761 L741,788"/>
+<rect class="fa-lbg" x="605" y="689" width="101" height="34"/>
+<text class="fa-ev" x="655.5" y="703" text-anchor="middle">three-seconds</text>
+<text class="fa-ac" x="655.5" y="717" text-anchor="middle">/ target = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="14">
+<path class="fa-line" d="M768,638 L768,788" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M768,638 L768,788"/>
+<rect class="fa-lbg" x="720" y="682" width="95" height="48"/>
+<text class="fa-ev" x="767.5" y="696" text-anchor="middle">tap-back2</text>
+<text class="fa-gd" x="767.5" y="710" text-anchor="middle">[!timerOn]</text>
+<text class="fa-ac" x="767.5" y="724" text-anchor="middle">/ ticks = 0 …</text>
+</g>
+<rect class="fa-dot" x="562" y="717" width="10" height="10"/>
+<g class="fa-any"><path d="M300,370 H601 V429 H292 V378 Z"/><text x="446.5" y="389" text-anchor="middle">any state</text></g>
+<line class="fa-split" x1="292" y1="400" x2="601" y2="400"/>
+<g class="fa-edge fa-stay" data-edge="2"><rect class="fa-hit" x="296" y="406" width="301" height="17"/><text x="306" y="418.5"><tspan class="fa-ev">tick</tspan><tspan class="fa-gd" dx="7">[timerOn &amp;&amp; nozzle &gt; 400] / ticks += 1 …</tspan></text></g>
+<g class="fa-state fa-initial" data-state="idle">
+<path d="M696,788 H823 V832 H686 V798 Z"/>
+<text x="754.5" y="815" text-anchor="middle">Ready to load</text>
+</g>
+<g class="fa-state" data-state="heating">
+<path d="M591,954 H729 V1027 H581 V964 Z"/>
+<text x="655" y="981" text-anchor="middle">Preheating</text>
+</g>
+<line class="fa-split" x1="581" y1="998" x2="729" y2="998"/>
+<g class="fa-edge fa-stay" data-edge="5"><rect class="fa-hit" x="585" y="1004" width="140" height="17"/><text x="595" y="1016.5"><tspan class="fa-ev">tick</tspan><tspan class="fa-gd" dx="7">/ ticks += 1 …</tspan></text></g>
+<g class="fa-state" data-state="hot">
+<path d="M720,24 H825 V68 H710 V34 Z"/>
+<text x="767.5" y="51" text-anchor="middle">Hot enough</text>
+</g>
+<g class="fa-state" data-state="push">
+<path d="M709,190 H836 V234 H699 V200 Z"/>
+<text x="767.5" y="217" text-anchor="middle">Push filament</text>
+</g>
+<g class="fa-state" data-state="loading">
+<path d="M704,356 H842 V429 H694 V366 Z"/>
+<text x="768" y="383" text-anchor="middle">Loading</text>
+</g>
+<line class="fa-split" x1="694" y1="400" x2="842" y2="400"/>
+<g class="fa-edge fa-stay" data-edge="9"><rect class="fa-hit" x="698" y="406" width="140" height="17"/><text x="708" y="418.5"><tspan class="fa-ev">tick</tspan><tspan class="fa-gd" dx="7">/ ticks += 1 …</tspan></text></g>
+<g class="fa-state" data-state="loaded">
+<path d="M673,565 H873 V638 H663 V575 Z"/>
+<text x="768" y="592" text-anchor="middle">Loaded</text>
+</g>
+<line class="fa-split" x1="663" y1="609" x2="873" y2="609"/>
+<g class="fa-edge fa-stay" data-edge="10"><rect class="fa-hit" x="667" y="615" width="202" height="17"/><text x="677" y="627.5"><tspan class="fa-ev">tick</tspan><tspan class="fa-gd" dx="7">[timerOn] / ticks += 1 …</tspan></text></g>
+<g class="fa-state" data-state="stopping">
+<path d="M536,574.7 H633 V618.7 H526 V584.7 Z"/>
+<text x="579.5" y="601.7" text-anchor="middle">Giving up</text>
+</g>
+</g></svg>

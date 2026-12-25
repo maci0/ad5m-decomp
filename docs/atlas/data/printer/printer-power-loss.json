@@ -1,0 +1,416 @@
+{
+  "id": "printer-power-loss",
+  "title": "Print after a power cut",
+  "level": 2,
+  "parent": "printer-overview",
+  "subsystem": "printer",
+  "kind": "lifecycle",
+  "summary": "A text file, /opt/config/PowerOff, holds what is needed to continue a print: file position, temperatures, speed, Z offset and skipped objects. The file is rewritten during the print and reset for a new job.",
+  "sources": [
+    {
+      "function": "CPowerSavingModeFile::CPowerSavingModeFile",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/power_saving_mode_file.cpp",
+      "va": "0x12af9c",
+      "basis": "source"
+    },
+    {
+      "function": "SerialObject::savePowerCfgFile",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w23.cpp",
+      "va": "0xb796c",
+      "basis": "source"
+    },
+    {
+      "function": "SerialObject::loadPowerCfgFile",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_serial_app.cpp",
+      "va": "0xb78c0",
+      "basis": "source"
+    },
+    {
+      "function": "SerialObject::powerSavingParamClear",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w8.cpp",
+      "va": "0xb7fbc",
+      "basis": "source"
+    },
+    {
+      "function": "SerialObject::setSpeedPrinting",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object.cpp",
+      "va": "0xb7c4c",
+      "basis": "source"
+    },
+    {
+      "function": "SerialObject::setzAdjustPrinting",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object.cpp",
+      "va": "0xb7c38",
+      "basis": "source"
+    },
+    {
+      "function": "SerialObject::resumePrintPreHeating",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w4.cpp",
+      "va": "0xbde10",
+      "basis": "source"
+    },
+    {
+      "function": "SerialObject::deletePrinterData",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w10.cpp",
+      "va": "0xc23f4",
+      "basis": "source"
+    },
+    {
+      "function": "MainWindow::checkSendCmd",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp",
+      "va": "0x59218",
+      "basis": "source"
+    },
+    {
+      "function": "Print::doOpenRecoveryProgressDialog",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_w9.cpp",
+      "va": "0x131228",
+      "basis": "source"
+    },
+    {
+      "function": "Print::getRecoveryProgress",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp",
+      "va": "0x13142c",
+      "basis": "source"
+    },
+    {
+      "function": "Print::doCloseRecoveryProgressDialog",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp",
+      "va": "0x13140c",
+      "basis": "source"
+    },
+    {
+      "function": "Print g-code sequences",
+      "file": "docs/reverse-engineering/stock-ui/firmwareexe-local-print-api.md",
+      "basis": "doc"
+    }
+  ],
+  "variables": [
+    {
+      "name": "live_speed",
+      "role": "input",
+      "type": "int",
+      "init": 100,
+      "min": 50,
+      "max": 150,
+      "doc": "Speed in percent that the owner sets during the print."
+    },
+    {
+      "name": "live_z",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "min": -500,
+      "max": 500,
+      "doc": "Z offset in hundredths of a millimeter that the owner sets during the print."
+    },
+    {
+      "name": "record_nozzle",
+      "role": "input",
+      "type": "int",
+      "init": 210,
+      "min": 0,
+      "max": 280,
+      "doc": "Nozzle temperature in the record."
+    },
+    {
+      "name": "record_bed",
+      "role": "input",
+      "type": "int",
+      "init": 60,
+      "min": 0,
+      "max": 110,
+      "doc": "Bed temperature in the record."
+    },
+    {
+      "name": "file_nozzle",
+      "role": "input",
+      "type": "int",
+      "init": 220,
+      "min": 0,
+      "max": 280,
+      "doc": "Nozzle temperature from the print file."
+    },
+    {
+      "name": "saved_speed",
+      "role": "internal",
+      "type": "int",
+      "init": 100,
+      "doc": "Speed in the record."
+    },
+    {
+      "name": "saved_z",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Z offset in the record."
+    },
+    {
+      "name": "mesh_file",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "levelPrint.cfg with the bed mesh of this job exists."
+    },
+    {
+      "name": "nozzle_target",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Nozzle target after the restart."
+    },
+    {
+      "name": "bed_target",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Bed target after the restart."
+    }
+  ],
+  "events": [
+    {
+      "id": "first-access",
+      "label": "First access",
+      "doc": "The record class is used for the first time."
+    },
+    {
+      "id": "print-runs",
+      "label": "Print runs",
+      "doc": "A job is printing."
+    },
+    {
+      "id": "speed-change",
+      "label": "Speed changed",
+      "doc": "The owner or the app changes the speed."
+    },
+    {
+      "id": "z-change",
+      "label": "Z offset changed",
+      "doc": "The owner or the app changes the Z offset."
+    },
+    {
+      "id": "mesh-saved",
+      "label": "Mesh saved",
+      "doc": "The bed mesh of this job is written to its own file."
+    },
+    {
+      "id": "power-cut",
+      "label": "Power cut and restart",
+      "doc": "The power fails, comes back, and the program has started again."
+    },
+    {
+      "id": "accept",
+      "label": "Continue the print",
+      "doc": "The owner wants to continue."
+    },
+    {
+      "id": "one-second",
+      "label": "One second",
+      "doc": "The progress timer runs out."
+    },
+    {
+      "id": "line-found",
+      "label": "Line found",
+      "doc": "The saved place in the file is found."
+    },
+    {
+      "id": "fans-set",
+      "label": "Fans set",
+      "doc": "The saved fan speeds are sent."
+    },
+    {
+      "id": "job-ends",
+      "label": "Job ends",
+      "doc": "The job ends and its data is removed."
+    },
+    {
+      "id": "new-job",
+      "label": "New job",
+      "doc": "A job starts that does not continue an old one."
+    }
+  ],
+  "initial": "no-record",
+  "states": [
+    {
+      "id": "no-record",
+      "label": "No file",
+      "doc": "The record file does not exist."
+    },
+    {
+      "id": "clean",
+      "label": "Empty record",
+      "doc": "The record says PowerFlag:OFF."
+    },
+    {
+      "id": "recording",
+      "label": "Recording",
+      "doc": "The record follows the running print."
+    },
+    {
+      "id": "restarted",
+      "label": "After the restart",
+      "doc": "The program looks for an interrupted print one second after the home page opens."
+    },
+    {
+      "id": "searching",
+      "label": "Searching the line",
+      "doc": "The dialog \"Searching the line.\" shows how much of the file was read."
+    },
+    {
+      "id": "preheat",
+      "label": "Which temperature?",
+      "kind": "choice",
+      "doc": "A saved nozzle target of 10 or less is not trusted."
+    },
+    {
+      "id": "warming",
+      "label": "Heating up",
+      "doc": "Nozzle, bed and both fans get their old values back."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "no-record",
+      "to": "clean",
+      "event": "first-access",
+      "doc": "The file is created with 27 default lines, for example filePos:0 and speedOffset:100.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/power_saving_mode_file.cpp:31"
+    },
+    {
+      "from": "clean",
+      "to": "recording",
+      "event": "print-runs",
+      "doc": "The values of the job are written to the file.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w23.cpp:183"
+    },
+    {
+      "from": "recording",
+      "to": "recording",
+      "event": "speed-change",
+      "actions": [
+        "saved_speed = live_speed"
+      ],
+      "doc": "Each change of the speed writes the whole record.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object.cpp:741"
+    },
+    {
+      "from": "recording",
+      "to": "recording",
+      "event": "z-change",
+      "actions": [
+        "saved_z = live_z"
+      ],
+      "doc": "Each change of the Z offset writes the whole record.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object.cpp:734"
+    },
+    {
+      "from": "recording",
+      "to": "recording",
+      "event": "mesh-saved",
+      "actions": [
+        "mesh_file = 1"
+      ],
+      "doc": "The mesh goes to levelPrint.cfg, in the format of the Klipper config, and not into the record.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_save_level_w54.cpp:57"
+    },
+    {
+      "from": "recording",
+      "to": "restarted",
+      "event": "power-cut",
+      "calls": [
+        "MainWindow::checkRocoveryPrint"
+      ],
+      "doc": "The home page is open and the check for an interrupted print is scheduled.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:1170"
+    },
+    {
+      "from": "restarted",
+      "to": "searching",
+      "event": "accept",
+      "doc": "A dialog opens while the program looks for the saved place.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w9.cpp:75"
+    },
+    {
+      "from": "searching",
+      "to": "searching",
+      "event": "one-second",
+      "doc": "The dialog reads how far the search is.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp:1121"
+    },
+    {
+      "from": "searching",
+      "to": "preheat",
+      "event": "line-found",
+      "doc": "The dialog closes.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp:1111"
+    },
+    {
+      "from": "preheat",
+      "to": "warming",
+      "guard": "record_nozzle > 10",
+      "actions": [
+        "nozzle_target = record_nozzle",
+        "bed_target = record_bed"
+      ],
+      "doc": "The nozzle returns to the saved temperature.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w4.cpp:338"
+    },
+    {
+      "from": "preheat",
+      "to": "warming",
+      "actions": [
+        "nozzle_target = file_nozzle",
+        "bed_target = record_bed"
+      ],
+      "doc": "The saved value is unusable, so the temperature of the file is taken.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w4.cpp:340"
+    },
+    {
+      "from": "warming",
+      "to": "recording",
+      "event": "fans-set",
+      "doc": "Part fan and chamber fan return to their saved speeds and the print goes on.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w4.cpp:347"
+    },
+    {
+      "from": "recording",
+      "to": "recording",
+      "event": "job-ends",
+      "actions": [
+        "mesh_file = 0"
+      ],
+      "doc": "The mesh is removed from Klipper and levelPrint.cfg is deleted.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w10.cpp:85"
+    },
+    {
+      "from": "recording",
+      "to": "clean",
+      "event": "new-job",
+      "actions": [
+        "saved_speed = 100",
+        "saved_z = 0"
+      ],
+      "doc": "All values return to their defaults and the flag is OFF.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w8.cpp:74"
+    },
+    {
+      "from": "restarted",
+      "to": "clean",
+      "event": "new-job",
+      "actions": [
+        "saved_speed = 100",
+        "saved_z = 0"
+      ],
+      "doc": "All values return to their defaults and the flag is OFF.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w8.cpp:74"
+    }
+  ],
+  "notes": [
+    "checkRocoveryPrint and the function that sets the flag to ON have no matched body. How the owner is asked, and what happens after a refusal, is not shown.",
+    "The order of searching and heating is assumed. The matched functions show both steps but not their caller.",
+    "The print API note adds that the file position is sought and the axes are homed again before printing."
+  ],
+  "findings": [
+    "The record is written by several functions, each with the whole file, for single changes such as one tap on the speed key."
+  ]
+}

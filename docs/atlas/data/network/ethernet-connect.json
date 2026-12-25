@@ -1,0 +1,67 @@
+{
+  "id": "ethernet-connect",
+  "title": "Ethernet connection",
+  "level": 2,
+  "parent": "network-overview",
+  "subsystem": "network",
+  "kind": "fsm",
+  "summary": "After Ethernet is switched on, the application starts a DHCP client and checks the address once a second. It gives up after 49 checks. A cable check reads the link state every second.",
+  "stateVar": "m_wifiStatus, used as a counter",
+  "sources": [
+    {"function": "NetworkEth::on_switchEth_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp", "va": "0x10ba64", "basis": "source"},
+    {"function": "MainWindow::connectEthSuccess", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_w27.cpp", "va": "0x52fa8", "basis": "source"},
+    {"function": "MainWindow::slot_ethNotifyEvent", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w13.cpp", "va": "0x553a0", "basis": "source"},
+    {"function": "MainWindow::startConnectEth", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x531b8", "basis": "source"},
+    {"function": "MainWindow::checkEthHotPlug", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp", "va": "0x55f5c", "basis": "source"},
+    {"function": "pthreadUpdateMainwindow", "file": "lab/firmwareexe-rebrew/src/firmwareexe/tu_mw_fin_w68.cpp", "va": "0x56464", "basis": "source"},
+    {"function": "NetworkEth::changeConnectedStatus", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp", "va": "0x10b974", "basis": "source"},
+    {"function": "MainWindow::initClearEthStatus", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x4a884", "basis": "source"}
+  ],
+  "variables": [
+    {"name": "hasIp", "role": "input", "type": "bool", "init": 1, "doc": "The wired interface has an address when the application looks."},
+    {"name": "dhcp", "role": "input", "type": "bool", "init": 1, "doc": "The configuration uses DHCP for the wired interface."},
+    {"name": "cable", "role": "internal", "type": "bool", "init": 1, "doc": "The kernel reports a link on the wired interface."},
+    {"name": "enabled", "role": "internal", "type": "bool", "init": 0, "doc": "Ethernet is switched on in the configuration."},
+    {"name": "tries", "role": "internal", "type": "int", "init": 0, "min": 0, "max": 50, "doc": "Address checks in this attempt."},
+    {"name": "address", "role": "output", "type": "bool", "init": 0, "doc": "The main window stores the wired address."}
+  ],
+  "events": [
+    {"id": "switch", "label": "Ethernet switch", "doc": "The user presses the Ethernet switch."},
+    {"id": "one-second", "label": "1 s", "doc": "The pause between two address checks ends."},
+    {"id": "ten-seconds", "label": "10 s", "doc": "Ten address checks pass in one step, to save clicks in the simulator."},
+    {"id": "cable-out", "label": "Cable out", "doc": "The link state changes from up to down."},
+    {"id": "cable-in", "label": "Cable in", "doc": "The link state changes from down to up."}
+  ],
+  "initial": "off",
+  "states": [
+    {"id": "off", "label": "Off", "doc": "Ethernet is switched off."},
+    {"id": "check", "label": "Check address", "doc": "The application looks for an address on the wired interface.", "kind": "choice", "entry": ["tries++"]},
+    {"id": "waiting", "label": "Waiting", "doc": "The DHCP client has no address yet. The next check follows in a second."},
+    {"id": "online", "label": "Online", "doc": "The printer uses the wired address."},
+    {"id": "no-address", "label": "No address", "doc": "No address arrived in time and nothing tries again."},
+    {"id": "unplugged", "label": "Unplugged", "doc": "The cable is out. Ethernet stays switched on."}
+  ],
+  "transitions": [
+    {"from": "off", "to": "check", "event": "switch", "actions": ["enabled = 1", "tries = 0"], "doc": "Wi-Fi and hotspot are stopped, the DHCP client starts and the first check follows at once.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:1388"},
+    {"from": "*", "to": "off", "event": "switch", "actions": ["enabled = 0", "address = 0"], "doc": "The DHCP client is stopped and the wired address is dropped.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:1372"},
+    {"from": "check", "to": "no-address", "guard": "tries >= 50", "actions": ["address = 0"], "doc": "The fiftieth check gives up without looking. The screen shows no connection.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_w27.cpp:531"},
+    {"from": "check", "to": "waiting", "guard": "!hasIp", "doc": "There is no address yet. The next check is planned.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_w27.cpp:537"},
+    {"from": "check", "to": "online", "actions": ["tries = 0", "address = 1"], "calls": ["network-services-start"], "doc": "The address is stored and the network services start. A manual address replaces the one from DHCP.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_w27.cpp:542"},
+    {"from": "waiting", "to": "check", "event": "one-second", "doc": "The application looks again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_w27.cpp:535"},
+    {"from": "waiting", "to": "check", "event": "ten-seconds", "actions": ["tries = min(tries + 9, 49)"], "doc": "Ten more checks pass and count towards the limit of 50.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_w27.cpp:530"},
+    {"from": "waiting", "to": "unplugged", "event": "cable-out", "actions": ["cable = 0"], "doc": "The DHCP client is stopped because the cable is out.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w13.cpp:582"},
+    {"from": "online", "to": "unplugged", "event": "cable-out", "actions": ["cable = 0", "address = 0"], "doc": "The address is cleared and the cloud links close.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w13.cpp:584"},
+    {"from": "no-address", "to": "unplugged", "event": "cable-out", "actions": ["cable = 0"], "doc": "The DHCP client is stopped because the cable is out.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w13.cpp:582"},
+    {"from": "off", "to": "off", "event": "cable-out", "actions": ["cable = 0"], "doc": "Ethernet is off, but the address of the printer is cleared all the same.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w13.cpp:584"},
+    {"from": "unplugged", "to": "check", "event": "cable-in", "guard": "dhcp", "actions": ["cable = 1", "tries = 0"], "doc": "A new DHCP client starts and the checks begin again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w13.cpp:576"},
+    {"from": "unplugged", "to": "no-address", "event": "cable-in", "actions": ["cable = 1"], "doc": "DHCP is off, so this handler starts nothing. The old address is gone.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w13.cpp:573"},
+    {"from": "off", "to": "off", "event": "cable-in", "actions": ["cable = 1"], "doc": "The application only notes that a cable is present.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w13.cpp:562"}
+  ],
+  "notes": [
+    "The matched code names the same counter field m_wifiFailCount in one file and m_wifiStatus in another.",
+    "Checks that are still planned when Ethernet is switched off go on until they reach 50. The simulator leaves them out."
+  ],
+  "findings": [
+    "With a manual address, pulling and plugging the cable leaves the printer without an address until Ethernet is switched off and on."
+  ]
+}

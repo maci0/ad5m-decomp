@@ -1,0 +1,229 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1305 1303" width="1305" height="1303" role="img" aria-labelledby="t d" data-machine="ui-file-list" data-body="0 82 1305 1221">
+<title id="t">File list and file preview</title><desc id="d">Browse printer storage or a USB drive six files at a time, look at one file, then print, copy or delete it. A file on USB is always copied to the printer before it prints.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#f0689e;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#f0689e;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#f0689e}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H1305 V1303 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">File list and file preview</text>
+<text class="fa-sub" x="24" y="58">State machine, level 2, ui: 8 states, 33 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="1281" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M1118,844 L1118,899 L1109,908 L918,908 L909,917 L909,944" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1118,844 L1118,899 L1109,908 L918,908 L909,917 L909,944"/>
+</g>
+<g class="fa-edge" data-edge="0">
+<path class="fa-line" d="M873,558 L873,571 L864,580 L634,580 L625,589 L625,885 L634,894 L811,894 L820,903 L820,944" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M873,558 L873,571 L864,580 L634,580 L625,589 L625,885 L634,894 L811,894 L820,903 L820,944"/>
+<rect class="fa-lbg" x="589" y="720" width="71" height="20"/>
+<text class="fa-ev" x="624.5" y="734" text-anchor="middle">tap-local</text>
+</g>
+<g class="fa-edge" data-edge="1">
+<path class="fa-line" d="M826,752 L826,765 L817,774 L788,774 L779,783 L779,857 L788,866 L836,866 L845,875 L845,944" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M826,752 L826,765 L817,774 L788,774 L779,783 L779,857 L788,866 L836,866 L845,875 L845,944"/>
+<rect class="fa-lbg" x="743" y="810" width="71" height="20"/>
+<text class="fa-ev" x="778.5" y="824" text-anchor="middle">tap-local</text>
+</g>
+<g class="fa-edge" data-edge="2">
+<path class="fa-line" d="M833,944 L833,889 L824,880 L728,880 L719,871 L719,603 L728,594 L880,594 L889,585 L889,558" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M833,944 L833,889 L824,880 L728,880 L719,871 L719,603 L728,594 L880,594 L889,585 L889,558"/>
+<rect class="fa-lbg" x="674" y="713" width="89" height="34"/>
+<text class="fa-ev" x="718.5" y="727" text-anchor="middle">tap-usb</text>
+<text class="fa-gd" x="718.5" y="741" text-anchor="middle">[usbPresent]</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M858,944 L858,752" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M858,944 L858,752"/>
+<rect class="fa-lbg" x="828" y="810" width="59" height="20"/>
+<text class="fa-ev" x="857.5" y="824" text-anchor="middle">tap-usb</text>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M836,708 L836,695 L827,686 L808,686 L799,677 L799,617 L808,608 L895,608 L904,599 L904,558" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M836,708 L836,695 L827,686 L808,686 L799,677 L799,617 L808,608 L895,608 L904,599 L904,558"/>
+<rect class="fa-lbg" x="742" y="630" width="114" height="34"/>
+<text class="fa-ev" x="799" y="644" text-anchor="middle">usb-in</text>
+<text class="fa-ac" x="799" y="658" text-anchor="middle">/ usbPresent = 1</text>
+</g>
+<g class="fa-edge" data-edge="6">
+<path class="fa-line" d="M919,558 L919,601 L926,608 L926,608 L933,615 L933,677 L924,686 L889,686 L880,695 L880,708" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M919,558 L919,601 L926,608 L926,608 L933,615 L933,677 L924,686 L889,686 L880,695 L880,708"/>
+<rect class="fa-lbg" x="870" y="630" width="126" height="34"/>
+<text class="fa-ev" x="933" y="644" text-anchor="middle">usb-out</text>
+<text class="fa-ac" x="933" y="658" text-anchor="middle">/ usbPresent = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="7">
+<path class="fa-line" d="M891,752 L891,765 L900,774 L940,774 L949,783 L949,857 L940,866 L880,866 L871,875 L871,944" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M891,752 L891,765 L900,774 L940,774 L949,783 L949,857 L940,866 L880,866 L871,875 L871,944"/>
+<rect class="fa-lbg" x="901" y="803" width="95" height="34"/>
+<text class="fa-ev" x="948.5" y="817" text-anchor="middle">delay-over</text>
+<text class="fa-gd" x="948.5" y="831" text-anchor="middle">[returnTimer]</text>
+</g>
+<g class="fa-edge" data-edge="8">
+<path class="fa-line" d="M934,558 L934,585 L943,594 L1009,594 L1018,603 L1018,871 L1009,880 L892,880 L883,889 L883,944" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M934,558 L934,585 L943,594 L1009,594 L1018,603 L1018,871 L1009,880 L892,880 L883,889 L883,944"/>
+<rect class="fa-lbg" x="970" y="713" width="95" height="34"/>
+<text class="fa-ev" x="1017.5" y="727" text-anchor="middle">delay-over</text>
+<text class="fa-gd" x="1017.5" y="741" text-anchor="middle">[returnTimer]</text>
+</g>
+<g class="fa-edge" data-edge="9">
+<path class="fa-line" d="M689,114 L689,141 L680,150 L466,150 L457,159 L457,306" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M689,114 L689,141 L680,150 L466,150 L457,159 L457,306"/>
+<rect class="fa-lbg" x="400" y="214" width="114" height="48"/>
+<text class="fa-ev" x="457" y="228" text-anchor="middle">usb-out</text>
+<text class="fa-gd" x="457" y="242" text-anchor="middle">[usbPresent]</text>
+<text class="fa-ac" x="457" y="256" text-anchor="middle">/ usbPresent = 0</text>
+</g>
+<g class="fa-edge" data-edge="11">
+<path class="fa-line" d="M457,350 L457,363 L466,372 L475,372 L484,381 L484,913 L493,922 L786,922 L795,931 L795,944" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M457,350 L457,363 L466,372 L475,372 L484,381 L484,913 L493,922 L786,922 L795,931 L795,944"/>
+<rect class="fa-lbg" x="445" y="637" width="78" height="20"/>
+<text class="fa-ev" x="484" y="651" text-anchor="middle">delay-over</text>
+</g>
+<g class="fa-edge" data-edge="16">
+<path class="fa-line" d="M858,988 L858,1124" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M858,988 L858,1124"/>
+<rect class="fa-lbg" x="810" y="1032" width="95" height="48"/>
+<text class="fa-ev" x="857.5" y="1046" text-anchor="middle">tap-file</text>
+<text class="fa-gd" x="857.5" y="1060" text-anchor="middle">[is3mf]</text>
+<text class="fa-ac" x="857.5" y="1074" text-anchor="middle">/ refusal = 0</text>
+</g>
+<g class="fa-edge" data-edge="17">
+<path class="fa-line" d="M807,944 L807,917 L798,908 L564,908 L555,899 L555,173 L564,164 L702,164 L711,155 L711,114" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M807,944 L807,917 L798,908 L564,908 L555,899 L555,173 L564,164 L702,164 L711,155 L711,114"/>
+<rect class="fa-lbg" x="507" y="519" width="95" height="34"/>
+<text class="fa-ev" x="554.5" y="533" text-anchor="middle">tap-file</text>
+<text class="fa-ac" x="554.5" y="547" text-anchor="middle">/ refusal = 0</text>
+</g>
+<g class="fa-edge" data-edge="18">
+<path class="fa-line" d="M950,558 L950,571 L959,580 L1225,580 L1234,589 L1234,1093 L1225,1102 L932,1102 L923,1111 L923,1124" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M950,558 L950,571 L959,580 L1225,580 L1234,589 L1234,1093 L1225,1102 L932,1102 L923,1111 L923,1124"/>
+<rect class="fa-lbg" x="1186" y="796" width="95" height="48"/>
+<text class="fa-ev" x="1233.5" y="810" text-anchor="middle">tap-file</text>
+<text class="fa-gd" x="1233.5" y="824" text-anchor="middle">[is3mf]</text>
+<text class="fa-ac" x="1233.5" y="838" text-anchor="middle">/ refusal = 0</text>
+</g>
+<g class="fa-edge" data-edge="19">
+<path class="fa-line" d="M876,514 L876,487 L867,478 L744,478 L735,469 L735,293 L726,284 L708,284 L699,275 L699,201 L708,192 L745,192 L754,183 L754,114" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M876,514 L876,487 L867,478 L744,478 L735,469 L735,293 L726,284 L708,284 L699,275 L699,201 L708,192 L745,192 L754,183 L754,114"/>
+<rect class="fa-lbg" x="687" y="311" width="95" height="34"/>
+<text class="fa-ev" x="734.5" y="325" text-anchor="middle">tap-file</text>
+<text class="fa-ac" x="734.5" y="339" text-anchor="middle">/ refusal = 0</text>
+</g>
+<g class="fa-edge" data-edge="20">
+<path class="fa-line" d="M793,1124 L793,1111 L784,1102 L367,1102 L358,1093 L358,145 L367,136 L659,136 L668,127 L668,114" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M793,1124 L793,1111 L784,1102 L367,1102 L358,1093 L358,145 L367,136 L659,136 L668,127 L668,114"/>
+<rect class="fa-lbg" x="322" y="637" width="71" height="20"/>
+<text class="fa-ev" x="357.5" y="651" text-anchor="middle">extracted</text>
+</g>
+<g class="fa-edge" data-edge="23">
+<path class="fa-line" d="M776,114 L776,275 L785,284 L838,284 L847,293 L847,306" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M776,114 L776,275 L785,284 L838,284 L847,293 L847,306"/>
+<rect class="fa-lbg" x="722" y="214" width="107" height="48"/>
+<text class="fa-ev" x="775.5" y="228" text-anchor="middle">tap-print</text>
+<text class="fa-gd" x="775.5" y="242" text-anchor="middle">[fromUsb]</text>
+<text class="fa-ac" x="775.5" y="256" text-anchor="middle">/ refusal = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="24">
+<path class="fa-line" d="M733,114 L733,169 L724,178 L635,178 L626,187 L626,363 L617,372 L585,372 L576,381 L576,469 L585,478 L661,478 L670,487 L670,514" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M733,114 L733,169 L724,178 L635,178 L626,187 L626,363 L617,372 L585,372 L576,381 L576,469 L585,478 L661,478 L670,487 L670,514"/>
+<rect class="fa-lbg" x="578" y="311" width="95" height="34"/>
+<text class="fa-ev" x="625.5" y="325" text-anchor="middle">tap-print</text>
+<text class="fa-ac" x="625.5" y="339" text-anchor="middle">/ refusal = 0</text>
+</g>
+<g class="fa-edge" data-edge="25">
+<path class="fa-line" d="M798,114 L798,183 L807,192 L903,192 L912,201 L912,275 L903,284 L890,284 L881,293 L881,306" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M798,114 L798,183 L807,192 L903,192 L912,201 L912,275 L903,284 L890,284 L881,293 L881,306"/>
+<rect class="fa-lbg" x="843" y="214" width="138" height="48"/>
+<text class="fa-ev" x="912" y="228" text-anchor="middle">tap-copy</text>
+<text class="fa-gd" x="912" y="242" text-anchor="middle">[fromUsb]</text>
+<text class="fa-ac" x="912" y="256" text-anchor="middle">/ printAfterCopy = 0</text>
+</g>
+<g class="fa-edge" data-edge="26">
+<path class="fa-line" d="M819,114 L819,169 L828,178 L994,178 L1003,187 L1003,455 L994,464 L938,464 L929,473 L929,514" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M819,114 L819,169 L828,178 L994,178 L1003,187 L1003,455 L994,464 L938,464 L929,473 L929,514"/>
+<rect class="fa-lbg" x="964" y="311" width="78" height="34"/>
+<text class="fa-ev" x="1003" y="325" text-anchor="middle">tap-delete</text>
+<text class="fa-gd" x="1003" y="339" text-anchor="middle">[fromUsb]</text>
+</g>
+<g class="fa-edge" data-edge="27">
+<path class="fa-line" d="M863,114 L863,141 L872,150 L1139,150 L1148,159 L1148,363 L1139,372 L1115,372 L1106,381 L1106,483 L1097,492 L1096,492 L1087,501 L1087,885 L1078,894 L905,894 L896,903 L896,944" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M863,114 L863,141 L872,150 L1139,150 L1148,159 L1148,363 L1139,372 L1115,372 L1106,381 L1106,483 L1097,492 L1096,492 L1087,501 L1087,885 L1078,894 L905,894 L896,903 L896,944"/>
+<rect class="fa-lbg" x="1048" y="526" width="78" height="20"/>
+<text class="fa-ev" x="1087" y="540" text-anchor="middle">tap-delete</text>
+</g>
+<g class="fa-edge" data-edge="28">
+<path class="fa-line" d="M841,114 L841,155 L850,164 L1082,164 L1091,173 L1091,469 L1082,478 L956,478 L947,487 L947,514" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M841,114 L841,155 L850,164 L1082,164 L1091,173 L1091,469 L1082,478 L956,478 L947,487 L947,514"/>
+<rect class="fa-lbg" x="1056" y="311" width="70" height="34"/>
+<text class="fa-ev" x="1091" y="325" text-anchor="middle">close</text>
+<text class="fa-gd" x="1091" y="339" text-anchor="middle">[fromUsb]</text>
+</g>
+<g class="fa-edge" data-edge="29">
+<path class="fa-line" d="M884,114 L884,127 L893,136 L1154,136 L1163,145 L1163,913 L1154,922 L930,922 L921,931 L921,944" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M884,114 L884,127 L893,136 L1154,136 L1163,145 L1163,913 L1154,922 L930,922 L921,931 L921,944"/>
+<rect class="fa-lbg" x="1140" y="526" width="46" height="20"/>
+<text class="fa-ev" x="1163" y="540" text-anchor="middle">close</text>
+</g>
+<g class="fa-edge" data-edge="30">
+<path class="fa-line" d="M838,350 L838,363 L829,372 L665,372 L656,381 L656,455 L665,464 L700,464 L709,473 L709,514" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M838,350 L838,363 L829,372 L665,372 L656,381 L656,455 L665,464 L700,464 L709,473 L709,514"/>
+<rect class="fa-lbg" x="599" y="408" width="114" height="34"/>
+<text class="fa-ev" x="656" y="422" text-anchor="middle">copy-done</text>
+<text class="fa-gd" x="656" y="436" text-anchor="middle">[printAfterCopy]</text>
+</g>
+<g class="fa-edge" data-edge="31">
+<path class="fa-line" d="M864,350 L864,377 L855,386 L803,386 L794,395 L794,455 L803,464 L885,464 L894,473 L894,514" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M864,350 L864,377 L855,386 L803,386 L794,395 L794,455 L803,464 L885,464 L894,473 L894,514"/>
+<rect class="fa-lbg" x="758" y="415" width="71" height="20"/>
+<text class="fa-ev" x="793.5" y="429" text-anchor="middle">copy-done</text>
+</g>
+<g class="fa-edge" data-edge="32">
+<path class="fa-line" d="M890,350 L890,363 L899,372 L903,372 L912,381 L912,514" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M890,350 L890,363 L899,372 L903,372 L912,381 L912,514"/>
+<rect class="fa-lbg" x="843" y="408" width="138" height="34"/>
+<text class="fa-ev" x="912" y="422" text-anchor="middle">copy-failed</text>
+<text class="fa-ac" x="912" y="436" text-anchor="middle">/ printAfterCopy = 0</text>
+</g>
+<rect class="fa-dot" x="1113" y="831" width="10" height="10"/>
+<g class="fa-any"><path d="M32,24 H302 V151 H24 V32 Z"/><text x="163" y="43" text-anchor="middle">any state</text></g>
+<line class="fa-split" x1="24" y1="54" x2="302" y2="54"/>
+<g class="fa-edge fa-stay" data-edge="5"><rect class="fa-hit" x="28" y="60" width="270" height="17"/><text x="38" y="72.5"><tspan class="fa-ev">usb-in</tspan><tspan class="fa-gd" dx="7">[!usbPresent] / usbPresent = 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="12"><rect class="fa-hit" x="28" y="77" width="270" height="17"/><text x="38" y="89.5"><tspan class="fa-ev">sort-time</tspan><tspan class="fa-gd" dx="7">[sortMode == 2] / sortMode = 3</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="13"><rect class="fa-hit" x="28" y="94" width="270" height="17"/><text x="38" y="106.5"><tspan class="fa-ev">sort-time</tspan><tspan class="fa-gd" dx="7">/ sortMode = 2</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="14"><rect class="fa-hit" x="28" y="111" width="270" height="17"/><text x="38" y="123.5"><tspan class="fa-ev">sort-name</tspan><tspan class="fa-gd" dx="7">[sortMode == 0] / sortMode = 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="15"><rect class="fa-hit" x="28" y="128" width="270" height="17"/><text x="38" y="140.5"><tspan class="fa-ev">sort-name</tspan><tspan class="fa-gd" dx="7">/ sortMode = 0</tspan></text></g>
+<g class="fa-state fa-initial" data-state="local-list">
+<path d="M792,944 H934 V988 H782 V954 Z"/>
+<text x="858" y="971" text-anchor="middle">Printer storage</text>
+</g>
+<g class="fa-state" data-state="usb-list">
+<path d="M868,514 H965 V558 H858 V524 Z"/>
+<text x="911.5" y="541" text-anchor="middle">USB files</text>
+</g>
+<g class="fa-state" data-state="usb-empty">
+<path d="M803,708 H923 V752 H793 V718 Z"/>
+<text x="858" y="735" text-anchor="middle">No USB drive</text>
+</g>
+<g class="fa-state" data-state="extracting">
+<path d="M738,1124 H988 V1197 H728 V1134 Z"/>
+<text x="858" y="1151" text-anchor="middle">Extracting</text>
+</g>
+<line class="fa-split" x1="728" y1="1168" x2="988" y2="1168"/>
+<g class="fa-edge fa-stay" data-edge="10"><rect class="fa-hit" x="732" y="1174" width="252" height="17"/><text x="742" y="1186.5"><tspan class="fa-ev">usb-out</tspan><tspan class="fa-gd" dx="7">[usbPresent] / usbPresent = 0</tspan></text></g>
+<g class="fa-state" data-state="preview">
+<path d="M656,24 H906 V114 H646 V34 Z"/>
+<text x="776" y="51" text-anchor="middle">File preview</text>
+</g>
+<line class="fa-split" x1="646" y1="68" x2="906" y2="68"/>
+<g class="fa-edge fa-stay" data-edge="21"><rect class="fa-hit" x="650" y="74" width="252" height="17"/><text x="660" y="86.5"><tspan class="fa-ev">tap-print</tspan><tspan class="fa-gd" dx="7">[sensorFault] / refusal = 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="22"><rect class="fa-hit" x="650" y="91" width="252" height="17"/><text x="660" y="103.5"><tspan class="fa-ev">tap-print</tspan><tspan class="fa-gd" dx="7">[printOpen] / refusal = 2</tspan></text></g>
+<g class="fa-state" data-state="closing">
+<path d="M391,306 H533 V350 H381 V316 Z"/>
+<text x="457" y="333" text-anchor="middle">Preview closing</text>
+</g>
+<g class="fa-state" data-state="copying">
+<path d="M822,306 H916 V350 H812 V316 Z"/>
+<text x="864" y="333" text-anchor="middle">Copying</text>
+</g>
+<g class="fa-state fa-final" data-state="print-page">
+<path d="M642,514 H747 V558 H632 V524 Z"/>
+<path class="fa-inner" d="M644,517.5 H743.5 V554.5 H635.5 V526 Z"/>
+<text x="689.5" y="541" text-anchor="middle">Print page</text>
+</g>
+</g></svg>

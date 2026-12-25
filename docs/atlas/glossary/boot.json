@@ -1,0 +1,38 @@
+[
+  {
+    "term": "ARISC calls",
+    "meaning": "Monitor calls with numbers from the 0x83 range. Linux uses them to tell OP-TEE which interrupts may end a standby, and after how much time."
+  },
+  { "term": "Bank, row, column", "meaning": "The three parts of an address inside a memory chip. boot0 can count the bits of each part to find the size of a chip." },
+  {
+    "term": "boot0 (first loader)",
+    "meaning": "The first program that comes from the eMMC. It sets up clocks and main memory and loads the boot package. Not the same as the BOOT0 pin of the motion controllers."
+  },
+  { "term": "Boot package (TOC1)", "meaning": "One block on the eMMC with a table and three items: U-Boot, OP-TEE and a device tree. Two copies exist." },
+  { "term": "Boot ROM", "meaning": "Program inside the processor that cannot be changed. It loads boot0, or opens FEL when it finds none." },
+  { "term": "BusyBox", "meaning": "One program that holds many small Linux tools. The first Linux process, init, is one of them." },
+  { "term": "Device tree (DTB)", "meaning": "A table that tells the kernel which hardware the board has and where it is. The kernel uses the copy on partition 1." },
+  { "term": "eGON.BT0", "meaning": "The magic text in the boot0 header." },
+  { "term": "eMMC reader", "meaning": "An external adapter that reads and writes the storage chip without help from the printer. The last way out when nothing starts." },
+  {
+    "term": "FEL",
+    "meaning": "USB recovery mode of the boot ROM. A computer can load programs into the processor even if the eMMC is empty. On this board only solder pads lead to it."
+  },
+  { "term": "HiFi4 DSP", "meaning": "Second processor for sound inside the main chip. U-Boot loads its program from partition 5." },
+  { "term": "JTAG", "meaning": "Debug connection that can stop a processor and read its memory. boot0 switches the pins on." },
+  { "term": "OP-TEE", "meaning": "Small operating system in the secure world of the processor. On this printer it mainly handles processor cores, restart and standby." },
+  { "term": "PMIC", "meaning": "Chip that supplies the voltages for processor and memory. boot0 and the standby program have code to talk to one." },
+  { "term": "PSCI", "meaning": "Standard set of calls to start and stop processor cores, restart the chip or suspend it." },
+  { "term": "Rank", "meaning": "Group of memory chips that is selected as one. boot0 checks whether there are one or two." },
+  { "term": "rcS", "meaning": "The system start script. init runs it once, and its last step starts auto_run.sh." },
+  { "term": "Redundant settings", "meaning": "U-Boot keeps its settings on partition 2 and again on partition 3, each with a checksum." },
+  { "term": "Self refresh", "meaning": "Mode in which a memory chip keeps its content without help from the processor. Needed for standby." },
+  { "term": "SMC", "meaning": "Processor instruction with which Linux calls the secure world. A number in the first register selects the service." },
+  { "term": "SRAM", "meaning": "Small memory inside the processor. It works before and without the main memory, so boot0 and the standby program run there." },
+  { "term": "Super standby", "meaning": "Deep sleep in which the processor loses power and starts again through boot0, while the memory keeps its content." },
+  { "term": "U-Boot", "meaning": "Boot loader that shows the first picture, reads its settings and loads the Linux kernel." },
+  { "term": "uImage", "meaning": "Linux kernel in the packing that U-Boot expects. It lies on partition 1 next to the device tree." },
+  { "term": "Update flag", "meaning": "Empty file named Update in a controller folder. If it exists at start, the motion controllers get new firmware." },
+  { "term": "Watchdog", "meaning": "Timer that restarts the processor when it runs out. OP-TEE uses it on purpose for a normal restart." },
+  { "term": "ZQ calibration", "meaning": "Adjustment of the memory drivers against a fixed resistor, done before the memory is used." }
+]

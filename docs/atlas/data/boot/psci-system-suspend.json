@@ -1,0 +1,116 @@
+{
+  "id": "psci-system-suspend",
+  "title": "Suspend to memory",
+  "level": 3,
+  "parent": "optee-smc-dispatch",
+  "subsystem": "boot",
+  "kind": "sequence",
+  "summary": "Suspend stops the memory itself, so the code that does it cannot run from memory. OP-TEE copies a small program into the on-chip SRAM, hands it the settings and jumps there. A second path rebuilds OP-TEE after a wake through reset.",
+  "sources": [
+    { "function": "psci_system_suspend", "file": "vendor/optee/standby-host-src/system-suspend.c", "va": "0x41b11338", "basis": "source" },
+    { "function": "standby_host_suspend", "file": "vendor/optee/standby-host-src/suspend.S", "basis": "source" },
+    { "function": "standby_host_get_type", "file": "vendor/optee/standby-host-src/type.S", "va": "0x41b11354", "basis": "source" },
+    { "function": "standby_host_resume", "file": "vendor/optee/standby-host-src/resume.S", "va": "0x41b0c52c", "basis": "source" },
+    { "function": "sunxi_check_warm_boot", "file": "vendor/optee/stock-patches/0030-source-core-mmu-ree-fs-sm2-and-boot-fixes.patch", "basis": "source" }
+  ],
+  "variables": [
+    { "name": "audio_wake", "role": "input", "type": "bool", "init": 0, "doc": "Interrupt 35 is in the wake list." },
+    { "name": "core", "role": "input", "type": "int", "init": 0, "min": 0, "max": 3, "doc": "Number of the core that wakes through reset." },
+    { "name": "standby_type", "role": "output", "type": "int", "init": 0, "values": { "0": "not set", "1": "normal", "2": "audio" }, "doc": "Type handed to the SRAM program." }
+  ],
+  "events": [
+    { "id": "suspend", "label": "SYSTEM_SUSPEND", "doc": "Linux asks to suspend the whole system." },
+    { "id": "step", "label": "Step", "doc": "The current part of the sequence finishes." },
+    { "id": "wake-by-reset", "label": "Wake through reset", "doc": "The core lost its state and starts again from its reset address." }
+  ],
+  "initial": "linux-running",
+  "states": [
+    { "id": "linux-running", "label": "Linux runs", "doc": "Normal operation in the normal world." },
+    { "id": "copy-program", "label": "Copy program", "doc": "The memory cache is switched off and the standby program goes to the start of SRAM." },
+    { "id": "set-parameters", "label": "Set parameters", "doc": "Timer, check settings, wake type and power chip data are placed next to the program." },
+    { "id": "in-sram", "label": "SRAM program runs", "machine": "sram-standby", "doc": "The processor runs only from SRAM. The main memory sleeps." },
+    { "id": "back-in-optee", "label": "Back in OP-TEE", "doc": "The memory works again and the cache settings are restored." },
+    { "id": "reset-entry", "label": "Resume entry", "doc": "A core comes out of reset at the resume address." },
+    { "id": "rebuild", "label": "Rebuild secure world", "doc": "Stack, clocks, console and page tables are set up again." },
+    { "id": "parked", "label": "Core parked", "kind": "final", "doc": "A core number that this chip does not have ends up here." }
+  ],
+  "transitions": [
+    {
+      "from": "linux-running",
+      "to": "copy-program",
+      "event": "suspend",
+      "calls": ["standby_host_suspend", "standby_host_dcache_disable"],
+      "doc": "The address where Linux wants to continue is saved first.",
+      "src": "vendor/optee/standby-host-src/system-suspend.c:20"
+    },
+    {
+      "from": "copy-program",
+      "to": "set-parameters",
+      "event": "step",
+      "guard": "audio_wake",
+      "actions": ["standby_type = 2"],
+      "doc": "The program is in SRAM. The audio interrupt selects the audio type.",
+      "src": "vendor/optee/standby-host-src/type.S:23"
+    },
+    {
+      "from": "copy-program",
+      "to": "set-parameters",
+      "event": "step",
+      "actions": ["standby_type = 1"],
+      "doc": "The program is in SRAM. The normal type is used.",
+      "src": "vendor/optee/standby-host-src/type.S:26"
+    },
+    {
+      "from": "set-parameters",
+      "to": "in-sram",
+      "event": "step",
+      "doc": "OP-TEE prints a line and jumps into the SRAM program.",
+      "src": "vendor/optee/standby-host-src/suspend.S:171"
+    },
+    {
+      "from": "in-sram",
+      "to": "back-in-optee",
+      "event": "step",
+      "calls": ["standby_host_mmu_enable", "standby_host_mmu_disable"],
+      "doc": "The SRAM program returned like a normal function. No reset happened.",
+      "src": "vendor/optee/standby-host-src/suspend.S:172"
+    },
+    {
+      "from": "back-in-optee",
+      "to": "linux-running",
+      "event": "step",
+      "returns": "0",
+      "doc": "Linux continues at the saved address.",
+      "src": "vendor/optee/standby-host-src/system-suspend.c:22"
+    },
+    {
+      "from": "in-sram",
+      "to": "reset-entry",
+      "event": "wake-by-reset",
+      "doc": "A magic number in the real-time clock block tells OP-TEE that this start is a wake and not a boot.",
+      "src": "vendor/optee/stock-patches/0030-source-core-mmu-ree-fs-sm2-and-boot-fixes.patch:200"
+    },
+    { "from": "reset-entry", "to": "parked", "event": "step", "guard": "core >= 2", "doc": "Only cores 0 and 1 exist.", "src": "vendor/optee/standby-host-src/resume.S:33" },
+    {
+      "from": "reset-entry",
+      "to": "rebuild",
+      "event": "step",
+      "calls": ["plat_cpu_reset_early"],
+      "doc": "The core gets its own stack and starts the setup.",
+      "src": "vendor/optee/standby-host-src/resume.S:40"
+    },
+    {
+      "from": "rebuild",
+      "to": "linux-running",
+      "event": "step",
+      "calls": ["generic_boot_resume_primary"],
+      "doc": "The secure world is ready and hands over to Linux at the saved address.",
+      "src": "vendor/optee/standby-host-src/resume.S:54"
+    }
+  ],
+  "notes": [
+    "None of this has been run on real hardware by the project. The code was rebuilt from the stock binary and tested in an emulator.",
+    "The suspend call shown here never picks type 0, the only type for which the SRAM program stores a reset address. The path through reset therefore belongs to other callers, such as CPU_SUSPEND on core 0.",
+    "Whether the stock printer ever suspends was not checked."
+  ]
+}

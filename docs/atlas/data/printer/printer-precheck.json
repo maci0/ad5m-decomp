@@ -1,0 +1,387 @@
+{
+  "id": "printer-precheck",
+  "title": "File page before a print",
+  "level": 2,
+  "parent": "printer-overview",
+  "subsystem": "printer",
+  "kind": "fsm",
+  "summary": "The page between choosing a file and starting it. It unpacks 3mf files, offers leveling, and refuses to start with a broken temperature sensor or while another job exists.",
+  "sources": [
+    {
+      "function": "PreBuild::PreBuild",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ctor_prebuild_w19.cpp",
+      "va": "0x9affc",
+      "basis": "source"
+    },
+    {
+      "function": "PreBuild::initWidget",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/pre_build.cpp",
+      "va": "0x9f310",
+      "basis": "source"
+    },
+    {
+      "function": "PreBuild::startPthreadUncompress",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/pre_build_w6.cpp",
+      "va": "0x9ba5c",
+      "basis": "source"
+    },
+    {
+      "function": "PreBuild::doEndUncompress",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_extra.cpp",
+      "va": "0x9f494",
+      "basis": "source"
+    },
+    {
+      "function": "PreBuild::slot_usbRemove",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/pre_build_w6.cpp",
+      "va": "0x9ae44",
+      "basis": "source"
+    },
+    {
+      "function": "PreBuild::on_btnBoxLevel_clicked",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_print_wifi.cpp",
+      "va": "0x9a028",
+      "basis": "source"
+    },
+    {
+      "function": "PreBuild::on_print_clicked",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/pre_build.cpp",
+      "va": "0x99ad8",
+      "basis": "source"
+    },
+    {
+      "function": "PreBuild::on_copy_clicked",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_print_wifi.cpp",
+      "va": "0x99a78",
+      "basis": "source"
+    },
+    {
+      "function": "PreBuild::on_remove_clicked",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_print_wifi.cpp",
+      "va": "0x99a18",
+      "basis": "source"
+    },
+    {
+      "function": "PreBuild::on_close_clicked",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/flashforge_app_extra.cpp",
+      "va": "0x999fc",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "is_3mf",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The file name ends in 3mf."
+    },
+    {
+      "name": "plates",
+      "role": "input",
+      "type": "int",
+      "init": 2,
+      "min": 1,
+      "max": 8,
+      "doc": "Plates found in the unpacked file."
+    },
+    {
+      "name": "nozzle_temp",
+      "role": "input",
+      "type": "int",
+      "init": 25,
+      "min": -50,
+      "max": 300,
+      "doc": "Measured nozzle temperature."
+    },
+    {
+      "name": "bed_temp",
+      "role": "input",
+      "type": "int",
+      "init": 25,
+      "min": -50,
+      "max": 120,
+      "doc": "Measured bed temperature."
+    },
+    {
+      "name": "job_exists",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "A print page already exists."
+    },
+    {
+      "name": "level_first",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "The box for leveling before this print is checked."
+    },
+    {
+      "name": "details",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "File details were read."
+    },
+    {
+      "name": "plate_keys",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "The keys for the next and previous plate are visible."
+    },
+    {
+      "name": "refused",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "values": {
+        "0": "not refused",
+        "1": "temperature sensor",
+        "2": "printer is printing"
+      },
+      "doc": "Why the last start was refused."
+    }
+  ],
+  "events": [
+    {
+      "id": "open",
+      "label": "Page opens",
+      "doc": "20 milliseconds after the page is built."
+    },
+    {
+      "id": "unpacked",
+      "label": "Unpacking done",
+      "doc": "The unpack thread reports its end."
+    },
+    {
+      "id": "thread-fails",
+      "label": "No thread",
+      "doc": "The unpack thread cannot be created."
+    },
+    {
+      "id": "usb-removed",
+      "label": "USB stick removed",
+      "doc": "The stick with the file is pulled out."
+    },
+    {
+      "id": "toggle-leveling",
+      "label": "Tap leveling",
+      "doc": "The owner taps the leveling box."
+    },
+    {
+      "id": "print",
+      "label": "Tap Print",
+      "doc": "The owner starts the job."
+    },
+    {
+      "id": "copy",
+      "label": "Tap Copy",
+      "doc": "The owner copies the file to the printer."
+    },
+    {
+      "id": "remove",
+      "label": "Tap Delete",
+      "doc": "The owner deletes the file."
+    },
+    {
+      "id": "close",
+      "label": "Tap Close",
+      "doc": "The owner leaves the page."
+    }
+  ],
+  "initial": "opening",
+  "states": [
+    {
+      "id": "opening",
+      "label": "Opening",
+      "doc": "The page is built and looks at the file name."
+    },
+    {
+      "id": "unpacking",
+      "label": "Unpacking",
+      "doc": "A thread unpacks the 3mf file behind the dialog \"Extracting file,please wait...\"."
+    },
+    {
+      "id": "ready",
+      "label": "Ready",
+      "doc": "The page shows the file and waits for the owner."
+    },
+    {
+      "id": "checks",
+      "label": "Start checks",
+      "kind": "choice",
+      "doc": "Sensors first, then a running job."
+    },
+    {
+      "id": "sent",
+      "label": "Sent to print",
+      "kind": "final",
+      "doc": "The job request left the page."
+    },
+    {
+      "id": "copying",
+      "label": "Copy requested",
+      "kind": "final",
+      "doc": "The file list copies the file."
+    },
+    {
+      "id": "deleting",
+      "label": "Delete requested",
+      "kind": "final",
+      "doc": "The file list deletes the file."
+    },
+    {
+      "id": "closed",
+      "label": "Closed",
+      "kind": "final",
+      "doc": "The page is gone and nothing happens to the file."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "opening",
+      "to": "unpacking",
+      "event": "open",
+      "guard": "is_3mf",
+      "doc": "A 3mf file is an archive and has to be unpacked first.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/pre_build.cpp:207"
+    },
+    {
+      "from": "opening",
+      "to": "ready",
+      "event": "open",
+      "actions": [
+        "details = 1"
+      ],
+      "doc": "Other files are read directly.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/pre_build.cpp:210"
+    },
+    {
+      "from": "unpacking",
+      "to": "ready",
+      "event": "unpacked",
+      "guard": "plates > 1",
+      "actions": [
+        "plate_keys = 1",
+        "details = 1"
+      ],
+      "doc": "The dialog closes, the details are read, and two keys select between the plates.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_extra.cpp:784"
+    },
+    {
+      "from": "unpacking",
+      "to": "ready",
+      "event": "unpacked",
+      "actions": [
+        "details = 1"
+      ],
+      "doc": "The dialog closes and the details are read.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_extra.cpp:788"
+    },
+    {
+      "from": "unpacking",
+      "to": "ready",
+      "event": "thread-fails",
+      "doc": "The dialog closes at once. Nothing was unpacked and no details are read.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/pre_build_w6.cpp:77"
+    },
+    {
+      "from": "unpacking",
+      "to": "unpacking",
+      "event": "usb-removed",
+      "doc": "The close key disappears, but the page stays because the unpack thread still runs.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/pre_build_w6.cpp:51"
+    },
+    {
+      "from": "ready",
+      "to": "closed",
+      "event": "usb-removed",
+      "doc": "The page closes itself after 200 milliseconds.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/pre_build_w6.cpp:52"
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "event": "toggle-leveling",
+      "guard": "level_first",
+      "actions": [
+        "level_first = 0"
+      ],
+      "doc": "The leveling box is cleared.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_print_wifi.cpp:604"
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "event": "toggle-leveling",
+      "actions": [
+        "level_first = 1"
+      ],
+      "doc": "The leveling box is checked.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_print_wifi.cpp:607"
+    },
+    {
+      "from": "ready",
+      "to": "checks",
+      "event": "print",
+      "actions": [
+        "refused = 0"
+      ],
+      "doc": "Both temperatures are read.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/pre_build.cpp:164"
+    },
+    {
+      "from": "checks",
+      "to": "ready",
+      "guard": "bed_temp < -10 || nozzle_temp < -10",
+      "actions": [
+        "refused = 1"
+      ],
+      "doc": "A message names the faulty sensor and the page stays open.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/pre_build.cpp:181"
+    },
+    {
+      "from": "checks",
+      "to": "ready",
+      "guard": "job_exists",
+      "actions": [
+        "refused = 2"
+      ],
+      "doc": "The message \"The printer is printing.\" appears and the page stays open.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/pre_build.cpp:191"
+    },
+    {
+      "from": "checks",
+      "to": "sent",
+      "doc": "The path, the leveling choice and the plate number are sent and the page closes.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/pre_build.cpp:198"
+    },
+    {
+      "from": "ready",
+      "to": "copying",
+      "event": "copy",
+      "doc": "The page hands the path to the file list and closes.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_print_wifi.cpp:594"
+    },
+    {
+      "from": "ready",
+      "to": "deleting",
+      "event": "remove",
+      "doc": "The page hands the path to the file list and closes.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_print_wifi.cpp:585"
+    },
+    {
+      "from": "ready",
+      "to": "closed",
+      "event": "close",
+      "doc": "The page hides and closes.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/flashforge_app_extra.cpp:652"
+    }
+  ],
+  "notes": [
+    "The code that reads the details, getFileInfo, is not shown here; it may set the leveling box.",
+    "Which keys are visible for a file on the printer and for a file on a stick is not modelled."
+  ]
+}

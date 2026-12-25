@@ -1,0 +1,204 @@
+{
+  "id": "optee-smc-dispatch",
+  "title": "OP-TEE request dispatch",
+  "level": 2,
+  "parent": "boot-overview",
+  "subsystem": "boot",
+  "kind": "dispatcher",
+  "summary": "After boot, OP-TEE only runs when Linux calls it. A call number selects the service: processor power, wake sources for standby, or a set of vendor helpers. Two of these helpers read and write any mapped register that Linux names.",
+  "sources": [
+    { "function": "sunxi_arisc_handler", "file": "vendor/optee/standby-host-src/arisc-wakeup.S", "basis": "source" },
+    { "function": "tee_entry_reg_rw", "file": "vendor/optee/stock-patches/0021-source-entry-fast-vendor-smcs.patch", "basis": "source" },
+    { "function": "tee_entry_get_drm_info", "file": "vendor/optee/stock-patches/0021-source-entry-fast-vendor-smcs.patch", "basis": "source" },
+    { "function": "__tee_entry_fast", "file": "vendor/optee/stock-patches/0017-source-arisc-wakeup.patch", "basis": "source" }
+  ],
+  "variables": [
+    { "name": "irq", "role": "input", "type": "int", "init": 35, "min": 0, "max": 1100, "doc": "Interrupt number in a wake request. Number 35 selects audio standby later." },
+    { "name": "timer_ms", "role": "input", "type": "int", "init": 1000, "min": 0, "doc": "Time in milliseconds for a timed wake request." },
+    { "name": "setting", "role": "input", "type": "int", "init": 1, "doc": "First value of a standby settings call. Anything but 0 counts as on." },
+    { "name": "address_mapped", "role": "input", "type": "bool", "init": 1, "doc": "OP-TEE has a mapping for the register address in the call." },
+    { "name": "wake_sources", "role": "internal", "type": "int", "init": 0, "doc": "Wake requests accepted since the start." },
+    { "name": "audio_wake", "role": "internal", "type": "bool", "init": 0, "doc": "Interrupt 35 is in the list of wake sources." },
+    { "name": "wakeup_ms", "role": "internal", "type": "int", "init": 0, "doc": "Stored time for a timed wake. 0 means no timer." },
+    { "name": "checksum_on", "role": "internal", "type": "bool", "init": 1, "doc": "The standby program sums up a memory block before and after sleep." },
+    { "name": "resume_set", "role": "internal", "type": "bool", "init": 0, "doc": "Linux has stored the address where it wants to continue after standby." },
+    { "name": "result", "role": "output", "type": "int", "init": 0, "doc": "Value returned to Linux in the first register, where the code sets a fixed one." }
+  ],
+  "events": [
+    { "id": "set-wake-irq", "label": "0x83000026 interrupt", "doc": "Linux names an interrupt that may end standby." },
+    { "id": "set-wake-timer", "label": "0x83000026 timer", "doc": "The same call with the two top bits set carries a time instead." },
+    { "id": "clear-wake-irq", "label": "0x83000025 interrupt", "doc": "Linux removes an interrupt from the wake list." },
+    { "id": "clear-wake-timer", "label": "0x83000025 timer", "doc": "Linux removes the wake timer." },
+    { "id": "standby-settings", "label": "0x83000064", "doc": "Linux sets the memory check of the standby program." },
+    { "id": "other-wake-call", "label": "Other 0x83 call", "doc": "A call for the same owner with an unknown number." },
+    { "id": "read-register", "label": "0xb2000211", "doc": "Linux asks for the content of a hardware register." },
+    { "id": "write-register", "label": "0xb2000212", "doc": "Linux asks to write a hardware register." },
+    { "id": "set-resume", "label": "0xb2000214", "doc": "Linux stores its resume address." },
+    { "id": "protected-memory", "label": "0xb200020f", "doc": "Linux asks where the memory for protected video lies." },
+    { "id": "power-call", "label": "PSCI core call", "doc": "Linux wants to start or stop a processor core, or reset the system." },
+    { "id": "suspend-call", "label": "PSCI suspend call", "doc": "Linux wants to suspend the whole system to memory." },
+    { "id": "power-done", "label": "PSCI returns", "doc": "The power or suspend service returns to Linux." },
+    { "id": "unknown-call", "label": "Unknown call", "doc": "The number matches no service." }
+  ],
+  "initial": "linux-running",
+  "states": [
+    { "id": "linux-running", "label": "Linux runs", "doc": "The processor is in the normal world and OP-TEE waits." },
+    { "id": "wake-service", "label": "Wake service", "doc": "OP-TEE changes the wake list or the standby settings." },
+    { "id": "vendor-service", "label": "Vendor service", "doc": "One of the vendor helpers runs." },
+    { "id": "power-service", "label": "Core power service", "machine": "psci-cpu-power", "doc": "The standard power interface for ARM processors." },
+    { "id": "suspend-service", "label": "Suspend service", "machine": "psci-system-suspend", "doc": "The part of the same interface that puts the whole system to sleep." }
+  ],
+  "transitions": [
+    {
+      "from": "linux-running",
+      "to": "wake-service",
+      "event": "set-wake-irq",
+      "guard": "irq < 1024",
+      "actions": ["wake_sources++", "audio_wake = audio_wake || irq == 35", "result = 0"],
+      "doc": "The interrupt is added to a list of 1024 bits.",
+      "src": "vendor/optee/standby-host-src/arisc-wakeup.S:91"
+    },
+    {
+      "from": "linux-running",
+      "to": "wake-service",
+      "event": "set-wake-irq",
+      "actions": ["result = 0"],
+      "doc": "The number is too large. Nothing is stored, yet Linux gets a success code.",
+      "src": "vendor/optee/standby-host-src/arisc-wakeup.S:83"
+    },
+    {
+      "from": "linux-running",
+      "to": "wake-service",
+      "event": "set-wake-timer",
+      "actions": ["wakeup_ms = timer_ms", "result = 0"],
+      "doc": "The time is stored for the next standby.",
+      "src": "vendor/optee/standby-host-src/arisc-wakeup.S:79"
+    },
+    {
+      "from": "linux-running",
+      "to": "wake-service",
+      "event": "clear-wake-irq",
+      "actions": ["audio_wake = audio_wake && irq != 35", "result = 0"],
+      "doc": "The interrupt can no longer end standby.",
+      "src": "vendor/optee/standby-host-src/arisc-wakeup.S:58"
+    },
+    {
+      "from": "linux-running",
+      "to": "wake-service",
+      "event": "clear-wake-timer",
+      "actions": ["wakeup_ms = 0", "result = 0"],
+      "doc": "Standby will again wait for an interrupt.",
+      "src": "vendor/optee/standby-host-src/arisc-wakeup.S:46"
+    },
+    {
+      "from": "linux-running",
+      "to": "wake-service",
+      "event": "standby-settings",
+      "actions": ["checksum_on = setting != 0", "result = 0"],
+      "doc": "The switch and two more values are stored. They choose the memory block for the check.",
+      "src": "vendor/optee/standby-host-src/arisc-wakeup.S:33"
+    },
+    {
+      "from": "linux-running",
+      "to": "wake-service",
+      "event": "other-wake-call",
+      "actions": ["result = -1"],
+      "doc": "The service does not know this number.",
+      "src": "vendor/optee/standby-host-src/arisc-wakeup.S:94"
+    },
+    { "from": "wake-service", "to": "linux-running", "doc": "The result goes back to Linux.", "src": "vendor/optee/standby-host-src/arisc-wakeup.S:96" },
+    {
+      "from": "linux-running",
+      "to": "vendor-service",
+      "event": "read-register",
+      "guard": "address_mapped",
+      "doc": "The register content is returned. No list of allowed addresses is consulted.",
+      "src": "vendor/optee/stock-patches/0021-source-entry-fast-vendor-smcs.patch:42"
+    },
+    {
+      "from": "linux-running",
+      "to": "vendor-service",
+      "event": "read-register",
+      "actions": ["result = 4"],
+      "doc": "The address has no mapping, and an error value comes back. A register that contains 4 looks the same.",
+      "src": "vendor/optee/stock-patches/0021-source-entry-fast-vendor-smcs.patch:38"
+    },
+    {
+      "from": "linux-running",
+      "to": "vendor-service",
+      "event": "write-register",
+      "guard": "address_mapped",
+      "actions": ["result = 0"],
+      "doc": "The value is written with secure rights.",
+      "src": "vendor/optee/stock-patches/0021-source-entry-fast-vendor-smcs.patch:55"
+    },
+    {
+      "from": "linux-running",
+      "to": "vendor-service",
+      "event": "write-register",
+      "actions": ["result = 4"],
+      "doc": "The address has no mapping and nothing is written.",
+      "src": "vendor/optee/stock-patches/0021-source-entry-fast-vendor-smcs.patch:51"
+    },
+    {
+      "from": "linux-running",
+      "to": "vendor-service",
+      "event": "set-resume",
+      "actions": ["resume_set = 1"],
+      "doc": "OP-TEE remembers the address and answers with its own resume address.",
+      "src": "vendor/optee/stock-patches/0021-source-entry-fast-vendor-smcs.patch:117"
+    },
+    {
+      "from": "linux-running",
+      "to": "vendor-service",
+      "event": "protected-memory",
+      "actions": ["result = 0"],
+      "calls": ["tee_entry_get_drm_info"],
+      "doc": "The area is taken from the sizes in the OP-TEE header.",
+      "src": "vendor/optee/stock-patches/0021-source-entry-fast-vendor-smcs.patch:107"
+    },
+    {
+      "from": "linux-running",
+      "to": "vendor-service",
+      "event": "unknown-call",
+      "doc": "Linux gets the standard answer for an unknown function.",
+      "src": "vendor/optee/stock-patches/0021-source-entry-fast-vendor-smcs.patch:134"
+    },
+    {
+      "from": "vendor-service",
+      "to": "linux-running",
+      "doc": "The helper is done and Linux continues.",
+      "src": "vendor/optee/stock-patches/0021-source-entry-fast-vendor-smcs.patch:108"
+    },
+    {
+      "from": "linux-running",
+      "to": "power-service",
+      "event": "power-call",
+      "doc": "The unchanged OP-TEE power handler picks the matching platform function.",
+      "src": "vendor/optee/stock-patches/0011-source-secondary-boot.patch:8"
+    },
+    {
+      "from": "linux-running",
+      "to": "suspend-service",
+      "event": "suspend-call",
+      "calls": ["psci_system_suspend"],
+      "doc": "The same handler starts the suspend sequence.",
+      "src": "vendor/optee/standby-host-src/system-suspend.c:15"
+    },
+    {
+      "from": "power-service",
+      "to": "linux-running",
+      "event": "power-done",
+      "doc": "Calls that return at all bring a status code.",
+      "src": "vendor/optee/standby-host-src/cpu-control.S:58"
+    },
+    {
+      "from": "suspend-service",
+      "to": "linux-running",
+      "event": "power-done",
+      "doc": "The printer woke up, and Linux continues where it wanted to.",
+      "src": "vendor/optee/standby-host-src/system-suspend.c:22"
+    }
+  ],
+  "notes": ["Further vendor calls exist for keys, fuses and hash checks. They are left out here.", "Which parts of the stock Linux kernel use the register calls was not checked."]
+}

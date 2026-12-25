@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 932 700" width="932" height="700" role="img" aria-labelledby="t d" data-machine="ui-keyboard" data-body="0 82 932 618">
+<title id="t">On-screen keyboard</title><desc id="d">One dialog with four key sets serves names and Wi-Fi passwords. Enter checks for empty text and length only when the caller asked for it.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#f0689e;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#f0689e;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#f0689e}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H932 V700 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">On-screen keyboard</text>
+<text class="fa-sub" x="24" y="58">State machine, level 2, ui: 5 states, 22 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="908" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M530,326 L530,353 L539,362 L567,362 L576,371 L576,384" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M530,326 L530,353 L539,362 L567,362 L576,371 L576,384"/>
+</g>
+<g class="fa-edge" data-edge="0">
+<path class="fa-line" d="M652,234 L652,247 L643,256 L631,256 L622,265 L622,384" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M652,234 L652,247 L643,256 L631,256 L622,265 L622,384"/>
+<rect class="fa-lbg" x="583" y="306" width="78" height="20"/>
+<text class="fa-ev" x="622" y="320" text-anchor="middle">digits-key</text>
+</g>
+<g class="fa-edge" data-edge="1">
+<path class="fa-line" d="M560,68 L560,339 L569,348 L590,348 L599,357 L599,384" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M560,68 L560,339 L569,348 L590,348 L599,357 L599,384"/>
+<rect class="fa-lbg" x="521" y="202" width="78" height="20"/>
+<text class="fa-ev" x="560" y="216" text-anchor="middle">digits-key</text>
+</g>
+<g class="fa-edge" data-edge="2">
+<path class="fa-line" d="M663,550 L663,523 L654,514 L600,514 L591,505 L591,428" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M663,550 L663,523 L654,514 L600,514 L591,505 L591,428"/>
+<rect class="fa-lbg" x="552" y="472" width="78" height="20"/>
+<text class="fa-ev" x="591" y="486" text-anchor="middle">digits-key</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M645,384 L645,357 L654,348 L708,348 L717,339 L717,293 L708,284 L684,284 L675,275 L675,234" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M645,384 L645,357 L654,348 L708,348 L717,339 L717,293 L708,284 L684,284 L675,275 L675,234"/>
+<rect class="fa-lbg" x="675" y="306" width="84" height="20"/>
+<text class="fa-ev" x="717" y="320" text-anchor="middle">letters-key</text>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M697,550 L697,523 L706,514 L772,514 L781,505 L781,279 L772,270 L707,270 L698,261 L698,234" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M697,550 L697,523 L706,514 L772,514 L781,505 L781,279 L772,270 L707,270 L698,261 L698,234"/>
+<rect class="fa-lbg" x="739" y="396" width="84" height="20"/>
+<text class="fa-ev" x="781" y="410" text-anchor="middle">letters-key</text>
+</g>
+<g class="fa-edge" data-edge="5">
+<path class="fa-line" d="M630,428 L630,441 L639,450 L671,450 L680,459 L680,550" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M630,428 L630,441 L639,450 L671,450 L680,459 L680,550"/>
+<rect class="fa-lbg" x="644" y="472" width="71" height="20"/>
+<text class="fa-ev" x="679.5" y="486" text-anchor="middle">signs-key</text>
+</g>
+<g class="fa-edge" data-edge="6">
+<path class="fa-line" d="M721,234 L721,247 L730,256 L864,256 L873,265 L873,519 L864,528 L724,528 L715,537 L715,550" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M721,234 L721,247 L730,256 L864,256 L873,265 L873,519 L864,528 L724,528 L715,537 L715,550"/>
+<rect class="fa-lbg" x="837" y="396" width="71" height="20"/>
+<text class="fa-ev" x="872.5" y="410" text-anchor="middle">signs-key</text>
+</g>
+<g class="fa-edge" data-edge="7">
+<path class="fa-line" d="M537,68 L537,81 L528,90 L466,90 L457,99 L457,519 L466,528 L636,528 L645,537 L645,550" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M537,68 L537,81 L528,90 L466,90 L457,99 L457,519 L466,528 L636,528 L645,537 L645,550"/>
+<rect class="fa-lbg" x="421" y="306" width="71" height="20"/>
+<text class="fa-ev" x="456.5" y="320" text-anchor="middle">signs-key</text>
+</g>
+<g class="fa-edge" data-edge="8">
+<path class="fa-line" d="M667,190 L667,177 L658,168 L625,168 L616,159 L616,113 L607,104 L592,104 L583,95 L583,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M667,190 L667,177 L658,168 L625,168 L616,159 L616,113 L607,104 L592,104 L583,95 L583,68"/>
+<rect class="fa-lbg" x="583" y="126" width="65" height="20"/>
+<text class="fa-ev" x="615.5" y="140" text-anchor="middle">caps-key</text>
+</g>
+<g class="fa-edge" data-edge="9">
+<path class="fa-line" d="M606,68 L606,81 L615,90 L697,90 L706,99 L706,190" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M606,68 L606,81 L615,90 L697,90 L706,99 L706,190"/>
+<rect class="fa-lbg" x="673" y="126" width="65" height="20"/>
+<text class="fa-ev" x="705.5" y="140" text-anchor="middle">caps-key</text>
+</g>
+<g class="fa-edge" data-edge="20">
+<path class="fa-line" d="M275,236 L275,327 L266,336 L193,336 L184,345 L184,358" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M275,236 L275,327 L266,336 L193,336 L184,345 L184,358"/>
+<rect class="fa-lbg" x="227" y="280" width="95" height="34"/>
+<text class="fa-ev" x="274.5" y="294" text-anchor="middle">enter</text>
+<text class="fa-ac" x="274.5" y="308" text-anchor="middle">/ refused = 0</text>
+</g>
+<g class="fa-edge" data-edge="21">
+<path class="fa-line" d="M150,236 L150,358" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M150,236 L150,358"/>
+<rect class="fa-lbg" x="130" y="287" width="40" height="20"/>
+<text class="fa-ev" x="150" y="301" text-anchor="middle">back</text>
+</g>
+<rect class="fa-dot" x="525" y="313" width="10" height="10"/>
+<g class="fa-any"><path d="M32,24 H401 V236 H24 V32 Z"/><text x="212.5" y="43" text-anchor="middle">any state</text></g>
+<line class="fa-split" x1="24" y1="54" x2="401" y2="54"/>
+<g class="fa-edge fa-stay" data-edge="10"><rect class="fa-hit" x="28" y="60" width="369" height="17"/><text x="38" y="72.5"><tspan class="fa-ev">page-down</tspan><tspan class="fa-gd" dx="7">[signPage == 0] / signPage = 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="11"><rect class="fa-hit" x="28" y="77" width="369" height="17"/><text x="38" y="89.5"><tspan class="fa-ev">page-down</tspan><tspan class="fa-gd" dx="7">[signPage == 1] / signPage = 2</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="12"><rect class="fa-hit" x="28" y="94" width="369" height="17"/><text x="38" y="106.5"><tspan class="fa-ev">page-up</tspan><tspan class="fa-gd" dx="7">[signPage == 2] / signPage = 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="13"><rect class="fa-hit" x="28" y="111" width="369" height="17"/><text x="38" y="123.5"><tspan class="fa-ev">page-up</tspan><tspan class="fa-gd" dx="7">[signPage == 1] / signPage = 0</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="14"><rect class="fa-hit" x="28" y="128" width="369" height="17"/><text x="38" y="140.5"><tspan class="fa-ev">type-key</tspan><tspan class="fa-gd" dx="7">/ length += 1 …</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="15"><rect class="fa-hit" x="28" y="145" width="369" height="17"/><text x="38" y="157.5"><tspan class="fa-ev">delete-key</tspan><tspan class="fa-gd" dx="7">[length &gt; 0] / length -= 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="16"><rect class="fa-hit" x="28" y="162" width="369" height="17"/><text x="38" y="174.5"><tspan class="fa-ev">mask-key</tspan><tspan class="fa-gd" dx="7">[masked] / masked = 0</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="17"><rect class="fa-hit" x="28" y="179" width="369" height="17"/><text x="38" y="191.5"><tspan class="fa-ev">mask-key</tspan><tspan class="fa-gd" dx="7">/ masked = 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="18"><rect class="fa-hit" x="28" y="196" width="369" height="17"/><text x="38" y="208.5"><tspan class="fa-ev">enter</tspan><tspan class="fa-gd" dx="7">[mustHaveText &amp;&amp; length == 0] / refused = 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="19"><rect class="fa-hit" x="28" y="213" width="369" height="17"/><text x="38" y="225.5"><tspan class="fa-ev">enter</tspan><tspan class="fa-gd" dx="7">[checkLength &amp;&amp; (length &lt; minLengt…] / refused = 2</tspan></text></g>
+<g class="fa-state fa-initial" data-state="digits">
+<path d="M563,384 H668 V428 H553 V394 Z"/>
+<text x="610.5" y="411" text-anchor="middle">Digit keys</text>
+</g>
+<g class="fa-state" data-state="upper">
+<path d="M524,24 H629 V68 H514 V34 Z"/>
+<text x="571.5" y="51" text-anchor="middle">Upper case</text>
+</g>
+<g class="fa-state" data-state="lower">
+<path d="M639,190 H744 V234 H629 V200 Z"/>
+<text x="686.5" y="217" text-anchor="middle">Lower case</text>
+</g>
+<g class="fa-state" data-state="signs">
+<path d="M638,550 H732 V594 H628 V560 Z"/>
+<text x="680" y="577" text-anchor="middle">Signs</text>
+</g>
+<g class="fa-state fa-final" data-state="closed">
+<path d="M125,358 H219 V402 H115 V368 Z"/>
+<path class="fa-inner" d="M127,361.5 H215.5 V398.5 H118.5 V370 Z"/>
+<text x="167" y="385" text-anchor="middle">Closed</text>
+</g>
+</g></svg>

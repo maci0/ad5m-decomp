@@ -1,0 +1,69 @@
+{
+  "id": "camera-capture",
+  "title": "Camera capture thread",
+  "level": 3,
+  "parent": "camera-pipeline",
+  "subsystem": "network",
+  "kind": "fsm",
+  "summary": "CameraControl creates one object that reads the camera and one that serves the pictures over HTTP. Closing waits two seconds for the capture thread, cancels it, waits one more second, and then goes on in any case.",
+  "stateVar": "m_inputCamera, m_thread, m_cameraOpenStatus",
+  "sources": [
+    {"function": "CameraControl::openCamera", "file": "lab/firmwareexe-rebrew/src/firmwareexe/camctrl_open_w61.cpp", "va": "0x230798", "basis": "source"},
+    {"function": "InputCamera::startCaptureImageError", "file": "lab/firmwareexe-rebrew/src/firmwareexe/input_camera.cpp", "va": "0x21f4a8", "basis": "source"},
+    {"function": "CameraControl::closeCamera", "file": "lab/firmwareexe-rebrew/src/firmwareexe/camera_ui.cpp", "va": "0x22fb14", "basis": "source"},
+    {"function": "InputCamera::stopCameraThreadAndWait", "file": "lab/firmwareexe-rebrew/src/firmwareexe/input_camera.cpp", "va": "0x221754", "basis": "source"},
+    {"function": "InputCamera::stopCaptureImage", "file": "lab/firmwareexe-rebrew/src/firmwareexe/input_camera.cpp", "va": "0x222308", "basis": "source"},
+    {"function": "InputCamera::stopCamera", "file": "lab/firmwareexe-rebrew/src/firmwareexe/input_camera.cpp", "va": "0x2231fc", "basis": "source"},
+    {"function": "InputCamera::startCaptureImage", "file": "lab/firmwareexe-rebrew/src/firmwareexe/input_camera.cpp", "va": "0x22369c", "basis": "source"},
+    {"function": "InputCamera::~InputCamera", "file": "lab/firmwareexe-rebrew/src/firmwareexe/input_camera.cpp", "va": "0x221dd8", "basis": "source"},
+    {"function": "InputCamera::closeCameraDevice", "file": "lab/firmwareexe-rebrew/src/firmwareexe/input_camera.cpp", "va": "0x21ee78", "basis": "source"},
+    {"function": "CameraControl::destroyInputAndOutputClass", "file": "lab/firmwareexe-rebrew/src/firmwareexe/camctrl_destroy_w62.cpp", "va": "0x22f964", "basis": "source"},
+    {"function": "OutputHttp::startHttpServerPthread", "file": "lab/firmwareexe-rebrew/src/firmwareexe/outputhttp_start_w61.cpp", "va": "0x22c704", "basis": "source"}
+  ],
+  "variables": [
+    {"name": "starts", "role": "input", "type": "bool", "init": 1, "doc": "The camera accepts the settings and starts to deliver pictures."},
+    {"name": "stopsByItself", "role": "input", "type": "bool", "init": 1, "doc": "The capture thread notices the stop flag and ends."},
+    {"name": "cancelWorks", "role": "input", "type": "bool", "init": 1, "doc": "The capture thread ends after it was cancelled."},
+    {"name": "waits", "role": "internal", "type": "int", "init": 0, "min": 0, "max": 10, "doc": "Pauses of 200 ms left in this wait."},
+    {"name": "objects", "role": "output", "type": "bool", "init": 0, "doc": "The reading and the serving object exist."},
+    {"name": "lostBuffers", "role": "output", "type": "int", "init": 0, "min": 0, "doc": "Times the picture buffers were left behind."}
+  ],
+  "events": [
+    {"id": "open", "label": "Open", "doc": "The camera is to be opened."},
+    {"id": "capture-error", "label": "Capture error", "doc": "Reading from the camera failed."},
+    {"id": "close", "label": "Close", "doc": "The camera is to be closed."},
+    {"id": "pause-over", "label": "200 ms", "doc": "One pause in the wait for the thread ends."}
+  ],
+  "initial": "none",
+  "states": [
+    {"id": "none", "label": "No camera objects", "doc": "Nothing is allocated."},
+    {"id": "starting", "label": "Starting", "doc": "Both objects are created and the camera is started.", "kind": "choice"},
+    {"id": "streaming", "label": "Streaming", "doc": "The capture thread reads pictures and the HTTP server offers them."},
+    {"id": "stale", "label": "Stale", "doc": "The device is closed after an error, but the objects still exist."},
+    {"id": "stopping", "label": "Stopping", "doc": "The thread was asked to end and gets two seconds."},
+    {"id": "cancelling", "label": "Cancelling", "doc": "The thread was cancelled and gets one more second."}
+  ],
+  "transitions": [
+    {"from": "none", "to": "starting", "event": "open", "actions": ["objects = 1"], "doc": "Both camera objects are created.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/camctrl_open_w61.cpp:78"},
+    {"from": "streaming", "to": "streaming", "event": "open", "returns": "0", "doc": "The camera is already open, so nothing changes.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/camctrl_open_w61.cpp:71"},
+    {"from": "stale", "to": "starting", "event": "open", "doc": "The leftover objects are deleted and created again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/camctrl_open_w61.cpp:75"},
+    {"from": "starting", "to": "none", "guard": "!starts", "actions": ["objects = 0"], "returns": "-1", "doc": "The camera did not start, so both objects are deleted.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/camctrl_open_w61.cpp:81"},
+    {"from": "starting", "to": "streaming", "returns": "0", "doc": "The camera delivers pictures and the HTTP server starts.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/camctrl_open_w61.cpp:83"},
+    {"from": "streaming", "to": "stale", "event": "capture-error", "doc": "The stream is stopped, the buffers are released and the device is closed.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/input_camera.cpp:237"},
+    {"from": "streaming", "to": "stopping", "event": "close", "actions": ["waits = 10"], "doc": "The HTTP server is stopped and the capture thread is asked to end.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/camera_ui.cpp:1014"},
+    {"from": "stale", "to": "stopping", "event": "close", "actions": ["waits = 10"], "doc": "The HTTP server is stopped and the capture thread is asked to end.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/camera_ui.cpp:1014"},
+    {"from": "none", "to": "none", "event": "close", "returns": "0", "doc": "There is nothing to close.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/camera_ui.cpp:1012"},
+    {"from": "stopping", "to": "none", "event": "pause-over", "guard": "stopsByItself", "actions": ["waits = 0", "objects = 0"], "doc": "The thread has ended. Buffers and objects are released.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/input_camera.cpp:418"},
+    {"from": "stopping", "to": "stopping", "event": "pause-over", "guard": "waits > 1", "actions": ["waits--"], "doc": "The thread is still busy, for example with a picture that does not arrive.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/input_camera.cpp:403"},
+    {"from": "stopping", "to": "cancelling", "event": "pause-over", "actions": ["waits = 5"], "doc": "Two seconds passed, so the thread is cancelled.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/input_camera.cpp:406"},
+    {"from": "cancelling", "to": "none", "event": "pause-over", "guard": "cancelWorks", "actions": ["waits = 0", "objects = 0"], "doc": "The cancelled thread has ended. Buffers and objects are released.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/input_camera.cpp:418"},
+    {"from": "cancelling", "to": "cancelling", "event": "pause-over", "guard": "waits > 1", "actions": ["waits--"], "doc": "The cancelled thread has not ended yet.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/input_camera.cpp:412"},
+    {"from": "cancelling", "to": "none", "event": "pause-over", "actions": ["waits = 0", "objects = 0", "lostBuffers++"], "doc": "The thread is still alive. Its buffers are left alone, but the objects it uses are deleted.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/input_camera.cpp:508"}
+  ],
+  "notes": [
+    "The setup of the camera (runCamera) and the capture loop (camera_thread) are not matched, so the reasons for a failed start or a capture error are not listed."
+  ],
+  "findings": [
+    "A capture thread that survives the cancel goes on with an object that no longer exists."
+  ]
+}

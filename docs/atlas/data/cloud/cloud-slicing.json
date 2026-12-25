@@ -1,0 +1,88 @@
+{
+  "id": "cloud-slicing",
+  "title": "Cloud slicing dialogs",
+  "level": 2,
+  "parent": "cloud-overview",
+  "subsystem": "cloud",
+  "kind": "fsm",
+  "summary": "A model can be sliced in the cloud and printed from there. The main window shows a queue dialog, a progress dialog and a loading dialog in turn, and marks the machine as occupied.",
+  "stateVar": "machine status",
+  "sources": [
+    {"function": "MainWindow::doCloudSliceQueueStart", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w12.cpp", "va": "0x5ae38", "basis": "source"},
+    {"function": "MainWindow::doCloudSliceQueueUpdate", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x5b284", "basis": "source"},
+    {"function": "MainWindow::qt_static_metacall", "file": "lab/firmwareexe-rebrew/src/firmwareexe/moc_main_window_metacall.cpp", "va": "0x266894", "basis": "source"},
+    {"function": "CloudSliceProgressDialog::setProgressValue", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp", "va": "0x2648a8", "basis": "source"},
+    {"function": "MainWindow::doCloudSliceCompleted", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x5b82c", "basis": "source"},
+    {"function": "MainWindow::doCloudSliceEnd", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x5b760", "basis": "source"},
+    {"function": "CloudSliceQueueDialog::on_btn_cancel_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp", "va": "0x263be0", "basis": "source"},
+    {"function": "MainWindow::doDeviceCancelSlice", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x5b6a0", "basis": "source"},
+    {"function": "CloudSliceProgressDialog::on_btn_cancel_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp", "va": "0x26494c", "basis": "source"},
+    {"function": "MainWindow::cloudProgressShow", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w12.cpp", "va": "0x53874", "basis": "source"},
+    {"function": "MainWindow::cloudProgressClose", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x53bfc", "basis": "source"},
+    {"function": "MainWindow::doMainAppDisconnect", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x514b4", "basis": "source"},
+    {"function": "MainWindow::doCloudSliceProgressUpdate", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x5b33c", "basis": "source"},
+    {"function": "CloudSliceQueueDialog::closeEvent", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui2.cpp", "va": "0x264230", "basis": "source"},
+    {"function": "AppClient::doDeviceSliceCancel", "file": "lab/firmwareexe-rebrew/src/firmwareexe/appclient_w48.cpp", "va": "0x1c9ed4", "basis": "source"},
+    {"function": "MainWindow::closeCloudSliceWidget", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x5a414", "basis": "source"}
+  ],
+  "variables": [
+    {"name": "queueArg", "role": "input", "type": "int", "init": 4, "min": 0, "doc": "Queue position in the message from the cloud."},
+    {"name": "percentArg", "role": "input", "type": "int", "init": 40, "min": -20, "max": 200, "doc": "Progress in the message from the cloud."},
+    {"name": "confirm", "role": "input", "type": "bool", "init": 1, "doc": "The user answers Yes to the question whether to cancel."},
+    {"name": "networkUp", "role": "input", "type": "bool", "init": 1, "doc": "The printer has a network address."},
+    {"name": "status", "role": "output", "type": "int", "init": 0, "values": {"0": "idle", "15": "cloud slicing", "16": "cloud loading"}, "doc": "Machine status kept by the main window."},
+    {"name": "queuePlace", "role": "output", "type": "int", "init": 0, "doc": "Queue position on the screen."},
+    {"name": "percent", "role": "output", "type": "int", "init": 0, "min": 0, "max": 100, "doc": "Progress on the screen."}
+  ],
+  "events": [
+    {"id": "queued", "label": "Queued", "doc": "The cloud put the slicing job into its queue."},
+    {"id": "queue-moved", "label": "Queue moved", "doc": "The cloud reports a new queue position."},
+    {"id": "slicing-started", "label": "Slicing started", "doc": "The cloud starts to slice the model."},
+    {"id": "progress", "label": "Progress", "doc": "The cloud reports slicing progress."},
+    {"id": "sliced", "label": "Sliced", "doc": "The cloud finished slicing."},
+    {"id": "ended", "label": "Ended", "doc": "The cloud ends the slicing job without a result."},
+    {"id": "cancel", "label": "Cancel button", "doc": "The user presses the cancel button of the open dialog."},
+    {"id": "download", "label": "Download starts", "doc": "The application starts to download the print file."},
+    {"id": "download-closed", "label": "Download closed", "doc": "The download ended or failed."},
+    {"id": "disconnected", "label": "Account disconnected", "doc": "The printer leaves the cloud account."}
+  ],
+  "initial": "idle",
+  "states": [
+    {"id": "idle", "label": "Idle", "value": "0", "doc": "No slicing dialog is open."},
+    {"id": "queue", "label": "In queue", "value": "15", "doc": "The dialog shows the place in the queue."},
+    {"id": "slicing", "label": "Slicing", "value": "15", "doc": "The dialog shows the slicing progress."},
+    {"id": "loading", "label": "Loading", "value": "16", "doc": "Slicing is done. The dialog waits for the file."},
+    {"id": "downloading", "label": "Downloading", "doc": "The download dialog shows the progress of the file."},
+    {"id": "left-over", "label": "Dialogs closed, status kept", "value": "15 or 16", "doc": "The dialogs are gone, but the machine status still says cloud slicing or loading."}
+  ],
+  "transitions": [
+    {"from": "idle", "to": "queue", "event": "queued", "actions": ["status = 15", "queuePlace = queueArg"], "doc": "The queue dialog opens and the printer counts as occupied.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w12.cpp:374"},
+    {"from": "queue", "to": "queue", "event": "queued", "doc": "The dialog is already open and keeps its old number.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w12.cpp:373"},
+    {"from": "slicing", "to": "queue", "event": "queued", "actions": ["status = 15", "queuePlace = queueArg", "percent = 0"], "doc": "The progress dialog closes and the queue dialog opens for the new job.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w12.cpp:365"},
+    {"from": "loading", "to": "loading", "event": "queued", "doc": "The printer is not idle, so the new job gets no dialog.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w12.cpp:372"},
+    {"from": "left-over", "to": "queue", "event": "queued", "guard": "status == 15", "actions": ["status = 15", "queuePlace = queueArg"], "doc": "The old slicing status is reset and the queue dialog opens.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w12.cpp:370"},
+    {"from": "left-over", "to": "left-over", "event": "queued", "doc": "The status still says loading, so the new job gets no dialog.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w12.cpp:372"},
+    {"from": "queue", "to": "queue", "event": "queue-moved", "actions": ["queuePlace = queueArg"], "doc": "The dialog shows the new place.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:2088"},
+    {"from": "queue", "to": "slicing", "event": "slicing-started", "actions": ["percent = 0"], "doc": "The progress dialog takes over.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/moc_main_window_metacall.cpp:225"},
+    {"from": "slicing", "to": "slicing", "event": "progress", "actions": ["percent = max(0, min(percentArg, 100))"], "doc": "The bar shows the progress, limited to 0 to 100 percent.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:2402"},
+    {"from": "queue", "to": "loading", "event": "sliced", "actions": ["status = 16"], "doc": "The loading dialog replaces the queue dialog.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:2161"},
+    {"from": "slicing", "to": "loading", "event": "sliced", "actions": ["status = 16"], "doc": "The loading dialog replaces the progress dialog.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:2161"},
+    {"from": "*", "to": "idle", "event": "ended", "actions": ["status = 0"], "doc": "All dialogs close and the printer is free again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:2140"},
+    {"from": "queue", "to": "queue", "event": "cancel", "guard": "!confirm", "doc": "The user answered No, or the dialog closed meanwhile.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:2388"},
+    {"from": "queue", "to": "idle", "event": "cancel", "actions": ["status = 0"], "doc": "The cloud is told to cancel the job and the printer is free again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:2119"},
+    {"from": "slicing", "to": "slicing", "event": "cancel", "guard": "!confirm", "doc": "The user answered No, or slicing finished meanwhile.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:2414"},
+    {"from": "slicing", "to": "idle", "event": "cancel", "actions": ["status = 0"], "doc": "The cloud is told to cancel the job and the printer is free again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:2119"},
+    {"from": "loading", "to": "downloading", "event": "download", "guard": "networkUp", "doc": "The loading dialog closes and the download dialog opens.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w12.cpp:285"},
+    {"from": "loading", "to": "left-over", "event": "download", "doc": "The loading dialog closes. Without a network no download dialog opens.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w12.cpp:282"},
+    {"from": "downloading", "to": "left-over", "event": "download-closed", "doc": "The download dialog closes. This function does not touch the machine status.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1668"},
+    {"from": "idle", "to": "idle", "event": "disconnected", "doc": "No slicing dialog is open, so nothing changes here.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1535"},
+    {"from": "*", "to": "left-over", "event": "disconnected", "doc": "All dialogs close. This function does not reset the machine status.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1530"}
+  ],
+  "notes": [
+    "The handler for the start of slicing (doCloudSliceStart) exists in the slot table but its body is not matched. That it opens the progress dialog is read from the update handler.",
+    "Other code may reset the machine status after a disconnect or a download, for example when a print starts. No such code was looked at here."
+  ],
+  "findings": [
+    "A second queue message leaves the old number on the screen, because the number is set only when the dialog is created."
+  ]
+}

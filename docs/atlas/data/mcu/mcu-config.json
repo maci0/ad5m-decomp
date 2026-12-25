@@ -1,0 +1,351 @@
+{
+  "id": "mcu-config",
+  "title": "Configuration and move pool",
+  "level": 2,
+  "parent": "mcu-overview",
+  "subsystem": "mcu",
+  "kind": "lifecycle",
+  "summary": "The host names every motor, heater and sensor as a numbered object, then freezes the setup. Only a restart opens it again.",
+  "stateVar": "move_count",
+  "sources": [
+    {
+      "function": "command_allocate_oids",
+      "file": "lab/mcu-rebrew/src/mcu/basecmd.c",
+      "va": "0x08000de8",
+      "basis": "source"
+    },
+    {
+      "function": "oid_alloc",
+      "file": "lab/mcu-rebrew/src/mcu/basecmd.c",
+      "va": "0x08000d4c",
+      "basis": "source"
+    },
+    {
+      "function": "command_finalize_config",
+      "file": "lab/mcu-rebrew/src/mcu/basecmd.c",
+      "va": "0x08000e68",
+      "basis": "source"
+    },
+    {
+      "function": "command_get_config",
+      "file": "lab/mcu-rebrew/src/mcu/basecmd.c",
+      "va": "0x08000e24",
+      "basis": "source"
+    },
+    {
+      "function": "sched_clear_shutdown",
+      "file": "lab/mcu-rebrew/src/mcu/sched.c",
+      "va": "0x08002c68",
+      "basis": "source"
+    },
+    {
+      "function": "armcm_reset",
+      "file": "lab/mcu-rebrew/src/mcu/armcm_boot.c",
+      "va": "0x08006a6c",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "count_arg",
+      "role": "input",
+      "type": "int",
+      "init": 3,
+      "min": 0,
+      "max": 255,
+      "doc": "Number of objects the host wants to create."
+    },
+    {
+      "name": "crc_arg",
+      "role": "input",
+      "type": "int",
+      "init": 4660,
+      "doc": "Checksum of the configuration, sent by the host with finalize_config."
+    },
+    {
+      "name": "free_slots",
+      "role": "input",
+      "type": "int",
+      "init": 5000,
+      "min": 0,
+      "max": 10000,
+      "doc": "Move entries that would fit into the free memory."
+    },
+    {
+      "name": "extruder_board",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "1 for the extruder board, 0 for the mainboard."
+    },
+    {
+      "name": "table",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "The object table exists."
+    },
+    {
+      "name": "oid_count",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Size of the object table."
+    },
+    {
+      "name": "objects",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Objects created so far."
+    },
+    {
+      "name": "move_count",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Entries in the shared move pool. Any value above 0 means the setup is frozen."
+    },
+    {
+      "name": "config_crc",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Checksum that get_config reports, so the host can tell whether the board already has the right setup."
+    },
+    {
+      "name": "reported",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "is_config value in the last get_config reply."
+    }
+  ],
+  "events": [
+    {
+      "id": "allocate-oids",
+      "label": "allocate_oids command",
+      "doc": "The host reserves a table for its objects."
+    },
+    {
+      "id": "create-object",
+      "label": "Any config_ command",
+      "doc": "The host creates the next object, such as a stepper or a sensor."
+    },
+    {
+      "id": "finalize",
+      "label": "finalize_config command",
+      "doc": "The host ends the setup."
+    },
+    {
+      "id": "get-config",
+      "label": "get_config command",
+      "doc": "The host asks for the state of the setup."
+    },
+    {
+      "id": "clear-shutdown",
+      "label": "clear_shutdown command",
+      "doc": "The host ends the shutdown."
+    },
+    {
+      "id": "reset",
+      "label": "reset command",
+      "doc": "The host restarts the chip."
+    }
+  ],
+  "initial": "blank",
+  "states": [
+    {
+      "id": "blank",
+      "label": "Blank",
+      "doc": "Fresh start. The board knows no motors, heaters or sensors."
+    },
+    {
+      "id": "creating",
+      "label": "Creating objects",
+      "doc": "The table exists and objects are being added."
+    },
+    {
+      "id": "frozen",
+      "label": "Frozen",
+      "doc": "All remaining memory is one pool of move entries. The printer can work."
+    },
+    {
+      "id": "stopped",
+      "label": "Shut down",
+      "doc": "A setup command came at the wrong time. The board refuses all setup commands."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "*",
+      "to": "*",
+      "event": "get-config",
+      "actions": [
+        "reported = move_count != 0"
+      ],
+      "calls": [
+        "command_sendf"
+      ],
+      "doc": "The host compares is_config and the checksum with its own setup. This also works in shutdown.",
+      "src": "lab/mcu-rebrew/src/mcu/basecmd.c:204"
+    },
+    {
+      "from": "*",
+      "to": "blank",
+      "event": "reset",
+      "actions": [
+        "table = 0",
+        "oid_count = 0",
+        "objects = 0",
+        "move_count = 0",
+        "config_crc = 0"
+      ],
+      "doc": "The chip restarts and forgets everything.",
+      "src": "lab/mcu-rebrew/src/mcu/armcm_boot.c:100"
+    },
+    {
+      "from": "stopped",
+      "to": "stopped",
+      "event": "allocate-oids",
+      "doc": "The command is refused and the shutdown reason is sent again.",
+      "src": "lab/mcu-rebrew/src/mcu/command.c:289"
+    },
+    {
+      "from": "stopped",
+      "to": "stopped",
+      "event": "create-object",
+      "doc": "The command is refused and the shutdown reason is sent again.",
+      "src": "lab/mcu-rebrew/src/mcu/command.c:289"
+    },
+    {
+      "from": "stopped",
+      "to": "stopped",
+      "event": "finalize",
+      "doc": "The command is refused and the shutdown reason is sent again.",
+      "src": "lab/mcu-rebrew/src/mcu/command.c:289"
+    },
+    {
+      "from": "*",
+      "to": "stopped",
+      "event": "allocate-oids",
+      "guard": "table",
+      "doc": "The table can be made only once per start. The board stops with \"oids already allocated\".",
+      "src": "lab/mcu-rebrew/src/mcu/basecmd.c:193"
+    },
+    {
+      "from": "blank",
+      "to": "creating",
+      "event": "allocate-oids",
+      "actions": [
+        "table = 1",
+        "oid_count = count_arg"
+      ],
+      "calls": [
+        "alloc_chunk"
+      ],
+      "doc": "Memory for the object table is taken and never given back.",
+      "src": "lab/mcu-rebrew/src/mcu/basecmd.c:197"
+    },
+    {
+      "from": "frozen",
+      "to": "frozen",
+      "event": "allocate-oids",
+      "actions": [
+        "table = 1",
+        "oid_count = count_arg"
+      ],
+      "calls": [
+        "alloc_chunk"
+      ],
+      "doc": "The setup was frozen without a table. A table can still be made, but no object can be put in it.",
+      "src": "lab/mcu-rebrew/src/mcu/basecmd.c:197"
+    },
+    {
+      "from": "creating",
+      "to": "creating",
+      "event": "create-object",
+      "guard": "objects < oid_count",
+      "actions": [
+        "objects++"
+      ],
+      "calls": [
+        "oid_alloc"
+      ],
+      "doc": "The object gets its number and its memory.",
+      "src": "lab/mcu-rebrew/src/mcu/basecmd.c:166"
+    },
+    {
+      "from": "*",
+      "to": "stopped",
+      "event": "create-object",
+      "calls": [
+        "sched_shutdown"
+      ],
+      "doc": "There is no free number, or the setup is frozen. The board stops with \"Can't assign oid\".",
+      "src": "lab/mcu-rebrew/src/mcu/basecmd.c:164"
+    },
+    {
+      "from": "frozen",
+      "to": "stopped",
+      "event": "finalize",
+      "calls": [
+        "sched_shutdown"
+      ],
+      "doc": "The setup is already frozen. The board stops with \"Already finalized\".",
+      "src": "lab/mcu-rebrew/src/mcu/basecmd.c:233"
+    },
+    {
+      "from": "*",
+      "to": "stopped",
+      "event": "finalize",
+      "guard": "free_slots < 1",
+      "calls": [
+        "sched_shutdown"
+      ],
+      "doc": "Not even one move entry fits. The board stops with \"alloc_chunks failed\".",
+      "src": "lab/mcu-rebrew/src/mcu/basecmd.c:214"
+    },
+    {
+      "from": "*",
+      "to": "frozen",
+      "event": "finalize",
+      "actions": [
+        "move_count = min(free_slots, extruder_board ? 2048 : 1024)",
+        "config_crc = crc_arg"
+      ],
+      "calls": [
+        "move_free_init"
+      ],
+      "doc": "Free memory becomes the move pool and the host's checksum is stored.",
+      "src": "lab/mcu-rebrew/src/mcu/basecmd.c:245"
+    },
+    {
+      "from": "stopped",
+      "to": "frozen",
+      "event": "clear-shutdown",
+      "guard": "move_count > 0",
+      "doc": "The board works again with the same frozen setup.",
+      "src": "lab/mcu-rebrew/src/mcu/sched.c:213"
+    },
+    {
+      "from": "stopped",
+      "to": "creating",
+      "event": "clear-shutdown",
+      "guard": "table",
+      "doc": "Setup can go on where it stopped. Objects that exist stay.",
+      "src": "lab/mcu-rebrew/src/mcu/sched.c:213"
+    },
+    {
+      "from": "stopped",
+      "to": "blank",
+      "event": "clear-shutdown",
+      "doc": "Setup can start, because the table was never made.",
+      "src": "lab/mcu-rebrew/src/mcu/sched.c:213"
+    }
+  ],
+  "notes": [
+    "There is no config_reset command in the command table. Only its error text is left (ff_lookup.c:193), so a chip restart is the only way back to a blank setup.",
+    "Object numbers are modeled as filled in order. The firmware checks each number on its own (basecmd.c:162)."
+  ]
+}

@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 773 1231" width="773" height="1231" role="img" aria-labelledby="t d" data-machine="app-registration" data-body="0 82 773 1149">
+<title id="t">Cloud registration</title><desc id="d">AppClient registers the printer once, then keeps a registered flag that blocks further attempts until the link is torn down. A change of service address forces a new registration.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#5fb4f0;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#5fb4f0;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#5fb4f0}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H773 V1231 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Cloud registration</text>
+<text class="fa-sub" x="24" y="58">State machine, level 2, cloud: 6 states, 20 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="749" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M346,178 L346,222" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M346,178 L346,222"/>
+</g>
+<g class="fa-edge" data-edge="0">
+<path class="fa-line" d="M425,295 L425,322 L434,331 L530,331 L539,340 L539,445" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M425,295 L425,322 L434,331 L530,331 L539,340 L539,445"/>
+<rect class="fa-lbg" x="476" y="353" width="126" height="48"/>
+<text class="fa-ev" x="539" y="367" text-anchor="middle">register</text>
+<text class="fa-gd" x="539" y="381" text-anchor="middle">[!addressKnown]</text>
+<text class="fa-ac" x="539" y="395" text-anchor="middle">/ fastLookup = 1 …</text>
+</g>
+<g class="fa-edge" data-edge="2">
+<path class="fa-line" d="M306,295 L306,308 L297,317 L229,317 L220,326 L220,609 L229,618 L317,618 L326,627 L326,654" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M306,295 L306,308 L297,317 L229,317 L220,326 L220,609 L229,618 L317,618 L326,627 L326,654"/>
+<rect class="fa-lbg" x="157" y="464.5" width="126" height="34"/>
+<text class="fa-ev" x="220" y="478.5" text-anchor="middle">register</text>
+<text class="fa-ac" x="220" y="492.5" text-anchor="middle">/ registered = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="8">
+<path class="fa-line" d="M366,295 L366,654" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M366,295 L366,654"/>
+<rect class="fa-lbg" x="297" y="464.5" width="138" height="34"/>
+<text class="fa-ev" x="366" y="478.5" text-anchor="middle">address-update</text>
+<text class="fa-ac" x="366" y="492.5" text-anchor="middle">/ addressKnown = 1 …</text>
+</g>
+<g class="fa-edge" data-edge="9">
+<path class="fa-line" d="M539,518 L539,609 L530,618 L414,618 L405,627 L405,654" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M539,518 L539,609 L530,618 L414,618 L405,627 L405,654"/>
+<rect class="fa-lbg" x="470" y="562" width="138" height="34"/>
+<text class="fa-ev" x="539" y="576" text-anchor="middle">address-update</text>
+<text class="fa-ac" x="539" y="590" text-anchor="middle">/ addressKnown = 1 …</text>
+</g>
+<g class="fa-edge" data-edge="10">
+<path class="fa-line" d="M134,100 L134,623 L143,632 L278,632 L287,641 L287,654" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M134,100 L134,623 L143,632 L278,632 L287,641 L287,654"/>
+<rect class="fa-lbg" x="71" y="360" width="126" height="34"/>
+<text class="fa-ev" x="134" y="374" text-anchor="middle">address-update</text>
+<text class="fa-ac" x="134" y="388" text-anchor="middle">/ registered = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="11">
+<path class="fa-line" d="M346,744 L346,866" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M346,744 L346,866"/>
+<rect class="fa-lbg" x="283" y="788" width="126" height="34"/>
+<text class="fa-ev" x="346" y="802" text-anchor="middle">success</text>
+<text class="fa-ac" x="346" y="816" text-anchor="middle">/ registered = 1 …</text>
+</g>
+<g class="fa-edge" data-edge="12">
+<path class="fa-line" d="M329,910 L329,923 L320,932 L292,932 L283,941 L283,1018" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M329,910 L329,923 L320,932 L292,932 L283,941 L283,1018"/>
+<rect class="fa-lbg" x="248" y="954" width="70" height="20"/>
+<text class="fa-gd" x="283" y="968" text-anchor="middle">[lanMode]</text>
+</g>
+<g class="fa-edge" data-edge="13">
+<path class="fa-line" d="M363,910 L363,923 L372,932 L513,932 L522,941 L522,1018" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M363,910 L363,923 L372,932 L513,932 L522,941 L522,1018"/>
+<rect class="fa-lbg" x="465" y="954" width="114" height="20"/>
+<text class="fa-ac" x="522" y="968" text-anchor="middle">/ retryTimes = 0</text>
+</g>
+<g class="fa-edge" data-edge="17">
+<path class="fa-line" d="M635,1018 L635,326 L626,317 L494,317 L485,308 L485,295" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M635,1018 L635,326 L626,317 L494,317 L485,308 L485,295"/>
+<rect class="fa-lbg" x="572" y="682" width="126" height="34"/>
+<text class="fa-ev" x="635" y="696" text-anchor="middle">session-lost</text>
+<text class="fa-ac" x="635" y="710" text-anchor="middle">/ registered = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="19">
+<path class="fa-line" d="M243,100 L243,113 L252,122 L436,122 L445,131 L445,222" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M243,100 L243,113 L252,122 L436,122 L445,131 L445,222"/>
+<rect class="fa-lbg" x="388" y="144" width="114" height="34"/>
+<text class="fa-ev" x="445" y="158" text-anchor="middle">stop</text>
+<text class="fa-ac" x="445" y="172" text-anchor="middle">/ registered = 0</text>
+</g>
+<rect class="fa-dot" x="341" y="165" width="10" height="10"/>
+<g class="fa-any"><path d="M32,24 H353 V100 H24 V32 Z"/><text x="188.5" y="43" text-anchor="middle">any state</text></g>
+<line class="fa-split" x1="24" y1="54" x2="353" y2="54"/>
+<g class="fa-edge fa-stay" data-edge="7"><rect class="fa-hit" x="28" y="60" width="321" height="17"/><text x="38" y="72.5"><tspan class="fa-ev">address-update</tspan><tspan class="fa-gd" dx="7">[addressKnown &amp;&amp; !addressChanged]</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="18"><rect class="fa-hit" x="28" y="77" width="321" height="17"/><text x="38" y="89.5"><tspan class="fa-ev">account-gone</tspan><tspan class="fa-gd" dx="7">/ againFlag = 1 …</tspan></text></g>
+<g class="fa-state fa-initial" data-state="idle">
+<path d="M257,222 H544 V295 H247 V232 Z"/>
+<text x="395.5" y="249" text-anchor="middle">Idle</text>
+</g>
+<line class="fa-split" x1="247" y1="266" x2="544" y2="266"/>
+<g class="fa-edge fa-stay" data-edge="1"><rect class="fa-hit" x="251" y="272" width="289" height="17"/><text x="261" y="284.5"><tspan class="fa-ev">register</tspan><tspan class="fa-gd" dx="7">[!threadStarts] / registered = 0 …</tspan></text></g>
+<g class="fa-state" data-state="no-address">
+<path d="M475,445 H613 V518 H465 V455 Z"/>
+<text x="539" y="472" text-anchor="middle">No address</text>
+</g>
+<line class="fa-split" x1="465" y1="489" x2="613" y2="489"/>
+<g class="fa-edge fa-stay" data-edge="3"><rect class="fa-hit" x="469" y="495" width="140" height="17"/><text x="479" y="507.5"><tspan class="fa-ev">register</tspan><tspan class="fa-gd" dx="7">/ return 0</tspan></text></g>
+<g class="fa-state" data-state="registering">
+<path d="M257,654 H445 V744 H247 V664 Z"/>
+<text x="346" y="681" text-anchor="middle">Registering</text>
+</g>
+<line class="fa-split" x1="247" y1="698" x2="445" y2="698"/>
+<g class="fa-edge fa-stay" data-edge="4"><rect class="fa-hit" x="251" y="704" width="190" height="17"/><text x="261" y="716.5"><tspan class="fa-ev">register</tspan><tspan class="fa-gd" dx="7">/ againFlag = 1 …</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="14"><rect class="fa-hit" x="251" y="721" width="190" height="17"/><text x="261" y="733.5"><tspan class="fa-ev">timeout</tspan><tspan class="fa-gd" dx="7">/ reconnectOnce = 0</tspan></text></g>
+<g class="fa-state fa-choice" data-state="accepted">
+<path d="M304,866 H398 V910 H294 V876 Z"/>
+<text x="346" y="893" text-anchor="middle">Accepted</text>
+</g>
+<g class="fa-state" data-state="registered">
+<path d="M418,1018 H749 V1125 H408 V1028 Z"/>
+<text x="578.5" y="1045" text-anchor="middle">Registered</text>
+</g>
+<line class="fa-split" x1="408" y1="1062" x2="749" y2="1062"/>
+<g class="fa-edge fa-stay" data-edge="5"><rect class="fa-hit" x="412" y="1068" width="333" height="17"/><text x="422" y="1080.5"><tspan class="fa-ev">register</tspan><tspan class="fa-gd" dx="7">/ againFlag = 1 …</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="15"><rect class="fa-hit" x="412" y="1085" width="333" height="17"/><text x="422" y="1097.5"><tspan class="fa-ev">login-failed</tspan><tspan class="fa-gd" dx="7">[reconnectOnce] / reconnectOnce = 0 …</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="16"><rect class="fa-hit" x="412" y="1102" width="333" height="17"/><text x="422" y="1114.5"><tspan class="fa-ev">login-failed</tspan></text></g>
+<g class="fa-state" data-state="registered-lan">
+<path d="M197,1018 H378 V1091 H187 V1028 Z"/>
+<text x="282.5" y="1045" text-anchor="middle">Registered, LAN mode</text>
+</g>
+<line class="fa-split" x1="187" y1="1062" x2="378" y2="1062"/>
+<g class="fa-edge fa-stay" data-edge="6"><rect class="fa-hit" x="191" y="1068" width="183" height="17"/><text x="201" y="1080.5"><tspan class="fa-ev">register</tspan><tspan class="fa-gd" dx="7">/ againFlag = 1 …</tspan></text></g>
+</g></svg>

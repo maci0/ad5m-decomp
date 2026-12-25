@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 731 2061" width="731" height="2061" role="img" aria-labelledby="t d" data-machine="auto-run" data-body="0 82 731 1979">
+<title id="t">Printer start script</title><desc id="d">The open replacement for the stock start script. It mounts the data partition, loads the Wi-Fi driver, looks for a rescue file on a USB stick, flashes the motion controllers if asked and then starts Klipper and the supervisor.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#c98f52;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#c98f52;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#c98f52}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H731 V2061 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Printer start script</text>
+<text class="fa-sub" x="24" y="58">Sequence, level 3, boot: 12 states, 20 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="707" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M328,40 L328,84" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M328,40 L328,84"/>
+</g>
+<g class="fa-edge" data-edge="0">
+<path class="fa-line" d="M328,128 L328,236" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M328,128 L328,236"/>
+<rect class="fa-lbg" x="308" y="172" width="40" height="20"/>
+<text class="fa-ev" x="328" y="186" text-anchor="middle">step</text>
+</g>
+<g class="fa-edge" data-edge="1">
+<path class="fa-line" d="M328,280 L328,402" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M328,280 L328,402"/>
+<rect class="fa-lbg" x="277" y="324" width="101" height="34"/>
+<text class="fa-ev" x="327.5" y="338" text-anchor="middle">step</text>
+<text class="fa-ac" x="327.5" y="352" text-anchor="middle">/ position = 1</text>
+</g>
+<g class="fa-edge" data-edge="2">
+<path class="fa-line" d="M396,475 L396,488 L405,497 L557,497 L566,506 L566,611" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M396,475 L396,488 L405,497 L557,497 L566,506 L566,611"/>
+<rect class="fa-lbg" x="447" y="533" width="238" height="34"/>
+<text class="fa-ev" x="566" y="547" text-anchor="middle">step</text>
+<text class="fa-gd" x="566" y="561" text-anchor="middle">[position == stick_at &amp;&amp; has_packa…]</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M351,475 L351,1216 L360,1225 L444,1225 L453,1234 L453,1247" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M351,475 L351,1216 L360,1225 L444,1225 L453,1234 L453,1247"/>
+<rect class="fa-lbg" x="232" y="865" width="238" height="34"/>
+<text class="fa-ev" x="351" y="879" text-anchor="middle">step</text>
+<text class="fa-gd" x="351" y="893" text-anchor="middle">[position == stick_at &amp;&amp; has_script]</text>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M260,475 L260,488 L251,497 L109,497 L100,506 L100,1382 L109,1391 L413,1391 L422,1400 L422,1413" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M260,475 L260,488 L251,497 L109,497 L100,506 L100,1382 L109,1391 L413,1391 L422,1400 L422,1413"/>
+<rect class="fa-lbg" x="24" y="948" width="151" height="34"/>
+<text class="fa-ev" x="99.5" y="962" text-anchor="middle">step</text>
+<text class="fa-gd" x="99.5" y="976" text-anchor="middle">[position == stick_at]</text>
+</g>
+<g class="fa-edge" data-edge="6">
+<path class="fa-line" d="M305,475 L305,502 L296,511 L218,511 L209,520 L209,1368 L218,1377 L442,1377 L451,1386 L451,1413" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M305,475 L305,502 L296,511 L218,511 L209,520 L209,1368 L218,1377 L442,1377 L451,1386 L451,1413"/>
+<rect class="fa-lbg" x="189" y="955" width="40" height="20"/>
+<text class="fa-ev" x="209" y="969" text-anchor="middle">step</text>
+</g>
+<g class="fa-edge" data-edge="7">
+<path class="fa-line" d="M543,655 L543,777" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M543,655 L543,777"/>
+<rect class="fa-lbg" x="492" y="699" width="101" height="34"/>
+<text class="fa-ev" x="542.5" y="713" text-anchor="middle">step</text>
+<text class="fa-gd" x="542.5" y="727" text-anchor="middle">[package_safe]</text>
+</g>
+<g class="fa-edge" data-edge="8">
+<path class="fa-line" d="M588,655 L588,668 L597,677 L678,677 L687,686 L687,1382 L678,1391 L547,1391 L538,1400 L538,1413" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M588,655 L588,668 L597,677 L678,677 L687,686 L687,1382 L678,1391 L547,1391 L538,1400 L538,1413"/>
+<rect class="fa-lbg" x="667" y="1031" width="40" height="20"/>
+<text class="fa-ev" x="687" y="1045" text-anchor="middle">step</text>
+</g>
+<g class="fa-edge" data-edge="9">
+<path class="fa-line" d="M526,821 L526,943" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M526,821 L526,943"/>
+<rect class="fa-lbg" x="484" y="865" width="83" height="34"/>
+<text class="fa-ev" x="525.5" y="879" text-anchor="middle">step</text>
+<text class="fa-gd" x="525.5" y="893" text-anchor="middle">[unpack_ok]</text>
+</g>
+<g class="fa-edge" data-edge="10">
+<path class="fa-line" d="M560,821 L560,834 L569,843 L635,843 L644,852 L644,1064 L635,1073 L590,1073 L581,1082 L581,1095" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M560,821 L560,834 L569,843 L635,843 L644,852 L644,1064 L635,1073 L590,1073 L581,1082 L581,1095"/>
+<rect class="fa-lbg" x="624" y="955" width="40" height="20"/>
+<text class="fa-ev" x="644" y="969" text-anchor="middle">step</text>
+</g>
+<g class="fa-edge" data-edge="11">
+<path class="fa-line" d="M526,987 L526,1095" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M526,987 L526,1095"/>
+<rect class="fa-lbg" x="506" y="1031" width="40" height="20"/>
+<text class="fa-ev" x="526" y="1045" text-anchor="middle">step</text>
+</g>
+<g class="fa-edge" data-edge="12">
+<path class="fa-line" d="M526,1139 L526,1152 L517,1161 L515,1161 L506,1170 L506,1247" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M526,1139 L526,1152 L517,1161 L515,1161 L506,1170 L506,1247"/>
+<rect class="fa-lbg" x="461" y="1183" width="89" height="20"/>
+<text class="fa-gd" x="505.5" y="1197" text-anchor="middle">[has_script]</text>
+</g>
+<g class="fa-edge" data-edge="13">
+<path class="fa-line" d="M581,1139 L581,1368 L572,1377 L518,1377 L509,1386 L509,1413" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M581,1139 L581,1368 L572,1377 L518,1377 L509,1386 L509,1413"/>
+</g>
+<g class="fa-edge" data-edge="14">
+<path class="fa-line" d="M480,1291 L480,1413" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M480,1291 L480,1413"/>
+<rect class="fa-lbg" x="460" y="1335" width="40" height="20"/>
+<text class="fa-ev" x="480" y="1349" text-anchor="middle">step</text>
+</g>
+<g class="fa-edge" data-edge="15">
+<path class="fa-line" d="M451,1457 L451,1470 L442,1479 L396,1479 L387,1488 L387,1579" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M451,1457 L451,1470 L442,1479 L396,1479 L387,1488 L387,1579"/>
+<rect class="fa-lbg" x="339" y="1501" width="95" height="34"/>
+<text class="fa-ev" x="386.5" y="1515" text-anchor="middle">step</text>
+<text class="fa-gd" x="386.5" y="1529" text-anchor="middle">[update_flag]</text>
+</g>
+<g class="fa-edge" data-edge="16">
+<path class="fa-line" d="M509,1457 L509,1473.5 L514.5,1479 L514.5,1479 L520,1484.5 L520,1728 L511,1737 L481,1737 L472,1746 L472,1759" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M509,1457 L509,1473.5 L514.5,1479 L514.5,1479 L520,1484.5 L520,1728 L511,1737 L481,1737 L472,1746 L472,1759"/>
+<rect class="fa-lbg" x="500" y="1591" width="40" height="20"/>
+<text class="fa-ev" x="520" y="1605" text-anchor="middle">step</text>
+</g>
+<g class="fa-edge" data-edge="17">
+<path class="fa-line" d="M414,1623 L414,1636 L423,1645 L429,1645 L438,1654 L438,1759" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M414,1623 L414,1636 L423,1645 L429,1645 L438,1654 L438,1759"/>
+<rect class="fa-lbg" x="378" y="1667" width="120" height="48"/>
+<text class="fa-ev" x="438" y="1681" text-anchor="middle">step</text>
+<text class="fa-gd" x="438" y="1695" text-anchor="middle">[flash_ok]</text>
+<text class="fa-ac" x="438" y="1709" text-anchor="middle">/ update_flag = 0</text>
+</g>
+<g class="fa-edge" data-edge="18">
+<path class="fa-line" d="M359,1623 L359,1637.5 L351.5,1645 L351.5,1645 L344,1652.5 L344,1728 L353,1737 L394,1737 L403,1746 L403,1759" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M359,1623 L359,1637.5 L351.5,1645 L351.5,1645 L344,1652.5 L344,1728 L353,1737 L394,1737 L403,1746 L403,1759"/>
+<rect class="fa-lbg" x="324" y="1681" width="40" height="20"/>
+<text class="fa-ev" x="344" y="1695" text-anchor="middle">step</text>
+</g>
+<g class="fa-edge" data-edge="19">
+<path class="fa-line" d="M438,1803 L438,1911" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M438,1803 L438,1911"/>
+<rect class="fa-lbg" x="418" y="1847" width="40" height="20"/>
+<text class="fa-ev" x="438" y="1861" text-anchor="middle">step</text>
+</g>
+<rect class="fa-dot" x="323" y="27" width="10" height="10"/>
+<g class="fa-state fa-initial" data-state="mount-data">
+<path d="M280,84 H385 V128 H270 V94 Z"/>
+<text x="327.5" y="111" text-anchor="middle">Mount data</text>
+</g>
+<g class="fa-state" data-state="wifi-driver">
+<path d="M254,236 H411 V280 H244 V246 Z"/>
+<text x="327.5" y="263" text-anchor="middle">Load Wi-Fi driver</text>
+</g>
+<g class="fa-state" data-state="search-stick">
+<path d="M224,402 H442 V475 H214 V412 Z"/>
+<text x="328" y="429" text-anchor="middle">Search USB stick</text>
+</g>
+<line class="fa-split" x1="214" y1="446" x2="442" y2="446"/>
+<g class="fa-edge fa-stay" data-edge="5"><rect class="fa-hit" x="218" y="452" width="220" height="17"/><text x="228" y="464.5"><tspan class="fa-ev">step</tspan><tspan class="fa-gd" dx="7">[position &lt; 5] / position++</tspan></text></g>
+<g class="fa-state" data-state="check-package">
+<path d="M507,611 H634 V655 H497 V621 Z"/>
+<text x="565.5" y="638" text-anchor="middle">Check archive</text>
+</g>
+<g class="fa-state" data-state="unpack">
+<path d="M501,777 H595 V821 H491 V787 Z"/>
+<text x="543" y="804" text-anchor="middle">Unpack</text>
+</g>
+<g class="fa-state" data-state="run-installer">
+<path d="M467,943 H594 V987 H457 V953 Z"/>
+<text x="525.5" y="970" text-anchor="middle">Run installer</text>
+</g>
+<g class="fa-state fa-choice" data-state="after-package">
+<path d="M480,1095 H637 V1139 H470 V1105 Z"/>
+<text x="553.5" y="1122" text-anchor="middle">Plain script too?</text>
+</g>
+<g class="fa-state" data-state="run-script">
+<path d="M410,1247 H559 V1291 H400 V1257 Z"/>
+<text x="479.5" y="1274" text-anchor="middle">Run plain script</text>
+</g>
+<g class="fa-state" data-state="controller-check">
+<path d="M403,1413 H567 V1457 H393 V1423 Z"/>
+<text x="480" y="1440" text-anchor="middle">Controller update?</text>
+</g>
+<g class="fa-state" data-state="flash-controllers">
+<path d="M313,1579 H470 V1623 H303 V1589 Z"/>
+<text x="386.5" y="1606" text-anchor="middle">Flash controllers</text>
+</g>
+<g class="fa-state" data-state="start-klipper">
+<path d="M379,1759 H506 V1803 H369 V1769 Z"/>
+<text x="437.5" y="1786" text-anchor="middle">Start Klipper</text>
+</g>
+<g class="fa-state fa-final" data-state="supervisor">
+<path d="M372,1911 H514 V1955 H362 V1921 Z"/>
+<path class="fa-inner" d="M374,1914.5 H510.5 V1951.5 H365.5 V1923 Z"/>
+<text x="438" y="1938" text-anchor="middle">Supervisor runs</text>
+</g>
+</g></svg>

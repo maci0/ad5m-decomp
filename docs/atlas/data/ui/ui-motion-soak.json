@@ -1,0 +1,46 @@
+{
+  "id": "ui-motion-soak",
+  "title": "XY endurance test",
+  "level": 3,
+  "parent": "ui-info-page",
+  "subsystem": "ui",
+  "kind": "fsm",
+  "summary": "Two timers chase each other to repeat eight long moves. A tap on Stop counts only while the first timer runs: Start clears the stop flag at the beginning of every round.",
+  "stateVar": "m_xyStop",
+  "sources": [
+    {"function": "MoreInfo::on_xyStart_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp", "va": "0x8f258", "basis": "source"},
+    {"function": "MoreInfo::slot_xyTest", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp", "va": "0x8f530", "basis": "source"},
+    {"function": "MoreInfo::on_xyStop_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/flashforge_ui.cpp", "va": "0x8f528", "basis": "source"}
+  ],
+  "variables": [
+    {"name": "stopFlag", "role": "internal", "type": "bool", "init": 0, "doc": "Set by Stop, cleared by every start of a round."},
+    {"name": "rounds", "role": "output", "type": "int", "init": 0, "doc": "Number in the counter field."},
+    {"name": "moves", "role": "output", "type": "int", "init": 0, "doc": "Move commands sent so far."},
+    {"name": "lostStops", "role": "output", "type": "int", "init": 0, "doc": "Stop taps that had no effect."}
+  ],
+  "events": [
+    {"id": "tap-start", "label": "Start", "doc": "The Start button of the XY test."},
+    {"id": "tap-stop", "label": "Stop", "doc": "The Stop button of the XY test."},
+    {"id": "timer", "label": "Timer runs out", "doc": "The one-shot timer of the current phase ends."}
+  ],
+  "initial": "idle",
+  "states": [
+    {"id": "idle", "label": "Idle", "doc": "No timer runs."},
+    {"id": "round-sent", "label": "Round sent", "doc": "Eight moves between the corners of a 210 mm square are queued. A 1000 ms timer runs."},
+    {"id": "gap", "label": "Gap between rounds", "doc": "M400 has been answered and the counter is up by one. A 100 ms timer runs."}
+  ],
+  "transitions": [
+    {"from": "idle", "to": "round-sent", "event": "tap-start", "actions": ["stopFlag = 0", "moves += 8"], "calls": ["sendGcodeCmd"], "doc": "Eight moves go out at the speed in the field and the first timer starts.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp:2159"},
+    {"from": "round-sent", "to": "round-sent", "event": "tap-stop", "actions": ["stopFlag = 1"], "doc": "The flag is set. The moves already sent still run.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/flashforge_ui.cpp:623"},
+    {"from": "round-sent", "to": "idle", "event": "timer", "guard": "stopFlag", "doc": "The flag is set, so the test ends.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp:840"},
+    {"from": "round-sent", "to": "gap", "event": "timer", "actions": ["rounds += 1"], "calls": ["M400", "QTimer::singleShot 100"], "doc": "The program waits for the end of the moves, counts the round and arms the short timer.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp:844"},
+    {"from": "gap", "to": "gap", "event": "tap-stop", "actions": ["stopFlag = 1"], "doc": "The flag is set, but nothing reads it before the next round.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/flashforge_ui.cpp:623"},
+    {"from": "gap", "to": "round-sent", "event": "timer", "actions": ["lostStops += stopFlag", "stopFlag = 0", "moves += 8"], "calls": ["on_xyStart_clicked"], "doc": "The timer calls the Start function. It clears the flag first, so a Stop from the gap is lost.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp:2150"},
+    {"from": "idle", "to": "idle", "event": "tap-stop", "actions": ["stopFlag = 1"], "doc": "The flag is set without effect, since the next Start clears it.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/flashforge_ui.cpp:623"}
+  ],
+  "notes": [
+    "The Z test (0 to 220 mm) has the same two timers and the same flaw: ff_batch9_final_o2.cpp:773 and ff_batch11_moreinfo.cpp:873.",
+    "slot_xyTest runs on the interface thread. If the M400 call waits for the end of all moves, taps made meanwhile are handled only afterwards, which is the gap. This was not measured.",
+    "A second tap on Start while the test runs arms another timer pair. The model leaves that out."
+  ]
+}

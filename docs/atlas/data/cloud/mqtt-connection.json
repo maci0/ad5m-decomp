@@ -1,0 +1,69 @@
+{
+  "id": "mqtt-connection",
+  "title": "MQTT connection",
+  "level": 2,
+  "parent": "cloud-overview",
+  "subsystem": "cloud",
+  "kind": "lifecycle",
+  "summary": "MqttManager wraps an MQTT client object: it is created once credentials exist, subscribes again after every connect, and is stopped only when the client says it is connected.",
+  "stateVar": "m_client, m_stopConnect",
+  "sources": [
+    {"function": "MqttManager::mqttInit", "file": "lab/firmwareexe-rebrew/src/firmwareexe/mqtt_close_w35.cpp", "va": "0x3f7d0", "basis": "source"},
+    {"function": "MqttManager::onReconnectedSuccess", "file": "lab/firmwareexe-rebrew/src/firmwareexe/mqtt_update_mgr.cpp", "va": "0x40220", "basis": "source"},
+    {"function": "MqttManager::mqttInit", "file": "lab/firmwareexe-rebrew/src/firmwareexe/other_w28.cpp", "va": "0x3fbe8", "basis": "source"},
+    {"function": "MqttManager::MqttCallback::message_arrived", "file": "lab/firmwareexe-rebrew/src/firmwareexe/mqtt_manager_w10.cpp", "va": "0x42bf0", "basis": "source"},
+    {"function": "MqttManager::MqttCallback::connection_lost", "file": "lab/firmwareexe-rebrew/src/firmwareexe/mqtt_manager_w8.cpp", "va": "0x42a1c", "basis": "source"},
+    {"function": "AppClient::closeNim", "file": "lab/firmwareexe-rebrew/src/firmwareexe/app_client.cpp", "va": "0x1b11e8", "basis": "source"},
+    {"function": "AppClient::doRegionSwitchReconnect", "file": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp", "va": "0x1ba98c", "basis": "source"},
+    {"function": "MqttManager::MqttManager", "file": "lab/firmwareexe-rebrew/src/firmwareexe/mqtt_manager_w9.cpp", "va": "0x3dcc4", "basis": "source"},
+    {"function": "MqttManager::getMqttCntStatus", "file": "lab/firmwareexe-rebrew/src/firmwareexe/mqtt_update_mgr.cpp", "va": "0x3d660", "basis": "source"},
+    {"function": "MqttManager::stopConnectMqtt", "file": "lab/firmwareexe-rebrew/src/firmwareexe/mqtt_manager.cpp", "va": "0x42e40", "basis": "source"},
+    {"function": "MqttManager::connectMqttThreadFunc", "file": "lab/firmwareexe-rebrew/src/firmwareexe/mqtt_update_mgr.cpp", "va": "0x412d4", "basis": "source"},
+    {"function": "AppClient::setMqttConnectInfo", "file": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w7.cpp", "va": "0x1b70f4", "basis": "source"}
+  ],
+  "variables": [
+    {"name": "credentials", "role": "input", "type": "bool", "init": 1, "doc": "Broker address and client id are both present."},
+    {"name": "creates", "role": "input", "type": "bool", "init": 1, "doc": "The client library can create the client object."},
+    {"name": "client", "role": "internal", "type": "bool", "init": 0, "doc": "A client object exists."},
+    {"name": "stopFlag", "role": "internal", "type": "bool", "init": 0, "doc": "MqttManager flag m_stopConnect: a stop was requested."},
+    {"name": "subscribed", "role": "output", "type": "bool", "init": 0, "doc": "The device topics are subscribed on the current connection."},
+    {"name": "messages", "role": "output", "type": "int", "init": 0, "doc": "Messages passed to the command parser."}
+  ],
+  "events": [
+    {"id": "connect", "label": "Connect", "doc": "Registration delivered credentials and the connect thread runs."},
+    {"id": "connected", "label": "Connected", "doc": "The client library reports an established connection."},
+    {"id": "lost", "label": "Connection lost", "doc": "The client library reports a broken connection."},
+    {"id": "message", "label": "Message", "doc": "The broker delivers a message."},
+    {"id": "close", "label": "Close links", "doc": "The application closes its cloud links."},
+    {"id": "region-switch", "label": "Region switch", "doc": "The cloud service address changed."}
+  ],
+  "initial": "idle",
+  "states": [
+    {"id": "idle", "label": "Idle", "doc": "No client object exists."},
+    {"id": "connecting", "label": "Connecting", "doc": "The client object exists and connects to the broker."},
+    {"id": "online", "label": "Online", "doc": "The topics are subscribed and commands can arrive."},
+    {"id": "lost", "label": "Lost", "doc": "The connection broke. The client object still exists."},
+    {"id": "stopped", "label": "Stopped", "doc": "The application asked for a stop."}
+  ],
+  "transitions": [
+    {"from": "idle", "to": "idle", "event": "connect", "guard": "!credentials", "returns": "-1", "doc": "Without broker address or client id nothing is created.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/mqtt_close_w35.cpp:235"},
+    {"from": "idle", "to": "idle", "event": "connect", "guard": "!creates", "returns": "-1", "doc": "Creating the client failed. The half-built objects are deleted.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/mqtt_close_w35.cpp:268"},
+    {"from": "idle", "to": "connecting", "event": "connect", "actions": ["client = 1", "stopFlag = 0"], "returns": "1", "doc": "A client is created that can hold 1000 messages while offline.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/mqtt_close_w35.cpp:255"},
+    {"from": "lost", "to": "connecting", "event": "connect", "guard": "credentials && creates", "actions": ["stopFlag = 0"], "doc": "The old client is deleted and a new one takes its place.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/mqtt_close_w35.cpp:239"},
+    {"from": "stopped", "to": "connecting", "event": "connect", "guard": "credentials && creates", "actions": ["stopFlag = 0"], "doc": "The old client is deleted and a new one takes its place.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/mqtt_close_w35.cpp:239"},
+    {"from": "connecting", "to": "online", "event": "connected", "actions": ["subscribed = 1"], "doc": "The printer subscribes to its topics and tells the rest of the application.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/mqtt_update_mgr.cpp:492"},
+    {"from": "lost", "to": "online", "event": "connected", "actions": ["subscribed = 1"], "doc": "The library connected again. The same handler runs, so the topics are subscribed again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/other_w28.cpp:115"},
+    {"from": "online", "to": "online", "event": "message", "actions": ["messages++"], "doc": "Topic and text go on to the message handler.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/mqtt_manager_w10.cpp:50"},
+    {"from": "online", "to": "lost", "event": "lost", "actions": ["subscribed = 0"], "calls": ["http-command-fallback"], "doc": "The cause is logged and the application switches to HTTP polling.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/mqtt_manager_w8.cpp:33"},
+    {"from": "online", "to": "stopped", "event": "close", "actions": ["stopFlag = 1", "subscribed = 0"], "doc": "The printer logs out from the broker.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client.cpp:452"},
+    {"from": "*", "to": "*", "event": "close", "doc": "The client is not connected, so it is left alone and gets no stop request.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client.cpp:451"},
+    {"from": "*", "to": "stopped", "event": "region-switch", "actions": ["stopFlag = 1", "subscribed = 0"], "doc": "The client is stopped whether or not it is connected, then the printer registers at the new address.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:648"}
+  ],
+  "notes": [
+    "The connect thread (doConnectMqttInThread), the logout and the message handler are not matched. Retry times, and where m_stopConnect is cleared, are open. The simulator clears it on a new connect.",
+    "That the library reconnects by itself is read from the log text of the connected handler."
+  ],
+  "findings": [
+    "Closing the cloud links while the connection is down sends no stop request to the existing client."
+  ]
+}

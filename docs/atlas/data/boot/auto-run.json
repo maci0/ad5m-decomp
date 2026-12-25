@@ -1,0 +1,186 @@
+{
+  "id": "auto-run",
+  "title": "Printer start script",
+  "level": 3,
+  "parent": "linux-init",
+  "subsystem": "boot",
+  "kind": "sequence",
+  "summary": "The open replacement for the stock start script. It mounts the data partition, loads the Wi-Fi driver, looks for a rescue file on a USB stick, flashes the motion controllers if asked and then starts Klipper and the supervisor.",
+  "sources": [
+    { "function": "run_usb_recovery", "file": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh", "basis": "source" },
+    { "function": "ctrl_dir", "file": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh", "basis": "source" },
+    { "function": "Script & Config Diffs", "file": "docs/board-notes/stock-p6-rootfs-manifest.md", "basis": "doc" }
+  ],
+  "variables": [
+    {
+      "name": "stick_at",
+      "role": "input",
+      "type": "int",
+      "init": 1,
+      "min": 0,
+      "max": 5,
+      "doc": "Position of the stick in the search order of five device names. 0 means no stick."
+    },
+    { "name": "has_package", "role": "input", "type": "bool", "init": 1, "doc": "The stick holds a file named Adventurer5M*.tgz." },
+    { "name": "has_script", "role": "input", "type": "bool", "init": 0, "doc": "The stick holds a plain flashforge_init.sh." },
+    { "name": "package_safe", "role": "input", "type": "bool", "init": 1, "doc": "The archive has no absolute paths, parent paths, links or device files." },
+    { "name": "unpack_ok", "role": "input", "type": "bool", "init": 1, "doc": "The archive unpacks without an error." },
+    { "name": "update_flag", "role": "input", "type": "bool", "init": 0, "doc": "The Update flag file for the motion controllers exists." },
+    { "name": "flash_ok", "role": "input", "type": "bool", "init": 1, "doc": "The controller flash script reports success." },
+    { "name": "position", "role": "internal", "type": "int", "init": 0, "doc": "Device name being tried." }
+  ],
+  "events": [{ "id": "step", "label": "Step", "doc": "The current part of the script finishes." }],
+  "initial": "mount-data",
+  "states": [
+    { "id": "mount-data", "label": "Mount data", "doc": "The data partition is checked and mounted. Errors are ignored so that the start can go on." },
+    { "id": "wifi-driver", "label": "Load Wi-Fi driver", "doc": "The kernel module of the Wi-Fi chip is loaded." },
+    { "id": "search-stick", "label": "Search USB stick", "doc": "The first four partitions of the stick are tried, then the whole stick." },
+    { "id": "check-package", "label": "Check archive", "doc": "The file list of the archive is searched for unsafe entries before anything is unpacked." },
+    { "id": "unpack", "label": "Unpack", "doc": "The archive is unpacked on the data partition." },
+    { "id": "run-installer", "label": "Run installer", "doc": "The script from the archive runs with full rights." },
+    { "id": "after-package", "label": "Plain script too?", "kind": "choice", "doc": "The stick is still mounted, and a plain script on it is looked for as well." },
+    { "id": "run-script", "label": "Run plain script", "doc": "The script runs directly from the stick." },
+    { "id": "controller-check", "label": "Controller update?", "doc": "The script looks for an Update flag in the controller folders." },
+    { "id": "flash-controllers", "label": "Flash controllers", "doc": "The flash script of the controller package runs." },
+    { "id": "start-klipper", "label": "Start Klipper", "doc": "The Klipper host process starts in the background." },
+    { "id": "supervisor", "label": "Supervisor runs", "kind": "final", "doc": "The script has replaced itself with the supervisor of the touchscreen application." }
+  ],
+  "transitions": [
+    {
+      "from": "mount-data",
+      "to": "wifi-driver",
+      "event": "step",
+      "doc": "User files, logs and the application overlay become available.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh:26"
+    },
+    {
+      "from": "wifi-driver",
+      "to": "search-stick",
+      "event": "step",
+      "actions": ["position = 1"],
+      "doc": "The driver is loaded if its file exists.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh:44"
+    },
+    {
+      "from": "search-stick",
+      "to": "check-package",
+      "event": "step",
+      "guard": "position == stick_at && has_package",
+      "doc": "A package is on the stick. The folder of an earlier update is deleted first.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh:60"
+    },
+    {
+      "from": "search-stick",
+      "to": "run-script",
+      "event": "step",
+      "guard": "position == stick_at && has_script",
+      "doc": "The stick holds only a plain script.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh:81"
+    },
+    {
+      "from": "search-stick",
+      "to": "controller-check",
+      "event": "step",
+      "guard": "position == stick_at",
+      "doc": "The stick holds nothing of interest. No other device is tried after it.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh:87"
+    },
+    {
+      "from": "search-stick",
+      "to": "search-stick",
+      "event": "step",
+      "guard": "position < 5",
+      "actions": ["position++"],
+      "doc": "This device name does not exist, and the next one is tried.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh:52"
+    },
+    { "from": "search-stick", "to": "controller-check", "event": "step", "doc": "No stick is present.", "src": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh:88" },
+    {
+      "from": "check-package",
+      "to": "unpack",
+      "event": "step",
+      "guard": "package_safe",
+      "doc": "The file list is clean.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh:70"
+    },
+    {
+      "from": "check-package",
+      "to": "controller-check",
+      "event": "step",
+      "doc": "The archive is refused with a message, and the stick is unmounted. A plain script on the same stick is not run either.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh:67"
+    },
+    {
+      "from": "unpack",
+      "to": "run-installer",
+      "event": "step",
+      "guard": "unpack_ok",
+      "doc": "The archive is on the data partition and its script is started.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh:73"
+    },
+    {
+      "from": "unpack",
+      "to": "after-package",
+      "event": "step",
+      "doc": "Unpacking failed, so the script from the archive is not run.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh:77"
+    },
+    {
+      "from": "run-installer",
+      "to": "after-package",
+      "event": "step",
+      "doc": "The installer ended. Its result is not looked at.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh:74"
+    },
+    {
+      "from": "after-package",
+      "to": "run-script",
+      "guard": "has_script",
+      "doc": "The plain script runs as a second hook.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh:82"
+    },
+    {
+      "from": "after-package",
+      "to": "controller-check",
+      "doc": "The stick is unmounted and the start goes on.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh:86"
+    },
+    {
+      "from": "run-script",
+      "to": "controller-check",
+      "event": "step",
+      "doc": "The script ended, and the stick is unmounted.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh:83"
+    },
+    {
+      "from": "controller-check",
+      "to": "flash-controllers",
+      "event": "step",
+      "guard": "update_flag",
+      "doc": "The flag is there, so the flash script starts.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh:100"
+    },
+    { "from": "controller-check", "to": "start-klipper", "event": "step", "doc": "No flag, no flashing.", "src": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh:109" },
+    {
+      "from": "flash-controllers",
+      "to": "start-klipper",
+      "event": "step",
+      "guard": "flash_ok",
+      "actions": ["update_flag = 0"],
+      "doc": "The flag is deleted only because the script succeeded.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh:103"
+    },
+    {
+      "from": "flash-controllers",
+      "to": "start-klipper",
+      "event": "step",
+      "doc": "The flag stays, and the next start tries again.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh:103"
+    },
+    { "from": "start-klipper", "to": "supervisor", "event": "step", "doc": "The start is complete.", "src": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh:114" }
+  ],
+  "notes": [
+    "The stock script behaves differently in three places: a successful installer makes it sleep instead of continuing, it reboots after a controller flash, and it leaves the start of Klipper to the touchscreen application.",
+    "Several folders may hold an Update flag. The script handles each of them; the model shows one."
+  ]
+}

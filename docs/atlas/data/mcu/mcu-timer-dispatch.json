@@ -1,0 +1,273 @@
+{
+  "id": "mcu-timer-dispatch",
+  "title": "Timer dispatch",
+  "level": 2,
+  "parent": "mcu-overview",
+  "subsystem": "mcu",
+  "kind": "fsm",
+  "summary": "The SysTick interrupt runs every timed action: motor steps, sensor samples and timeouts. It must keep time without starving the rest of the firmware.",
+  "stateVar": "timer_repeat_until",
+  "sources": [
+    {
+      "function": "SysTick_Handler",
+      "file": "lab/mcu-rebrew/src/mcu/armcm_timer.c",
+      "va": "0x08006b40",
+      "basis": "source"
+    },
+    {
+      "function": "timer_reset",
+      "file": "lab/mcu-rebrew/src/mcu/armcm_timer.c",
+      "va": "0x08006bf8",
+      "basis": "source"
+    },
+    {
+      "function": "timer_kick",
+      "file": "lab/mcu-rebrew/src/mcu/armcm_timer.c",
+      "va": "0x08006ac8",
+      "basis": "source"
+    },
+    {
+      "function": "sched_timer_dispatch",
+      "file": "lab/mcu-rebrew/src/mcu/sched.c",
+      "va": "0x08002b2c",
+      "basis": "source"
+    },
+    {
+      "function": "sched_add_timer",
+      "file": "lab/mcu-rebrew/src/mcu/sched.c",
+      "va": "0x08002cac",
+      "basis": "source"
+    },
+    {
+      "function": "sched_timer_reset",
+      "file": "lab/mcu-rebrew/src/mcu/sched.c",
+      "va": "0x08002ba8",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "diff",
+      "role": "input",
+      "type": "int",
+      "init": 2000,
+      "min": -400000,
+      "max": 14400000,
+      "doc": "Ticks from now until the next timer is due. 144 ticks are 1 microsecond; negative means late."
+    },
+    {
+      "name": "cost",
+      "role": "input",
+      "type": "int",
+      "init": 300,
+      "min": 0,
+      "max": 200000,
+      "doc": "Ticks used by the timer function that just ran."
+    },
+    {
+      "name": "busy",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Task code has work to do and is waiting for processor time."
+    },
+    {
+      "name": "window",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Ticks left in which timers may run back to back."
+    },
+    {
+      "name": "reload",
+      "role": "internal",
+      "type": "int",
+      "init": 2000,
+      "doc": "Ticks loaded into SysTick."
+    },
+    {
+      "name": "stopped",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "The board is already in shutdown, so a late timer is not reported again."
+    },
+    {
+      "name": "breaks",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Forced 5 microsecond gaps given to the tasks."
+    }
+  ],
+  "events": [
+    {
+      "id": "systick",
+      "label": "SysTick fires",
+      "doc": "The programmed time has passed and the first timer in the list runs."
+    },
+    {
+      "id": "due",
+      "label": "Next timer is due",
+      "doc": "The short wait inside the interrupt is over and the next timer runs."
+    },
+    {
+      "id": "kick",
+      "label": "Earlier timer inserted",
+      "doc": "sched_add_timer put a timer in front of all others and forces the interrupt."
+    },
+    {
+      "id": "task-pass",
+      "label": "timer_reset task runs",
+      "doc": "The task loop reaches timer_reset."
+    },
+    {
+      "id": "list-reset",
+      "label": "Timer list reset",
+      "doc": "The shutdown code rebuilds the timer list and forces the interrupt."
+    }
+  ],
+  "initial": "armed",
+  "states": [
+    {
+      "id": "armed",
+      "label": "Waiting for SysTick",
+      "doc": "The interrupt is over. Task code runs until the counter reaches zero."
+    },
+    {
+      "id": "check",
+      "label": "Timer function ran",
+      "doc": "The interrupt compares the next timer with the current time.",
+      "kind": "choice"
+    },
+    {
+      "id": "spin",
+      "label": "Waiting inside the interrupt",
+      "doc": "The next timer is so close that leaving is not worth it. Other interrupts are allowed."
+    },
+    {
+      "id": "late",
+      "label": "Timer in the past",
+      "doc": "A timer is more than 1 ms behind. The board shuts down with \"Rescheduled timer in the past\"."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "armed",
+      "to": "check",
+      "event": "systick",
+      "actions": [
+        "window -= reload + cost"
+      ],
+      "calls": [
+        "sched_timer_dispatch"
+      ],
+      "doc": "The timer at the head of the list runs, for example one motor step.",
+      "src": "lab/mcu-rebrew/src/mcu/armcm_timer.c:63"
+    },
+    {
+      "from": "armed",
+      "to": "check",
+      "event": "kick",
+      "actions": [
+        "window -= cost"
+      ],
+      "calls": [
+        "timer_kick"
+      ],
+      "doc": "A new earliest timer cannot wait for the old alarm, so the interrupt is raised by hand.",
+      "src": "lab/mcu-rebrew/src/mcu/sched.c:238"
+    },
+    {
+      "from": "armed",
+      "to": "armed",
+      "event": "task-pass",
+      "actions": [
+        "window = max(window, 0)"
+      ],
+      "doc": "The task loop moves an expired window up to now, so the signed time comparison cannot wrap.",
+      "src": "lab/mcu-rebrew/src/mcu/armcm_timer.c:96"
+    },
+    {
+      "from": "check",
+      "to": "armed",
+      "guard": "diff > 288",
+      "actions": [
+        "reload = diff"
+      ],
+      "doc": "More than 2 microseconds are left. The interrupt sets the alarm and ends.",
+      "src": "lab/mcu-rebrew/src/mcu/armcm_timer.c:67"
+    },
+    {
+      "from": "check",
+      "to": "spin",
+      "guard": "window >= 0",
+      "doc": "The next timer is close and the window is open, so the interrupt waits for it.",
+      "src": "lab/mcu-rebrew/src/mcu/armcm_timer.c:68"
+    },
+    {
+      "from": "check",
+      "to": "late",
+      "guard": "diff < -144000 && !stopped",
+      "actions": [
+        "stopped = 1"
+      ],
+      "calls": [
+        "sched_try_shutdown"
+      ],
+      "doc": "The board is too busy to keep its schedule and stops the printer.",
+      "src": "lab/mcu-rebrew/src/mcu/armcm_timer.c:70"
+    },
+    {
+      "from": "check",
+      "to": "armed",
+      "guard": "busy",
+      "actions": [
+        "window = 14400",
+        "reload = 720",
+        "breaks++"
+      ],
+      "doc": "Tasks have waited too long. They get 5 microseconds, then timers may run for another 100.",
+      "src": "lab/mcu-rebrew/src/mcu/armcm_timer.c:73"
+    },
+    {
+      "from": "check",
+      "to": "spin",
+      "actions": [
+        "window = 72000"
+      ],
+      "doc": "No task is waiting, so timers may run back to back for another 500 microseconds.",
+      "src": "lab/mcu-rebrew/src/mcu/armcm_timer.c:76"
+    },
+    {
+      "from": "spin",
+      "to": "check",
+      "event": "due",
+      "actions": [
+        "window -= max(diff, 0) + cost"
+      ],
+      "calls": [
+        "sched_timer_dispatch"
+      ],
+      "doc": "The next timer runs without leaving the interrupt.",
+      "src": "lab/mcu-rebrew/src/mcu/armcm_timer.c:81"
+    },
+    {
+      "from": "late",
+      "to": "armed",
+      "event": "list-reset",
+      "actions": [
+        "reload = 0"
+      ],
+      "calls": [
+        "sched_timer_reset"
+      ],
+      "doc": "Only the housekeeping timers are left in the list. The interrupt is forced again.",
+      "src": "lab/mcu-rebrew/src/mcu/sched.c:139"
+    }
+  ],
+  "notes": [
+    "Set diff before each event: the firmware reads it from the timer list, which this model does not hold.",
+    "The time that passed before an earlier timer was inserted is not subtracted from the window."
+  ]
+}

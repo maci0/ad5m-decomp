@@ -1,0 +1,57 @@
+{
+  "id": "app-unbind",
+  "title": "Leaving a cloud account",
+  "level": 3,
+  "parent": "app-registration",
+  "subsystem": "cloud",
+  "kind": "sequence",
+  "summary": "Removing the printer from its cloud account closes every link first, then tries the server three times, then waits up to five seconds for the messaging logout.",
+  "sources": [
+    {"function": "AppClient::doRemoveFromServer", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp", "va": "0x1b8fe0", "basis": "source"},
+    {"function": "AppClient::doExistOut", "file": "lab/firmwareexe-rebrew/src/firmwareexe/small_fp_c_w32.cpp", "va": "0x1b97a4", "basis": "source"},
+    {"function": "AppClient::existOut", "file": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp", "va": "0x1b9090", "basis": "source"},
+    {"function": "AppClient::slotExistOutFinished", "file": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp", "va": "0x1bae1c", "basis": "source"},
+    {"function": "AppClient::slotCheckExistFromServer", "file": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp", "va": "0x1bad50", "basis": "source"},
+    {"function": "AppClient::doNimLogouted", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp", "va": "0x1b99fc", "basis": "source"}
+  ],
+  "variables": [
+    {"name": "triesLeft", "role": "internal", "type": "int", "init": 3, "min": 0, "max": 3, "doc": "Attempts left to tell the server."},
+    {"name": "serverAnswers", "role": "input", "type": "bool", "init": 1, "doc": "The server accepts the removal request."},
+    {"name": "waitLeft", "role": "internal", "type": "int", "init": 0, "min": 0, "max": 5, "doc": "Seconds left to wait for the messaging logout. The code counts 50 steps of 100 ms."}
+  ],
+  "events": [
+    {"id": "remove", "label": "Remove", "doc": "The owner removes the printer from the account."},
+    {"id": "request-done", "label": "Request done", "doc": "The removal request returned with success or failure."},
+    {"id": "one-second", "label": "1 s", "doc": "One second passes, before the removal request or in the wait for the logout."},
+    {"id": "logout-seen", "label": "Logout seen", "doc": "The messaging service confirms the logout."}
+  ],
+  "initial": "bound",
+  "states": [
+    {"id": "bound", "label": "Bound", "doc": "The printer belongs to a cloud account."},
+    {"id": "closing", "label": "Closing links", "doc": "NIM, MQTT and HTTP polling are stopped and the screens are told."},
+    {"id": "asking", "label": "Asking server", "doc": "A request to remove this printer is on its way to the server."},
+    {"id": "waiting", "label": "Waiting for logout", "doc": "The server agreed. The printer waits for the messaging logout."},
+    {"id": "failed", "label": "Failed", "doc": "The server did not answer three times. The screen reports the failure."},
+    {"id": "left", "label": "Left the account", "doc": "The messaging service confirmed the logout and the thread ends.", "kind": "final"},
+    {"id": "re-registering", "label": "Registering again", "doc": "No logout came in time. The printer acts as removed and registers anew.", "kind": "final"}
+  ],
+  "transitions": [
+    {"from": "bound", "to": "closing", "event": "remove", "doc": "All cloud links are stopped before the server is asked.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp:1107"},
+    {"from": "failed", "to": "closing", "event": "remove", "doc": "The user tries again. The links are stopped once more.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp:1107"},
+    {"from": "closing", "to": "asking", "event": "one-second", "actions": ["triesLeft = 3"], "doc": "One second after the links closed, the removal request goes out.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp:1113"},
+    {"from": "asking", "to": "waiting", "event": "request-done", "guard": "serverAnswers", "actions": ["waitLeft = 5"], "doc": "The server removed the printer from the account.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/small_fp_c_w32.cpp:332"},
+    {"from": "asking", "to": "asking", "event": "request-done", "guard": "triesLeft > 1", "actions": ["triesLeft--"], "doc": "The request failed. The printer waits five seconds and tries again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/small_fp_c_w32.cpp:334"},
+    {"from": "asking", "to": "failed", "event": "request-done", "actions": ["triesLeft = 0"], "doc": "The third attempt failed. The screen says so, and the cloud links stay closed.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/small_fp_c_w32.cpp:338"},
+    {"from": "waiting", "to": "left", "event": "logout-seen", "doc": "The logout flag is set, so the wait ends without further messages.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/small_fp_c_w32.cpp:342"},
+    {"from": "waiting", "to": "waiting", "event": "one-second", "guard": "waitLeft > 1", "actions": ["waitLeft--"], "doc": "The printer keeps waiting for the logout flag.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/small_fp_c_w32.cpp:343"},
+    {"from": "waiting", "to": "re-registering", "event": "one-second", "actions": ["waitLeft = 0"], "doc": "Five seconds passed without a logout. The printer reports the removal as done and registers again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/small_fp_c_w32.cpp:350"}
+  ],
+  "notes": [
+    "The request itself (appExistOut) is not matched, so its address and answer format are not described here.",
+    "The matched code names the delayed call doExistOut() without the slot marker that Qt needs, and the slot table of AppClient does not list it. Whether the delay works as written is not verified.",
+    "After a confirmed logout, slotCheckExistFromServer registers the printer again. The signal that calls it is not in the matched code."
+  ],
+  "findings": [
+    "After three failed attempts the account still holds the printer, but the printer has already closed its cloud links."
+  ]
+}

@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 633 1162" width="633" height="1162" role="img" aria-labelledby="t d" data-machine="camera-capture" data-body="0 82 633 1080">
+<title id="t">Camera capture thread</title><desc id="d">CameraControl creates one object that reads the camera and one that serves the pictures over HTTP. Closing waits two seconds for the capture thread, cancels it, waits one more second, and then goes on in any case.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#5fb4f0;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#5fb4f0;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#5fb4f0}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H633 V1162 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Camera capture thread</text>
+<text class="fa-sub" x="24" y="58">State machine, level 3, network: 6 states, 15 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="609" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M267,564 L267,591 L276,600 L308,600 L317,609 L317,622" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M267,564 L267,591 L276,600 L308,600 L317,609 L317,622"/>
+</g>
+<g class="fa-edge" data-edge="0">
+<path class="fa-line" d="M340,695 L340,708 L331,717 L289,717 L280,726 L280,786 L271,795 L244,795 L235,804 L235,831" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M340,695 L340,708 L331,717 L289,717 L280,726 L280,786 L271,795 L244,795 L235,804 L235,831"/>
+<rect class="fa-lbg" x="232" y="739" width="95" height="34"/>
+<text class="fa-ev" x="279.5" y="753" text-anchor="middle">open</text>
+<text class="fa-ac" x="279.5" y="767" text-anchor="middle">/ objects = 1</text>
+</g>
+<g class="fa-edge" data-edge="2">
+<path class="fa-line" d="M209,68 L209,831" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M209,68 L209,831"/>
+<rect class="fa-lbg" x="189" y="425.5" width="40" height="20"/>
+<text class="fa-ev" x="209" y="439.5" text-anchor="middle">open</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M261,831 L261,818 L270,809 L386,809 L395,800 L395,695" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M261,831 L261,818 L270,809 L386,809 L395,800 L395,695"/>
+<rect class="fa-lbg" x="341" y="739" width="107" height="34"/>
+<text class="fa-gd" x="394.5" y="753" text-anchor="middle">[!starts]</text>
+<text class="fa-ac" x="394.5" y="767" text-anchor="middle">/ objects = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M235,875 L235,952 L226,961 L182,961 L173,970 L173,983" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M235,875 L235,952 L226,961 L182,961 L173,970 L173,983"/>
+<rect class="fa-lbg" x="197" y="919" width="76" height="20"/>
+<text class="fa-ac" x="235" y="933" text-anchor="middle">/ return 0</text>
+</g>
+<g class="fa-edge" data-edge="5">
+<path class="fa-line" d="M112,983 L112,970 L103,961 L82,961 L73,952 L73,99 L82,90 L174,90 L183,81 L183,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M112,983 L112,970 L103,961 L82,961 L73,952 L73,99 L82,90 L174,90 L183,81 L183,68"/>
+<rect class="fa-lbg" x="24" y="530" width="97" height="20"/>
+<text class="fa-ev" x="72.5" y="544" text-anchor="middle">capture-error</text>
+</g>
+<g class="fa-edge" data-edge="6">
+<path class="fa-line" d="M143,983 L143,294 L152,285 L280,285 L289,276 L289,263" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M143,983 L143,294 L152,285 L280,285 L289,276 L289,263"/>
+<rect class="fa-lbg" x="98" y="641.5" width="89" height="34"/>
+<text class="fa-ev" x="142.5" y="655.5" text-anchor="middle">close</text>
+<text class="fa-ac" x="142.5" y="669.5" text-anchor="middle">/ waits = 10</text>
+</g>
+<g class="fa-edge" data-edge="7">
+<path class="fa-line" d="M235,68 L235,81 L244,90 L338,90 L347,99 L347,190" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M235,68 L235,81 L244,90 L338,90 L347,99 L347,190"/>
+<rect class="fa-lbg" x="302" y="112" width="89" height="34"/>
+<text class="fa-ev" x="346.5" y="126" text-anchor="middle">close</text>
+<text class="fa-ac" x="346.5" y="140" text-anchor="middle">/ waits = 10</text>
+</g>
+<g class="fa-edge" data-edge="9">
+<path class="fa-line" d="M347,263 L347,290 L338,299 L306,299 L297,308 L297,577 L306,586 L342,586 L351,595 L351,622" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M347,263 L347,290 L338,299 L306,299 L297,308 L297,577 L306,586 L342,586 L351,595 L351,622"/>
+<rect class="fa-lbg" x="243" y="411.5" width="107" height="48"/>
+<text class="fa-ev" x="296.5" y="425.5" text-anchor="middle">pause-over</text>
+<text class="fa-gd" x="296.5" y="439.5" text-anchor="middle">[stopsByItself]</text>
+<text class="fa-ac" x="296.5" y="453.5" text-anchor="middle">/ waits = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="11">
+<path class="fa-line" d="M404,263 L404,368 L413,377 L486,377 L495,386 L495,399" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M404,263 L404,368 L413,377 L486,377 L495,386 L495,399"/>
+<rect class="fa-lbg" x="362" y="321" width="83" height="34"/>
+<text class="fa-ev" x="403.5" y="335" text-anchor="middle">pause-over</text>
+<text class="fa-ac" x="403.5" y="349" text-anchor="middle">/ waits = 5</text>
+</g>
+<g class="fa-edge" data-edge="12">
+<path class="fa-line" d="M456,472 L456,485 L447,494 L393,494 L384,503 L384,622" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M456,472 L456,485 L447,494 L393,494 L384,503 L384,622"/>
+<rect class="fa-lbg" x="336" y="516" width="95" height="48"/>
+<text class="fa-ev" x="383.5" y="530" text-anchor="middle">pause-over</text>
+<text class="fa-gd" x="383.5" y="544" text-anchor="middle">[cancelWorks]</text>
+<text class="fa-ac" x="383.5" y="558" text-anchor="middle">/ waits = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="14">
+<path class="fa-line" d="M533,472 L533,577 L524,586 L427,586 L418,595 L418,622" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M533,472 L533,577 L524,586 L427,586 L418,595 L418,622"/>
+<rect class="fa-lbg" x="485" y="523" width="95" height="34"/>
+<text class="fa-ev" x="532.5" y="537" text-anchor="middle">pause-over</text>
+<text class="fa-ac" x="532.5" y="551" text-anchor="middle">/ waits = 0 …</text>
+</g>
+<rect class="fa-dot" x="262" y="551" width="10" height="10"/>
+<g class="fa-state fa-initial" data-state="none">
+<path d="M294,622 H451 V695 H284 V632 Z"/>
+<text x="367.5" y="649" text-anchor="middle">No camera objects</text>
+</g>
+<line class="fa-split" x1="284" y1="666" x2="451" y2="666"/>
+<g class="fa-edge fa-stay" data-edge="8"><rect class="fa-hit" x="288" y="672" width="159" height="17"/><text x="298" y="684.5"><tspan class="fa-ev">close</tspan><tspan class="fa-gd" dx="7">/ return 0</tspan></text></g>
+<g class="fa-state fa-choice" data-state="starting">
+<path d="M193,831 H287 V875 H183 V841 Z"/>
+<text x="235" y="858" text-anchor="middle">Starting</text>
+</g>
+<g class="fa-state" data-state="streaming">
+<path d="M91,983 H204 V1056 H81 V993 Z"/>
+<text x="142.5" y="1010" text-anchor="middle">Streaming</text>
+</g>
+<line class="fa-split" x1="81" y1="1027" x2="204" y2="1027"/>
+<g class="fa-edge fa-stay" data-edge="1"><rect class="fa-hit" x="85" y="1033" width="115" height="17"/><text x="95" y="1045.5"><tspan class="fa-ev">open</tspan><tspan class="fa-gd" dx="7">/ return 0</tspan></text></g>
+<g class="fa-state" data-state="stale">
+<path d="M167,24 H261 V68 H157 V34 Z"/>
+<text x="209" y="51" text-anchor="middle">Stale</text>
+</g>
+<g class="fa-state" data-state="stopping">
+<path d="M242,190 H461 V263 H232 V200 Z"/>
+<text x="346.5" y="217" text-anchor="middle">Stopping</text>
+</g>
+<line class="fa-split" x1="232" y1="234" x2="461" y2="234"/>
+<g class="fa-edge fa-stay" data-edge="10"><rect class="fa-hit" x="236" y="240" width="221" height="17"/><text x="246" y="252.5"><tspan class="fa-ev">pause-over</tspan><tspan class="fa-gd" dx="7">[waits &gt; 1] / waits--</tspan></text></g>
+<g class="fa-state" data-state="cancelling">
+<path d="M390,399 H609 V472 H380 V409 Z"/>
+<text x="494.5" y="426" text-anchor="middle">Cancelling</text>
+</g>
+<line class="fa-split" x1="380" y1="443" x2="609" y2="443"/>
+<g class="fa-edge fa-stay" data-edge="13"><rect class="fa-hit" x="384" y="449" width="221" height="17"/><text x="394" y="461.5"><tspan class="fa-ev">pause-over</tspan><tspan class="fa-gd" dx="7">[waits &gt; 1] / waits--</tspan></text></g>
+</g></svg>

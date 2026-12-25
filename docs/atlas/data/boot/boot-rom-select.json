@@ -1,0 +1,100 @@
+{
+  "id": "boot-rom-select",
+  "title": "Boot ROM and FEL",
+  "level": 2,
+  "parent": "boot-overview",
+  "subsystem": "boot",
+  "kind": "fsm",
+  "summary": "The ROM inside the processor tries two copies of boot0 on the eMMC. When neither can be read it opens FEL, a USB recovery mode that works even on an empty eMMC. The printer has no connector for it, only solder pads.",
+  "sources": [
+    { "function": "Live Linux / SSH / U-Boot Partition Flashing", "file": "docs/FLASHING-AND-RECOVERY.md", "basis": "doc" },
+    { "function": "Three Ways to Enter FEL Mode", "file": "docs/FLASHING-AND-RECOVERY.md", "basis": "doc" },
+    { "function": "Enabling FEL", "file": "docs/board-notes/t113-s4-256mb-ram-upgrade.md", "basis": "doc" },
+    { "function": "pack", "file": "tools/build/pack-stock-boot0.py", "basis": "source" }
+  ],
+  "variables": [
+    { "name": "primary_ok", "role": "input", "type": "bool", "init": 1, "doc": "The first boot0 copy, at sector 16, is intact." },
+    { "name": "backup_ok", "role": "input", "type": "bool", "init": 1, "doc": "The second boot0 copy, at sector 256, is intact." },
+    { "name": "cmd_grounded", "role": "input", "type": "bool", "init": 0, "doc": "Someone holds the eMMC command line to ground, so no copy can be read." },
+    { "name": "slot", "role": "output", "type": "int", "init": 0, "values": { "0": "none", "1": "primary", "2": "backup" }, "doc": "Which copy of boot0 was started." }
+  ],
+  "events": [
+    { "id": "power-on", "label": "Power on", "doc": "The processor leaves reset." },
+    { "id": "read-done", "label": "Read finishes", "doc": "The ROM has tried to read a boot0 copy." },
+    { "id": "key-2", "label": "Key 2 on serial", "doc": "The character 2 arrives on the serial console while boot0 starts." },
+    { "id": "efex-command", "label": "efex in U-Boot", "doc": "Someone types efex at the U-Boot prompt." },
+    { "id": "write-boot0", "label": "Write boot0 over USB", "doc": "A computer writes both boot0 copies through FEL." }
+  ],
+  "initial": "off",
+  "states": [
+    { "id": "off", "label": "Off", "doc": "The processor has no power." },
+    { "id": "read-primary", "label": "Reading first copy", "doc": "The ROM reads boot0 at sector 16." },
+    { "id": "read-backup", "label": "Reading second copy", "doc": "The ROM reads the spare boot0 at sector 256." },
+    { "id": "boot0-running", "label": "boot0 runs", "machine": "boot0-main", "doc": "A valid copy was found and has control. Later stages follow." },
+    { "id": "fel", "label": "FEL mode", "doc": "The ROM waits for commands on the internal USB port. Nothing on the eMMC is needed." }
+  ],
+  "transitions": [
+    {
+      "from": "off",
+      "to": "read-primary",
+      "event": "power-on",
+      "actions": ["slot = 0"],
+      "doc": "The ROM starts with the first copy.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:133"
+    },
+    {
+      "from": "read-primary",
+      "to": "fel",
+      "event": "read-done",
+      "guard": "cmd_grounded",
+      "doc": "The eMMC does not answer, so the ROM gives up on it and opens USB recovery.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:345"
+    },
+    {
+      "from": "read-primary",
+      "to": "boot0-running",
+      "event": "read-done",
+      "guard": "primary_ok",
+      "actions": ["slot = 1"],
+      "doc": "The normal case: the first copy is good and runs.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:133"
+    },
+    {
+      "from": "read-primary",
+      "to": "read-backup",
+      "event": "read-done",
+      "doc": "The first copy is damaged, so the ROM turns to the spare one.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:134"
+    },
+    {
+      "from": "read-backup",
+      "to": "boot0-running",
+      "event": "read-done",
+      "guard": "backup_ok",
+      "actions": ["slot = 2"],
+      "doc": "The printer starts from the spare copy. The user sees no difference.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:134"
+    },
+    {
+      "from": "read-backup",
+      "to": "fel",
+      "event": "read-done",
+      "doc": "Both copies are damaged. The ROM opens USB recovery without any button.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:347"
+    },
+    { "from": "boot0-running", "to": "fel", "event": "key-2", "doc": "boot0 notices the key and jumps back into the ROM.", "src": "docs/FLASHING-AND-RECOVERY.md:344" },
+    { "from": "boot0-running", "to": "fel", "event": "efex-command", "doc": "U-Boot has a command that enters the same mode.", "src": "docs/FLASHING-AND-RECOVERY.md:343" },
+    {
+      "from": "fel",
+      "to": "off",
+      "event": "write-boot0",
+      "actions": ["primary_ok = 1", "backup_ok = 1", "cmd_grounded = 0"],
+      "doc": "Both copies are replaced. This also removes the old spare, so a wrong image damages both.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:551"
+    }
+  ],
+  "notes": [
+    "The ROM code is not in this repository. What it checks before it accepts a copy is unknown; the packer shows a magic text, a length and a checksum in the boot0 header.",
+    "FEL is routed to the internal USB0 pads only. The USB socket on the front is a different port that can act as host only."
+  ]
+}

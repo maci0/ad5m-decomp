@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1288 851" width="1288" height="851" role="img" aria-labelledby="t d" data-machine="ui-page-switch" data-body="0 82 1288 769">
+<title id="t">Main pages and navigation buttons</title><desc id="d">Six numbered pages share one area of the main window. Every button first checks whether a print or a filament operation forbids the change.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#f0689e;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#f0689e;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#f0689e}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H1288 V851 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Main pages and navigation buttons</text>
+<text class="fa-sub" x="24" y="58">Dispatcher, level 2, ui: 7 states, 29 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="1264" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M620,461 L633,461 L642,452 L642,433 L651,424 L675,424" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M620,461 L633,461 L642,452 L642,433 L651,424 L675,424"/>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M414,460 L427,460 L436,469 L436,712 L445,721 L1066,721 L1075,712 L1075,227 L1084,218 L1097,218" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M414,460 L427,460 L436,469 L436,712 L445,721 L1066,721 L1075,712 L1075,227 L1084,218 L1097,218"/>
+<rect class="fa-lbg" x="722" y="696" width="95" height="48"/>
+<text class="fa-ev" x="769.5" y="710" text-anchor="middle">tap-home</text>
+<text class="fa-gd" x="769.5" y="724" text-anchor="middle">[printOpen]</text>
+<text class="fa-ac" x="769.5" y="738" text-anchor="middle">/ refusal = 0</text>
+</g>
+<g class="fa-edge" data-edge="5">
+<path class="fa-line" d="M414,378 L469,378 L478,387 L478,397 L487,406 L675,406" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M414,378 L469,378 L478,387 L478,397 L487,406 L675,406"/>
+<rect class="fa-lbg" x="512.5" y="388" width="95" height="34"/>
+<text class="fa-ev" x="560" y="402" text-anchor="middle">tap-home</text>
+<text class="fa-ac" x="560" y="416" text-anchor="middle">/ refusal = 0</text>
+</g>
+<g class="fa-edge" data-edge="9">
+<path class="fa-line" d="M414,296 L441,296 L450,287 L450,182 L459,173 L683,173" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M414,296 L441,296 L450,287 L450,182 L459,173 L683,173"/>
+<rect class="fa-lbg" x="512.5" y="155" width="95" height="34"/>
+<text class="fa-ev" x="560" y="169" text-anchor="middle">tap-build</text>
+<text class="fa-ac" x="560" y="183" text-anchor="middle">/ refusal = 0</text>
+</g>
+<g class="fa-edge" data-edge="13">
+<path class="fa-line" d="M414,323 L455,323 L464,314 L464,303 L473,294 L664,294" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M414,323 L455,323 L464,314 L464,303 L473,294 L664,294"/>
+<rect class="fa-lbg" x="512.5" y="276" width="95" height="34"/>
+<text class="fa-ev" x="560" y="290" text-anchor="middle">tap-settings</text>
+<text class="fa-ac" x="560" y="304" text-anchor="middle">/ refusal = 0</text>
+</g>
+<g class="fa-edge" data-edge="16">
+<path class="fa-line" d="M414,268 L427,268 L436,259 L436,70 L445,61 L664,61" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M414,268 L427,268 L436,259 L436,70 L445,61 L664,61"/>
+<rect class="fa-lbg" x="512.5" y="43" width="95" height="34"/>
+<text class="fa-ev" x="560" y="57" text-anchor="middle">tap-filament</text>
+<text class="fa-ac" x="560" y="71" text-anchor="middle">/ refusal = 0</text>
+</g>
+<g class="fa-edge" data-edge="20">
+<path class="fa-line" d="M414,432 L441,432 L450,441 L450,612 L459,621 L664,621" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M414,432 L441,432 L450,441 L450,612 L459,621 L664,621"/>
+<rect class="fa-lbg" x="512.5" y="603" width="95" height="34"/>
+<text class="fa-ev" x="560" y="617" text-anchor="middle">tap-info</text>
+<text class="fa-ac" x="560" y="631" text-anchor="middle">/ refusal = 0</text>
+</g>
+<g class="fa-edge" data-edge="22">
+<path class="fa-line" d="M414,405 L455,405 L464,414 L464,508 L473,517 L638,517 L642,513 L642,513 L646,509 L664,509" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M414,405 L455,405 L464,414 L464,508 L473,517 L638,517 L642,513 L642,513 L646,509 L664,509"/>
+<rect class="fa-lbg" x="505.5" y="499" width="109" height="34"/>
+<text class="fa-ev" x="560" y="513" text-anchor="middle">tap-calibration</text>
+<text class="fa-ac" x="560" y="527" text-anchor="middle">/ refusal = 0</text>
+</g>
+<g class="fa-edge" data-edge="23">
+<path class="fa-line" d="M842,406 L1052,406 L1061,397 L1061,205 L1070,196 L1097,196" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M842,406 L1052,406 L1061,397 L1061,205 L1070,196 L1097,196"/>
+<rect class="fa-lbg" x="919" y="388" width="120" height="34"/>
+<text class="fa-ev" x="979" y="402" text-anchor="middle">print-opens</text>
+<text class="fa-ac" x="979" y="416" text-anchor="middle">/ printOpen = 1 …</text>
+</g>
+<g class="fa-edge" data-edge="24">
+<path class="fa-line" d="M856,173 L1097,173" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M856,173 L1097,173"/>
+<rect class="fa-lbg" x="919" y="155" width="120" height="34"/>
+<text class="fa-ev" x="979" y="169" text-anchor="middle">print-opens</text>
+<text class="fa-ac" x="979" y="183" text-anchor="middle">/ printOpen = 1 …</text>
+</g>
+<g class="fa-edge" data-edge="28">
+<path class="fa-line" d="M414,350 L633,350 L642,359 L642,378 L651,387 L675,387" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M414,350 L633,350 L642,359 L642,378 L651,387 L675,387"/>
+<rect class="fa-lbg" x="500" y="325" width="120" height="48"/>
+<text class="fa-ev" x="560" y="339" text-anchor="middle">print-closed</text>
+<text class="fa-gd" x="560" y="353" text-anchor="middle">[printOpen]</text>
+<text class="fa-ac" x="560" y="367" text-anchor="middle">/ printOpen = 0 …</text>
+</g>
+<rect class="fa-dot" x="607" y="456" width="10" height="10"/>
+<g class="fa-any"><path d="M32,241 H414 V487 H24 V249 Z"/><text x="219" y="260" text-anchor="middle">any state</text></g>
+<line class="fa-split" x1="24" y1="271" x2="414" y2="271"/>
+<g class="fa-edge fa-stay" data-edge="0"><rect class="fa-hit" x="28" y="277" width="382" height="17"/><text x="38" y="289.5"><tspan class="fa-ev">tap-home</tspan><tspan class="fa-gd" dx="7">[printOpen &amp;&amp; !prepared] / refusal = 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="1"><rect class="fa-hit" x="28" y="294" width="382" height="17"/><text x="38" y="306.5"><tspan class="fa-ev">tap-home</tspan><tspan class="fa-gd" dx="7">[filamentBusy] / refusal = 2</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="6"><rect class="fa-hit" x="28" y="311" width="382" height="17"/><text x="38" y="323.5"><tspan class="fa-ev">tap-build</tspan><tspan class="fa-gd" dx="7">[printOpen &amp;&amp; !prepared] / refusal = 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="7"><rect class="fa-hit" x="28" y="328" width="382" height="17"/><text x="38" y="340.5"><tspan class="fa-ev">tap-build</tspan><tspan class="fa-gd" dx="7">[filamentBusy] / refusal = 2</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="10"><rect class="fa-hit" x="28" y="345" width="382" height="17"/><text x="38" y="357.5"><tspan class="fa-ev">tap-settings</tspan><tspan class="fa-gd" dx="7">[printOpen &amp;&amp; !prepared] / refusal = 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="11"><rect class="fa-hit" x="28" y="362" width="382" height="17"/><text x="38" y="374.5"><tspan class="fa-ev">tap-settings</tspan><tspan class="fa-gd" dx="7">[filamentBusy] / refusal = 2</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="14"><rect class="fa-hit" x="28" y="379" width="382" height="17"/><text x="38" y="391.5"><tspan class="fa-ev">tap-filament</tspan><tspan class="fa-gd" dx="7">[printOpen &amp;&amp; !filamentAllowed] / refusal = 3</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="17"><rect class="fa-hit" x="28" y="396" width="382" height="17"/><text x="38" y="408.5"><tspan class="fa-ev">tap-info</tspan><tspan class="fa-gd" dx="7">[printOpen &amp;&amp; !prepared] / refusal = 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="18"><rect class="fa-hit" x="28" y="413" width="382" height="17"/><text x="38" y="425.5"><tspan class="fa-ev">tap-info</tspan><tspan class="fa-gd" dx="7">[filamentBusy] / refusal = 2</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="25"><rect class="fa-hit" x="28" y="430" width="382" height="17"/><text x="38" y="442.5"><tspan class="fa-ev">print-prepared</tspan><tspan class="fa-gd" dx="7">[printOpen] / prepared = 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="26"><rect class="fa-hit" x="28" y="447" width="382" height="17"/><text x="38" y="459.5"><tspan class="fa-ev">print-paused</tspan><tspan class="fa-gd" dx="7">[printOpen] / filamentAllowed = 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="27"><rect class="fa-hit" x="28" y="464" width="382" height="17"/><text x="38" y="476.5"><tspan class="fa-ev">print-resumed</tspan><tspan class="fa-gd" dx="7">[printOpen] / filamentAllowed = 0</tspan></text></g>
+<g class="fa-state fa-initial" data-state="home">
+<path d="M685,369 H842 V442 H675 V379 Z"/>
+<text x="758.5" y="396" text-anchor="middle">Home</text>
+</g>
+<line class="fa-split" x1="675" y1="413" x2="842" y2="413"/>
+<g class="fa-edge fa-stay" data-edge="2"><rect class="fa-hit" x="679" y="419" width="159" height="17"/><text x="689" y="431.5"><tspan class="fa-ev">tap-home</tspan><tspan class="fa-gd" dx="7">/ refusal = 0</tspan></text></g>
+<g class="fa-state fa-sub-machine" data-state="print" data-child="ui-print-buttons">
+<path d="M1107,150 H1264 V241 H1097 V160 Z"/>
+<text x="1180.5" y="177" text-anchor="middle">Print</text>
+<text class="fa-child" x="1180.5" y="196" text-anchor="middle">has its own machine</text>
+</g>
+<line class="fa-split" x1="1097" y1="212" x2="1264" y2="212"/>
+<g class="fa-edge fa-stay" data-edge="3"><rect class="fa-hit" x="1101" y="218" width="159" height="17"/><text x="1111" y="230.5"><tspan class="fa-ev">tap-home</tspan><tspan class="fa-gd" dx="7">/ refusal = 0</tspan></text></g>
+<g class="fa-state fa-sub-machine" data-state="build" data-child="ui-file-list">
+<path d="M693,127 H856 V218 H683 V137 Z"/>
+<text x="769.5" y="154" text-anchor="middle">File list</text>
+<text class="fa-child" x="769.5" y="173" text-anchor="middle">has its own machine</text>
+</g>
+<line class="fa-split" x1="683" y1="189" x2="856" y2="189"/>
+<g class="fa-edge fa-stay" data-edge="8"><rect class="fa-hit" x="687" y="195" width="165" height="17"/><text x="697" y="207.5"><tspan class="fa-ev">tap-build</tspan><tspan class="fa-gd" dx="7">/ refusal = 0</tspan></text></g>
+<g class="fa-state fa-sub-machine" data-state="settings" data-child="ui-settings">
+<path d="M674,248 H856 V339 H664 V258 Z"/>
+<text x="760" y="275" text-anchor="middle">Settings</text>
+<text class="fa-child" x="760" y="294" text-anchor="middle">has its own machine</text>
+</g>
+<line class="fa-split" x1="664" y1="310" x2="856" y2="310"/>
+<g class="fa-edge fa-stay" data-edge="12"><rect class="fa-hit" x="668" y="316" width="184" height="17"/><text x="678" y="328.5"><tspan class="fa-ev">tap-settings</tspan><tspan class="fa-gd" dx="7">/ refusal = 0</tspan></text></g>
+<g class="fa-state" data-state="filament">
+<path d="M674,24 H856 V97 H664 V34 Z"/>
+<text x="760" y="51" text-anchor="middle">Filament</text>
+</g>
+<line class="fa-split" x1="664" y1="68" x2="856" y2="68"/>
+<g class="fa-edge fa-stay" data-edge="15"><rect class="fa-hit" x="668" y="74" width="184" height="17"/><text x="678" y="86.5"><tspan class="fa-ev">tap-filament</tspan><tspan class="fa-gd" dx="7">/ refusal = 0</tspan></text></g>
+<g class="fa-state" data-state="calibration">
+<path d="M674,472 H875 V545 H664 V482 Z"/>
+<text x="769.5" y="499" text-anchor="middle">Calibration (empty)</text>
+</g>
+<line class="fa-split" x1="664" y1="516" x2="875" y2="516"/>
+<g class="fa-edge fa-stay" data-edge="21"><rect class="fa-hit" x="668" y="522" width="203" height="17"/><text x="678" y="534.5"><tspan class="fa-ev">tap-calibration</tspan><tspan class="fa-gd" dx="7">/ refusal = 0</tspan></text></g>
+<g class="fa-state fa-sub-machine" data-state="info" data-child="ui-info-page">
+<path d="M674,575 H846 V666 H664 V585 Z"/>
+<text x="755" y="602" text-anchor="middle">Machine information</text>
+<text class="fa-child" x="755" y="621" text-anchor="middle">has its own machine</text>
+</g>
+<line class="fa-split" x1="664" y1="637" x2="846" y2="637"/>
+<g class="fa-edge fa-stay" data-edge="19"><rect class="fa-hit" x="668" y="643" width="174" height="17"/><text x="678" y="655.5"><tspan class="fa-ev">tap-info</tspan><tspan class="fa-gd" dx="7">/ refusal = 0</tspan></text></g>
+</g></svg>

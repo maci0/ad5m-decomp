@@ -1,0 +1,253 @@
+{
+  "id": "printer-config-file",
+  "title": "Program settings file",
+  "level": 2,
+  "parent": "printer-overview",
+  "subsystem": "printer",
+  "kind": "lifecycle",
+  "summary": "All settings live in one JSON file, /opt/config/Adventurer5M.json. Reading a missing setting stores its default. Every change writes the whole file again, directly over the old one.",
+  "sources": [
+    {
+      "function": "Config::Config",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/config_ctor_w19.cpp",
+      "va": "0xf706c",
+      "basis": "source"
+    },
+    {
+      "function": "Config::initGeneralConfig",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/config_file.cpp",
+      "va": "0xf3818",
+      "basis": "source"
+    },
+    {
+      "function": "Config::getLcdProtect",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_config_get.cpp",
+      "va": "0xf20a8",
+      "basis": "source"
+    },
+    {
+      "function": "Config::setLcdProtect",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_config_set.cpp",
+      "va": "0xf2020",
+      "basis": "source"
+    },
+    {
+      "function": "Config::writeToConfig",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/config_w10.cpp",
+      "va": "0xecd80",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "has_general",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The file contains the section \"general\"."
+    },
+    {
+      "name": "has_key",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The requested setting is in the file."
+    },
+    {
+      "name": "can_open",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The file can be opened for writing."
+    },
+    {
+      "name": "writes",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "doc": "Times the whole file was written."
+    },
+    {
+      "name": "lost",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "doc": "Changes that never reached the file."
+    }
+  ],
+  "events": [
+    {
+      "id": "program-start",
+      "label": "Program starts",
+      "doc": "The settings object is created."
+    },
+    {
+      "id": "read",
+      "label": "Read a setting",
+      "doc": "Any part of the program reads a setting."
+    },
+    {
+      "id": "change",
+      "label": "Change a setting",
+      "doc": "The owner, the app or the program changes a setting."
+    },
+    {
+      "id": "written",
+      "label": "Write finished",
+      "doc": "The text is in the file and flushed to storage."
+    },
+    {
+      "id": "power-cut",
+      "label": "Power cut",
+      "doc": "The power fails while the file is open."
+    }
+  ],
+  "initial": "unread",
+  "states": [
+    {
+      "id": "unread",
+      "label": "Not read",
+      "doc": "The program has just started."
+    },
+    {
+      "id": "section",
+      "label": "Section there?",
+      "kind": "choice",
+      "doc": "The code looks for the section \"general\" in the JSON text."
+    },
+    {
+      "id": "ready",
+      "label": "Ready",
+      "doc": "All settings are in memory."
+    },
+    {
+      "id": "key",
+      "label": "Setting there?",
+      "kind": "choice",
+      "doc": "The getter tests whether the setting is in the file."
+    },
+    {
+      "id": "opening",
+      "label": "Open for writing",
+      "kind": "choice",
+      "doc": "The setting is changed in memory and the file is opened."
+    },
+    {
+      "id": "open-empty",
+      "label": "File open and empty",
+      "doc": "Opening for writing cuts the old content. The new text follows."
+    },
+    {
+      "id": "damaged",
+      "label": "File damaged",
+      "kind": "final",
+      "machine": "printer-config-recovery",
+      "doc": "The file is empty or incomplete at the next start."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "unread",
+      "to": "section",
+      "event": "program-start",
+      "doc": "The file is read and parsed.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/config_ctor_w19.cpp:214"
+    },
+    {
+      "from": "section",
+      "to": "ready",
+      "guard": "has_general",
+      "actions": [
+        "writes += 1"
+      ],
+      "doc": "The settings are read one after the other. At the end the file is written once.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/config_ctor_w19.cpp:229"
+    },
+    {
+      "from": "section",
+      "to": "ready",
+      "actions": [
+        "writes += 35"
+      ],
+      "doc": "All defaults are set one after the other. Each of the 34 setters writes the file, and the final write follows.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/config_file.cpp:363"
+    },
+    {
+      "from": "ready",
+      "to": "key",
+      "event": "read",
+      "doc": "A getter locks the object and looks up its setting.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_config_get.cpp:1190"
+    },
+    {
+      "from": "key",
+      "to": "ready",
+      "guard": "has_key",
+      "doc": "The value from the file is returned.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_config_get.cpp:1191"
+    },
+    {
+      "from": "key",
+      "to": "opening",
+      "actions": [
+        "has_key = 1"
+      ],
+      "doc": "The default is stored as if the owner had chosen it, which writes the file.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_config_get.cpp:1194"
+    },
+    {
+      "from": "ready",
+      "to": "opening",
+      "event": "change",
+      "doc": "The new value goes into the JSON tree and the file is written at once.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_config_set.cpp:1136"
+    },
+    {
+      "from": "opening",
+      "to": "open-empty",
+      "guard": "can_open",
+      "doc": "The old content is gone from this moment on.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/config_w10.cpp:103"
+    },
+    {
+      "from": "opening",
+      "to": "ready",
+      "actions": [
+        "lost += 1"
+      ],
+      "returns": "-1",
+      "doc": "The failure is logged and -1 is returned. The setter ignores it, so the change lives only in memory.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/config_w10.cpp:106"
+    },
+    {
+      "from": "open-empty",
+      "to": "ready",
+      "event": "written",
+      "actions": [
+        "writes += 1"
+      ],
+      "doc": "The text is written, the file is closed and the storage is flushed.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/config_w10.cpp:110"
+    },
+    {
+      "from": "open-empty",
+      "to": "damaged",
+      "event": "power-cut",
+      "actions": [
+        "lost += 1"
+      ],
+      "doc": "The new text was not complete yet and the old text is gone.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/config_w10.cpp:108"
+    }
+  ],
+  "notes": [
+    "The display option lcdProtect stands for all settings of the type yes or no. Other setters follow the same pattern.",
+    "getBrightness may add one more write when the section is missing. readFromConfig has no matched body, so its reaction to a damaged file is not shown."
+  ],
+  "findings": [
+    "The file is not written to a temporary name and renamed. A power cut between opening and writing can lose all settings, not only the changed one.",
+    "A missing \"general\" section causes 35 complete writes with a flush of the storage after each."
+  ]
+}

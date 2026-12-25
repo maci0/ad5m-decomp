@@ -1,0 +1,224 @@
+{
+  "id": "boot0-dram-init",
+  "title": "Memory setup",
+  "level": 3,
+  "parent": "boot0-main",
+  "subsystem": "boot",
+  "kind": "sequence",
+  "summary": "Brings up the 128 MB of memory inside the processor package: calibrate the drivers, set the voltage, start the controller, measure the size and run a short write test. After a standby the test is skipped, because it would destroy the saved contents.",
+  "sources": [
+    { "function": "init_DRAM", "file": "tools/build/patches/stock-boot0-reconstruction.patch", "basis": "source" },
+    { "function": "auto_scan_dram_config", "file": "tools/build/patches/stock-boot0-reconstruction.patch", "basis": "source" },
+    { "function": "dramc_simple_wr_test", "file": "tools/build/patches/stock-boot0-reconstruction.patch", "basis": "source" }
+  ],
+  "variables": [
+    { "name": "internal_zq", "role": "input", "type": "bool", "init": 0, "doc": "Bit 16 of the option word: use only the calibration resistor inside the chip." },
+    { "name": "skip_scan", "role": "input", "type": "bool", "init": 1, "doc": "Bit 0 of the option word: trust the stored memory layout. Set in the stock header." },
+    { "name": "self_refresh", "role": "input", "type": "bool", "init": 0, "doc": "Bit 30 of the option word: let the memory refresh itself when idle. Clear in the stock header." },
+    { "name": "write_test", "role": "input", "type": "bool", "init": 1, "doc": "Bit 28 of the option word: test the memory after setup. Set in the stock header." },
+    { "name": "pmic", "role": "input", "type": "bool", "init": 0, "doc": "A power management chip answers. The fallback routine in the published patch always says no." },
+    {
+      "name": "ram_type",
+      "role": "input",
+      "type": "int",
+      "init": 3,
+      "min": 2,
+      "max": 7,
+      "values": { "2": "DDR2", "3": "DDR3", "6": "LPDDR2", "7": "LPDDR3" },
+      "doc": "Memory type from the stored parameters."
+    },
+    { "name": "scan_ok", "role": "input", "type": "bool", "init": 1, "doc": "The layout scan finds a working layout." },
+    { "name": "core_ok", "role": "input", "type": "bool", "init": 1, "doc": "The controller and its link training come up." },
+    {
+      "name": "stored_mb",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 2048,
+      "doc": "Size in MB stored in the parameters. 0 means that no size is stored, as in the stock header."
+    },
+    { "name": "measured_mb", "role": "input", "type": "int", "init": 128, "min": 0, "max": 2048, "doc": "Size in MB that a measurement finds." },
+    { "name": "after_standby", "role": "input", "type": "bool", "init": 0, "doc": "A flag in the real-time clock block says that the processor wakes from standby." },
+    { "name": "memory_good", "role": "input", "type": "bool", "init": 1, "doc": "The written test pattern can be read back." },
+    { "name": "millivolts", "role": "output", "type": "int", "init": 0, "doc": "Memory voltage requested from the power chip. 0 means that the chip was not asked." },
+    { "name": "size_mb", "role": "output", "type": "int", "init": 0, "doc": "Memory size in MB returned to boot0. 0 reports a failure." }
+  ],
+  "events": [{ "id": "step", "label": "Step", "doc": "The current part of the setup finishes." }],
+  "initial": "calibrate",
+  "states": [
+    { "id": "calibrate", "label": "Calibrate drivers", "doc": "The strength of the memory drivers is matched to a reference resistor." },
+    { "id": "probe-power", "label": "Find power chip", "doc": "The program asks whether a power management chip is present." },
+    { "id": "scan-check", "label": "Layout known?", "kind": "choice", "doc": "The option word decides whether the memory layout is trusted." },
+    { "id": "scan-layout", "label": "Scan layout", "machine": "dram-geometry-scan", "doc": "Rows, banks and columns are found by writing patterns." },
+    { "id": "start-controller", "label": "Start controller", "doc": "Timing, clock and link training are applied." },
+    { "id": "set-refresh", "label": "Refresh mode", "doc": "The idle refresh behavior is written to the controller." },
+    { "id": "open-bus", "label": "Open to bus masters", "doc": "Other blocks of the chip may now use the memory." },
+    { "id": "ready", "label": "Memory ready", "kind": "final", "doc": "boot0 gets the size in MB." },
+    { "id": "failed", "label": "Memory failed", "kind": "final", "doc": "boot0 gets 0 and takes its error exit." }
+  ],
+  "transitions": [
+    {
+      "from": "calibrate",
+      "to": "probe-power",
+      "event": "step",
+      "guard": "internal_zq",
+      "doc": "The internal reference is switched on. No external resistor is used.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:4964"
+    },
+    {
+      "from": "calibrate",
+      "to": "probe-power",
+      "event": "step",
+      "doc": "A calibration run is started, and its result is printed on the console.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:4919"
+    },
+    {
+      "from": "probe-power",
+      "to": "scan-check",
+      "event": "step",
+      "guard": "pmic && ram_type == 3",
+      "actions": ["millivolts = 1500"],
+      "calls": ["set_ddr_voltage"],
+      "doc": "DDR3 memory gets 1.5 V from the power chip.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:4974"
+    },
+    {
+      "from": "probe-power",
+      "to": "scan-check",
+      "event": "step",
+      "guard": "pmic && ram_type == 2",
+      "actions": ["millivolts = 1800"],
+      "calls": ["set_ddr_voltage"],
+      "doc": "DDR2 memory gets 1.8 V from the power chip.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:4978"
+    },
+    {
+      "from": "probe-power",
+      "to": "scan-check",
+      "event": "step",
+      "guard": "pmic",
+      "doc": "Other memory types leave the voltage as it is.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:4973"
+    },
+    {
+      "from": "probe-power",
+      "to": "scan-check",
+      "event": "step",
+      "calls": ["dram_vol_set"],
+      "doc": "Without a power chip the voltage is set through a register inside the processor.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:4931"
+    },
+    {
+      "from": "scan-check",
+      "to": "scan-layout",
+      "guard": "!skip_scan",
+      "doc": "The layout is unknown and has to be probed.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:4936"
+    },
+    {
+      "from": "scan-check",
+      "to": "start-controller",
+      "doc": "The stored layout is used. This is what the stock header asks for.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:4935"
+    },
+    {
+      "from": "scan-layout",
+      "to": "start-controller",
+      "event": "step",
+      "guard": "scan_ok",
+      "doc": "The found layout replaces the stored one.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:4988"
+    },
+    {
+      "from": "scan-layout",
+      "to": "failed",
+      "event": "step",
+      "actions": ["size_mb = 0"],
+      "doc": "No layout worked, so the setup stops.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:4991"
+    },
+    {
+      "from": "start-controller",
+      "to": "failed",
+      "event": "step",
+      "guard": "!core_ok",
+      "actions": ["size_mb = 0"],
+      "doc": "The controller did not come up. The console shows an initialisation error.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:5013"
+    },
+    {
+      "from": "start-controller",
+      "to": "set-refresh",
+      "event": "step",
+      "guard": "stored_mb > 0",
+      "actions": ["size_mb = stored_mb"],
+      "doc": "A stored size is believed without measuring.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:5029"
+    },
+    {
+      "from": "start-controller",
+      "to": "set-refresh",
+      "event": "step",
+      "actions": ["size_mb = measured_mb"],
+      "calls": ["DRAMC_get_dram_size"],
+      "doc": "The size is measured and saved in the parameters that U-Boot and OP-TEE receive.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:5115"
+    },
+    {
+      "from": "set-refresh",
+      "to": "open-bus",
+      "event": "step",
+      "guard": "self_refresh",
+      "doc": "The memory may refresh itself when idle.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:5050"
+    },
+    {
+      "from": "set-refresh",
+      "to": "open-bus",
+      "event": "step",
+      "doc": "Automatic self refresh is switched off.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:5130"
+    },
+    {
+      "from": "open-bus",
+      "to": "ready",
+      "event": "step",
+      "guard": "!write_test",
+      "calls": ["handler_super_standby"],
+      "doc": "The test is disabled and the setup ends here.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:5111"
+    },
+    {
+      "from": "open-bus",
+      "to": "ready",
+      "event": "step",
+      "guard": "after_standby",
+      "calls": ["handler_super_standby"],
+      "doc": "The memory still holds the state from before standby. The test would overwrite it, so it is skipped.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:5138"
+    },
+    {
+      "from": "open-bus",
+      "to": "ready",
+      "event": "step",
+      "guard": "memory_good",
+      "calls": ["dramc_simple_wr_test"],
+      "doc": "4096 words in each half of the memory were written and read back correctly.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:5143"
+    },
+    {
+      "from": "open-bus",
+      "to": "failed",
+      "event": "step",
+      "actions": ["size_mb = 0"],
+      "calls": ["dramc_simple_wr_test"],
+      "doc": "A word came back wrong. The console shows its address and both values.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:5144"
+    }
+  ],
+  "notes": [
+    "The published patch contains fallback routines that report no power chip and do nothing after a standby. Whether the base code replaces them was not checked.",
+    "The option word in the stock header is 0xb4006103. The input values above follow its bits."
+  ]
+}

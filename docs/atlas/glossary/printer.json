@@ -1,0 +1,98 @@
+[
+  {
+    "term": "3mf file",
+    "meaning": "An archive with one or more plates. The program unpacks it before it can print one of them."
+  },
+  {
+    "term": "Bed mesh",
+    "meaning": "Height map of the bed. The program has room for 25 points with three samples each."
+  },
+  {
+    "term": "Console subscription",
+    "meaning": "A request after which Klipper sends every console line to the program. Each line carries the id 99999999."
+  },
+  {
+    "term": "E0011",
+    "meaning": "Error code that the program ignores the first four times. The fifth report opens the error dialog, unless the caller asks for the dialog at once."
+  },
+  {
+    "term": "E0113",
+    "meaning": "Error code for missing filament. It is stored only if no other error code is stored."
+  },
+  {
+    "term": "End byte (0x03)",
+    "meaning": "The byte that ends every JSON message on the socket to Klipper, in both directions."
+  },
+  {
+    "term": "Exclude object",
+    "meaning": "Klipper function that skips one object on the plate while the others go on printing."
+  },
+  {
+    "term": "G-code",
+    "meaning": "Text commands for the printer, for example M104 for the nozzle target or M140 for the bed target."
+  },
+  {
+    "term": "gcode/script",
+    "meaning": "Name of the Klipper request that carries G-code. Each request has a number, and the reply repeats it."
+  },
+  {
+    "term": "Input shaper",
+    "meaning": "Klipper setting against vibration. It has a type and a frequency for each axis."
+  },
+  {
+    "term": "Klipper",
+    "meaning": "The program that moves the motors and controls the heaters. firmwareExe sends it G-code and reads its status."
+  },
+  {
+    "term": "LCD protect",
+    "meaning": "A setting. After 15 minutes without a touch a picture covers the screen until someone taps it."
+  },
+  {
+    "term": "Level probe",
+    "meaning": "The sensor that measures the height of the bed. The program clears it before a measurement."
+  },
+  {
+    "term": "levelPrint.cfg",
+    "meaning": "File with the bed mesh of the running job, written so that a print can continue after a power cut."
+  },
+  {
+    "term": "Load cell",
+    "meaning": "Weight sensor of the bed. Klipper reports its value as if it were a temperature, under the name weightValue."
+  },
+  {
+    "term": "objects/query",
+    "meaning": "Name of the Klipper request for status values such as temperatures, position and print progress. Its replies carry the id 98888888."
+  },
+  {
+    "term": "PID calibration",
+    "meaning": "Klipper run that heats a heater several times and calculates the control values for it."
+  },
+  {
+    "term": "Plate",
+    "meaning": "One arrangement of objects on the bed. A 3mf file can hold several plates."
+  },
+  {
+    "term": "PowerOff file",
+    "meaning": "Text file /opt/config/PowerOff with file position, temperatures, speed and Z offset for a print that lost power."
+  },
+  {
+    "term": "PROBE_CALIBRATE",
+    "meaning": "Klipper command that measures the height of the bed with the probe. The program ends the manual part of it with ABORT."
+  },
+  {
+    "term": "Runout sensor",
+    "meaning": "Switch named e0_sensor that tells whether filament is present."
+  },
+  {
+    "term": "SAVE_CONFIG",
+    "meaning": "Klipper command that writes measured values to the Klipper config file and restarts Klipper."
+  },
+  {
+    "term": "Virtual SD card",
+    "meaning": "Klipper part that reads the print file. It reports progress and the position in the file."
+  },
+  {
+    "term": "Z offset",
+    "meaning": "Small correction of the nozzle height that the owner can set during a print."
+  }
+]

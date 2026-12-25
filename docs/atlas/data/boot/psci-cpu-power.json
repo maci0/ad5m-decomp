@@ -1,0 +1,135 @@
+{
+  "id": "psci-cpu-power",
+  "title": "Second core power",
+  "level": 3,
+  "parent": "optee-smc-dispatch",
+  "subsystem": "boot",
+  "kind": "fsm",
+  "summary": "The processor has two cores. Linux starts and stops the second one through OP-TEE, and restarts the whole system the same way. This machine follows core 1 through on, off and suspend.",
+  "sources": [
+    { "function": "psci_cpu_on", "file": "vendor/optee/standby-host-src/cpu-control.S", "basis": "source" },
+    { "function": "psci_affinity_info", "file": "vendor/optee/standby-host-src/cpu-control.S", "basis": "source" },
+    { "function": "psci_cpu_off", "file": "vendor/optee/standby-host-src/cpu-off.S", "basis": "source" },
+    { "function": "psci_cpu_suspend", "file": "vendor/optee/standby-host-src/cpu-suspend.S", "basis": "source" },
+    { "function": "psci_system_reset", "file": "vendor/optee/standby-host-src/system-reset.S", "basis": "source" }
+  ],
+  "variables": [
+    { "name": "target", "role": "input", "type": "int", "init": 1, "min": 0, "max": 3, "doc": "Core number in a start request." },
+    { "name": "state_id", "role": "input", "type": "int", "init": 0, "min": 0, "max": 65535, "doc": "Low 16 bits of a suspend request. Only 0 is accepted." },
+    { "name": "result", "role": "output", "type": "int", "init": 0, "doc": "Status returned to Linux. -2 means that the values were not accepted." }
+  ],
+  "events": [
+    { "id": "cpu-on", "label": "CPU_ON", "doc": "Linux asks to start a core." },
+    { "id": "cpu-off", "label": "CPU_OFF on core 1", "doc": "Core 1 asks to be switched off." },
+    { "id": "cpu-off-core-0", "label": "CPU_OFF on core 0", "doc": "Core 0 asks to be switched off." },
+    { "id": "query", "label": "AFFINITY_INFO", "doc": "Core 0 asks whether core 1 is off." },
+    { "id": "cpu-suspend", "label": "CPU_SUSPEND", "doc": "Core 1 asks to sleep and keep its place." },
+    { "id": "core-reset", "label": "Core restarts", "doc": "The sleeping core leaves reset and reads its start address." },
+    { "id": "system-reset", "label": "SYSTEM_RESET", "doc": "Linux asks for a restart of the printer's processor." }
+  ],
+  "initial": "core-1-off",
+  "states": [
+    { "id": "core-1-off", "label": "Core 1 off", "doc": "Only core 0 runs. This is the state after power on." },
+    { "id": "core-1-on", "label": "Core 1 on", "doc": "Both cores run Linux." },
+    { "id": "core-1-stopping", "label": "Core 1 stopping", "doc": "Core 1 has left Linux, switched its caches off and waits in a loop inside OP-TEE." },
+    { "id": "core-1-suspended", "label": "Core 1 suspended", "doc": "The start address for the wake is stored in the real-time clock block, and the core waits." },
+    { "id": "resetting", "label": "Restarting", "kind": "final", "doc": "The watchdog is armed and the processor waits for it to fire." }
+  ],
+  "transitions": [
+    {
+      "from": "core-1-off",
+      "to": "core-1-on",
+      "event": "cpu-on",
+      "guard": "(target & 0xff) == 1",
+      "actions": ["result = 0"],
+      "calls": ["generic_boot_set_core_ns_entry", "udelay"],
+      "doc": "The entry address is saved. Then a control bit of core 1 is cleared for 20 microseconds and set again, and the core starts.",
+      "src": "vendor/optee/standby-host-src/cpu-control.S:52"
+    },
+    {
+      "from": "*",
+      "to": "*",
+      "event": "cpu-on",
+      "guard": "(target & 0xff) != 1",
+      "actions": ["result = -2"],
+      "doc": "Only core 1 can be started.",
+      "src": "vendor/optee/standby-host-src/cpu-control.S:55"
+    },
+    {
+      "from": "core-1-on",
+      "to": "core-1-on",
+      "event": "cpu-on",
+      "actions": ["result = 0"],
+      "doc": "The code does not check whether the core already runs. It goes through the same start sequence again.",
+      "src": "vendor/optee/standby-host-src/cpu-control.S:43"
+    },
+    {
+      "from": "core-1-on",
+      "to": "core-1-stopping",
+      "event": "cpu-off",
+      "calls": ["psci_armv7_cpu_off", "thread_mask_exceptions"],
+      "doc": "Core 1 empties its caches, blocks interrupts and waits. It never returns from this call.",
+      "src": "vendor/optee/standby-host-src/cpu-off.S:30"
+    },
+    {
+      "from": "core-1-on",
+      "to": "core-1-on",
+      "event": "cpu-off-core-0",
+      "actions": ["result = -2"],
+      "doc": "Core 0 cannot be switched off this way.",
+      "src": "vendor/optee/standby-host-src/cpu-off.S:33"
+    },
+    {
+      "from": "core-1-stopping",
+      "to": "core-1-off",
+      "event": "query",
+      "actions": ["result = 1"],
+      "doc": "The status bit shows a waiting core, so the answer is off. The same call also clears the control bit that the start call sets.",
+      "src": "vendor/optee/standby-host-src/cpu-control.S:105"
+    },
+    {
+      "from": "core-1-on",
+      "to": "core-1-on",
+      "event": "query",
+      "actions": ["result = 0"],
+      "doc": "The status bit is clear, so the answer is on.",
+      "src": "vendor/optee/standby-host-src/cpu-control.S:100"
+    },
+    {
+      "from": "core-1-on",
+      "to": "core-1-suspended",
+      "event": "cpu-suspend",
+      "guard": "(state_id & 0xffff) == 0",
+      "calls": ["standby_gic_cpuif_disable", "psci_armv7_cpu_off"],
+      "doc": "The start address for the next reset is stored, a power bit is set and the core waits.",
+      "src": "vendor/optee/standby-host-src/cpu-suspend.S:70"
+    },
+    {
+      "from": "core-1-on",
+      "to": "core-1-on",
+      "event": "cpu-suspend",
+      "actions": ["result = -2"],
+      "doc": "A request with a state number is refused.",
+      "src": "vendor/optee/standby-host-src/cpu-suspend.S:39"
+    },
+    {
+      "from": "core-1-suspended",
+      "to": "core-1-on",
+      "event": "core-reset",
+      "doc": "The core starts at the stored address and finds its way back to Linux.",
+      "src": "vendor/optee/standby-host-src/cpu-suspend.S:66"
+    },
+    {
+      "from": "*",
+      "to": "resetting",
+      "event": "system-reset",
+      "doc": "OP-TEE writes two watchdog registers and waits. The whole processor restarts.",
+      "src": "vendor/optee/standby-host-src/system-reset.S:19"
+    }
+  ],
+  "notes": [
+    "The names of the control registers are not in this repository. The model describes what the code writes and tests.",
+    "For core 0 the suspend call also writes a magic number into the real-time clock block. OP-TEE looks for it at its next start and resumes instead of booting.",
+    "The code advertises only version, reset, feature query and system suspend. The other functions work but are reported as not supported."
+  ]
+}

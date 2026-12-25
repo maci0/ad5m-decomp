@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 509" width="1220" height="509" role="img" aria-labelledby="t d" data-machine="mcu-command-dispatch" data-body="0 82 1220 427">
+<title id="t">Command dispatch</title><desc id="d">One checked block can hold several commands. The board looks each one up in a table of 75, reads its arguments and runs it, or refuses it in shutdown.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#c98f52;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#c98f52;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#c98f52}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H1220 V509 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Command dispatch</text>
+<text class="fa-sub" x="24" y="58">Dispatcher, level 2, mcu: 4 states, 11 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="1196" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M1034,307 L1047,307 L1056,316 L1056,320 L1065,329 L1092,329" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1034,307 L1047,307 L1056,316 L1056,320 L1065,329 L1092,329"/>
+</g>
+<g class="fa-edge" data-edge="0">
+<path class="fa-line" d="M1092,337 L440,337 L431,328 L431,263 L422,254 L395,254" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1092,337 L440,337 L431,328 L431,263 L422,254 L395,254"/>
+<rect class="fa-lbg" x="701" y="319" width="157" height="34"/>
+<text class="fa-ev" x="779.5" y="333" text-anchor="middle">block</text>
+<text class="fa-ac" x="779.5" y="347" text-anchor="middle">/ left = block_commands</text>
+</g>
+<g class="fa-edge" data-edge="1">
+<path class="fa-line" d="M395,214 L436,214 L445,205 L445,174 L454,165 L656,165 L665,174 L665,211 L674,220 L702,220" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M395,214 L436,214 L445,205 L445,174 L454,165 L656,165 L665,174 L665,211 L674,220 L702,220"/>
+<rect class="fa-lbg" x="476.5" y="140" width="157" height="48"/>
+<text class="fa-ev" x="555" y="154" text-anchor="middle">command</text>
+<text class="fa-gd" x="555" y="168" text-anchor="middle">[cmd == 0 || cmd &gt;= 76]</text>
+<text class="fa-ac" x="555" y="182" text-anchor="middle">/ left--</text>
+</g>
+<g class="fa-edge" data-edge="2">
+<path class="fa-line" d="M395,228 L702,228" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M395,228 L702,228"/>
+<rect class="fa-lbg" x="517" y="203" width="76" height="48"/>
+<text class="fa-ev" x="555" y="217" text-anchor="middle">command</text>
+<text class="fa-gd" x="555" y="231" text-anchor="middle">[!args_ok]</text>
+<text class="fa-ac" x="555" y="245" text-anchor="middle">/ left--</text>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M395,187 L408,187 L417,178 L417,55 L426,46 L701,46" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M395,187 L408,187 L417,178 L417,55 L426,46 L701,46"/>
+<rect class="fa-lbg" x="513.5" y="28" width="83" height="34"/>
+<text class="fa-ev" x="555" y="42" text-anchor="middle">command</text>
+<text class="fa-gd" x="555" y="56" text-anchor="middle">[cmd == 75]</text>
+</g>
+<g class="fa-edge" data-edge="5">
+<path class="fa-line" d="M395,241 L436,241 L445,250 L445,282 L454,291 L656,291 L665,282 L665,246 L674,237 L702,237" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M395,241 L436,241 L445,250 L445,282 L454,291 L656,291 L665,282 L665,246 L674,237 L702,237"/>
+<rect class="fa-lbg" x="517" y="266" width="76" height="48"/>
+<text class="fa-ev" x="555" y="280" text-anchor="middle">command</text>
+<text class="fa-gd" x="555" y="294" text-anchor="middle">[cmd == 3]</text>
+<text class="fa-ac" x="555" y="308" text-anchor="middle">/ left--</text>
+</g>
+<g class="fa-edge" data-edge="6">
+<path class="fa-line" d="M395,201 L422,201 L431,192 L431,111 L440,102 L670,102 L679,111 L679,202 L688,211 L702,211" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M395,201 L422,201 L431,192 L431,111 L440,102 L670,102 L679,111 L679,202 L688,211 L702,211"/>
+<rect class="fa-lbg" x="467" y="77" width="176" height="48"/>
+<text class="fa-ev" x="555" y="91" text-anchor="middle">command</text>
+<text class="fa-gd" x="555" y="105" text-anchor="middle">[cmd == 2 &amp;&amp; !in_shutdown]</text>
+<text class="fa-ac" x="555" y="119" text-anchor="middle">/ left--</text>
+</g>
+<g class="fa-edge" data-edge="9">
+<path class="fa-line" d="M395,268 L408,268 L417,277 L417,377 L426,386 L1047,386 L1056,377 L1056,355 L1065,346 L1092,346" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M395,268 L408,268 L417,277 L417,377 L426,386 L1047,386 L1056,377 L1056,355 L1065,346 L1092,346"/>
+<rect class="fa-lbg" x="738" y="368" width="83" height="34"/>
+<text class="fa-gd" x="779.5" y="382" text-anchor="middle">[left &lt;= 0]</text>
+<text class="fa-ac" x="779.5" y="396" text-anchor="middle">/ acks++</text>
+</g>
+<g class="fa-edge" data-edge="10">
+<path class="fa-line" d="M854,224 L1061,224 L1070,233 L1070,311 L1079,320 L1092,320" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M854,224 L1061,224 L1070,233 L1070,311 L1079,320 L1092,320"/>
+<rect class="fa-lbg" x="902" y="206" width="132" height="34"/>
+<text class="fa-ev" x="968" y="220" text-anchor="middle">restart-loop</text>
+<text class="fa-ac" x="968" y="234" text-anchor="middle">/ in_shutdown = 1 …</text>
+</g>
+<rect class="fa-dot" x="1021" y="302" width="10" height="10"/>
+<g class="fa-state fa-initial" data-state="idle">
+<path d="M1102,311 H1196 V355 H1092 V321 Z"/>
+<text x="1144" y="338" text-anchor="middle">No block</text>
+</g>
+<g class="fa-state" data-state="decoding">
+<path d="M34,174 H395 V281 H24 V184 Z"/>
+<text x="209.5" y="201" text-anchor="middle">Working through a block</text>
+</g>
+<line class="fa-split" x1="24" y1="218" x2="395" y2="218"/>
+<g class="fa-edge fa-stay" data-edge="3"><rect class="fa-hit" x="28" y="224" width="363" height="17"/><text x="38" y="236.5"><tspan class="fa-ev">command</tspan><tspan class="fa-gd" dx="7">[in_shutdown &amp;&amp; !((cmd &gt;= 1 &amp;&amp; cmd…] / left-- …</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="7"><rect class="fa-hit" x="28" y="241" width="363" height="17"/><text x="38" y="253.5"><tspan class="fa-ev">command</tspan><tspan class="fa-gd" dx="7">[cmd == 2] / left-- …</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="8"><rect class="fa-hit" x="28" y="258" width="363" height="17"/><text x="38" y="270.5"><tspan class="fa-ev">command</tspan><tspan class="fa-gd" dx="7">/ left-- …</tspan></text></g>
+<g class="fa-state" data-state="stopped">
+<path d="M712,202 H854 V246 H702 V212 Z"/>
+<text x="778" y="229" text-anchor="middle">Shutdown raised</text>
+</g>
+<g class="fa-state fa-final" data-state="restarted">
+<path d="M711,24 H845 V68 H701 V34 Z"/>
+<path class="fa-inner" d="M713,27.5 H841.5 V64.5 H704.5 V36 Z"/>
+<text x="773" y="51" text-anchor="middle">Chip restarted</text>
+</g>
+</g></svg>

@@ -1,0 +1,142 @@
+{
+  "id": "boot-overview",
+  "title": "Boot chain",
+  "level": 1,
+  "parent": "ad5m",
+  "subsystem": "boot",
+  "kind": "sequence",
+  "summary": "Six programs hand the processor to each other before the home screen appears: the mask ROM, boot0, OP-TEE, U-Boot, the Linux kernel and init. Break one of the inputs to see where the chain stops and what is left to repair it with.",
+  "sources": [
+    { "function": "main", "file": "tools/build/patches/stock-boot0-reconstruction.patch", "basis": "source" },
+    { "function": "bootcmd", "file": "br-external/board/ad5m/stock/environment.txt", "basis": "source" },
+    { "function": "rcS", "file": "br-external/board/ad5m/stock/rootfs-overlay/etc/init.d/rcS", "basis": "source" },
+    { "function": "Quick Triage Table", "file": "docs/FLASHING-AND-RECOVERY.md", "basis": "doc" },
+    { "function": "The seven partitions", "file": "docs/board-notes/partition-map.md", "basis": "doc" }
+  ],
+  "variables": [
+    { "name": "boot0_ok", "role": "input", "type": "bool", "init": 1, "doc": "At least one of the two boot0 copies on the eMMC is readable." },
+    { "name": "package_ok", "role": "input", "type": "bool", "init": 1, "doc": "The boot package with U-Boot, OP-TEE and a device tree loads without an error." },
+    { "name": "kernel_ok", "role": "input", "type": "bool", "init": 1, "doc": "The kernel and device tree files on the FAT partition are intact." },
+    { "name": "rootfs_ok", "role": "input", "type": "bool", "init": 1, "doc": "The root file system has a working init and start script." }
+  ],
+  "events": [
+    { "id": "power-on", "label": "Power on", "doc": "Mains power reaches the processor." },
+    { "id": "next", "label": "Next stage", "doc": "The running stage finishes its work." },
+    { "id": "reboot", "label": "Reboot", "doc": "Software asks for a restart of the processor." },
+    { "id": "repair", "label": "Repair", "doc": "The missing part is written back from outside." }
+  ],
+  "initial": "off",
+  "states": [
+    { "id": "off", "label": "Off", "doc": "The processor has no power." },
+    { "id": "mask-rom", "label": "Mask ROM", "machine": "boot-rom-select", "doc": "Code inside the chip looks for boot0. It cannot be changed or erased." },
+    { "id": "boot0", "label": "boot0", "machine": "boot0-main", "doc": "The first program from the eMMC. It sets up the memory and loads the boot package." },
+    { "id": "secure-os", "label": "OP-TEE", "machine": "optee-smc-dispatch", "doc": "The secure-world system. It stays resident and later serves power requests from Linux." },
+    { "id": "u-boot", "label": "U-Boot", "machine": "uboot-bootcmd", "doc": "The bootloader with a command shell. It reads its settings and loads Linux." },
+    { "id": "kernel", "label": "Linux kernel", "doc": "The kernel starts its drivers and mounts the root file system." },
+    { "id": "init", "label": "init", "machine": "linux-init", "doc": "The first Linux process runs the system start scripts." },
+    { "id": "start-script", "label": "Printer start script", "machine": "auto-run", "doc": "The script checks for updates, then starts the printer software." },
+    { "id": "application", "label": "Printer software", "machine": "ui-supervisor", "doc": "The supervisor and the touchscreen application run." },
+    { "id": "fel", "label": "FEL mode", "doc": "The ROM waits for a computer on an internal USB port. The screen is black." },
+    { "id": "no-linux", "label": "No Linux", "machine": "recovery-decision", "doc": "U-Boot works, but Linux does not reach the start script. USB updates never run." }
+  ],
+  "transitions": [
+    { "from": "off", "to": "mask-rom", "event": "power-on", "doc": "The processor always starts in its own ROM.", "src": "docs/FLASHING-AND-RECOVERY.md:133" },
+    {
+      "from": "mask-rom",
+      "to": "fel",
+      "event": "next",
+      "guard": "!boot0_ok",
+      "doc": "With both boot0 copies damaged, the ROM falls back to its USB recovery mode.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:347"
+    },
+    { "from": "mask-rom", "to": "boot0", "event": "next", "doc": "The ROM loads boot0 from the eMMC and runs it.", "src": "docs/FLASHING-AND-RECOVERY.md:133" },
+    {
+      "from": "boot0",
+      "to": "fel",
+      "event": "next",
+      "guard": "!package_ok",
+      "doc": "boot0 cannot load the boot package and takes its error exit.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:2607"
+    },
+    {
+      "from": "boot0",
+      "to": "secure-os",
+      "event": "next",
+      "doc": "boot0 has copied OP-TEE, U-Boot and the device tree into memory and jumps to the next stage.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:2643"
+    },
+    {
+      "from": "secure-os",
+      "to": "u-boot",
+      "event": "next",
+      "doc": "OP-TEE receives the address of U-Boot from boot0 and continues there.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:2347"
+    },
+    {
+      "from": "u-boot",
+      "to": "no-linux",
+      "event": "next",
+      "guard": "!kernel_ok",
+      "doc": "U-Boot prints its messages on the serial port, but the kernel or device tree cannot be used.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:459"
+    },
+    {
+      "from": "u-boot",
+      "to": "kernel",
+      "event": "next",
+      "doc": "U-Boot reads the kernel and device tree from the FAT partition and starts the kernel.",
+      "src": "br-external/board/ad5m/stock/environment.txt:24"
+    },
+    {
+      "from": "kernel",
+      "to": "no-linux",
+      "event": "next",
+      "guard": "!rootfs_ok",
+      "doc": "A broken init or start script stops the boot before the update check.",
+      "src": "docs/board-notes/partition-map.md:38"
+    },
+    { "from": "kernel", "to": "init", "event": "next", "doc": "The kernel starts the program named in its command line.", "src": "br-external/board/ad5m/stock/environment.txt:8" },
+    {
+      "from": "init",
+      "to": "start-script",
+      "event": "next",
+      "doc": "The last act of the system start script is to launch the printer script in the background.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/etc/init.d/rcS:62"
+    },
+    {
+      "from": "start-script",
+      "to": "application",
+      "event": "next",
+      "doc": "The start script replaces itself with the supervisor.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh:114"
+    },
+    {
+      "from": "application",
+      "to": "mask-rom",
+      "event": "reboot",
+      "doc": "Linux asks OP-TEE to restart. OP-TEE arms the watchdog, and the processor begins again in its ROM.",
+      "src": "vendor/optee/standby-host-src/system-reset.S:19"
+    },
+    {
+      "from": "fel",
+      "to": "off",
+      "event": "repair",
+      "actions": ["boot0_ok = 1", "package_ok = 1"],
+      "doc": "A computer writes boot0 and the boot package back over USB.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:553"
+    },
+    {
+      "from": "no-linux",
+      "to": "off",
+      "event": "repair",
+      "actions": ["kernel_ok = 1", "rootfs_ok = 1"],
+      "doc": "Kernel files can be written from the U-Boot prompt. A damaged root file system needs an eMMC reader or a bootloader that exports the disk.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:528"
+    }
+  ],
+  "notes": [
+    "The jump from boot0 to OP-TEE is only declared in the published patch. Its body and the code in OP-TEE that continues to U-Boot were not found in this repository.",
+    "The state after the error exit of boot0 follows the flashing guide, which names FEL as the target of that exit.",
+    "The init and start script stages describe the open replacement root file system. The stock scripts differ in detail; see the update path machines."
+  ]
+}

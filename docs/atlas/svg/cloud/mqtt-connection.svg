@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 746 789" width="746" height="789" role="img" aria-labelledby="t d" data-machine="mqtt-connection" data-body="0 82 746 707">
+<title id="t">MQTT connection</title><desc id="d">MqttManager wraps an MQTT client object: it is created once credentials exist, subscribes again after every connect, and is stopped only when the client says it is connected.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#5fb4f0;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#5fb4f0;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#5fb4f0}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H746 V789 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">MQTT connection</text>
+<text class="fa-sub" x="24" y="58">Lifecycle, level 2, cloud: 5 states, 12 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="722" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M250,355 L250,399" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M250,355 L250,399"/>
+</g>
+<g class="fa-edge" data-edge="2">
+<path class="fa-line" d="M250,489 L250,639" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M250,489 L250,639"/>
+<rect class="fa-lbg" x="199" y="540" width="101" height="34"/>
+<text class="fa-ev" x="249.5" y="554" text-anchor="middle">connect</text>
+<text class="fa-ac" x="249.5" y="568" text-anchor="middle">/ client = 1 …</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M355,68 L355,81 L346,90 L115,90 L106,99 L106,594 L115,603 L218,603 L227,612 L227,639" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M355,68 L355,81 L346,90 L115,90 L106,99 L106,594 L115,603 L218,603 L227,612 L227,639"/>
+<rect class="fa-lbg" x="24" y="307" width="163" height="48"/>
+<text class="fa-ev" x="105.5" y="321" text-anchor="middle">connect</text>
+<text class="fa-gd" x="105.5" y="335" text-anchor="middle">[credentials &amp;&amp; creates]</text>
+<text class="fa-ac" x="105.5" y="349" text-anchor="middle">/ stopFlag = 0</text>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M596,458.3 L596,608 L587,617 L305,617 L296,626 L296,639" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M596,458.3 L596,608 L587,617 L305,617 L296,626 L296,639"/>
+<rect class="fa-lbg" x="514" y="533" width="163" height="48"/>
+<text class="fa-ev" x="595.5" y="547" text-anchor="middle">connect</text>
+<text class="fa-gd" x="595.5" y="561" text-anchor="middle">[credentials &amp;&amp; creates]</text>
+<text class="fa-ac" x="595.5" y="575" text-anchor="middle">/ stopFlag = 0</text>
+</g>
+<g class="fa-edge" data-edge="5">
+<path class="fa-line" d="M273,639 L273,612 L282,603 L448,603 L457,594 L457,263" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M273,639 L273,612 L282,603 L448,603 L457,594 L457,263"/>
+<rect class="fa-lbg" x="400" y="427" width="114" height="34"/>
+<text class="fa-ev" x="457" y="441" text-anchor="middle">connected</text>
+<text class="fa-ac" x="457" y="455" text-anchor="middle">/ subscribed = 1</text>
+</g>
+<g class="fa-edge" data-edge="6">
+<path class="fa-line" d="M381,68 L381,159 L390,168 L448,168 L457,177 L457,190" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M381,68 L381,159 L390,168 L448,168 L457,177 L457,190"/>
+<rect class="fa-lbg" x="324" y="112" width="114" height="34"/>
+<text class="fa-ev" x="381" y="126" text-anchor="middle">connected</text>
+<text class="fa-ac" x="381" y="140" text-anchor="middle">/ subscribed = 1</text>
+</g>
+<g class="fa-edge" data-edge="8">
+<path class="fa-line" d="M509,190 L509,99 L500,90 L416,90 L407,81 L407,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M509,190 L509,99 L500,90 L416,90 L407,81 L407,68"/>
+<rect class="fa-lbg" x="452" y="112" width="114" height="34"/>
+<text class="fa-ev" x="509" y="126" text-anchor="middle">lost</text>
+<text class="fa-ac" x="509" y="140" text-anchor="middle">/ subscribed = 0</text>
+</g>
+<g class="fa-edge" data-edge="9">
+<path class="fa-line" d="M509,263 L509,276 L518,285 L528,285 L537,294 L537,368 L546,377 L570,377 L579,386 L579,414.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M509,263 L509,276 L518,285 L528,285 L537,294 L537,368 L546,377 L570,377 L579,386 L579,414.3"/>
+<rect class="fa-lbg" x="480" y="314" width="114" height="34"/>
+<text class="fa-ev" x="537" y="328" text-anchor="middle">close</text>
+<text class="fa-ac" x="537" y="342" text-anchor="middle">/ stopFlag = 1 …</text>
+</g>
+<g class="fa-edge" data-edge="11">
+<path class="fa-line" d="M665,263 L665,368 L656,377 L622,377 L613,386 L613,414.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M665,263 L665,368 L656,377 L622,377 L613,386 L613,414.3"/>
+<rect class="fa-lbg" x="608" y="314" width="114" height="34"/>
+<text class="fa-ev" x="665" y="328" text-anchor="middle">region-switch</text>
+<text class="fa-ac" x="665" y="342" text-anchor="middle">/ stopFlag = 1 …</text>
+</g>
+<rect class="fa-dot" x="245" y="342" width="10" height="10"/>
+<g class="fa-any"><path d="M631,204 H707 V263 H623 V212 Z"/><text x="665" y="223" text-anchor="middle">any state</text></g>
+<line class="fa-split" x1="623" y1="234" x2="707" y2="234"/>
+<g class="fa-edge fa-stay" data-edge="10"><rect class="fa-hit" x="627" y="240" width="76" height="17"/><text x="637" y="252.5"><tspan class="fa-ev">close</tspan></text></g>
+<g class="fa-state fa-initial" data-state="idle">
+<path d="M139,399 H370 V489 H129 V409 Z"/>
+<text x="249.5" y="426" text-anchor="middle">Idle</text>
+</g>
+<line class="fa-split" x1="129" y1="443" x2="370" y2="443"/>
+<g class="fa-edge fa-stay" data-edge="0"><rect class="fa-hit" x="133" y="449" width="233" height="17"/><text x="143" y="461.5"><tspan class="fa-ev">connect</tspan><tspan class="fa-gd" dx="7">[!credentials] / return -1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="1"><rect class="fa-hit" x="133" y="466" width="233" height="17"/><text x="143" y="478.5"><tspan class="fa-ev">connect</tspan><tspan class="fa-gd" dx="7">[!creates] / return -1</tspan></text></g>
+<g class="fa-state" data-state="connecting">
+<path d="M214,639 H319 V683 H204 V649 Z"/>
+<text x="261.5" y="666" text-anchor="middle">Connecting</text>
+</g>
+<g class="fa-state" data-state="online">
+<path d="M416,190 H560 V263 H406 V200 Z"/>
+<text x="483" y="217" text-anchor="middle">Online</text>
+</g>
+<line class="fa-split" x1="406" y1="234" x2="560" y2="234"/>
+<g class="fa-edge fa-stay" data-edge="7"><rect class="fa-hit" x="410" y="240" width="146" height="17"/><text x="420" y="252.5"><tspan class="fa-ev">message</tspan><tspan class="fa-gd" dx="7">/ messages++</tspan></text></g>
+<g class="fa-state" data-state="lost">
+<path d="M339,24 H433 V68 H329 V34 Z"/>
+<text x="381" y="51" text-anchor="middle">Lost</text>
+</g>
+<g class="fa-state" data-state="stopped">
+<path d="M554,414.3 H648 V458.3 H544 V424.3 Z"/>
+<text x="596" y="441.3" text-anchor="middle">Stopped</text>
+</g>
+</g></svg>

@@ -1,0 +1,415 @@
+{
+  "id": "nations-command",
+  "title": "NationsCommand",
+  "level": 2,
+  "parent": "mcu-overview",
+  "subsystem": "mcu",
+  "kind": "sequence",
+  "summary": "The factory tool that loads firmware into the mainboard processor through the loader in its ROM. It holds a boot pin, restarts the chip, erases, writes 128 byte pieces and checks the result.",
+  "sources": [
+    {
+      "function": "main",
+      "file": "lab/tools-rebrew/nationscommand/main.cpp",
+      "basis": "source"
+    },
+    {
+      "function": "N32Isp::connected_to_N32G45x",
+      "file": "lab/tools-rebrew/nationscommand/N32Isp.cpp",
+      "basis": "source"
+    },
+    {
+      "function": "N32Isp::chip_enter_isp_status",
+      "file": "lab/tools-rebrew/nationscommand/N32Isp.cpp",
+      "basis": "source"
+    },
+    {
+      "function": "ISPCommand::get_chip_info",
+      "file": "lab/tools-rebrew/nationscommand/ISPCommand.cpp",
+      "basis": "source"
+    },
+    {
+      "function": "ISPCommand::erase_flash",
+      "file": "lab/tools-rebrew/nationscommand/ISPCommand.cpp",
+      "basis": "source"
+    },
+    {
+      "function": "ISPCommand::download_file_to_flash",
+      "file": "lab/tools-rebrew/nationscommand/ISPCommand.cpp",
+      "basis": "source"
+    },
+    {
+      "function": "ISPCommand::data_crc_check",
+      "file": "lab/tools-rebrew/nationscommand/ISPCommand.cpp",
+      "basis": "source"
+    },
+    {
+      "function": "ISPCommand::chip_system_reset",
+      "file": "lab/tools-rebrew/nationscommand/ISPCommand.cpp",
+      "basis": "source"
+    },
+    {
+      "function": "Serial::serial_recv",
+      "file": "lab/tools-rebrew/nationscommand/Serial.cpp",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "port_opens",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The serial port can be opened at the next speed."
+    },
+    {
+      "name": "chip_ok",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The chip answers with code A0 00, which means success. If 0, it is silent or reports an error."
+    },
+    {
+      "name": "pieces",
+      "role": "input",
+      "type": "int",
+      "init": 4,
+      "min": 1,
+      "max": 4096,
+      "doc": "128 byte pieces in the firmware file."
+    },
+    {
+      "name": "verify",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Option --v: check the flash after writing."
+    },
+    {
+      "name": "restart",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Option -r: restart the chip at the end."
+    },
+    {
+      "name": "attempt",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "values": {
+        "0": "requested speed",
+        "1": "requested speed",
+        "2": "19200",
+        "3": "19200",
+        "4": "38400",
+        "5": "38400",
+        "6": "115200",
+        "7": "115200"
+      },
+      "doc": "Position in the list of eight speeds."
+    },
+    {
+      "name": "left",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Pieces still to be written."
+    },
+    {
+      "name": "boot_pin",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "GPIO 206 is high, so the chip starts its ROM loader at the next restart."
+    },
+    {
+      "name": "pages_erased",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Flash pages erased, 2 KiB each. The chip has 256."
+    }
+  ],
+  "events": [
+    {
+      "id": "start",
+      "label": "Tool starts",
+      "doc": "run.sh starts the tool with the options for connect, write, verify and restart."
+    },
+    {
+      "id": "open",
+      "label": "Port opened or not",
+      "doc": "The tool tries to open the serial port."
+    },
+    {
+      "id": "reply",
+      "label": "Answer or 2 s silence",
+      "doc": "The chip answers the last command, or the tool stops waiting."
+    }
+  ],
+  "initial": "starting",
+  "states": [
+    {
+      "id": "starting",
+      "label": "Starting",
+      "doc": "The command line is read."
+    },
+    {
+      "id": "entering",
+      "label": "Entering the ROM loader",
+      "doc": "The boot pin is high and the chip has been restarted with GPIO 205."
+    },
+    {
+      "id": "asking",
+      "label": "Asking for chip data",
+      "doc": "Command 0x10 was sent."
+    },
+    {
+      "id": "erasing",
+      "label": "Erasing",
+      "doc": "Command 0x30 was sent."
+    },
+    {
+      "id": "writing",
+      "label": "Writing",
+      "doc": "Command 0x31 was sent with one piece of the file."
+    },
+    {
+      "id": "written",
+      "label": "File written",
+      "doc": "The tool looks at the options.",
+      "kind": "choice"
+    },
+    {
+      "id": "verifying",
+      "label": "Checking",
+      "doc": "Command 0x32 was sent with the checksum of the whole file."
+    },
+    {
+      "id": "restarting",
+      "label": "Restarting the chip",
+      "doc": "Command 0x50 was sent."
+    },
+    {
+      "id": "done",
+      "label": "Finished",
+      "doc": "The port is closed and the boot pin is low.",
+      "kind": "final"
+    },
+    {
+      "id": "failed",
+      "label": "Failed",
+      "doc": "The tool ends with an error and closes the port. After the erase step the mainboard has no working firmware.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "starting",
+      "to": "entering",
+      "event": "start",
+      "actions": [
+        "attempt = 0",
+        "boot_pin = 1"
+      ],
+      "calls": [
+        "chip_enter_isp_status"
+      ],
+      "doc": "The boot pin goes high and the chip is held in reset for 0.2 seconds.",
+      "src": "lab/tools-rebrew/nationscommand/N32Isp.cpp:84"
+    },
+    {
+      "from": "entering",
+      "to": "asking",
+      "event": "open",
+      "guard": "port_opens",
+      "actions": [
+        "boot_pin = 0"
+      ],
+      "calls": [
+        "get_chip_info"
+      ],
+      "doc": "The port is open, which the tool already calls connected. The boot pin goes low again.",
+      "src": "lab/tools-rebrew/nationscommand/N32Isp.cpp:88"
+    },
+    {
+      "from": "entering",
+      "to": "entering",
+      "event": "open",
+      "guard": "attempt < 7",
+      "actions": [
+        "attempt++"
+      ],
+      "calls": [
+        "disconnected_N32G45X",
+        "chip_enter_isp_status"
+      ],
+      "doc": "The port did not open. After 1 second the chip is restarted and the next speed is tried.",
+      "src": "lab/tools-rebrew/nationscommand/N32Isp.cpp:93"
+    },
+    {
+      "from": "entering",
+      "to": "failed",
+      "event": "open",
+      "actions": [
+        "boot_pin = 0"
+      ],
+      "returns": "-1",
+      "doc": "All eight tries failed.",
+      "src": "lab/tools-rebrew/nationscommand/main.cpp:46"
+    },
+    {
+      "from": "asking",
+      "to": "erasing",
+      "event": "reply",
+      "guard": "chip_ok",
+      "calls": [
+        "erase_flash_by_file_size"
+      ],
+      "doc": "The chip sends its loader version and serial numbers and the tool prints them.",
+      "src": "lab/tools-rebrew/nationscommand/ISPCommand.cpp:252"
+    },
+    {
+      "from": "asking",
+      "to": "erasing",
+      "event": "reply",
+      "calls": [
+        "erase_flash_by_file_size"
+      ],
+      "doc": "The chip is silent or reports an error. The tool prints what it has and goes on.",
+      "src": "lab/tools-rebrew/nationscommand/ISPCommand.cpp:270"
+    },
+    {
+      "from": "erasing",
+      "to": "writing",
+      "event": "reply",
+      "guard": "chip_ok",
+      "actions": [
+        "pages_erased = 256",
+        "left = pieces"
+      ],
+      "calls": [
+        "download_file_to_flash"
+      ],
+      "doc": "The whole chip is empty now, not only the part the file needs.",
+      "src": "lab/tools-rebrew/nationscommand/ISPCommand.cpp:333"
+    },
+    {
+      "from": "erasing",
+      "to": "failed",
+      "event": "reply",
+      "returns": "-1",
+      "doc": "The erase was not confirmed. A chip that never answered is noticed here for the first time.",
+      "src": "lab/tools-rebrew/nationscommand/ISPCommand.cpp:360"
+    },
+    {
+      "from": "writing",
+      "to": "writing",
+      "event": "reply",
+      "guard": "chip_ok && left > 1",
+      "actions": [
+        "left--"
+      ],
+      "calls": [
+        "flash_download"
+      ],
+      "doc": "The piece is written. The next one goes out.",
+      "src": "lab/tools-rebrew/nationscommand/ISPCommand.cpp:490"
+    },
+    {
+      "from": "writing",
+      "to": "written",
+      "event": "reply",
+      "guard": "chip_ok",
+      "actions": [
+        "left = 0"
+      ],
+      "doc": "The last piece is written.",
+      "src": "lab/tools-rebrew/nationscommand/ISPCommand.cpp:495"
+    },
+    {
+      "from": "writing",
+      "to": "failed",
+      "event": "reply",
+      "returns": "-1",
+      "doc": "One piece was not confirmed. The tool does not try again.",
+      "src": "lab/tools-rebrew/nationscommand/ISPCommand.cpp:452"
+    },
+    {
+      "from": "written",
+      "to": "verifying",
+      "guard": "verify",
+      "calls": [
+        "check_download_file"
+      ],
+      "doc": "The chip is asked to compare its flash with the checksum of the file.",
+      "src": "lab/tools-rebrew/nationscommand/main.cpp:82"
+    },
+    {
+      "from": "written",
+      "to": "restarting",
+      "guard": "restart",
+      "calls": [
+        "chip_system_reset"
+      ],
+      "doc": "The tool restarts the chip without a check.",
+      "src": "lab/tools-rebrew/nationscommand/main.cpp:99"
+    },
+    {
+      "from": "written",
+      "to": "done",
+      "returns": "0",
+      "doc": "The new firmware is in place but does not run yet.",
+      "src": "lab/tools-rebrew/nationscommand/main.cpp:114"
+    },
+    {
+      "from": "verifying",
+      "to": "restarting",
+      "event": "reply",
+      "guard": "chip_ok && restart",
+      "calls": [
+        "chip_system_reset"
+      ],
+      "doc": "The flash matches the file. The chip is told to restart.",
+      "src": "lab/tools-rebrew/nationscommand/main.cpp:99"
+    },
+    {
+      "from": "verifying",
+      "to": "done",
+      "event": "reply",
+      "guard": "chip_ok",
+      "returns": "0",
+      "doc": "The flash matches the file.",
+      "src": "lab/tools-rebrew/nationscommand/ISPCommand.cpp:534"
+    },
+    {
+      "from": "verifying",
+      "to": "failed",
+      "event": "reply",
+      "returns": "-1",
+      "doc": "The flash differs from the file or the chip is silent.",
+      "src": "lab/tools-rebrew/nationscommand/ISPCommand.cpp:558"
+    },
+    {
+      "from": "restarting",
+      "to": "done",
+      "event": "reply",
+      "guard": "chip_ok",
+      "returns": "0",
+      "doc": "The chip restarts and runs the new firmware.",
+      "src": "lab/tools-rebrew/nationscommand/ISPCommand.cpp:196"
+    },
+    {
+      "from": "restarting",
+      "to": "done",
+      "event": "reply",
+      "returns": "0",
+      "doc": "Silence is not an error here either. The tool reports success.",
+      "src": "lab/tools-rebrew/nationscommand/ISPCommand.cpp:203"
+    }
+  ],
+  "notes": [
+    "The options shown are those of the factory update script (docs/board-notes/fw-upgrade-mechanisms.md:109). Erase only and jump are left out.",
+    "Answer code B0 00 to the restart command does count as a failure (ISPCommand.cpp:200). The model does not separate it from silence."
+  ]
+}

@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 933 711" width="933" height="711" role="img" aria-labelledby="t d" data-machine="mcu-shutdown" data-body="0 82 933 629">
+<title id="t">Shutdown and restart</title><desc id="d">How a board stops everything after a fault, keeps the first reason, and gets back to work by a clear command or a chip restart.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#c98f52;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#c98f52;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#c98f52}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H933 V711 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Shutdown and restart</text>
+<text class="fa-sub" x="24" y="58">State machine, level 2, mcu: 4 states, 14 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="909" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M473,40 L473,84" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M473,40 L473,84"/>
+</g>
+<g class="fa-edge" data-edge="0">
+<path class="fa-line" d="M434,128 L434,141 L425,150 L96,150 L87,159 L87,484 L96,493 L331,493 L340,502 L340,515" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M434,128 L434,141 L425,150 L96,150 L87,159 L87,484 L96,493 L331,493 L340,502 L340,515"/>
+<rect class="fa-lbg" x="24" y="283.5" width="126" height="34"/>
+<text class="fa-ev" x="87" y="297.5" text-anchor="middle">fault</text>
+<text class="fa-ac" x="87" y="311.5" text-anchor="middle">/ reason = request</text>
+</g>
+<g class="fa-edge" data-edge="1">
+<path class="fa-line" d="M447,128 L447,155 L438,164 L236,164 L227,173 L227,470 L236,479 L344,479 L353,488 L353,515" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M447,128 L447,155 L438,164 L236,164 L227,173 L227,470 L236,479 L344,479 L353,488 L353,515"/>
+<rect class="fa-lbg" x="164" y="283.5" width="126" height="34"/>
+<text class="fa-ev" x="227" y="297.5" text-anchor="middle">soft-fault</text>
+<text class="fa-ac" x="227" y="311.5" text-anchor="middle">/ reason = request</text>
+</g>
+<g class="fa-edge" data-edge="2">
+<path class="fa-line" d="M460,128 L460,169 L451,178 L365,178 L356,187 L356,460 L361,465 L361,465 L366,470 L366,515" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M460,128 L460,169 L451,178 L365,178 L356,187 L356,460 L361,465 L361,465 L366,470 L366,515"/>
+<rect class="fa-lbg" x="304" y="283.5" width="103" height="34"/>
+<text class="fa-ev" x="355.5" y="297.5" text-anchor="middle">emergency-stop</text>
+<text class="fa-ac" x="355.5" y="311.5" text-anchor="middle">/ reason = 8</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M473,128 L473,350 L464,359 L388,359 L379,368 L379,515" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M473,128 L473,350 L464,359 L388,359 L379,368 L379,515"/>
+<rect class="fa-lbg" x="421" y="283.5" width="103" height="34"/>
+<text class="fa-ev" x="472.5" y="297.5" text-anchor="middle">clear-shutdown</text>
+<text class="fa-ac" x="472.5" y="311.5" text-anchor="middle">/ reason = 2</text>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M499,128 L499,155 L508,164 L772,164 L781,173 L781,515" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M499,128 L499,155 L508,164 L772,164 L781,173 L781,515"/>
+<rect class="fa-lbg" x="743" y="283.5" width="76" height="34"/>
+<text class="fa-ev" x="781" y="297.5" text-anchor="middle">reset</text>
+<text class="fa-ac" x="781" y="311.5" text-anchor="middle">/ warm = 1</text>
+</g>
+<g class="fa-edge" data-edge="5">
+<path class="fa-line" d="M512,128 L512,141 L521,150 L862,150 L871,159 L871,456 L862,465 L826,465 L817,474 L817,515" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M512,128 L512,141 L521,150 L862,150 L871,159 L871,456 L862,465 L826,465 L817,474 L817,515"/>
+<rect class="fa-lbg" x="833" y="283.5" width="76" height="34"/>
+<text class="fa-ev" x="871" y="297.5" text-anchor="middle">set-pg0</text>
+<text class="fa-ac" x="871" y="311.5" text-anchor="middle">/ warm = 0</text>
+</g>
+<g class="fa-edge" data-edge="6">
+<path class="fa-line" d="M392,515 L392,474 L401,465 L438,465 L447,456 L447,382 L456,373 L566,373 L575,364 L575,337" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M392,515 L392,474 L401,465 L438,465 L447,456 L447,382 L456,373 L566,373 L575,364 L575,337"/>
+<rect class="fa-lbg" x="402" y="409" width="90" height="34"/>
+<text class="fa-ev" x="447" y="423" text-anchor="middle">hooks-finish</text>
+<text class="fa-ac" x="447" y="437" text-anchor="middle">/ reports++</text>
+</g>
+<g class="fa-edge" data-edge="9">
+<path class="fa-line" d="M597,337 L597,378 L588,387 L538,387 L529,396 L529,470 L520,479 L414,479 L405,488 L405,515" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M597,337 L597,378 L588,387 L538,387 L529,396 L529,470 L520,479 L414,479 L405,488 L405,515"/>
+<rect class="fa-lbg" x="506" y="416" width="46" height="20"/>
+<text class="fa-ev" x="529" y="430" text-anchor="middle">fault</text>
+</g>
+<g class="fa-edge" data-edge="11">
+<path class="fa-line" d="M618,337 L618,484 L609,493 L427,493 L418,502 L418,515" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M618,337 L618,484 L609,493 L427,493 L418,502 L418,515"/>
+<rect class="fa-lbg" x="566" y="416" width="103" height="20"/>
+<text class="fa-ev" x="617.5" y="430" text-anchor="middle">emergency-stop</text>
+</g>
+<g class="fa-edge" data-edge="12">
+<path class="fa-line" d="M608,264 L608,187 L599,178 L495,178 L486,169 L486,128" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M608,264 L608,187 L599,178 L495,178 L486,169 L486,128"/>
+<rect class="fa-lbg" x="556" y="200" width="103" height="20"/>
+<text class="fa-ev" x="607.5" y="214" text-anchor="middle">clear-shutdown</text>
+</g>
+<g class="fa-edge" data-edge="13">
+<path class="fa-line" d="M640,337 L640,350 L649,359 L712,359 L721,368 L721,456 L730,465 L736,465 L745,474 L745,515" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M640,337 L640,350 L649,359 L712,359 L721,368 L721,456 L730,465 L736,465 L745,474 L745,515"/>
+<rect class="fa-lbg" x="683" y="409" width="76" height="34"/>
+<text class="fa-ev" x="721" y="423" text-anchor="middle">reset</text>
+<text class="fa-ac" x="721" y="437" text-anchor="middle">/ warm = 1</text>
+</g>
+<rect class="fa-dot" x="468" y="27" width="10" height="10"/>
+<g class="fa-state fa-initial" data-state="running">
+<path d="M431,84 H525 V128 H421 V94 Z"/>
+<text x="473" y="111" text-anchor="middle">Running</text>
+</g>
+<g class="fa-state" data-state="entering">
+<path d="M337,515 H431 V605 H327 V525 Z"/>
+<text x="379" y="542" text-anchor="middle">Stopping</text>
+</g>
+<line class="fa-split" x1="327" y1="559" x2="431" y2="559"/>
+<g class="fa-edge fa-stay" data-edge="7"><rect class="fa-hit" x="331" y="565" width="96" height="17"/><text x="341" y="577.5"><tspan class="fa-ev">fault</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="8"><rect class="fa-hit" x="331" y="582" width="96" height="17"/><text x="341" y="594.5"><tspan class="fa-ev">soft-fault</tspan></text></g>
+<g class="fa-state" data-state="shutdown">
+<path d="M564,264 H661 V337 H554 V274 Z"/>
+<text x="607.5" y="291" text-anchor="middle">Shut down</text>
+</g>
+<line class="fa-split" x1="554" y1="308" x2="661" y2="308"/>
+<g class="fa-edge fa-stay" data-edge="10"><rect class="fa-hit" x="558" y="314" width="99" height="17"/><text x="568" y="326.5"><tspan class="fa-ev">soft-fault</tspan></text></g>
+<g class="fa-state fa-final" data-state="restarted">
+<path d="M719,515 H853 V559 H709 V525 Z"/>
+<path class="fa-inner" d="M721,518.5 H849.5 V555.5 H712.5 V527 Z"/>
+<text x="781" y="542" text-anchor="middle">Chip restarted</text>
+</g>
+</g></svg>

@@ -1,0 +1,380 @@
+{
+  "id": "mcu-i2c-transfer",
+  "title": "I2C transfer",
+  "level": 2,
+  "parent": "mcu-overview",
+  "subsystem": "mcu",
+  "kind": "sequence",
+  "summary": "Reads or writes a chip on the I2C bus. The board waits for each status flag and has 5 ms for the whole transfer; then it shuts down.",
+  "sources": [
+    {
+      "function": "i2c_write",
+      "file": "lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c",
+      "va": "0x08006264",
+      "basis": "source"
+    },
+    {
+      "function": "i2c_read",
+      "file": "lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c",
+      "va": "0x080062c4",
+      "basis": "source"
+    },
+    {
+      "function": "i2c_start",
+      "file": "lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c",
+      "va": "0x080060e0",
+      "basis": "source"
+    },
+    {
+      "function": "i2c_wait",
+      "file": "lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c",
+      "va": "0x08006098",
+      "basis": "source"
+    },
+    {
+      "function": "command_i2c_read",
+      "file": "lab/mcu-rebrew/src/mcu/i2ccmds.c",
+      "va": "0x08001da4",
+      "basis": "source"
+    },
+    {
+      "function": "command_i2c_write",
+      "file": "lab/mcu-rebrew/src/mcu/i2ccmds.c",
+      "va": "0x08001d74",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "write_len",
+      "role": "input",
+      "type": "int",
+      "init": 2,
+      "min": 0,
+      "max": 64,
+      "doc": "Bytes in the write command."
+    },
+    {
+      "name": "reg_len",
+      "role": "input",
+      "type": "int",
+      "init": 1,
+      "min": 0,
+      "max": 8,
+      "doc": "Register address bytes sent before a read."
+    },
+    {
+      "name": "read_len",
+      "role": "input",
+      "type": "int",
+      "init": 3,
+      "min": 1,
+      "max": 64,
+      "doc": "Bytes to read."
+    },
+    {
+      "name": "still_master",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The board still controls the bus after the address byte."
+    },
+    {
+      "name": "phase",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "values": {
+        "0": "write command",
+        "1": "register address of a read",
+        "2": "data of a read"
+      },
+      "doc": "What the current part of the transfer does."
+    },
+    {
+      "name": "left",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Bytes left in this part."
+    },
+    {
+      "name": "done",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Finished transfers."
+    }
+  ],
+  "events": [
+    {
+      "id": "write",
+      "label": "i2c_write command",
+      "doc": "The host sends bytes to a chip."
+    },
+    {
+      "id": "read",
+      "label": "i2c_read command",
+      "doc": "The host reads bytes from a chip."
+    },
+    {
+      "id": "flag",
+      "label": "Awaited flag appears",
+      "doc": "The I2C hardware reports that the current step is done."
+    },
+    {
+      "id": "deadline",
+      "label": "5 ms are over",
+      "doc": "The time allowed for the whole transfer has passed."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Bus free",
+      "doc": "No transfer is running."
+    },
+    {
+      "id": "start",
+      "label": "Start condition",
+      "doc": "The board takes the bus and waits until it owns it."
+    },
+    {
+      "id": "address",
+      "label": "Address byte",
+      "doc": "The chip address is on the bus. The board waits for the chip to answer."
+    },
+    {
+      "id": "sending",
+      "label": "Sending",
+      "doc": "Data bytes go out one at a time."
+    },
+    {
+      "id": "receiving",
+      "label": "Receiving",
+      "doc": "Data bytes come in one at a time."
+    },
+    {
+      "id": "stopping",
+      "label": "Stop condition",
+      "doc": "The bus is being released."
+    },
+    {
+      "id": "fault",
+      "label": "Shut down",
+      "doc": "The whole board stops, not only the transfer.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "idle",
+      "to": "start",
+      "event": "write",
+      "actions": [
+        "phase = 0",
+        "left = write_len"
+      ],
+      "calls": [
+        "i2c_start"
+      ],
+      "doc": "The 5 ms start now and the board asks for the bus.",
+      "src": "lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c:298"
+    },
+    {
+      "from": "idle",
+      "to": "start",
+      "event": "read",
+      "guard": "reg_len > 0",
+      "actions": [
+        "phase = 1",
+        "left = reg_len"
+      ],
+      "calls": [
+        "i2c_start"
+      ],
+      "doc": "The board first writes which register it wants to read.",
+      "src": "lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c:315"
+    },
+    {
+      "from": "idle",
+      "to": "start",
+      "event": "read",
+      "actions": [
+        "phase = 2",
+        "left = read_len"
+      ],
+      "calls": [
+        "i2c_start"
+      ],
+      "doc": "Without a register the board reads at once.",
+      "src": "lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c:321"
+    },
+    {
+      "from": "start",
+      "to": "address",
+      "event": "flag",
+      "doc": "The board owns the bus and sends the chip address.",
+      "src": "lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c:246"
+    },
+    {
+      "from": "address",
+      "to": "fault",
+      "event": "flag",
+      "guard": "!still_master",
+      "calls": [
+        "sched_shutdown"
+      ],
+      "doc": "The board lost control of the bus. It stops with \"Failed to send i2c addr\".",
+      "src": "lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c:257"
+    },
+    {
+      "from": "address",
+      "to": "receiving",
+      "event": "flag",
+      "guard": "phase == 2",
+      "doc": "The chip answered and sends its data. For a single byte the stop condition is requested right away.",
+      "src": "lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c:322"
+    },
+    {
+      "from": "address",
+      "to": "stopping",
+      "event": "flag",
+      "guard": "left == 0",
+      "doc": "A write without data only checks that the chip is there.",
+      "src": "lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c:303"
+    },
+    {
+      "from": "address",
+      "to": "sending",
+      "event": "flag",
+      "doc": "The chip answered and the first byte goes out.",
+      "src": "lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c:300"
+    },
+    {
+      "from": "sending",
+      "to": "sending",
+      "event": "flag",
+      "guard": "left > 1",
+      "actions": [
+        "left--"
+      ],
+      "doc": "The next byte goes out.",
+      "src": "lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c:299"
+    },
+    {
+      "from": "sending",
+      "to": "start",
+      "event": "flag",
+      "guard": "phase == 1",
+      "actions": [
+        "phase = 2",
+        "left = read_len"
+      ],
+      "calls": [
+        "i2c_start"
+      ],
+      "doc": "The register is chosen. A second start condition turns the transfer into a read.",
+      "src": "lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c:321"
+    },
+    {
+      "from": "sending",
+      "to": "stopping",
+      "event": "flag",
+      "actions": [
+        "left = 0"
+      ],
+      "doc": "The last byte is out and the bus is released.",
+      "src": "lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c:303"
+    },
+    {
+      "from": "receiving",
+      "to": "receiving",
+      "event": "flag",
+      "guard": "left > 1",
+      "actions": [
+        "left--"
+      ],
+      "doc": "One byte is stored. When one more is to come, the stop condition is requested.",
+      "src": "lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c:325"
+    },
+    {
+      "from": "receiving",
+      "to": "idle",
+      "event": "flag",
+      "actions": [
+        "left = 0",
+        "done++"
+      ],
+      "calls": [
+        "command_sendf"
+      ],
+      "doc": "The last byte is stored and the host gets the data.",
+      "src": "lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c:331"
+    },
+    {
+      "from": "stopping",
+      "to": "idle",
+      "event": "flag",
+      "actions": [
+        "done++"
+      ],
+      "doc": "The bus is free again. A write sends no reply to the host.",
+      "src": "lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c:304"
+    },
+    {
+      "from": "start",
+      "to": "fault",
+      "event": "deadline",
+      "calls": [
+        "sched_shutdown"
+      ],
+      "doc": "Something holds the bus. The board stops with \"i2c timeout\".",
+      "src": "lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c:235"
+    },
+    {
+      "from": "address",
+      "to": "fault",
+      "event": "deadline",
+      "calls": [
+        "sched_shutdown"
+      ],
+      "doc": "No chip answered at this address. The board stops with \"i2c timeout\".",
+      "src": "lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c:235"
+    },
+    {
+      "from": "sending",
+      "to": "fault",
+      "event": "deadline",
+      "calls": [
+        "sched_shutdown"
+      ],
+      "doc": "The byte never went out. The board stops with \"i2c timeout\".",
+      "src": "lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c:235"
+    },
+    {
+      "from": "receiving",
+      "to": "fault",
+      "event": "deadline",
+      "calls": [
+        "sched_shutdown"
+      ],
+      "doc": "The byte never arrived. The board stops with \"i2c timeout\".",
+      "src": "lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c:235"
+    },
+    {
+      "from": "stopping",
+      "to": "fault",
+      "event": "deadline",
+      "calls": [
+        "sched_shutdown"
+      ],
+      "doc": "The bus was not released. The board stops with \"i2c timeout\".",
+      "src": "lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c:235"
+    }
+  ],
+  "notes": [
+    "The bus speed is always the input clock divided by 200000 in the divider register. The speed the host asks for is not used (ff_spi_i2c_pwm.c:286)."
+  ]
+}

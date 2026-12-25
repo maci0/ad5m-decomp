@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 829 1160" width="829" height="1160" role="img" aria-labelledby="t d" data-machine="mcu-i2c-transfer" data-body="0 82 829 1078">
+<title id="t">I2C transfer</title><desc id="d">Reads or writes a chip on the I2C bus. The board waits for each status flag and has 5 ms for the whole transfer; then it shuts down.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#c98f52;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#c98f52;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#c98f52}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H829 V1160 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">I2C transfer</text>
+<text class="fa-sub" x="24" y="58">Sequence, level 2, mcu: 7 states, 19 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="805" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M483,564 L483,608" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M483,564 L483,608"/>
+</g>
+<g class="fa-edge" data-edge="0">
+<path class="fa-line" d="M457,652 L457,665 L448,674 L383,674 L374,683 L374,830" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M457,652 L457,665 L448,674 L383,674 L374,683 L374,830"/>
+<rect class="fa-lbg" x="326" y="717" width="95" height="34"/>
+<text class="fa-ev" x="373.5" y="731" text-anchor="middle">write</text>
+<text class="fa-ac" x="373.5" y="745" text-anchor="middle">/ phase = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="1">
+<path class="fa-line" d="M483,652 L483,771 L474,780 L408,780 L399,789 L399,830" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M483,652 L483,771 L474,780 L408,780 L399,789 L399,830"/>
+<rect class="fa-lbg" x="435" y="710" width="95" height="48"/>
+<text class="fa-ev" x="482.5" y="724" text-anchor="middle">read</text>
+<text class="fa-gd" x="482.5" y="738" text-anchor="middle">[reg_len &gt; 0]</text>
+<text class="fa-ac" x="482.5" y="752" text-anchor="middle">/ phase = 1 …</text>
+</g>
+<g class="fa-edge" data-edge="2">
+<path class="fa-line" d="M509,652 L509,679 L518,688 L583,688 L592,697 L592,785 L583,794 L433,794 L424,803 L424,830" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M509,652 L509,679 L518,688 L583,688 L592,697 L592,785 L583,794 L433,794 L424,803 L424,830"/>
+<rect class="fa-lbg" x="544" y="717" width="95" height="34"/>
+<text class="fa-ev" x="591.5" y="731" text-anchor="middle">read</text>
+<text class="fa-ac" x="591.5" y="745" text-anchor="middle">/ phase = 2 …</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M450,830 L450,817 L459,808 L652,808 L661,799 L661,683 L652,674 L573,674 L564,665 L564,503 L555,494 L531,494 L522,485 L522,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M450,830 L450,817 L459,808 L652,808 L661,799 L661,683 L652,674 L573,674 L564,665 L564,503 L555,494 L531,494 L522,485 L522,68"/>
+<rect class="fa-lbg" x="502" y="425.5" width="40" height="20"/>
+<text class="fa-ev" x="522" y="439.5" text-anchor="middle">flag</text>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M467,68 L467,81 L458,90 L87,90 L78,99 L78,965 L87,974 L240,974 L249,983 L249,1010" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M467,68 L467,81 L458,90 L87,90 L78,99 L78,965 L87,974 L240,974 L249,983 L249,1010"/>
+<rect class="fa-lbg" x="24" y="523" width="107" height="34"/>
+<text class="fa-ev" x="77.5" y="537" text-anchor="middle">flag</text>
+<text class="fa-gd" x="77.5" y="551" text-anchor="middle">[!still_master]</text>
+</g>
+<g class="fa-edge" data-edge="5">
+<path class="fa-line" d="M541,68 L541,95 L550,104 L653,104 L662,113 L662,399" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M541,68 L541,95 L550,104 L653,104 L662,113 L662,399"/>
+<rect class="fa-lbg" x="617" y="223.5" width="89" height="34"/>
+<text class="fa-ev" x="661.5" y="237.5" text-anchor="middle">flag</text>
+<text class="fa-gd" x="661.5" y="251.5" text-anchor="middle">[phase == 2]</text>
+</g>
+<g class="fa-edge" data-edge="6">
+<path class="fa-line" d="M504,68 L504,109 L495,118 L468,118 L459,127 L459,368 L450,377 L352,377 L343,386 L343,413.5" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M504,68 L504,109 L495,118 L468,118 L459,127 L459,368 L450,377 L352,377 L343,386 L343,413.5"/>
+<rect class="fa-lbg" x="417" y="223.5" width="83" height="34"/>
+<text class="fa-ev" x="458.5" y="237.5" text-anchor="middle">flag</text>
+<text class="fa-gd" x="458.5" y="251.5" text-anchor="middle">[left == 0]</text>
+</g>
+<g class="fa-edge" data-edge="7">
+<path class="fa-line" d="M485,68 L485,95 L476,104 L233,104 L224,113 L224,204" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M485,68 L485,95 L476,104 L233,104 L224,113 L224,204"/>
+<rect class="fa-lbg" x="204" y="140" width="40" height="20"/>
+<text class="fa-ev" x="224" y="154" text-anchor="middle">flag</text>
+</g>
+<g class="fa-edge" data-edge="9">
+<path class="fa-line" d="M224,277 L224,771 L233,780 L339,780 L348,789 L348,830" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M224,277 L224,771 L233,780 L339,780 L348,789 L348,830"/>
+<rect class="fa-lbg" x="176" y="516" width="95" height="48"/>
+<text class="fa-ev" x="223.5" y="530" text-anchor="middle">flag</text>
+<text class="fa-gd" x="223.5" y="544" text-anchor="middle">[phase == 1]</text>
+<text class="fa-ac" x="223.5" y="558" text-anchor="middle">/ phase = 2 …</text>
+</g>
+<g class="fa-edge" data-edge="10">
+<path class="fa-line" d="M268,277 L268,290 L277,299 L286,299 L295,308 L295,413.5" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M268,277 L268,290 L277,299 L286,299 L295,308 L295,413.5"/>
+<rect class="fa-lbg" x="257" y="321" width="76" height="34"/>
+<text class="fa-ev" x="295" y="335" text-anchor="middle">flag</text>
+<text class="fa-ac" x="295" y="349" text-anchor="middle">/ left = 0</text>
+</g>
+<g class="fa-edge" data-edge="12">
+<path class="fa-line" d="M632,472 L632,577 L623,586 L518,586 L509,595 L509,608" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M632,472 L632,577 L623,586 L518,586 L509,595 L509,608"/>
+<rect class="fa-lbg" x="587" y="523" width="89" height="34"/>
+<text class="fa-ev" x="631.5" y="537" text-anchor="middle">flag</text>
+<text class="fa-ac" x="631.5" y="551" text-anchor="middle">/ left = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="13">
+<path class="fa-line" d="M343,457.5 L343,485 L352,494 L404,494 L413,503 L413,577 L422,586 L448,586 L457,595 L457,608" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M343,457.5 L343,485 L352,494 L404,494 L413,503 L413,577 L422,586 L448,586 L457,595 L457,608"/>
+<rect class="fa-lbg" x="381" y="523" width="64" height="34"/>
+<text class="fa-ev" x="413" y="537" text-anchor="middle">flag</text>
+<text class="fa-ac" x="413" y="551" text-anchor="middle">/ done++</text>
+</g>
+<g class="fa-edge" data-edge="14">
+<path class="fa-line" d="M399,874 L399,951 L390,960 L304,960 L295,969 L295,1010" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M399,874 L399,951 L390,960 L304,960 L295,969 L295,1010"/>
+<rect class="fa-lbg" x="366" y="918" width="65" height="20"/>
+<text class="fa-ev" x="398.5" y="932" text-anchor="middle">deadline</text>
+</g>
+<g class="fa-edge" data-edge="15">
+<path class="fa-line" d="M559,68 L559,81 L568,90 L764,90 L773,99 L773,979 L764,988 L335,988 L326,997 L326,1010" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M559,68 L559,81 L568,90 L764,90 L773,99 L773,979 L764,988 L335,988 L326,997 L326,1010"/>
+<rect class="fa-lbg" x="740" y="530" width="65" height="20"/>
+<text class="fa-ev" x="772.5" y="544" text-anchor="middle">deadline</text>
+</g>
+<g class="fa-edge" data-edge="16">
+<path class="fa-line" d="M179,277 L179,290 L170,299 L162,299 L153,308 L153,951 L162,960 L256,960 L265,969 L265,1010" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M179,277 L179,290 L170,299 L162,299 L153,308 L153,951 L162,960 L256,960 L265,969 L265,1010"/>
+<rect class="fa-lbg" x="120" y="620" width="65" height="20"/>
+<text class="fa-ev" x="152.5" y="634" text-anchor="middle">deadline</text>
+</g>
+<g class="fa-edge" data-edge="17">
+<path class="fa-line" d="M691,472 L691,485 L700,494 L708,494 L717,503 L717,965 L708,974 L319,974 L310,983 L310,1010" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M691,472 L691,485 L700,494 L708,494 L717,503 L717,965 L708,974 L319,974 L310,983 L310,1010"/>
+<rect class="fa-lbg" x="684" y="724" width="65" height="20"/>
+<text class="fa-ev" x="716.5" y="738" text-anchor="middle">deadline</text>
+</g>
+<g class="fa-edge" data-edge="18">
+<path class="fa-line" d="M295,457.5 L295,493 L294,494 L294,494 L293,495 L293,667.5 L286.5,674 L286.5,674 L280,680.5 L280,1010" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M295,457.5 L295,493 L294,494 L294,494 L293,495 L293,667.5 L286.5,674 L286.5,674 L280,680.5 L280,1010"/>
+<rect class="fa-lbg" x="247" y="724" width="65" height="20"/>
+<text class="fa-ev" x="279.5" y="738" text-anchor="middle">deadline</text>
+</g>
+<rect class="fa-dot" x="478" y="551" width="10" height="10"/>
+<g class="fa-state fa-initial" data-state="idle">
+<path d="M441,608 H535 V652 H431 V618 Z"/>
+<text x="483" y="635" text-anchor="middle">Bus free</text>
+</g>
+<g class="fa-state" data-state="start">
+<path d="M333,830 H475 V874 H323 V840 Z"/>
+<text x="399" y="857" text-anchor="middle">Start condition</text>
+</g>
+<g class="fa-state" data-state="address">
+<path d="M458,24 H578 V68 H448 V34 Z"/>
+<text x="513" y="51" text-anchor="middle">Address byte</text>
+</g>
+<g class="fa-state" data-state="sending">
+<path d="M144,204 H313 V277 H134 V214 Z"/>
+<text x="223.5" y="231" text-anchor="middle">Sending</text>
+</g>
+<line class="fa-split" x1="134" y1="248" x2="313" y2="248"/>
+<g class="fa-edge fa-stay" data-edge="8"><rect class="fa-hit" x="138" y="254" width="171" height="17"/><text x="148" y="266.5"><tspan class="fa-ev">flag</tspan><tspan class="fa-gd" dx="7">[left &gt; 1] / left--</tspan></text></g>
+<g class="fa-state" data-state="receiving">
+<path d="M582,399 H751 V472 H572 V409 Z"/>
+<text x="661.5" y="426" text-anchor="middle">Receiving</text>
+</g>
+<line class="fa-split" x1="572" y1="443" x2="751" y2="443"/>
+<g class="fa-edge fa-stay" data-edge="11"><rect class="fa-hit" x="576" y="449" width="171" height="17"/><text x="586" y="461.5"><tspan class="fa-ev">flag</tspan><tspan class="fa-gd" dx="7">[left &gt; 1] / left--</tspan></text></g>
+<g class="fa-state" data-state="stopping">
+<path d="M257,413.5 H391 V457.5 H247 V423.5 Z"/>
+<text x="319" y="440.5" text-anchor="middle">Stop condition</text>
+</g>
+<g class="fa-state fa-final" data-state="fault">
+<path d="M244,1010 H341 V1054 H234 V1020 Z"/>
+<path class="fa-inner" d="M246,1013.5 H337.5 V1050.5 H237.5 V1022 Z"/>
+<text x="287.5" y="1037" text-anchor="middle">Shut down</text>
+</g>
+</g></svg>

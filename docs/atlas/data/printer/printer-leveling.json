@@ -1,0 +1,366 @@
+{
+  "id": "printer-leveling",
+  "title": "Probe height and bed mesh",
+  "level": 2,
+  "parent": "printer-overview",
+  "subsystem": "printer",
+  "kind": "sequence",
+  "summary": "The full leveling run of the setup guide and the calibration page. With bed and nozzle hot, Klipper finds the height of the bed. The nozzle then makes short wiping moves and cools down before 25 points are measured.",
+  "sources": [
+    {
+      "function": "GuiderLevelPrint::doZCalibrationShowUI",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp",
+      "va": "0x190538",
+      "basis": "source"
+    },
+    {
+      "function": "GuiderLevelPrint::doAutoCalibration",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/guider_autocal_w50.cpp",
+      "va": "0x19318c",
+      "basis": "source"
+    },
+    {
+      "function": "GuiderLevelPrint::doAutoCalibrationMesh",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/autocal_mesh_guider_w53.cpp",
+      "va": "0x194c20",
+      "basis": "source"
+    },
+    {
+      "function": "Settings::doAutoCalibrationMesh",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/autocal_mesh_settings_w53.cpp",
+      "va": "0x7c678",
+      "basis": "source"
+    },
+    {
+      "function": "GuiderLevelPrint::showBedMeshInfo",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/bed_mesh_twins_w44.cpp",
+      "va": "0x193f04",
+      "basis": "source"
+    },
+    {
+      "function": "GuiderLevelPrint::on_zAutoAgain_clicked",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/printer_dialogs.cpp",
+      "va": "0x19174c",
+      "basis": "source"
+    },
+    {
+      "function": "GuiderLevelPrint::on_zAutoStop_clicked",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/printer_dialogs.cpp",
+      "va": "0x191704",
+      "basis": "source"
+    },
+    {
+      "function": "GuiderLevelPrint::startSavePrinter",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/guider_level_print_w5.cpp",
+      "va": "0x192aac",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "pin_ok",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The level probe can be cleared."
+    },
+    {
+      "name": "probe_ok",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "PROBE_CALIBRATE answers without \"No trigger\", \"Probe triggered prior to movement\" or \"!!\"."
+    },
+    {
+      "name": "probe_z",
+      "role": "input",
+      "type": "int",
+      "init": 120,
+      "min": -500,
+      "max": 500,
+      "doc": "Height that Klipper reports after the calibration, in hundredths of a millimeter."
+    },
+    {
+      "name": "bed_target",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Bed target in degrees."
+    },
+    {
+      "name": "nozzle_target",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Nozzle target in degrees."
+    },
+    {
+      "name": "wipe_z",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Height of the wiping moves in hundredths of a millimeter."
+    },
+    {
+      "name": "samples",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 75,
+      "doc": "Mesh samples stored, three for each of the 25 points."
+    }
+  ],
+  "events": [
+    {
+      "id": "begin",
+      "label": "Start probing",
+      "doc": "Homing is done and the head stands at X -20, Y 111, Z 5."
+    },
+    {
+      "id": "bed-warm",
+      "label": "Bed warm",
+      "doc": "The bed reached its target."
+    },
+    {
+      "id": "nozzle-there",
+      "label": "Nozzle at target",
+      "doc": "The nozzle reached its target."
+    },
+    {
+      "id": "probe-reply",
+      "label": "Probe answer",
+      "doc": "Klipper answers PROBE_CALIBRATE."
+    },
+    {
+      "id": "height",
+      "label": "Height or sample",
+      "doc": "Klipper sends a line with \"z=\"."
+    },
+    {
+      "id": "wiped",
+      "label": "Wiping done",
+      "doc": "The moves across the rear edge are finished."
+    },
+    {
+      "id": "mesh-reply",
+      "label": "Mesh answer",
+      "doc": "Klipper answers the mesh command."
+    },
+    {
+      "id": "again",
+      "label": "Tap Again",
+      "doc": "The owner repeats the leveling."
+    },
+    {
+      "id": "stop",
+      "label": "Tap Stop",
+      "doc": "The owner gives up."
+    }
+  ],
+  "initial": "ready",
+  "states": [
+    {
+      "id": "ready",
+      "label": "Head in place",
+      "doc": "The old mesh is cleared and the axes are homed."
+    },
+    {
+      "id": "sensor",
+      "label": "Probe clear?",
+      "kind": "choice",
+      "doc": "The program clears the level probe before it is used."
+    },
+    {
+      "id": "sensor-fault",
+      "label": "Sensor fault",
+      "doc": "The message \"Level probe can not clear.\" asks the owner to check the probe."
+    },
+    {
+      "id": "bed-heat",
+      "label": "Heating the bed",
+      "doc": "The bed heats to 60 degrees. The thread asks once a second."
+    },
+    {
+      "id": "nozzle-heat",
+      "label": "Heating the nozzle",
+      "doc": "The nozzle heats to 230 degrees. The thread asks once a second."
+    },
+    {
+      "id": "touch",
+      "label": "Probe calibration",
+      "doc": "PROBE_CALIBRATE finds the height of the bed."
+    },
+    {
+      "id": "wait-height",
+      "label": "Waiting for the height",
+      "doc": "The thread waits for the line with the height."
+    },
+    {
+      "id": "wipe",
+      "label": "Wiping",
+      "doc": "The hot nozzle moves in short lines from Y 111 to Y 108."
+    },
+    {
+      "id": "cool",
+      "label": "Cooling",
+      "doc": "The nozzle cools to 120 degrees."
+    },
+    {
+      "id": "mesh",
+      "label": "Measuring the mesh",
+      "doc": "The probe measures the grid and every sample arrives as one line."
+    },
+    {
+      "id": "result",
+      "label": "Result sent",
+      "kind": "final",
+      "doc": "The answer of Klipper goes to the page, which decides about the next step."
+    },
+    {
+      "id": "given-up",
+      "label": "Given up",
+      "kind": "final",
+      "doc": "The page closes. In the guide the filament step follows."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "ready",
+      "to": "sensor",
+      "event": "begin",
+      "doc": "The level probe is cleared before anything heats up.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/guider_autocal_w50.cpp:86"
+    },
+    {
+      "from": "sensor",
+      "to": "sensor-fault",
+      "guard": "!pin_ok",
+      "doc": "Z moves to 150 and the page shows the keys to repeat or stop.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/guider_autocal_w50.cpp:105"
+    },
+    {
+      "from": "sensor",
+      "to": "bed-heat",
+      "actions": [
+        "bed_target = 60",
+        "samples = 0"
+      ],
+      "doc": "The measurement runs in its own thread and starts with the bed.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/autocal_mesh_guider_w53.cpp:49"
+    },
+    {
+      "from": "sensor-fault",
+      "to": "ready",
+      "event": "again",
+      "doc": "The run starts again with homing.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/printer_dialogs.cpp:934"
+    },
+    {
+      "from": "sensor-fault",
+      "to": "given-up",
+      "event": "stop",
+      "doc": "The leveling is left out and the filament step opens.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/printer_dialogs.cpp:921"
+    },
+    {
+      "from": "bed-heat",
+      "to": "nozzle-heat",
+      "event": "bed-warm",
+      "actions": [
+        "nozzle_target = 230"
+      ],
+      "doc": "The nozzle starts to heat only when the bed is warm.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/autocal_mesh_guider_w53.cpp:54"
+    },
+    {
+      "from": "nozzle-heat",
+      "to": "touch",
+      "event": "nozzle-there",
+      "returns": "PROBE_CALIBRATE",
+      "doc": "Bed and nozzle are hot, so Klipper starts its probe calibration.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/autocal_mesh_guider_w53.cpp:61"
+    },
+    {
+      "from": "touch",
+      "to": "result",
+      "event": "probe-reply",
+      "guard": "!probe_ok",
+      "doc": "The answer contains an error. The function ends here with both heaters on.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/autocal_mesh_guider_w53.cpp:63"
+    },
+    {
+      "from": "touch",
+      "to": "wait-height",
+      "event": "probe-reply",
+      "doc": "The command succeeded. The height itself comes in a separate message.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/autocal_mesh_guider_w53.cpp:68"
+    },
+    {
+      "from": "wait-height",
+      "to": "wipe",
+      "event": "height",
+      "actions": [
+        "wipe_z = probe_z + 15"
+      ],
+      "doc": "The height arrives, the manual probe mode of Klipper ends with ABORT, and the part fan runs at full speed.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/bed_mesh_twins_w44.cpp:35"
+    },
+    {
+      "from": "wipe",
+      "to": "cool",
+      "event": "wiped",
+      "actions": [
+        "nozzle_target = 120",
+        "wipe_z -= 10"
+      ],
+      "doc": "The nozzle target drops while the nozzle rests 0.1 mm lower than during the wiping.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/autocal_mesh_guider_w53.cpp:86"
+    },
+    {
+      "from": "cool",
+      "to": "mesh",
+      "event": "nozzle-there",
+      "calls": [
+        "SerialObject::cmdBedCalibration"
+      ],
+      "doc": "The nozzle is at 120 degrees and the mesh measurement starts.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/autocal_mesh_guider_w53.cpp:99"
+    },
+    {
+      "from": "mesh",
+      "to": "mesh",
+      "event": "height",
+      "guard": "samples < 75",
+      "actions": [
+        "samples += 1"
+      ],
+      "doc": "The sample is stored under its point. Every third sample moves on to the next point.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/bed_mesh_twins_w44.cpp:40"
+    },
+    {
+      "from": "mesh",
+      "to": "mesh",
+      "event": "height",
+      "doc": "All 25 points are full, so the line is ignored.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/bed_mesh_twins_w44.cpp:38"
+    },
+    {
+      "from": "mesh",
+      "to": "result",
+      "event": "mesh-reply",
+      "doc": "The answer is passed on, with or without an error in it.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/autocal_mesh_guider_w53.cpp:100"
+    }
+  ],
+  "notes": [
+    "The page for calibration runs the same function with the same numbers. The run around it, with vibration test and PID tuning, belongs to the interface machines.",
+    "slot_doAutoCalibrationMesh, which reads the result, has no matched body on either page. The check of the level probe is only matched for the guide.",
+    "The number of points and samples is the size of the table in the program. Klipper decides what it really measures."
+  ],
+  "findings": [
+    "The wait for the height has no time limit. If the line with \"z=\" is lost, the thread sleeps and checks forever with bed and nozzle hot.",
+    "The guide reads the recommended shaper values and builds the matching command text, but it throws the text away.",
+    "The countdown of the guide starts at 490 seconds, and only when the mesh measurement begins. The heating before it is not counted."
+  ]
+}

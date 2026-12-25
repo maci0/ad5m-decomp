@@ -1,0 +1,225 @@
+{
+  "id": "mcu-task-loop",
+  "title": "Task loop and watchdog",
+  "level": 2,
+  "parent": "mcu-overview",
+  "subsystem": "mcu",
+  "kind": "fsm",
+  "summary": "The endless loop that runs all work outside interrupts. On the extruder board every pass also feeds a hardware watchdog; the mainboard has none.",
+  "stateVar": "SchedStatus.tasks_status",
+  "sources": [
+    {
+      "function": "run_tasks",
+      "file": "lab/mcu-rebrew/src/mcu/sched.c",
+      "basis": "source"
+    },
+    {
+      "function": "sched_wake_tasks",
+      "file": "lab/mcu-rebrew/src/mcu/sched.c",
+      "va": "0x08002bd8",
+      "basis": "source"
+    },
+    {
+      "function": "periodic_event",
+      "file": "lab/mcu-rebrew/src/mcu/sched.c",
+      "va": "0x08002aa8",
+      "basis": "source"
+    },
+    {
+      "function": "ctr_run_taskfuncs",
+      "file": "lab/mcu-rebrew/src/mcu/ff_lookup.c",
+      "va": "0x0800491c",
+      "basis": "source"
+    },
+    {
+      "function": "watchdog_reset",
+      "file": "lab/mcu-rebrew/src/mcu/ff_system.c",
+      "va": "0x0801566c",
+      "basis": "source"
+    },
+    {
+      "function": "watchdog_init",
+      "file": "lab/mcu-rebrew/src/mcu/ff_system.c",
+      "va": "0x0801567c",
+      "basis": "source"
+    },
+    {
+      "function": "HardFault_Handler",
+      "file": "lab/mcu-rebrew/src/mcu/n32g45x_it.c",
+      "va": "0x08005948",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "extruder_board",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "1 for the extruder board, 0 for the mainboard."
+    },
+    {
+      "name": "elapsed",
+      "role": "input",
+      "type": "int",
+      "init": 1000,
+      "min": 1,
+      "max": 5000,
+      "doc": "Watchdog counts that pass at the next time step."
+    },
+    {
+      "name": "dog",
+      "role": "internal",
+      "type": "int",
+      "init": 4095,
+      "doc": "Watchdog counts left before the chip is restarted. The reload value is 0x0FFF."
+    },
+    {
+      "name": "again",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "Something asked for work during the current pass."
+    },
+    {
+      "name": "passes",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Completed passes through all tasks."
+    }
+  ],
+  "events": [
+    {
+      "id": "wake",
+      "label": "Work requested",
+      "doc": "A timer, a received 0x7E byte or the 100 ms housekeeping timer sets tasks_status to 0."
+    },
+    {
+      "id": "pass-done",
+      "label": "Pass ends",
+      "doc": "All task functions have been called once."
+    },
+    {
+      "id": "crash",
+      "label": "Processor fault",
+      "doc": "Code reads a bad address or runs a bad instruction."
+    },
+    {
+      "id": "time",
+      "label": "Time passes",
+      "doc": "The watchdog counter runs on its own."
+    }
+  ],
+  "initial": "running",
+  "states": [
+    {
+      "id": "running",
+      "label": "Running tasks",
+      "doc": "Commands, temperature reports, button reports and sensor reads are handled one after the other.",
+      "value": "1"
+    },
+    {
+      "id": "idle",
+      "label": "Idle",
+      "doc": "Nothing to do. The loop only lets interrupts through and looks for a request.",
+      "value": "-1"
+    },
+    {
+      "id": "hung",
+      "label": "Stuck in fault handler",
+      "doc": "The fault handler is an endless loop, so no task runs and no command is answered."
+    },
+    {
+      "id": "chip-reset",
+      "label": "Watchdog restart",
+      "doc": "The watchdog restarts the extruder board.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "running",
+      "to": "running",
+      "event": "wake",
+      "actions": [
+        "again = 1"
+      ],
+      "doc": "New work arrives during a pass, so another pass follows.",
+      "src": "lab/mcu-rebrew/src/mcu/sched.c:145"
+    },
+    {
+      "from": "running",
+      "to": "running",
+      "event": "pass-done",
+      "guard": "again",
+      "actions": [
+        "again = 0",
+        "passes++",
+        "dog = 4095"
+      ],
+      "calls": [
+        "ctr_run_taskfuncs"
+      ],
+      "doc": "The pass is over and the next one starts at once.",
+      "src": "lab/mcu-rebrew/src/mcu/sched.c:284"
+    },
+    {
+      "from": "running",
+      "to": "idle",
+      "event": "pass-done",
+      "actions": [
+        "passes++",
+        "dog = 4095"
+      ],
+      "calls": [
+        "ctr_run_taskfuncs"
+      ],
+      "doc": "The pass is over and nobody asked for more, so the loop goes idle.",
+      "src": "lab/mcu-rebrew/src/mcu/sched.c:276"
+    },
+    {
+      "from": "idle",
+      "to": "running",
+      "event": "wake",
+      "doc": "The idle loop sees the request and starts a pass.",
+      "src": "lab/mcu-rebrew/src/mcu/sched.c:279"
+    },
+    {
+      "from": "running",
+      "to": "hung",
+      "event": "crash",
+      "doc": "The processor jumps to the fault handler and stays there.",
+      "src": "lab/mcu-rebrew/src/mcu/n32g45x_it.c:11"
+    },
+    {
+      "from": "idle",
+      "to": "hung",
+      "event": "crash",
+      "doc": "A fault in an interrupt also ends in the endless loop.",
+      "src": "lab/mcu-rebrew/src/mcu/n32g45x_it.c:11"
+    },
+    {
+      "from": "*",
+      "to": "chip-reset",
+      "event": "time",
+      "guard": "extruder_board && dog <= elapsed",
+      "doc": "Nobody fed the watchdog in time. The chip restarts without the 0x1234 mark, so the bootloader waits for the host.",
+      "src": "lab/mcu-rebrew/src/mcu/ff_system.c:238"
+    },
+    {
+      "from": "*",
+      "to": "*",
+      "event": "time",
+      "actions": [
+        "dog -= extruder_board ? elapsed : 0"
+      ],
+      "doc": "The counter falls. On the mainboard nothing counts, so a hang lasts until the power is cut.",
+      "src": "lab/mcu-rebrew/src/mcu/ff_lookup.c:116"
+    }
+  ],
+  "notes": [
+    "The source holds the watchdog prescaler (0) and reload (0x0FFF) but not the clock, so the timeout in milliseconds is not known here.",
+    "On the mainboard the name watchdog_reset is linked to another function (build-stock-mcu.py:126), and the watchdog calls are compiled only for the extruder board."
+  ]
+}

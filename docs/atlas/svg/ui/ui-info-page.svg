@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 955 903" width="955" height="903" role="img" aria-labelledby="t d" data-machine="ui-info-page" data-body="0 82 955 821">
+<title id="t">Information page and engineering console</title><desc id="d">Two pages of printer data hide an engineering console. Holding the Back button for ten seconds opens it, and it sends any typed G-code to the printer without a password.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#f0689e;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#f0689e;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#f0689e}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H955 V903 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Information page and engineering console</text>
+<text class="fa-sub" x="24" y="58">State machine, level 2, ui: 5 states, 21 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="931" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M338,653 L338,666 L347,675 L349,675 L358,684 L358,753" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M338,653 L338,666 L347,675 L349,675 L358,684 L358,753"/>
+</g>
+<g class="fa-edge" data-edge="0">
+<path class="fa-line" d="M348,753 L348,698 L339,689 L316,689 L307,680 L307,315 L298,306 L293,306 L284,297 L284,99 L293,90 L338,90 L347,81 L347,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M348,753 L348,698 L339,689 L316,689 L307,680 L307,315 L298,306 L293,306 L284,297 L284,99 L293,90 L338,90 L347,81 L347,68"/>
+<rect class="fa-lbg" x="245" y="264" width="78" height="20"/>
+<text class="fa-ev" x="284" y="278" text-anchor="middle">page-right</text>
+</g>
+<g class="fa-edge" data-edge="1">
+<path class="fa-line" d="M373,68 L373,303.5 L370.5,306 L370.5,306 L368,308.5 L368,753" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M373,68 L373,303.5 L370.5,306 L370.5,306 L368,308.5 L368,753"/>
+<rect class="fa-lbg" x="337" y="264" width="71" height="20"/>
+<text class="fa-ev" x="372.5" y="278" text-anchor="middle">page-left</text>
+</g>
+<g class="fa-edge" data-edge="2">
+<path class="fa-line" d="M379,753 L379,684 L388,675 L421,675 L430,666 L430,251 L439,242 L479,242 L488,233 L488,220" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M379,753 L379,684 L388,675 L421,675 L430,666 L430,251 L439,242 L479,242 L488,233 L488,220"/>
+<rect class="fa-lbg" x="391" y="448.5" width="78" height="20"/>
+<text class="fa-ev" x="430" y="462.5" text-anchor="middle">back-press</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M399,68 L399,81 L408,90 L519,90 L528,99 L528,176" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M399,68 L399,81 L408,90 L519,90 L528,99 L528,176"/>
+<rect class="fa-lbg" x="489" y="112" width="78" height="20"/>
+<text class="fa-ev" x="528" y="126" text-anchor="middle">back-press</text>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M528,220 L528,680 L519,689 L398,689 L389,698 L389,753" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M528,220 L528,680 L519,689 L398,689 L389,698 L389,753"/>
+<rect class="fa-lbg" x="483" y="448.5" width="90" height="20"/>
+<text class="fa-ev" x="528" y="462.5" text-anchor="middle">back-release</text>
+</g>
+<g class="fa-edge" data-edge="5">
+<path class="fa-line" d="M567,220 L567,233 L576,242 L758,242 L767,251 L767,328" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M567,220 L567,233 L576,242 L758,242 L767,251 L767,328"/>
+<rect class="fa-lbg" x="725" y="264" width="84" height="20"/>
+<text class="fa-ev" x="767" y="278" text-anchor="middle">ten-seconds</text>
+</g>
+<g class="fa-edge" data-edge="6">
+<path class="fa-line" d="M316,753 L316,740 L307,731 L78,731 L69,722 L69,620 L78,611 L133,611 L142,602 L142,589" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M316,753 L316,740 L307,731 L78,731 L69,722 L69,620 L78,611 L133,611 L142,602 L142,589"/>
+<rect class="fa-lbg" x="24" y="633" width="90" height="20"/>
+<text class="fa-ev" x="69" y="647" text-anchor="middle">tap-language</text>
+</g>
+<g class="fa-edge" data-edge="7">
+<path class="fa-line" d="M177,589 L177,708 L186,717 L318,717 L327,726 L327,753" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M177,589 L177,708 L186,717 L318,717 L327,726 L327,753"/>
+<rect class="fa-lbg" x="128" y="633" width="97" height="20"/>
+<text class="fa-ev" x="176.5" y="647" text-anchor="middle">pick-language</text>
+</g>
+<g class="fa-edge" data-edge="8">
+<path class="fa-line" d="M211,589 L211,602 L220,611 L253,611 L262,620 L262,694 L271,703 L328,703 L337,712 L337,753" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M211,589 L211,602 L220,611 L253,611 L262,620 L262,694 L271,703 L328,703 L337,712 L337,753"/>
+<rect class="fa-lbg" x="239" y="633" width="46" height="20"/>
+<text class="fa-ev" x="262" y="647" text-anchor="middle">close</text>
+</g>
+<g class="fa-edge" data-edge="20">
+<path class="fa-line" d="M767,589 L767,694 L758,703 L409,703 L400,712 L400,753" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M767,589 L767,694 L758,703 L409,703 L400,712 L400,753"/>
+<rect class="fa-lbg" x="744" y="633" width="46" height="20"/>
+<text class="fa-ev" x="767" y="647" text-anchor="middle">close</text>
+</g>
+<rect class="fa-dot" x="333" y="640" width="10" height="10"/>
+<g class="fa-state fa-initial" data-state="page-one">
+<path d="M316,753 H410 V797 H306 V763 Z"/>
+<text x="358" y="780" text-anchor="middle">Page 1/2</text>
+</g>
+<g class="fa-state" data-state="page-two">
+<path d="M331,24 H425 V68 H321 V34 Z"/>
+<text x="373" y="51" text-anchor="middle">Page 2/2</text>
+</g>
+<g class="fa-state" data-state="holding">
+<path d="M458,176 H607 V220 H448 V186 Z"/>
+<text x="527.5" y="203" text-anchor="middle">Back button held</text>
+</g>
+<g class="fa-state" data-state="language-list">
+<path d="M118,545 H245 V589 H108 V555 Z"/>
+<text x="176.5" y="572" text-anchor="middle">Language list</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="console" data-child="ui-motion-soak">
+<path d="M613,328 H931 V589 H603 V338 Z"/>
+<text x="767" y="355" text-anchor="middle">Engineering console</text>
+<text class="fa-child" x="767" y="374" text-anchor="middle">has its own machine</text>
+</g>
+<line class="fa-split" x1="603" y1="390" x2="931" y2="390"/>
+<g class="fa-edge fa-stay" data-edge="9"><rect class="fa-hit" x="607" y="396" width="320" height="17"/><text x="617" y="408.5"><tspan class="fa-ev">second</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="10"><rect class="fa-hit" x="607" y="413" width="320" height="17"/><text x="617" y="425.5"><tspan class="fa-ev">send-gcode</tspan><tspan class="fa-gd" dx="7">/ commandsSent += 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="11"><rect class="fa-hit" x="607" y="430" width="320" height="17"/><text x="617" y="442.5"><tspan class="fa-ev">export-config</tspan><tspan class="fa-gd" dx="7">[!usbPresent]</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="12"><rect class="fa-hit" x="607" y="447" width="320" height="17"/><text x="617" y="459.5"><tspan class="fa-ev">export-config</tspan><tspan class="fa-gd" dx="7">/ filesSaved = 3</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="13"><rect class="fa-hit" x="607" y="464" width="320" height="17"/><text x="617" y="476.5"><tspan class="fa-ev">import-config</tspan><tspan class="fa-gd" dx="7">[!usbPresent]</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="14"><rect class="fa-hit" x="607" y="481" width="320" height="17"/><text x="617" y="493.5"><tspan class="fa-ev">import-config</tspan><tspan class="fa-gd" dx="7">/ filesRestored = 2</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="15"><rect class="fa-hit" x="607" y="498" width="320" height="17"/><text x="617" y="510.5"><tspan class="fa-ev">pid-plus</tspan><tspan class="fa-gd" dx="7">/ pidField += 5</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="16"><rect class="fa-hit" x="607" y="515" width="320" height="17"/><text x="617" y="527.5"><tspan class="fa-ev">pid-start</tspan><tspan class="fa-gd" dx="7">/ pidTarget = 280</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="17"><rect class="fa-hit" x="607" y="532" width="320" height="17"/><text x="617" y="544.5"><tspan class="fa-ev">servo-step</tspan><tspan class="fa-gd" dx="7">[servoAngle &gt; 270] / servoSent = 10 …</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="18"><rect class="fa-hit" x="607" y="549" width="320" height="17"/><text x="617" y="561.5"><tspan class="fa-ev">servo-step</tspan><tspan class="fa-gd" dx="7">/ servoSent = servoAngle …</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="19"><rect class="fa-hit" x="607" y="566" width="320" height="17"/><text x="617" y="578.5"><tspan class="fa-ev">switch-server</tspan><tspan class="fa-gd" dx="7">/ testServer = !testServer</tspan></text></g>
+</g></svg>

@@ -1,0 +1,65 @@
+{
+  "id": "status-upload",
+  "title": "Status upload thread",
+  "level": 3,
+  "parent": "app-registration",
+  "subsystem": "cloud",
+  "kind": "lifecycle",
+  "summary": "A thread sends the printer status about every five seconds. A quick flag cuts the wait short, for example after a remote command, and a stop flag ends the thread.",
+  "stateVar": "m_quickPost, m_postStatusThreadExit",
+  "sources": [
+    {"function": "AppClient::startPostStatus", "file": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp", "va": "0x1b8394", "basis": "source"},
+    {"function": "appPostStatuThread", "file": "lab/firmwareexe-rebrew/src/firmwareexe/free_funcs_w13.cpp", "va": "0x1c0f8c", "basis": "source"},
+    {"function": "AppClient::appFastUpdateStatus", "file": "lab/firmwareexe-rebrew/src/firmwareexe/app_client.cpp", "va": "0x1b11a0", "basis": "source"},
+    {"function": "AppClient::existThread", "file": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp", "va": "0x1b6880", "basis": "source"}
+  ],
+  "variables": [
+    {"name": "postResult", "role": "input", "type": "int", "init": 0, "min": -1, "max": 1, "values": {"-1": "stop", "0": "sent", "1": "try again soon"}, "doc": "Result of the last upload."},
+    {"name": "connected", "role": "input", "type": "bool", "init": 1, "doc": "The cloud message link is up."},
+    {"name": "quick", "role": "internal", "type": "bool", "init": 0, "doc": "A fresh upload was requested."},
+    {"name": "stopFlag", "role": "internal", "type": "bool", "init": 0, "doc": "The thread must end after this round."},
+    {"name": "handle", "role": "internal", "type": "bool", "init": 0, "doc": "A thread handle is stored, which blocks a second start."},
+    {"name": "waitLeft", "role": "internal", "type": "int", "init": 0, "min": 0, "max": 5, "doc": "Seconds left before the next upload. The code counts 50 steps of 100 ms."},
+    {"name": "threads", "role": "output", "type": "int", "init": 0, "min": 0, "max": 4, "doc": "Upload threads that are alive."}
+  ],
+  "events": [
+    {"id": "start", "label": "Start", "doc": "The message link came up and the application starts the status upload."},
+    {"id": "upload-done", "label": "Upload done", "doc": "One status upload returned."},
+    {"id": "one-second", "label": "1 s", "doc": "One second passes."},
+    {"id": "quick-request", "label": "Quick request", "doc": "A command or a change on the printer asks for a fresh upload."},
+    {"id": "stop", "label": "Stop", "doc": "The network goes down or the printer leaves its account."}
+  ],
+  "initial": "stopped",
+  "states": [
+    {"id": "stopped", "label": "Stopped", "doc": "No upload thread runs."},
+    {"id": "uploading", "label": "Uploading", "doc": "The thread builds the status and sends it to the cloud."},
+    {"id": "waiting", "label": "Waiting", "doc": "The thread waits up to five seconds before the next upload."},
+    {"id": "check-stop", "label": "Check stop flag", "doc": "The thread looks at the stop flag after each wait.", "kind": "choice"}
+  ],
+  "transitions": [
+    {"from": "stopped", "to": "stopped", "event": "start", "guard": "handle", "doc": "An old thread handle is still stored, so no new thread starts.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:542"},
+    {"from": "stopped", "to": "uploading", "event": "start", "actions": ["quick = 0", "stopFlag = 0", "handle = 1", "threads = 1"], "doc": "A new thread starts and uploads the first status.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:552"},
+    {"from": "*", "to": "*", "event": "start", "guard": "handle", "doc": "The upload is already running.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:544"},
+    {"from": "*", "to": "*", "event": "start", "actions": ["quick = 0", "stopFlag = 0", "handle = 1", "threads = min(threads + 1, 4)"], "doc": "The handle was cleared but the old thread has not ended. Clearing the stop flag keeps it alive beside the new one.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:552"},
+    {"from": "uploading", "to": "uploading", "event": "upload-done", "guard": "postResult < 0 && threads > 1", "actions": ["stopFlag = 0", "threads--"], "doc": "One of two threads ends after a failed upload. The other one goes on.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/free_funcs_w13.cpp:471"},
+    {"from": "uploading", "to": "stopped", "event": "upload-done", "guard": "postResult < 0", "actions": ["stopFlag = 0", "threads = 0"], "doc": "The thread ends. Its handle stays stored.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/free_funcs_w13.cpp:443"},
+    {"from": "uploading", "to": "uploading", "event": "upload-done", "guard": "postResult == 1", "doc": "The status was not sent. The thread tries again after half a second.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/free_funcs_w13.cpp:445"},
+    {"from": "uploading", "to": "waiting", "event": "upload-done", "actions": ["waitLeft = 5"], "doc": "The status is with the cloud. The thread waits before the next one.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/free_funcs_w13.cpp:448"},
+    {"from": "waiting", "to": "check-stop", "event": "one-second", "guard": "quick", "actions": ["quick = 0", "waitLeft = 0"], "doc": "A fresh upload was requested, so the wait ends early and the stored status text is cleared.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/free_funcs_w13.cpp:455"},
+    {"from": "waiting", "to": "waiting", "event": "one-second", "guard": "waitLeft > 1", "actions": ["waitLeft--"], "doc": "The thread keeps waiting.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/free_funcs_w13.cpp:461"},
+    {"from": "waiting", "to": "check-stop", "event": "one-second", "actions": ["waitLeft = 0"], "doc": "Five seconds passed.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/free_funcs_w13.cpp:464"},
+    {"from": "check-stop", "to": "uploading", "guard": "stopFlag && threads > 1", "actions": ["stopFlag = 0", "threads--"], "doc": "One of two threads ends and clears the stop flag. The other one never sees it.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/free_funcs_w13.cpp:471"},
+    {"from": "check-stop", "to": "stopped", "guard": "stopFlag", "actions": ["stopFlag = 0", "threads = 0"], "doc": "The thread ends as requested.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/free_funcs_w13.cpp:466"},
+    {"from": "check-stop", "to": "uploading", "doc": "The next status upload starts.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/free_funcs_w13.cpp:441"},
+    {"from": "*", "to": "*", "event": "quick-request", "guard": "!connected", "doc": "The link is down, so the request is ignored.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client.cpp:407"},
+    {"from": "*", "to": "*", "event": "quick-request", "actions": ["quick = 1"], "doc": "The current wait will end within 100 ms.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client.cpp:410"},
+    {"from": "*", "to": "*", "event": "stop", "actions": ["stopFlag = 1", "handle = 0", "quick = connected ? 1 : quick"], "doc": "The thread is told to end and its handle is forgotten at once. With the link up the wait is also cut short.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:447"}
+  ],
+  "notes": [
+    "The upload call itself (appStartPostStatus) is not matched. Its results -1, 0 and 1 are read from how the thread reacts."
+  ],
+  "findings": [
+    "A reconnect within five seconds of a stop can leave two upload threads running.",
+    "When the thread ends by itself after a failed upload, the stored handle blocks a restart until the next stop."
+  ]
+}

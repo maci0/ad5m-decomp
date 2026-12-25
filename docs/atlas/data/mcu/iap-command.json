@@ -1,0 +1,316 @@
+{
+  "id": "iap-command",
+  "title": "IAPCommand",
+  "level": 2,
+  "parent": "mcu-overview",
+  "subsystem": "mcu",
+  "kind": "sequence",
+  "summary": "The factory tool on the Linux side that loads new firmware into the extruder board. It wakes the bootloader with 'C', sends 1 KiB blocks and repeats each one until it gets an ACK.",
+  "sources": [
+    {
+      "function": "main",
+      "file": "lab/tools-rebrew/iapcommand/main.c",
+      "basis": "source"
+    },
+    {
+      "function": "stm32Sync",
+      "file": "lab/tools-rebrew/iapcommand/stm32.c",
+      "basis": "source"
+    },
+    {
+      "function": "stm32Connected",
+      "file": "lab/tools-rebrew/iapcommand/stm32.c",
+      "basis": "source"
+    },
+    {
+      "function": "stm32Write",
+      "file": "lab/tools-rebrew/iapcommand/stm32.c",
+      "basis": "source"
+    },
+    {
+      "function": "stm32Init",
+      "file": "lab/tools-rebrew/iapcommand/stm32.c",
+      "basis": "source"
+    },
+    {
+      "function": "readHexFile",
+      "file": "lab/tools-rebrew/iapcommand/hexfile.c",
+      "basis": "source"
+    },
+    {
+      "function": "serialRead",
+      "file": "lab/tools-rebrew/iapcommand/serial.c",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "port_ok",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The serial port can be opened."
+    },
+    {
+      "name": "answer",
+      "role": "input",
+      "type": "int",
+      "init": 6,
+      "values": {
+        "0": "nothing for 5 s",
+        "6": "ACK",
+        "7": "HD, no update needed",
+        "21": "NAK"
+      },
+      "doc": "Next byte from the board, or 0 if nothing comes for 5 seconds."
+    },
+    {
+      "name": "file_ok",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The hex file can be opened."
+    },
+    {
+      "name": "blocks",
+      "role": "input",
+      "type": "int",
+      "init": 3,
+      "min": 0,
+      "max": 448,
+      "doc": "1 KiB blocks read from the hex file. A bad line ends the reading early."
+    },
+    {
+      "name": "tries",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "'C' bytes sent so far."
+    },
+    {
+      "name": "sent",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Blocks the board has confirmed."
+    },
+    {
+      "name": "repeats",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Blocks sent again."
+    },
+    {
+      "name": "board_erased",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "The board has confirmed 'C' and erases its firmware."
+    }
+  ],
+  "events": [
+    {
+      "id": "start",
+      "label": "Tool starts",
+      "doc": "run.sh starts the tool after the mainboard was updated."
+    },
+    {
+      "id": "reply",
+      "label": "Wait for answer ends",
+      "doc": "A byte arrives or the 5 second limit is over."
+    }
+  ],
+  "initial": "starting",
+  "states": [
+    {
+      "id": "starting",
+      "label": "Starting",
+      "doc": "The tool waits 1 second and opens the port at 8 data bits with even parity."
+    },
+    {
+      "id": "syncing",
+      "label": "Calling the bootloader",
+      "doc": "The tool sends 'C' and waits for an answer, four times at most."
+    },
+    {
+      "id": "loading",
+      "label": "Reading the hex file",
+      "doc": "The file is opened only now, after the board has started to erase.",
+      "kind": "choice"
+    },
+    {
+      "id": "sending",
+      "label": "Sending blocks",
+      "doc": "One block is on its way and the tool waits for ACK."
+    },
+    {
+      "id": "ending",
+      "label": "Ending",
+      "doc": "The end byte 0x04 was sent."
+    },
+    {
+      "id": "done",
+      "label": "Finished",
+      "doc": "The tool wrote the marker /root/N32 and deleted the Update file in its folder.",
+      "kind": "final"
+    },
+    {
+      "id": "no-update",
+      "label": "No update needed",
+      "doc": "The board answered 7 and the tool ends without touching it.",
+      "kind": "final"
+    },
+    {
+      "id": "failed",
+      "label": "Failed",
+      "doc": "The tool ends with an error. If the board had confirmed 'C', it is left without firmware.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "starting",
+      "to": "failed",
+      "event": "start",
+      "guard": "!port_ok",
+      "returns": "-1",
+      "doc": "The port cannot be opened and the tool ends.",
+      "src": "lab/tools-rebrew/iapcommand/stm32.c:169"
+    },
+    {
+      "from": "starting",
+      "to": "syncing",
+      "event": "start",
+      "actions": [
+        "tries = 1"
+      ],
+      "calls": [
+        "stm32Connected"
+      ],
+      "doc": "The first 'C' goes out.",
+      "src": "lab/tools-rebrew/iapcommand/stm32.c:112"
+    },
+    {
+      "from": "syncing",
+      "to": "loading",
+      "event": "reply",
+      "guard": "answer == 6",
+      "actions": [
+        "board_erased = 1"
+      ],
+      "calls": [
+        "readHexFile"
+      ],
+      "doc": "The bootloader is there. It starts to erase its firmware as soon as it has sent this ACK.",
+      "src": "lab/tools-rebrew/iapcommand/stm32.c:117"
+    },
+    {
+      "from": "syncing",
+      "to": "no-update",
+      "event": "reply",
+      "guard": "answer == 7",
+      "returns": "0",
+      "doc": "The board says that it needs no update.",
+      "src": "lab/tools-rebrew/iapcommand/main.c:107"
+    },
+    {
+      "from": "syncing",
+      "to": "syncing",
+      "event": "reply",
+      "guard": "tries < 4",
+      "actions": [
+        "tries++"
+      ],
+      "calls": [
+        "stm32Sync"
+      ],
+      "doc": "No useful answer. The tool sends 'C' again.",
+      "src": "lab/tools-rebrew/iapcommand/stm32.c:152"
+    },
+    {
+      "from": "syncing",
+      "to": "failed",
+      "event": "reply",
+      "returns": "-1",
+      "doc": "Four tries without an answer. The board keeps its old firmware.",
+      "src": "lab/tools-rebrew/iapcommand/main.c:111"
+    },
+    {
+      "from": "loading",
+      "to": "failed",
+      "guard": "!file_ok",
+      "returns": "-1",
+      "doc": "The file is missing, but the board has already erased its firmware.",
+      "src": "lab/tools-rebrew/iapcommand/main.c:104"
+    },
+    {
+      "from": "loading",
+      "to": "ending",
+      "guard": "blocks == 0",
+      "calls": [
+        "stm32Write"
+      ],
+      "doc": "The file holds no usable line. The tool sends only the end byte and goes on as if all was well.",
+      "src": "lab/tools-rebrew/iapcommand/stm32.c:64"
+    },
+    {
+      "from": "loading",
+      "to": "sending",
+      "calls": [
+        "fillPacket",
+        "stm32Write"
+      ],
+      "doc": "Blocks are numbered and get their checksum, then the first one goes out.",
+      "src": "lab/tools-rebrew/iapcommand/stm32.c:77"
+    },
+    {
+      "from": "sending",
+      "to": "sending",
+      "event": "reply",
+      "guard": "answer == 6 && sent + 1 < blocks",
+      "actions": [
+        "sent++"
+      ],
+      "doc": "The board took the block. The next one goes out.",
+      "src": "lab/tools-rebrew/iapcommand/stm32.c:88"
+    },
+    {
+      "from": "sending",
+      "to": "ending",
+      "event": "reply",
+      "guard": "answer == 6",
+      "actions": [
+        "sent++"
+      ],
+      "doc": "The last block is confirmed and the end byte goes out.",
+      "src": "lab/tools-rebrew/iapcommand/stm32.c:93"
+    },
+    {
+      "from": "sending",
+      "to": "sending",
+      "event": "reply",
+      "actions": [
+        "repeats++"
+      ],
+      "doc": "Any other answer, or none, makes the tool send the same block again. There is no limit.",
+      "src": "lab/tools-rebrew/iapcommand/stm32.c:82"
+    },
+    {
+      "from": "ending",
+      "to": "done",
+      "event": "reply",
+      "calls": [
+        "stm32Close",
+        "system"
+      ],
+      "returns": "0",
+      "doc": "The answer to the end byte only decides whether a success line is printed. The Update file is deleted in any case.",
+      "src": "lab/tools-rebrew/iapcommand/main.c:99"
+    }
+  ],
+  "notes": [
+    "The tool never sends 'A'. Something else has to start the new firmware.",
+    "The result of stm32Write is not used (main.c:89)."
+  ]
+}

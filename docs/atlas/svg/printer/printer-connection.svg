@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 935" width="520" height="935" role="img" aria-labelledby="t d" data-machine="printer-connection" data-body="0 82 520 853">
+<title id="t">Connection to Klipper</title><desc id="d">One object owns the socket to Klipper, /tmp/uds. It is created at the first use, retries once a second without a limit, and then asks for the temperatures every second.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#f58a4c;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#f58a4c;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#f58a4c}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H520 V935 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Connection to Klipper</text>
+<text class="fa-sub" x="24" y="58">Lifecycle, level 2, printer: 6 states, 11 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="496" y2="72"/></g>
+<g class="fa-body" transform="translate(41.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M389,380 L389,407 L380,416 L361,416 L352,425 L352,438" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M389,380 L389,407 L380,416 L361,416 L352,425 L352,438"/>
+</g>
+<g class="fa-edge" data-edge="0">
+<path class="fa-line" d="M334,482 L334,495 L325,504 L284,504 L275,513 L275,566 L273,568 L273,568 L271,570 L271,590" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M334,482 L334,495 L325,504 L284,504 L275,513 L275,566 L273,568 L273,568 L271,570 L271,590"/>
+<rect class="fa-lbg" x="239" y="526" width="71" height="20"/>
+<text class="fa-ev" x="274.5" y="540" text-anchor="middle">first-use</text>
+</g>
+<g class="fa-edge" data-edge="2">
+<path class="fa-line" d="M271,663 L271,754 L262,763 L104,763 L95,772 L95,785" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M271,663 L271,754 L262,763 L104,763 L95,772 L95,785"/>
+<rect class="fa-lbg" x="223" y="707" width="95" height="34"/>
+<text class="fa-ev" x="270.5" y="721" text-anchor="middle">try-connect</text>
+<text class="fa-ac" x="270.5" y="735" text-anchor="middle">/ fd_open = 1</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M342,590 L342,577 L351,568 L360,568 L369,559 L369,482" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M342,590 L342,577 L351,568 L360,568 L369,559 L369,482"/>
+<rect class="fa-lbg" x="324" y="526" width="90" height="20"/>
+<text class="fa-ev" x="369" y="540" text-anchor="middle">socket-fails</text>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M60,785 L60,117 L69,108 L135,108 L144,99 L144,86" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M60,785 L60,117 L69,108 L135,108 L144,99 L144,86"/>
+<rect class="fa-lbg" x="24" y="450" width="71" height="20"/>
+<text class="fa-ev" x="59.5" y="464" text-anchor="middle">subscribe</text>
+</g>
+<g class="fa-edge" data-edge="5">
+<path class="fa-line" d="M182,86 L182,194" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M182,86 L182,194"/>
+<rect class="fa-lbg" x="140" y="130" width="84" height="20"/>
+<text class="fa-ev" x="182" y="144" text-anchor="middle">start-timer</text>
+</g>
+<g class="fa-edge" data-edge="7">
+<path class="fa-line" d="M220,86 L220,99 L229,108 L349,108 L358,117 L358,393 L349,402 L225,402 L216,411 L216,438" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M220,86 L220,99 L229,108 L349,108 L358,117 L358,393 L349,402 L225,402 L216,411 L216,438"/>
+<rect class="fa-lbg" x="310" y="231" width="95" height="34"/>
+<text class="fa-ev" x="357.5" y="245" text-anchor="middle">close-client</text>
+<text class="fa-ac" x="357.5" y="259" text-anchor="middle">/ fd_open = 0</text>
+</g>
+<g class="fa-edge" data-edge="8">
+<path class="fa-line" d="M182,302 L182,438" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M182,302 L182,438"/>
+<rect class="fa-lbg" x="134" y="346" width="95" height="34"/>
+<text class="fa-ev" x="181.5" y="360" text-anchor="middle">close-client</text>
+<text class="fa-ac" x="181.5" y="374" text-anchor="middle">/ fd_open = 0</text>
+</g>
+<g class="fa-edge" data-edge="10">
+<path class="fa-line" d="M199,482 L199,590" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M199,482 L199,590"/>
+<rect class="fa-lbg" x="173" y="526" width="52" height="20"/>
+<text class="fa-ev" x="199" y="540" text-anchor="middle">reopen</text>
+</g>
+<rect class="fa-dot" x="384" y="367" width="10" height="10"/>
+<g class="fa-state fa-initial" data-state="none">
+<path d="M308,438 H405 V482 H298 V448 Z"/>
+<text x="351.5" y="465" text-anchor="middle">No client</text>
+</g>
+<g class="fa-state" data-state="connecting">
+<path d="M138,590 H413 V663 H128 V600 Z"/>
+<text x="270.5" y="617" text-anchor="middle">Connecting</text>
+</g>
+<line class="fa-split" x1="128" y1="634" x2="413" y2="634"/>
+<g class="fa-edge fa-stay" data-edge="1"><rect class="fa-hit" x="132" y="640" width="277" height="17"/><text x="142" y="652.5"><tspan class="fa-ev">try-connect</tspan><tspan class="fa-gd" dx="7">[!klipper_up] / attempts += 1</tspan></text></g>
+<g class="fa-state" data-state="open">
+<path d="M34,785 H131 V829 H24 V795 Z"/>
+<text x="77.5" y="812" text-anchor="middle">Connected</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="listening" data-child="printer-messages">
+<path d="M116,24 H258 V86 H106 V34 Z"/>
+<text x="182" y="51" text-anchor="middle">Listening</text>
+<text class="fa-child" x="182" y="70" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="polling" data-child="printer-messages">
+<path d="M93,194 H280 V302 H83 V204 Z"/>
+<text x="181.5" y="221" text-anchor="middle">Polling</text>
+<text class="fa-child" x="181.5" y="240" text-anchor="middle">has its own machine</text>
+</g>
+<line class="fa-split" x1="83" y1="256" x2="280" y2="256"/>
+<g class="fa-edge fa-stay" data-edge="6"><rect class="fa-hit" x="87" y="262" width="189" height="17"/><text x="97" y="274.5"><tspan class="fa-ev">second</tspan><tspan class="fa-gd" dx="7">/ polls += 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="9"><rect class="fa-hit" x="87" y="279" width="189" height="17"/><text x="97" y="291.5"><tspan class="fa-ev">reopen</tspan><tspan class="fa-gd" dx="7">[fd_open] / return 0</tspan></text></g>
+<g class="fa-state" data-state="closed">
+<path d="M157,438 H251 V482 H147 V448 Z"/>
+<text x="199" y="465" text-anchor="middle">Closed</text>
+</g>
+</g></svg>

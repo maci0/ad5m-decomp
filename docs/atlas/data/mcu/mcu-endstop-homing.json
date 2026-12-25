@@ -1,0 +1,215 @@
+{
+  "id": "mcu-endstop-homing",
+  "title": "Endstop homing",
+  "level": 2,
+  "parent": "mcu-overview",
+  "subsystem": "mcu",
+  "kind": "fsm",
+  "summary": "While an axis homes, the board polls the endstop pin on a timer. Several equal readings in a row are needed before the motors are told to stop.",
+  "stateVar": "e->time.func",
+  "sources": [
+    {
+      "function": "command_endstop_home",
+      "file": "lab/mcu-rebrew/src/mcu/endstop.c",
+      "va": "0x08001868",
+      "basis": "source"
+    },
+    {
+      "function": "endstop_event",
+      "file": "lab/mcu-rebrew/src/mcu/endstop.c",
+      "va": "0x08001820",
+      "basis": "source"
+    },
+    {
+      "function": "endstop_oversample_event",
+      "file": "lab/mcu-rebrew/src/mcu/endstop.c",
+      "va": "0x080017b8",
+      "basis": "source"
+    },
+    {
+      "function": "command_endstop_query_state",
+      "file": "lab/mcu-rebrew/src/mcu/endstop.c",
+      "va": "0x080018cc",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "at_trigger",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "The pin has the level that means the endstop is reached."
+    },
+    {
+      "name": "sample_count",
+      "role": "input",
+      "type": "int",
+      "init": 4,
+      "min": 0,
+      "max": 255,
+      "doc": "Equal readings needed. 0 cancels homing."
+    },
+    {
+      "name": "left",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Readings still needed."
+    },
+    {
+      "name": "homing",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "Homing flag that endstop_query_state reports."
+    },
+    {
+      "name": "false_starts",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Times the pin fell back before enough readings were collected."
+    }
+  ],
+  "events": [
+    {
+      "id": "home",
+      "label": "endstop_home command",
+      "doc": "The host starts or cancels homing."
+    },
+    {
+      "id": "poll",
+      "label": "Sample timer fires",
+      "doc": "The board reads the endstop pin."
+    }
+  ],
+  "initial": "off",
+  "states": [
+    {
+      "id": "off",
+      "label": "Not homing",
+      "doc": "The pin is not watched."
+    },
+    {
+      "id": "resting",
+      "label": "Slow polling",
+      "doc": "The pin is read once per rest interval while the axis moves towards the endstop."
+    },
+    {
+      "id": "confirming",
+      "label": "Confirming",
+      "doc": "The pin looked triggered. It is now read faster to rule out a glitch."
+    },
+    {
+      "id": "triggered",
+      "label": "Triggered",
+      "doc": "The endstop is confirmed and the linked trsync stops the motors.",
+      "machine": "mcu-trsync"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "*",
+      "to": "off",
+      "event": "home",
+      "guard": "sample_count == 0",
+      "actions": [
+        "homing = 0"
+      ],
+      "calls": [
+        "sched_del_timer"
+      ],
+      "doc": "The host is done with this endstop. The timer is removed and the flag cleared.",
+      "src": "lab/mcu-rebrew/src/mcu/endstop.c:84"
+    },
+    {
+      "from": "*",
+      "to": "resting",
+      "event": "home",
+      "actions": [
+        "homing = 1",
+        "left = sample_count"
+      ],
+      "calls": [
+        "sched_add_timer"
+      ],
+      "doc": "The board starts to watch the pin at the time the host chose.",
+      "src": "lab/mcu-rebrew/src/mcu/endstop.c:93"
+    },
+    {
+      "from": "resting",
+      "to": "resting",
+      "event": "poll",
+      "guard": "!at_trigger",
+      "doc": "The endstop is not reached. The next reading follows after the rest interval.",
+      "src": "lab/mcu-rebrew/src/mcu/endstop.c:66"
+    },
+    {
+      "from": "resting",
+      "to": "triggered",
+      "event": "poll",
+      "guard": "left == 1",
+      "actions": [
+        "left = 0"
+      ],
+      "calls": [
+        "trsync_do_trigger"
+      ],
+      "doc": "One reading is enough with this setting, so the motors stop at once.",
+      "src": "lab/mcu-rebrew/src/mcu/endstop.c:51"
+    },
+    {
+      "from": "resting",
+      "to": "confirming",
+      "event": "poll",
+      "actions": [
+        "left--"
+      ],
+      "calls": [
+        "endstop_oversample_event"
+      ],
+      "doc": "The pin changed. This reading already counts and faster sampling begins.",
+      "src": "lab/mcu-rebrew/src/mcu/endstop.c:70"
+    },
+    {
+      "from": "confirming",
+      "to": "resting",
+      "event": "poll",
+      "guard": "!at_trigger",
+      "actions": [
+        "left = sample_count",
+        "false_starts++"
+      ],
+      "doc": "The pin fell back, so it was a glitch. Counting starts over and the slow schedule continues where it would have been.",
+      "src": "lab/mcu-rebrew/src/mcu/endstop.c:44"
+    },
+    {
+      "from": "confirming",
+      "to": "triggered",
+      "event": "poll",
+      "guard": "left == 1",
+      "actions": [
+        "left = 0"
+      ],
+      "calls": [
+        "trsync_do_trigger"
+      ],
+      "doc": "Enough equal readings were seen. The board stops the motors itself, without asking the host.",
+      "src": "lab/mcu-rebrew/src/mcu/endstop.c:51"
+    },
+    {
+      "from": "confirming",
+      "to": "confirming",
+      "event": "poll",
+      "actions": [
+        "left--"
+      ],
+      "doc": "One more equal reading. The next follows after the short sample time.",
+      "src": "lab/mcu-rebrew/src/mcu/endstop.c:54"
+    }
+  ],
+  "notes": [
+    "Nothing clears the homing flag when the endstop triggers. endstop_query_state reports homing until the host sends endstop_home with a sample count of 0."
+  ]
+}

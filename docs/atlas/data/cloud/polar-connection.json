@@ -1,0 +1,88 @@
+{
+  "id": "polar-connection",
+  "title": "Polar Cloud connection",
+  "level": 2,
+  "parent": "cloud-overview",
+  "subsystem": "cloud",
+  "kind": "lifecycle",
+  "summary": "The optional Polar Cloud client opens a socket.io connection three seconds after it is asked to, gives up quietly if an old socket does not close, and starts over by itself after a drop.",
+  "stateVar": "m_stopFlag, m_cloudStarted",
+  "sources": [
+    {"function": "PolarClient::polarCloudStart", "file": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp", "va": "0x15fc04", "basis": "source"},
+    {"function": "PolarClient::slot_connect_cloud", "file": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp", "va": "0x160548", "basis": "source"},
+    {"function": "PolarClient::OnSocketOpened", "file": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp", "va": "0x164f88", "basis": "source"},
+    {"function": "PolarClient::OnFailed", "file": "lab/firmwareexe-rebrew/src/firmwareexe/polar_flash_client.cpp", "va": "0x164bec", "basis": "source"},
+    {"function": "PolarClient::OnReconnected", "file": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp", "va": "0x164d2c", "basis": "source"},
+    {"function": "PolarClient::OnClosed", "file": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp", "va": "0x164e0c", "basis": "source"},
+    {"function": "PolarClient::handleCmdDelete", "file": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp", "va": "0x161f10", "basis": "source"},
+    {"function": "PolarClient::unregister", "file": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp", "va": "0x16482c", "basis": "source"},
+    {"function": "PolarClient::handleCmdUnregisterResponse", "file": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp", "va": "0x162140", "basis": "source"},
+    {"function": "PolarClient::polarCloudStop", "file": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp", "va": "0x160f04", "basis": "source"},
+    {"function": "PolarClient::OnSocketClosed", "file": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp", "va": "0x165208", "basis": "source"},
+    {"function": "PolarClient::PolarClient", "file": "lab/firmwareexe-rebrew/src/firmwareexe/core_ctors_w19.cpp", "va": "0x15f36c", "basis": "source"},
+    {"function": "PolarClient::mustStopConnect", "file": "lab/firmwareexe-rebrew/src/firmwareexe/polar_flash_client.cpp", "va": "0x15fdfc", "basis": "source"},
+    {"function": "PolarClient::cancelStatusUpdate", "file": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp", "va": "0x160e48", "basis": "source"},
+    {"function": "PolarClient::OnNewMessage", "file": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp", "va": "0x169e04", "basis": "source"}
+  ],
+  "variables": [
+    {"name": "accepted", "role": "input", "type": "bool", "init": 0, "doc": "PolarClient flag m_cloudStarted: the account handshake finished."},
+    {"name": "statusThread", "role": "input", "type": "bool", "init": 1, "doc": "The thread that reports print progress is running."},
+    {"name": "socketOpen", "role": "internal", "type": "bool", "init": 0, "doc": "PolarClient flag m_stopFlag. Despite its name it is true while the socket is open."},
+    {"name": "tries", "role": "internal", "type": "int", "init": 0, "min": 0, "max": 5, "doc": "Checks of the old socket so far."},
+    {"name": "linked", "role": "output", "type": "bool", "init": 1, "doc": "Polar Cloud is enabled and has a serial number in the configuration."}
+  ],
+  "events": [
+    {"id": "start", "label": "Start", "doc": "The network is ready and Polar Cloud is enabled, or the user links an account."},
+    {"id": "one-second", "label": "1 s", "doc": "One second of the wait for the old socket passes."},
+    {"id": "three-seconds", "label": "3 s", "doc": "The delay before the connection attempt ends."},
+    {"id": "socket-opened", "label": "Socket opened", "doc": "The connection is established."},
+    {"id": "connect-failed", "label": "Connect failed", "doc": "The library reports a failed connection."},
+    {"id": "socket-closed", "label": "Socket closed", "doc": "The library reports that the socket is closed."},
+    {"id": "closed", "label": "Connection closed", "doc": "The library reports the end of the whole connection."},
+    {"id": "reconnected", "label": "Reconnected", "doc": "The library restored the connection by itself."},
+    {"id": "delete-command", "label": "Delete command", "doc": "Polar Cloud deletes this printer from the account."},
+    {"id": "unregister", "label": "Unregister", "doc": "The user unlinks the printer on the screen."},
+    {"id": "unregister-reply", "label": "Unregister reply", "doc": "Polar Cloud answers the unlink request."},
+    {"id": "stop", "label": "Stop", "doc": "The application closes the Polar client."}
+  ],
+  "initial": "off",
+  "states": [
+    {"id": "off", "label": "Off", "doc": "No connection exists."},
+    {"id": "wait-old-socket", "label": "Waiting for old socket", "doc": "A previous socket is still open. The client checks once a second."},
+    {"id": "delay", "label": "Delay", "doc": "The client waits three seconds before it connects."},
+    {"id": "connecting", "label": "Connecting", "doc": "The library tries to reach the Polar server."},
+    {"id": "open", "label": "Open", "doc": "The socket is open and messages are handled."},
+    {"id": "closing", "label": "Closing", "doc": "The client asked the library to close the connection."},
+    {"id": "unlinking", "label": "Unlinking", "doc": "The unlink request was sent and the answer is awaited."}
+  ],
+  "transitions": [
+    {"from": "off", "to": "wait-old-socket", "event": "start", "guard": "socketOpen", "actions": ["tries = 0"], "doc": "The old socket is still marked open, so the client waits for it.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp:498"},
+    {"from": "off", "to": "delay", "event": "start", "doc": "Account data is read from the configuration and the connection is planned.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp:511"},
+    {"from": "closing", "to": "wait-old-socket", "event": "start", "guard": "socketOpen", "actions": ["tries = 0"], "doc": "The old socket is still closing, so the client waits for it.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp:498"},
+    {"from": "closing", "to": "delay", "event": "start", "doc": "The old socket is already closed and the connection is planned.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp:511"},
+    {"from": "wait-old-socket", "to": "delay", "event": "one-second", "guard": "!socketOpen", "doc": "The old socket is gone and the connection is planned.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp:500"},
+    {"from": "wait-old-socket", "to": "wait-old-socket", "event": "one-second", "guard": "tries < 4", "actions": ["tries++"], "doc": "The old socket is still open.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp:515"},
+    {"from": "wait-old-socket", "to": "off", "event": "one-second", "actions": ["tries = 5"], "doc": "After five checks the client gives up. No message is shown.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp:498"},
+    {"from": "delay", "to": "connecting", "event": "three-seconds", "doc": "The client registers for 16 message names and connects.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp:587"},
+    {"from": "connecting", "to": "open", "event": "socket-opened", "actions": ["socketOpen = 1"], "doc": "The socket is open.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp:833"},
+    {"from": "connecting", "to": "connecting", "event": "connect-failed", "doc": "The failure is written to the log. The user gets no message from this handler.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/polar_flash_client.cpp:1579"},
+    {"from": "open", "to": "connecting", "event": "reconnected", "guard": "statusThread", "actions": ["socketOpen = 0"], "doc": "The progress thread is stopped and the socket counts as closed until it opens again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp:809"},
+    {"from": "open", "to": "open", "event": "reconnected", "doc": "No progress thread runs, so nothing is reset.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp:806"},
+    {"from": "open", "to": "wait-old-socket", "event": "closed", "guard": "accepted", "actions": ["tries = 0"], "doc": "The account was active, so the client starts over by itself.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp:824"},
+    {"from": "open", "to": "off", "event": "closed", "doc": "The handshake never finished, so the client stays off.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp:822"},
+    {"from": "open", "to": "closing", "event": "delete-command", "actions": ["linked = 0"], "doc": "The serial number is deleted and Polar Cloud is disabled on the printer.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp:717"},
+    {"from": "open", "to": "unlinking", "event": "unregister", "doc": "The printer asks Polar Cloud to forget it.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp:791"},
+    {"from": "unlinking", "to": "closing", "event": "unregister-reply", "actions": ["linked = 0"], "doc": "The printer forgets its Polar serial number. The status in the answer is logged but not checked.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp:737"},
+    {"from": "open", "to": "closing", "event": "stop", "doc": "The progress thread is stopped and the connection is closed.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp:613"},
+    {"from": "closing", "to": "wait-old-socket", "event": "closed", "guard": "accepted", "actions": ["tries = 0"], "doc": "The account flag is still set, so the client starts over although it was closed on purpose.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp:824"},
+    {"from": "closing", "to": "off", "event": "closed", "doc": "The connection is gone and the client stays off.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp:822"},
+    {"from": "*", "to": "*", "event": "socket-closed", "guard": "socketOpen", "actions": ["socketOpen = 0"], "doc": "The socket is closed and the cloud symbol goes off.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp:859"}
+  ],
+  "notes": [
+    "The handlers for the welcome, register and hello messages are not matched. They finish the handshake and set m_cloudStarted, so that flag is an input here."
+  ],
+  "findings": [
+    "The close handler starts the client again whenever the account flag is set, also after a close on purpose.",
+    "A cancel or resume message is carried out even if its serial number does not match this printer."
+  ]
+}

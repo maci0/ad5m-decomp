@@ -1,0 +1,22 @@
+[
+  {"term": "Station mode", "meaning": "The radio joins an existing Wi-Fi network, like a phone does."},
+  {"term": "Access point", "meaning": "The radio offers its own Wi-Fi network. The printer uses it for its hotspot."},
+  {"term": "wpa_supplicant", "meaning": "The Linux program that signs in to Wi-Fi networks. The application starts it and gives it commands through wpa_cli."},
+  {"term": "hostapd", "meaning": "The Linux program that turns a radio into an access point."},
+  {"term": "DHCP", "meaning": "The way a device gets its network address from the router. The printer uses the client udhcpc."},
+  {"term": "wlan0 and eth0", "meaning": "The Linux names of the Wi-Fi and the Ethernet interface."},
+  {"term": "Carrier", "meaning": "The signal that says whether an Ethernet cable is connected at both ends."},
+  {"term": "LAN-only mode", "meaning": "A setting that turns off the FlashForge cloud and lets slicers control the printer over the local network with an access code."},
+  {"term": "Access code", "meaning": "A code shown on the printer that a slicer must send with every request in LAN-only mode."},
+  {"term": "LAN discovery", "meaning": "A search message to all devices on the local network. The printer answers with its name and address."},
+  {"term": "Multicast and broadcast", "meaning": "Ways to send one message to a group of devices, or to all devices, on the local network."},
+  {"term": "FlashPrint", "meaning": "The slicer from FlashForge. It uses the TCP control port with G and M codes."},
+  {"term": "OrcaServer", "meaning": "The HTTP server inside the touchscreen application that OrcaSlicer talks to."},
+  {"term": "M601 and M602", "meaning": "The commands that take and release control of the printer over TCP."},
+  {"term": "M28 and M29", "meaning": "The commands that start and end a file upload over TCP."},
+  {"term": "CameraFacade", "meaning": "The class that the rest of the application uses to open the camera, close it and take pictures."},
+  {"term": "MJPEG", "meaning": "Video as a row of single JPEG pictures. The camera pictures are offered this way on the local network."},
+  {"term": "RTMP", "meaning": "A protocol that pushes live video to a server. It is used for remote viewing."},
+  {"term": "H.264", "meaning": "A video format that needs far less data than single pictures. The application encodes with the x264 library."},
+  {"term": "Use after free", "meaning": "Using an object after it was deleted. The memory may already hold something else, so the result is unpredictable."}
+]

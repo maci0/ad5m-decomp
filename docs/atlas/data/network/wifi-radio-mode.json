@@ -1,0 +1,68 @@
+{
+  "id": "wifi-radio-mode",
+  "title": "Wi-Fi radio mode",
+  "level": 2,
+  "parent": "network-overview",
+  "subsystem": "network",
+  "kind": "fsm",
+  "summary": "The Wifi class runs the radio either as a station or as an access point. It does so by calling shell commands, and it remembers the mode in two flags.",
+  "stateVar": "m_wifiStaRunning, m_wifiApRunning",
+  "sources": [
+    {"function": "WIFINAMESPACE::Wifi::wifiStaStart", "file": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp", "va": "0xd81c4", "basis": "source"},
+    {"function": "WIFINAMESPACE::Wifi::wifiApStart", "file": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp", "va": "0xd472c", "basis": "source"},
+    {"function": "WIFINAMESPACE::Wifi::wifiStaStop", "file": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_stastop_w47.cpp", "va": "0xd453c", "basis": "source"},
+    {"function": "NetworkHot::closeHotspot", "file": "lab/firmwareexe-rebrew/src/firmwareexe/network_hot_w5.cpp", "va": "0x10e8d4", "basis": "source"},
+    {"function": "WIFINAMESPACE::Wifi::scan", "file": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp", "va": "0xdb41c", "basis": "source"},
+    {"function": "WIFINAMESPACE::Wifi::send_evt_delay_start", "file": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w12.cpp", "va": "0xd628c", "basis": "source"},
+    {"function": "WIFINAMESPACE::Wifi::slt_dhcp_check", "file": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w12.cpp", "va": "0xd3fe4", "basis": "source"},
+    {"function": "WIFINAMESPACE::Wifi::Wifi", "file": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp", "va": "0xd3d9c", "basis": "source"},
+    {"function": "WIFINAMESPACE::Wifi::wifiAutoConnect", "file": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp", "va": "0xd7060", "basis": "source"}
+  ],
+  "variables": [
+    {"name": "threadStarts", "role": "input", "type": "bool", "init": 1, "doc": "The system can create the Wi-Fi monitor thread."},
+    {"name": "scanOk", "role": "input", "type": "bool", "init": 1, "doc": "The scan returns a list of networks."},
+    {"name": "supplicant", "role": "internal", "type": "bool", "init": 0, "doc": "The process wpa_supplicant runs."},
+    {"name": "dhcpWatch", "role": "internal", "type": "bool", "init": 0, "doc": "The 30-second watch over the address request is running."}
+  ],
+  "events": [
+    {"id": "station", "label": "Station mode", "doc": "The application wants to join Wi-Fi networks."},
+    {"id": "access-point", "label": "Access point", "doc": "The application wants to open the printer hotspot."},
+    {"id": "stop", "label": "Wi-Fi stop", "doc": "The application turns the station mode off."},
+    {"id": "hotspot-stop", "label": "Hotspot stop", "doc": "The application closes the hotspot."},
+    {"id": "scan", "label": "Scan", "doc": "A settings page asks for the list of networks."},
+    {"id": "dhcp-start", "label": "Address request", "doc": "The Wi-Fi code asks the network for an address."},
+    {"id": "thirty-seconds", "label": "30 s", "doc": "The time limit for the address request passes."}
+  ],
+  "initial": "off",
+  "states": [
+    {"id": "off", "label": "Off", "value": "m_wifiStaRunning = 0, m_wifiApRunning = 0", "doc": "Neither mode is active."},
+    {"id": "station", "label": "Station", "value": "m_wifiStaRunning = 1", "doc": "The radio looks for networks and joins them."},
+    {"id": "access-point", "label": "Access point", "value": "m_wifiApRunning = 1", "doc": "The radio offers its own network."}
+  ],
+  "transitions": [
+    {"from": "off", "to": "off", "event": "station", "guard": "!threadStarts", "actions": ["supplicant = 1"], "returns": "false", "doc": "The monitor thread could not be created. wpa_supplicant runs, but the radio still counts as off.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp:438"},
+    {"from": "off", "to": "station", "event": "station", "actions": ["supplicant = 1"], "returns": "true", "doc": "The wired address is dropped, wpa_supplicant starts and a monitor thread watches the connection.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp:445"},
+    {"from": "station", "to": "station", "event": "station", "returns": "true", "doc": "The radio already runs as a station, so nothing happens.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp:415"},
+    {"from": "access-point", "to": "off", "event": "station", "guard": "!threadStarts", "actions": ["supplicant = 1"], "returns": "false", "doc": "The hotspot is closed, but the monitor thread could not be created.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp:438"},
+    {"from": "access-point", "to": "station", "event": "station", "actions": ["supplicant = 1"], "returns": "true", "doc": "The hotspot is closed first, then the radio starts as a station.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp:418"},
+    {"from": "off", "to": "access-point", "event": "access-point", "returns": "true", "doc": "The printer gives itself a fixed address and starts a DHCP server and the access point.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp:252"},
+    {"from": "station", "to": "access-point", "event": "access-point", "actions": ["supplicant = 0"], "returns": "true", "doc": "The station mode is stopped first, then the access point starts.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp:238"},
+    {"from": "access-point", "to": "access-point", "event": "access-point", "returns": "true", "doc": "The access point already runs, so nothing happens.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp:236"},
+    {"from": "station", "to": "off", "event": "stop", "actions": ["supplicant = 0"], "returns": "true", "doc": "The monitor thread and the Wi-Fi processes are ended.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_stastop_w47.cpp:77"},
+    {"from": "*", "to": "*", "event": "stop", "returns": "true", "doc": "The station mode is not active, so nothing is stopped.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_stastop_w47.cpp:66"},
+    {"from": "access-point", "to": "off", "event": "hotspot-stop", "doc": "The hotspot page closes the access point.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/network_hot_w5.cpp:175"},
+    {"from": "*", "to": "*", "event": "scan", "guard": "!scanOk", "actions": ["supplicant = 1"], "returns": "-1", "doc": "The scan failed. The page gets -1 and shows no networks.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp:595"},
+    {"from": "*", "to": "*", "event": "scan", "guard": "!supplicant", "actions": ["supplicant = 1"], "returns": "0", "doc": "wpa_supplicant does not run, so the scan starts it. The mode flags stay as they are.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp:589"},
+    {"from": "*", "to": "*", "event": "scan", "returns": "0", "doc": "The page gets the number of networks and fills its list.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp:598"},
+    {"from": "station", "to": "station", "event": "dhcp-start", "actions": ["dhcpWatch = 1"], "doc": "The 30-second watch starts beside the address request.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w12.cpp:131"},
+    {"from": "*", "to": "*", "event": "thirty-seconds", "guard": "dhcpWatch", "actions": ["dhcpWatch = 0"], "doc": "The watch ends every running address request, on Wi-Fi and Ethernet alike.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w12.cpp:140"}
+  ],
+  "notes": [
+    "The code that joins a chosen network and starts the address request is not matched. It may stop the 30-second watch once an address arrived.",
+    "wifiApStop is not matched either, so its commands are not described."
+  ],
+  "findings": [
+    "The monitor thread is detached when it starts and joined when it stops, which POSIX leaves undefined.",
+    "The scan starts wpa_supplicant even while the hotspot uses the radio."
+  ]
+}

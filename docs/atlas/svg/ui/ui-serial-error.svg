@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 737 624" width="737" height="624" role="img" aria-labelledby="t d" data-machine="ui-serial-error" data-body="0 82 737 542">
+<title id="t">Printer error dialog and its latch</title><desc id="d">Errors from the motion software open one dialog and set a flag that blocks every later error. Only the cleanup of a failed print clears the flag, so an error on an idle printer keeps it set.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#f0689e;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#f0689e;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#f0689e}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H737 V624 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Printer error dialog and its latch</text>
+<text class="fa-sub" x="24" y="58">State machine, level 2, ui: 3 states, 8 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="713" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M512,40 L512,84" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M512,40 L512,84"/>
+</g>
+<g class="fa-edge" data-edge="0">
+<path class="fa-line" d="M512,128 L512,236" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M512,128 L512,236"/>
+<rect class="fa-lbg" x="470" y="172" width="84" height="20"/>
+<text class="fa-ev" x="512" y="186" text-anchor="middle">serial-init</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M612,309 L612,326.5 L616.5,331 L616.5,331 L621,335.5 L621,414 L612,423 L571,423 L562,432 L562,445" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M612,309 L612,326.5 L616.5,331 L616.5,331 L621,335.5 L621,414 L612,423 L571,423 L562,432 L562,445"/>
+<rect class="fa-lbg" x="573" y="353" width="95" height="48"/>
+<text class="fa-ev" x="620.5" y="367" text-anchor="middle">error-report</text>
+<text class="fa-gd" x="620.5" y="381" text-anchor="middle">[printing]</text>
+<text class="fa-ac" x="620.5" y="395" text-anchor="middle">/ count = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M512,309 L512,445" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M512,309 L512,445"/>
+<rect class="fa-lbg" x="464" y="360" width="95" height="34"/>
+<text class="fa-ev" x="511.5" y="374" text-anchor="middle">error-report</text>
+<text class="fa-ac" x="511.5" y="388" text-anchor="middle">/ count = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="7">
+<path class="fa-line" d="M463,445 L463,432 L454,423 L409,423 L400,414 L400,336.5 L405.5,331 L405.5,331 L411,325.5 L411,309" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M463,445 L463,432 L454,423 L409,423 L400,414 L400,336.5 L405.5,331 L405.5,331 L411,325.5 L411,309"/>
+<rect class="fa-lbg" x="349" y="353" width="101" height="48"/>
+<text class="fa-ev" x="399.5" y="367" text-anchor="middle">print-failed</text>
+<text class="fa-gd" x="399.5" y="381" text-anchor="middle">[printing]</text>
+<text class="fa-ac" x="399.5" y="395" text-anchor="middle">/ printing = 0</text>
+</g>
+<rect class="fa-dot" x="507" y="27" width="10" height="10"/>
+<g class="fa-any"><path d="M32,24 H290 V100 H24 V32 Z"/><text x="157" y="43" text-anchor="middle">any state</text></g>
+<line class="fa-split" x1="24" y1="54" x2="290" y2="54"/>
+<g class="fa-edge fa-stay" data-edge="5"><rect class="fa-hit" x="28" y="60" width="258" height="17"/><text x="38" y="72.5"><tspan class="fa-ev">tap-ok</tspan><tspan class="fa-gd" dx="7">[dialogOpen] / dialogOpen = 0</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="6"><rect class="fa-hit" x="28" y="77" width="258" height="17"/><text x="38" y="89.5"><tspan class="fa-ev">print-opens</tspan><tspan class="fa-gd" dx="7">[!printing] / printing = 1</tspan></text></g>
+<g class="fa-state fa-initial" data-state="starting">
+<path d="M427,84 H606 V128 H417 V94 Z"/>
+<text x="511.5" y="111" text-anchor="middle">Application starting</text>
+</g>
+<g class="fa-state" data-state="armed">
+<path d="M320,236 H713 V309 H310 V246 Z"/>
+<text x="511.5" y="263" text-anchor="middle">Armed</text>
+</g>
+<line class="fa-split" x1="310" y1="280" x2="713" y2="280"/>
+<g class="fa-edge fa-stay" data-edge="2"><rect class="fa-hit" x="314" y="286" width="395" height="17"/><text x="324" y="298.5"><tspan class="fa-ev">error-report</tspan><tspan class="fa-gd" dx="7">[codeE0011 &amp;&amp; !force &amp;&amp; count &lt; 4] / count += 1</tspan></text></g>
+<g class="fa-state" data-state="latched">
+<path d="M423,445 H611 V518 H413 V455 Z"/>
+<text x="512" y="472" text-anchor="middle">Latched</text>
+</g>
+<line class="fa-split" x1="413" y1="489" x2="611" y2="489"/>
+<g class="fa-edge fa-stay" data-edge="1"><rect class="fa-hit" x="417" y="495" width="190" height="17"/><text x="427" y="507.5"><tspan class="fa-ev">error-report</tspan><tspan class="fa-gd" dx="7">/ ignored += 1</tspan></text></g>
+</g></svg>

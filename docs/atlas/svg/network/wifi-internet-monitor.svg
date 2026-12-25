@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1345 694" width="1345" height="694" role="img" aria-labelledby="t d" data-machine="wifi-internet-monitor" data-body="0 82 1345 612">
+<title id="t">Internet check on Wi-Fi</title><desc id="d">While Wi-Fi is on, a thread sends two pings every ten seconds and tells the screen when internet access changes. After the first success it also adapts the radio region to the country of the printer.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#5fb4f0;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#5fb4f0;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#5fb4f0}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H1345 V694 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Internet check on Wi-Fi</text>
+<text class="fa-sub" x="24" y="58">Sequence, level 3, network: 5 states, 14 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="1321" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M1106,40 L1106,84" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1106,40 L1106,84"/>
+</g>
+<g class="fa-edge" data-edge="1">
+<path class="fa-line" d="M1106,157 L1106,265" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1106,157 L1106,265"/>
+<rect class="fa-lbg" x="1083" y="201" width="46" height="20"/>
+<text class="fa-ev" x="1106" y="215" text-anchor="middle">start</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M968,515 L968,474 L977,465 L1083,465 L1092,456 L1092,309" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M968,515 L968,474 L977,465 L1083,465 L1092,456 L1092,309"/>
+<rect class="fa-lbg" x="1050" y="402" width="84" height="20"/>
+<text class="fa-ev" x="1092" y="416" text-anchor="middle">ten-seconds</text>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M1119,309 L1119,336 L1128,345 L1184,345 L1193,354 L1193,470 L1184,479 L989,479 L980,488 L980,515" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1119,309 L1119,336 L1128,345 L1184,345 L1193,354 L1193,470 L1184,479 L989,479 L980,488 L980,515"/>
+<rect class="fa-lbg" x="1148" y="402" width="89" height="20"/>
+<text class="fa-gd" x="1192.5" y="416" text-anchor="middle">[!stationOn]</text>
+</g>
+<g class="fa-edge" data-edge="5">
+<path class="fa-line" d="M1147,309 L1147,322 L1156,331 L1277,331 L1286,340 L1286,484 L1277,493 L1000,493 L991,502 L991,515" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1147,309 L1147,322 L1156,331 L1277,331 L1286,340 L1286,484 L1277,493 L1000,493 L991,502 L991,515"/>
+<rect class="fa-lbg" x="1251" y="402" width="70" height="20"/>
+<text class="fa-gd" x="1286" y="416" text-anchor="middle">[!joined]</text>
+</g>
+<g class="fa-edge" data-edge="6">
+<path class="fa-line" d="M1064,309 L1064,350 L1055,359 L385,359 L376,368 L376,442 L367,451 L322,451 L313,460 L313,515" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1064,309 L1064,350 L1055,359 L385,359 L376,368 L376,442 L367,451 L322,451 L313,460 L313,515"/>
+<rect class="fa-lbg" x="300" y="402" width="151" height="20"/>
+<text class="fa-ac" x="375.5" y="416" text-anchor="middle">/ online = replies &gt; 0</text>
+</g>
+<g class="fa-edge" data-edge="7">
+<path class="fa-line" d="M241,515 L241,460 L232,451 L149,451 L140,442 L140,340 L149,331 L632,331 L641,322 L641,309" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M241,515 L241,460 L232,451 L149,451 L140,442 L140,340 L149,331 L632,331 L641,322 L641,309"/>
+<rect class="fa-lbg" x="24" y="395" width="231" height="34"/>
+<text class="fa-gd" x="139.5" y="409" text-anchor="middle">[firstRound || noNetIcon == online]</text>
+<text class="fa-ac" x="139.5" y="423" text-anchor="middle">/ firstRound = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="8">
+<path class="fa-line" d="M277,515 L277,354 L286,345 L649,345 L658,336 L658,309" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M277,515 L277,354 L286,345 L649,345 L658,336 L658,309"/>
+</g>
+<g class="fa-edge" data-edge="9">
+<path class="fa-line" d="M674,309 L674,364 L665,373 L556,373 L547,382 L547,470 L556,479 L902,479 L911,488 L911,515" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M674,309 L674,364 L665,373 L556,373 L547,382 L547,470 L556,479 L902,479 L911,488 L911,515"/>
+<rect class="fa-lbg" x="465" y="402" width="163" height="20"/>
+<text class="fa-gd" x="546.5" y="416" text-anchor="middle">[!online || countryDone]</text>
+</g>
+<g class="fa-edge" data-edge="10">
+<path class="fa-line" d="M690,309 L690,456 L699,465 L913,465 L922,474 L922,515" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M690,309 L690,456 L699,465 L913,465 L922,474 L922,515"/>
+<rect class="fa-lbg" x="642" y="402" width="95" height="20"/>
+<text class="fa-gd" x="689.5" y="416" text-anchor="middle">[lookup == 0]</text>
+</g>
+<g class="fa-edge" data-edge="11">
+<path class="fa-line" d="M706,309 L706,364 L715,373 L802,373 L811,382 L811,442 L820,451 L925,451 L934,460 L934,515" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M706,309 L706,364 L715,373 L802,373 L811,382 L811,442 L820,451 L925,451 L934,460 L934,515"/>
+<rect class="fa-lbg" x="751" y="395" width="120" height="34"/>
+<text class="fa-gd" x="811" y="409" text-anchor="middle">[lookup == 1]</text>
+<text class="fa-ac" x="811" y="423" text-anchor="middle">/ countryDone = 1</text>
+</g>
+<g class="fa-edge" data-edge="12">
+<path class="fa-line" d="M723,309 L723,336 L732,345 L936,345 L945,354 L945,515" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M723,309 L723,336 L732,345 L936,345 L945,354 L945,515"/>
+<rect class="fa-lbg" x="885" y="395" width="120" height="34"/>
+<text class="fa-gd" x="945" y="409" text-anchor="middle">[regionSet]</text>
+<text class="fa-ac" x="945" y="423" text-anchor="middle">/ countryDone = 1</text>
+</g>
+<g class="fa-edge" data-edge="13">
+<path class="fa-line" d="M739,309 L739,322 L748,331 L1018,331 L1027,340 L1027,442 L1018,451 L966,451 L957,460 L957,515" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M739,309 L739,322 L748,331 L1018,331 L1027,340 L1027,442 L1018,451 L966,451 L957,460 L957,515"/>
+</g>
+<rect class="fa-dot" x="1101" y="27" width="10" height="10"/>
+<g class="fa-state fa-initial" data-state="not-started">
+<path d="M1036,84 H1186 V157 H1026 V94 Z"/>
+<text x="1106" y="111" text-anchor="middle">Not started</text>
+</g>
+<line class="fa-split" x1="1026" y1="128" x2="1186" y2="128"/>
+<g class="fa-edge fa-stay" data-edge="0"><rect class="fa-hit" x="1030" y="134" width="152" height="17"/><text x="1040" y="146.5"><tspan class="fa-ev">start</tspan><tspan class="fa-gd" dx="7">[!threadStarts]</tspan></text></g>
+<g class="fa-state fa-choice" data-state="look">
+<path d="M1047,265 H1174 V309 H1037 V275 Z"/>
+<text x="1105.5" y="292" text-anchor="middle">Look at Wi-Fi</text>
+</g>
+<g class="fa-state fa-choice" data-state="compare">
+<path d="M215,515 H349 V559 H205 V525 Z"/>
+<text x="277" y="542" text-anchor="middle">Compare result</text>
+</g>
+<g class="fa-state fa-choice" data-state="region">
+<path d="M635,265 H755 V309 H625 V275 Z"/>
+<text x="690" y="292" text-anchor="middle">Region check</text>
+</g>
+<g class="fa-state" data-state="sleeping">
+<path d="M909,515 H1003 V588 H899 V525 Z"/>
+<text x="951" y="542" text-anchor="middle">Sleeping</text>
+</g>
+<line class="fa-split" x1="899" y1="559" x2="1003" y2="559"/>
+<g class="fa-edge fa-stay" data-edge="2"><rect class="fa-hit" x="903" y="565" width="96" height="17"/><text x="913" y="577.5"><tspan class="fa-ev">start</tspan></text></g>
+</g></svg>

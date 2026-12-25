@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 1715" width="520" height="1715" role="img" aria-labelledby="t d" data-machine="usb-update-package" data-body="0 82 520 1633">
+<title id="t">USB package installer</title><desc id="d">What the installer inside a stock USB package does. It checks the file list, unpacks four component archives and runs the script of each. The kernel script writes the FAT partition that U-Boot reads; bootloaders and settings are never touched.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#c98f52;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#c98f52;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#c98f52}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H520 V1715 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">USB package installer</text>
+<text class="fa-sub" x="24" y="58">Sequence, level 3, boot: 11 states, 13 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="496" y2="72"/></g>
+<g class="fa-body" transform="translate(80.5,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M142,40 L142,84" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M142,40 L142,84"/>
+</g>
+<g class="fa-edge" data-edge="0">
+<path class="fa-line" d="M142,128 L142,236" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M142,128 L142,236"/>
+<rect class="fa-lbg" x="122" y="172" width="40" height="20"/>
+<text class="fa-ev" x="142" y="186" text-anchor="middle">step</text>
+</g>
+<g class="fa-edge" data-edge="1">
+<path class="fa-line" d="M142,280 L142,388" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M142,280 L142,388"/>
+<rect class="fa-lbg" x="122" y="324" width="40" height="20"/>
+<text class="fa-ev" x="142" y="338" text-anchor="middle">step</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M142,461 L142,583" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M142,461 L142,583"/>
+<rect class="fa-lbg" x="104" y="505" width="76" height="34"/>
+<text class="fa-ev" x="142" y="519" text-anchor="middle">step</text>
+<text class="fa-ac" x="142" y="533" text-anchor="middle">/ copies++</text>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M142,627 L142,735" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M142,627 L142,735"/>
+<rect class="fa-lbg" x="122" y="671" width="40" height="20"/>
+<text class="fa-ev" x="142" y="685" text-anchor="middle">step</text>
+</g>
+<g class="fa-edge" data-edge="5">
+<path class="fa-line" d="M115,779 L115,901" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M115,779 L115,901"/>
+<rect class="fa-lbg" x="55" y="823" width="120" height="34"/>
+<text class="fa-ev" x="115" y="837" text-anchor="middle">step</text>
+<text class="fa-gd" x="115" y="851" text-anchor="middle">[has_kernel_file]</text>
+</g>
+<g class="fa-edge" data-edge="6">
+<path class="fa-line" d="M168,779 L168,792 L177,801 L247,801 L256,810 L256,1022 L247,1031 L179,1031 L170,1040 L170,1053" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M168,779 L168,792 L177,801 L247,801 L256,810 L256,1022 L247,1031 L179,1031 L170,1040 L170,1053"/>
+<rect class="fa-lbg" x="236" y="913" width="40" height="20"/>
+<text class="fa-ev" x="256" y="927" text-anchor="middle">step</text>
+</g>
+<g class="fa-edge" data-edge="7">
+<path class="fa-line" d="M115,945 L115,1053" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M115,945 L115,1053"/>
+<rect class="fa-lbg" x="95" y="989" width="40" height="20"/>
+<text class="fa-ev" x="115" y="1003" text-anchor="middle">step</text>
+</g>
+<g class="fa-edge" data-edge="8">
+<path class="fa-line" d="M143,1097 L143,1205" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M143,1097 L143,1205"/>
+<rect class="fa-lbg" x="123" y="1141" width="40" height="20"/>
+<text class="fa-ev" x="143" y="1155" text-anchor="middle">step</text>
+</g>
+<g class="fa-edge" data-edge="9">
+<path class="fa-line" d="M174,1249 L174,1262 L183,1271 L196,1271 L205,1280 L205,1354 L196,1363 L154,1363 L145,1372 L145,1385" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M174,1249 L174,1262 L183,1271 L196,1271 L205,1280 L205,1354 L196,1363 L154,1363 L145,1372 L145,1385"/>
+<rect class="fa-lbg" x="145" y="1293" width="120" height="48"/>
+<text class="fa-ev" x="205" y="1307" text-anchor="middle">step</text>
+<text class="fa-gd" x="205" y="1321" text-anchor="middle">[has_controller]</text>
+<text class="fa-ac" x="205" y="1335" text-anchor="middle">/ update_flag = 1</text>
+</g>
+<g class="fa-edge" data-edge="10">
+<path class="fa-line" d="M111,1249 L111,1385" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M111,1249 L111,1385"/>
+<rect class="fa-lbg" x="91" y="1307" width="40" height="20"/>
+<text class="fa-ev" x="111" y="1321" text-anchor="middle">step</text>
+</g>
+<g class="fa-edge" data-edge="11">
+<path class="fa-line" d="M111,1429 L111,1565" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M111,1429 L111,1565"/>
+<rect class="fa-lbg" x="69" y="1473" width="83" height="48"/>
+<text class="fa-ev" x="110.5" y="1487" text-anchor="middle">step</text>
+<text class="fa-gd" x="110.5" y="1501" text-anchor="middle">[script_ok]</text>
+<text class="fa-ac" x="110.5" y="1515" text-anchor="middle">/ return 0</text>
+</g>
+<g class="fa-edge" data-edge="12">
+<path class="fa-line" d="M145,1429 L145,1442 L154,1451 L265,1451 L274,1460 L274,1565" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M145,1429 L145,1442 L154,1451 L265,1451 L274,1460 L274,1565"/>
+<rect class="fa-lbg" x="254" y="1487" width="40" height="20"/>
+<text class="fa-ev" x="274" y="1501" text-anchor="middle">step</text>
+</g>
+<rect class="fa-dot" x="137" y="27" width="10" height="10"/>
+<g class="fa-state fa-initial" data-state="verify">
+<path d="M76,84 H218 V128 H66 V94 Z"/>
+<text x="142" y="111" text-anchor="middle">Check file list</text>
+</g>
+<g class="fa-state" data-state="unpack">
+<path d="M68,236 H225 V280 H58 V246 Z"/>
+<text x="141.5" y="263" text-anchor="middle">Unpack components</text>
+</g>
+<g class="fa-state" data-state="replace-scripts">
+<path d="M50,388 H243 V461 H40 V398 Z"/>
+<text x="141.5" y="415" text-anchor="middle">Replace start scripts</text>
+</g>
+<line class="fa-split" x1="40" y1="432" x2="243" y2="432"/>
+<g class="fa-edge fa-stay" data-edge="2"><rect class="fa-hit" x="44" y="438" width="195" height="17"/><text x="54" y="450.5"><tspan class="fa-ev">step</tspan><tspan class="fa-gd" dx="7">[!copy_good] / copies++</tspan></text></g>
+<g class="fa-state" data-state="replace-application">
+<path d="M61,583 H233 V627 H51 V593 Z"/>
+<text x="142" y="610" text-anchor="middle">Replace application</text>
+</g>
+<g class="fa-state" data-state="kernel-files">
+<path d="M72,735 H221 V779 H62 V745 Z"/>
+<text x="141.5" y="762" text-anchor="middle">Kernel component</text>
+</g>
+<g class="fa-state" data-state="write-boot-partition">
+<path d="M34,901 H206 V945 H24 V911 Z"/>
+<text x="115" y="928" text-anchor="middle">Write FAT partition</text>
+</g>
+<g class="fa-state" data-state="library-files">
+<path d="M69,1053 H226 V1097 H59 V1063 Z"/>
+<text x="142.5" y="1080" text-anchor="middle">Library component</text>
+</g>
+<g class="fa-state" data-state="controller-files">
+<path d="M58,1205 H237 V1249 H48 V1215 Z"/>
+<text x="142.5" y="1232" text-anchor="middle">Controller component</text>
+</g>
+<g class="fa-state" data-state="finish">
+<path d="M86,1385 H180 V1429 H76 V1395 Z"/>
+<text x="128" y="1412" text-anchor="middle">Finish</text>
+</g>
+<g class="fa-state fa-final" data-state="parked">
+<path d="M49,1565 H183 V1609 H39 V1575 Z"/>
+<path class="fa-inner" d="M51,1568.5 H179.5 V1605.5 H42.5 V1577 Z"/>
+<text x="111" y="1592" text-anchor="middle">Printer parked</text>
+</g>
+<g class="fa-state fa-final" data-state="next-device">
+<path d="M223,1565 H335 V1609 H213 V1575 Z"/>
+<path class="fa-inner" d="M225,1568.5 H331.5 V1605.5 H216.5 V1577 Z"/>
+<text x="274" y="1592" text-anchor="middle">Next device</text>
+</g>
+</g></svg>

@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 804" width="880" height="804" role="img" aria-labelledby="t d" data-machine="status-upload" data-body="0 82 880 722">
+<title id="t">Status upload thread</title><desc id="d">A thread sends the printer status about every five seconds. A quick flag cuts the wait short, for example after a remote command, and a stop flag ends the thread.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#5fb4f0;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#5fb4f0;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#5fb4f0}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H880 V804 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Status upload thread</text>
+<text class="fa-sub" x="24" y="58">Lifecycle, level 3, cloud: 4 states, 17 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="856" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M785,160 L785,173 L776,182 L738,182 L729,191 L729,204" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M785,160 L785,173 L776,182 L738,182 L729,191 L729,204"/>
+</g>
+<g class="fa-edge" data-edge="1">
+<path class="fa-line" d="M690,277 L690,294.5 L685.5,299 L685.5,299 L681,303.5 L681,413" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M690,277 L690,294.5 L685.5,299 L685.5,299 L681,303.5 L681,413"/>
+<rect class="fa-lbg" x="633" y="328" width="95" height="34"/>
+<text class="fa-ev" x="680.5" y="342" text-anchor="middle">start</text>
+<text class="fa-ac" x="680.5" y="356" text-anchor="middle">/ quick = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="5">
+<path class="fa-line" d="M761,413 L761,400 L770,391 L790,391 L799,382 L799,308 L790,299 L738,299 L729,290 L729,277" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M761,413 L761,400 L770,391 L790,391 L799,382 L799,308 L790,299 L738,299 L729,290 L729,277"/>
+<rect class="fa-lbg" x="742" y="321" width="114" height="48"/>
+<text class="fa-ev" x="799" y="335" text-anchor="middle">upload-done</text>
+<text class="fa-gd" x="799" y="349" text-anchor="middle">[postResult &lt; 0]</text>
+<text class="fa-ac" x="799" y="363" text-anchor="middle">/ stopFlag = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="7">
+<path class="fa-line" d="M641,503 L641,594 L632,603 L472,603 L463,612 L463,625" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M641,503 L641,594 L632,603 L472,603 L463,612 L463,625"/>
+<rect class="fa-lbg" x="590" y="547" width="101" height="34"/>
+<text class="fa-ev" x="640.5" y="561" text-anchor="middle">upload-done</text>
+<text class="fa-ac" x="640.5" y="575" text-anchor="middle">/ waitLeft = 5</text>
+</g>
+<g class="fa-edge" data-edge="8">
+<path class="fa-line" d="M330,625 L330,612 L321,603 L293,603 L284,594 L284,99 L293,90 L444,90 L453,81 L453,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M330,625 L330,612 L321,603 L293,603 L284,594 L284,99 L293,90 L444,90 L453,81 L453,68"/>
+<rect class="fa-lbg" x="236" y="321" width="95" height="48"/>
+<text class="fa-ev" x="283.5" y="335" text-anchor="middle">one-second</text>
+<text class="fa-gd" x="283.5" y="349" text-anchor="middle">[quick]</text>
+<text class="fa-ac" x="283.5" y="363" text-anchor="middle">/ quick = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="10">
+<path class="fa-line" d="M396,625 L396,113 L405,104 L470,104 L479,95 L479,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M396,625 L396,113 L405,104 L470,104 L479,95 L479,68"/>
+<rect class="fa-lbg" x="345" y="328" width="101" height="34"/>
+<text class="fa-ev" x="395.5" y="342" text-anchor="middle">one-second</text>
+<text class="fa-ac" x="395.5" y="356" text-anchor="middle">/ waitLeft = 0</text>
+</g>
+<g class="fa-edge" data-edge="11">
+<path class="fa-line" d="M504,68 L504,383 L512,391 L512,391 L520,399 L520,413" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M504,68 L504,383 L512,391 L512,391 L520,399 L520,413"/>
+<rect class="fa-lbg" x="419" y="223.5" width="169" height="34"/>
+<text class="fa-gd" x="503.5" y="237.5" text-anchor="middle">[stopFlag &amp;&amp; threads &gt; 1]</text>
+<text class="fa-ac" x="503.5" y="251.5" text-anchor="middle">/ stopFlag = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="12">
+<path class="fa-line" d="M555,68 L555,81 L564,90 L681,90 L690,99 L690,204" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M555,68 L555,81 L564,90 L681,90 L690,99 L690,204"/>
+<rect class="fa-lbg" x="633" y="126" width="114" height="34"/>
+<text class="fa-gd" x="690" y="140" text-anchor="middle">[stopFlag]</text>
+<text class="fa-ac" x="690" y="154" text-anchor="middle">/ stopFlag = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="13">
+<path class="fa-line" d="M529,68 L529,95 L538,104 L601,104 L610,113 L610,386 L605,391 L605,391 L600,396 L600,413" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M529,68 L529,95 L538,104 L601,104 L610,113 L610,386 L605,391 L605,391 L600,396 L600,413"/>
+</g>
+<rect class="fa-dot" x="780" y="147" width="10" height="10"/>
+<g class="fa-any"><path d="M32,24 H216 V151 H24 V32 Z"/><text x="120" y="43" text-anchor="middle">any state</text></g>
+<line class="fa-split" x1="24" y1="54" x2="216" y2="54"/>
+<g class="fa-edge fa-stay" data-edge="2"><rect class="fa-hit" x="28" y="60" width="184" height="17"/><text x="38" y="72.5"><tspan class="fa-ev">start</tspan><tspan class="fa-gd" dx="7">[handle]</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="3"><rect class="fa-hit" x="28" y="77" width="184" height="17"/><text x="38" y="89.5"><tspan class="fa-ev">start</tspan><tspan class="fa-gd" dx="7">/ quick = 0 …</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="14"><rect class="fa-hit" x="28" y="94" width="184" height="17"/><text x="38" y="106.5"><tspan class="fa-ev">quick-request</tspan><tspan class="fa-gd" dx="7">[!connected]</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="15"><rect class="fa-hit" x="28" y="111" width="184" height="17"/><text x="38" y="123.5"><tspan class="fa-ev">quick-request</tspan><tspan class="fa-gd" dx="7">/ quick = 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="16"><rect class="fa-hit" x="28" y="128" width="184" height="17"/><text x="38" y="140.5"><tspan class="fa-ev">stop</tspan><tspan class="fa-gd" dx="7">/ stopFlag = 1 …</tspan></text></g>
+<g class="fa-state fa-initial" data-state="stopped">
+<path d="M661,204 H768 V277 H651 V214 Z"/>
+<text x="709.5" y="231" text-anchor="middle">Stopped</text>
+</g>
+<line class="fa-split" x1="651" y1="248" x2="768" y2="248"/>
+<g class="fa-edge fa-stay" data-edge="0"><rect class="fa-hit" x="655" y="254" width="109" height="17"/><text x="665" y="266.5"><tspan class="fa-ev">start</tspan><tspan class="fa-gd" dx="7">[handle]</tspan></text></g>
+<g class="fa-state" data-state="uploading">
+<path d="M449,413 H842 V503 H439 V423 Z"/>
+<text x="640.5" y="440" text-anchor="middle">Uploading</text>
+</g>
+<line class="fa-split" x1="439" y1="457" x2="842" y2="457"/>
+<g class="fa-edge fa-stay" data-edge="4"><rect class="fa-hit" x="443" y="463" width="395" height="17"/><text x="453" y="475.5"><tspan class="fa-ev">upload-done</tspan><tspan class="fa-gd" dx="7">[postResult &lt; 0 &amp;&amp; threads &gt; 1] / stopFlag = 0 …</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="6"><rect class="fa-hit" x="443" y="480" width="395" height="17"/><text x="453" y="492.5"><tspan class="fa-ev">upload-done</tspan><tspan class="fa-gd" dx="7">[postResult == 1]</tspan></text></g>
+<g class="fa-state" data-state="waiting">
+<path d="M273,625 H529 V698 H263 V635 Z"/>
+<text x="396" y="652" text-anchor="middle">Waiting</text>
+</g>
+<line class="fa-split" x1="263" y1="669" x2="529" y2="669"/>
+<g class="fa-edge fa-stay" data-edge="9"><rect class="fa-hit" x="267" y="675" width="258" height="17"/><text x="277" y="687.5"><tspan class="fa-ev">one-second</tspan><tspan class="fa-gd" dx="7">[waitLeft &gt; 1] / waitLeft--</tspan></text></g>
+<g class="fa-state fa-choice" data-state="check-stop">
+<path d="M438,24 H580 V68 H428 V34 Z"/>
+<text x="504" y="51" text-anchor="middle">Check stop flag</text>
+</g>
+</g></svg>

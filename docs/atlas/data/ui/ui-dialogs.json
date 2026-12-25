@@ -1,0 +1,67 @@
+{
+  "id": "ui-dialogs",
+  "title": "Dialog family",
+  "level": 2,
+  "parent": "ui-overview",
+  "subsystem": "ui",
+  "kind": "lifecycle",
+  "summary": "Each dialog class keeps one global pointer. A second message replaces the text of the open box instead of adding another one. Notices and the calibration question close by themselves.",
+  "sources": [
+    {"function": "MainWindow::dialogOneButtonShow", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w11.cpp", "va": "0x53dd4", "basis": "source"},
+    {"function": "ConfirmDialog::setLabelText", "file": "lab/firmwareexe-rebrew/src/firmwareexe/dialog_labels_w13.cpp", "va": "0xd0294", "basis": "source"},
+    {"function": "ConfirmDialog::on_close_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui2.cpp", "va": "0xd04cc", "basis": "source"},
+    {"function": "MainWindow::doPowerOff", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp", "va": "0x49b14", "basis": "source"},
+    {"function": "SelectDialog::on_confirm_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui2.cpp", "va": "0xcf16c", "basis": "source"},
+    {"function": "SelectDialog::on_close_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui.cpp", "va": "0xcf184", "basis": "source"},
+    {"function": "AutoCloseDialog::AutoCloseDialog", "file": "lab/firmwareexe-rebrew/src/firmwareexe/auto_close_dialog.cpp", "va": "0x198c54", "basis": "source"},
+    {"function": "AutoCloseDialog::autoClose", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui.cpp", "va": "0x198a6c", "basis": "source"},
+    {"function": "MainWindow::on_build_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp", "va": "0x58a94", "basis": "source"},
+    {"function": "DelayDialog::DelayDialog", "file": "lab/firmwareexe-rebrew/src/firmwareexe/dialog_ctors_b_w13.cpp", "va": "0x18bce0", "basis": "source"},
+    {"function": "DelayDialog::slot_delay", "file": "lab/firmwareexe-rebrew/src/firmwareexe/delaydlg_slot_w62.cpp", "va": "0x18b8d0", "basis": "source"},
+    {"function": "DelayDialog::on_confirm_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui2.cpp", "va": "0x18b8b8", "basis": "source"},
+    {"function": "DelayDialog::on_close_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui.cpp", "va": "0x18bb18", "basis": "source"}
+  ],
+  "variables": [
+    {"name": "secondsLeft", "role": "internal", "type": "int", "init": 0, "min": 0, "max": 5, "doc": "Time left on a dialog that closes by itself."},
+    {"name": "answer", "role": "output", "type": "int", "init": 0, "values": {"0": "none", "1": "accepted", "2": "closed without accepting"}, "doc": "Result of the last dialog."},
+    {"name": "powerCut", "role": "output", "type": "bool", "init": 0, "doc": "The power-off pin command was sent."}
+  ],
+  "events": [
+    {"id": "message", "label": "One-button message", "doc": "Some part of the application reports a result."},
+    {"id": "power-question", "label": "Power-off request", "doc": "The serial object reports a press of the power button."},
+    {"id": "notice", "label": "Short notice", "doc": "A button was refused, for example the Build button while filament is loading."},
+    {"id": "calibration-question", "label": "Calibration question", "doc": "The dialog \"Calibration before print\" is created."},
+    {"id": "tap-yes", "label": "OK, Yes or Continue", "doc": "The confirming button of the open dialog."},
+    {"id": "tap-no", "label": "No or Close", "doc": "The other button of the open dialog."},
+    {"id": "second", "label": "1 s passes", "doc": "One second on the clock."}
+  ],
+  "initial": "closed",
+  "states": [
+    {"id": "closed", "label": "No dialog", "doc": "All dialog pointers are empty."},
+    {"id": "message-box", "label": "Message with OK", "doc": "One line of text, an icon and one button.", "entry": ["answer = 0"]},
+    {"id": "question", "label": "Yes or No question", "doc": "A blocking question. The function that opened it waits for the answer.", "entry": ["answer = 0"]},
+    {"id": "notice-box", "label": "Notice without buttons", "doc": "A text that leaves by itself."},
+    {"id": "countdown", "label": "Continue (n)", "doc": "The confirm button counts down. At zero it presses itself."}
+  ],
+  "transitions": [
+    {"from": "closed", "to": "message-box", "event": "message", "calls": ["ConfirmDialog::ConfirmDialog"], "doc": "A new box is created and shown.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w11.cpp:120"},
+    {"from": "message-box", "to": "message-box", "event": "message", "calls": ["ConfirmDialog::setLabelText"], "doc": "The box is open already. Its icon and text are replaced and the first message is lost.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w11.cpp:118"},
+    {"from": "message-box", "to": "closed", "event": "tap-yes", "actions": ["answer = 1"], "calls": ["sigClose"], "doc": "The box reports its closing by signal and deletes itself.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui2.cpp:848"},
+    {"from": "closed", "to": "question", "event": "power-question", "calls": ["SelectDialog::exec"], "doc": "\"Do you want to turn off the printer ?\" opens and blocks the caller.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:755"},
+    {"from": "question", "to": "closed", "event": "tap-yes", "actions": ["answer = 1", "powerCut = 1"], "calls": ["SerialObject::sendGcodeCmd"], "doc": "Yes was tapped. The command SET_PIN PIN=power_off VALUE=0 goes to the motion software.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:758"},
+    {"from": "question", "to": "closed", "event": "tap-no", "actions": ["answer = 2"], "doc": "No was tapped. The dialog closes and the caller does nothing.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui.cpp:285"},
+    {"from": "closed", "to": "notice-box", "event": "notice", "actions": ["secondsLeft = 2"], "calls": ["AutoCloseDialog::AutoCloseDialog"], "doc": "A two second notice opens.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:1057"},
+    {"from": "notice-box", "to": "notice-box", "event": "second", "guard": "secondsLeft > 1", "actions": ["secondsLeft -= 1"], "doc": "The single timer of the notice is still running.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/auto_close_dialog.cpp:98"},
+    {"from": "notice-box", "to": "closed", "event": "second", "actions": ["secondsLeft = 0"], "doc": "The timer ends and the notice closes.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui.cpp:584"},
+    {"from": "closed", "to": "countdown", "event": "calibration-question", "actions": ["answer = 0", "secondsLeft = 5"], "doc": "The question opens with 5 on its counter and a one-second timer.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/dialog_ctors_b_w13.cpp:153"},
+    {"from": "countdown", "to": "countdown", "event": "second", "guard": "secondsLeft > 1", "actions": ["secondsLeft -= 1"], "doc": "The button text becomes \"Continue (n)\" and the timer is set again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/delaydlg_slot_w62.cpp:35"},
+    {"from": "countdown", "to": "closed", "event": "second", "actions": ["secondsLeft = 0", "answer = 1"], "calls": ["on_confirm_clicked"], "doc": "The counter reaches zero. The dialog calls its own confirm function.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/delaydlg_slot_w62.cpp:31"},
+    {"from": "countdown", "to": "closed", "event": "tap-yes", "actions": ["answer = 1"], "doc": "Continue was tapped before the counter ended.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui2.cpp:923"},
+    {"from": "countdown", "to": "closed", "event": "tap-no", "actions": ["answer = 2"], "doc": "The question closes without an answer. Its timer goes with it.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui.cpp:530"}
+  ],
+  "notes": [
+    "The power question stands for every SelectDialog. Other callers send other commands after Yes.",
+    "No creator of DelayDialog was found, neither in the reconstructed files nor in the call list of the stock program. The same holds for PrintCompleteDialog, whose place CompletePrintDialog takes.",
+    "ErrorDialog, ResumeDialog, CancelDialog, CompletePrintDialog and WaitMovieDialog follow the same single-pointer pattern. WaitMovieDialog has no button: only the code that opened it can close it."
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "id": "app-registration",
+  "title": "Cloud registration",
+  "level": 2,
+  "parent": "cloud-overview",
+  "subsystem": "cloud",
+  "kind": "fsm",
+  "summary": "AppClient registers the printer once, then keeps a registered flag that blocks further attempts until the link is torn down. A change of service address forces a new registration.",
+  "stateVar": "m_tidReg, m_isCnt",
+  "sources": [
+    {"function": "AppClient::appStartRegister", "file": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w23.cpp", "va": "0x1ba664", "basis": "source"},
+    {"function": "AppClient::slotDomainChanged", "file": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp", "va": "0x1bab04", "basis": "source"},
+    {"function": "AppClient::emitRegisterSuccess", "file": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w7.cpp", "va": "0x1b6e8c", "basis": "source"},
+    {"function": "AppClient::doRegSuccess", "file": "lab/firmwareexe-rebrew/src/firmwareexe/appclient_reg_w49.cpp", "va": "0x1b7270", "basis": "source"},
+    {"function": "AppClient::registerTimeOut", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp", "va": "0x1b67a4", "basis": "source"},
+    {"function": "MainWindow::doMainNimLoginFailed", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x4e12c", "basis": "source"},
+    {"function": "AppClient::doNimLoginFailed", "file": "lab/firmwareexe-rebrew/src/firmwareexe/app_client.cpp", "va": "0x1b1220", "basis": "source"},
+    {"function": "AppClient::doNimDisconnected", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp", "va": "0x1b9ae4", "basis": "source"},
+    {"function": "AppClient::slotAccountCleared", "file": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w7.cpp", "va": "0x1b66b8", "basis": "source"},
+    {"function": "AppClient::existThread", "file": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp", "va": "0x1b6880", "basis": "source"},
+    {"function": "MainWindow::doRegTimeOut", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x4daa8", "basis": "source"},
+    {"function": "AppClient::doRegionSwitchReconnect", "file": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp", "va": "0x1ba98c", "basis": "source"},
+    {"function": "AppClient::appNimStop", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp", "va": "0x1b8e58", "basis": "source"}
+  ],
+  "variables": [
+    {"name": "addressKnown", "role": "internal", "type": "bool", "init": 0, "doc": "A cloud service address is stored."},
+    {"name": "addressChanged", "role": "input", "type": "bool", "init": 1, "doc": "The address in the update differs from the stored one."},
+    {"name": "lanMode", "role": "input", "type": "bool", "init": 0, "doc": "LAN-only mode is on."},
+    {"name": "threadStarts", "role": "input", "type": "bool", "init": 1, "doc": "The system can create the registration thread."},
+    {"name": "reconnectOnce", "role": "internal", "type": "bool", "init": 1, "doc": "MainWindow flag m_appOpen. It allows one new registration after a failed login."},
+    {"name": "registered", "role": "output", "type": "bool", "init": 0, "doc": "AppClient flag m_isCnt: the cloud accepted this printer."},
+    {"name": "fastLookup", "role": "output", "type": "bool", "init": 0, "doc": "The domain manager retries every few seconds instead of every five minutes."},
+    {"name": "againFlag", "role": "output", "type": "bool", "init": 0, "doc": "AppClient flag m_accountCleared. Its reader is not in the matched code."},
+    {"name": "retryTimes", "role": "output", "type": "int", "init": 0, "min": 0, "doc": "Counter of lost sessions, shown to the user interface."}
+  ],
+  "events": [
+    {"id": "register", "label": "Register", "doc": "Some part of the application calls appStartRegister."},
+    {"id": "success", "label": "Success reply", "doc": "The registration thread reports success."},
+    {"id": "timeout", "label": "Time-out", "doc": "The registration thread reports that no usable answer came."},
+    {"id": "address-update", "label": "Address update", "doc": "The domain manager reports a service address."},
+    {"id": "login-failed", "label": "Login failed", "doc": "The messaging service rejects the credentials from registration."},
+    {"id": "session-lost", "label": "Session lost", "doc": "The messaging session ends."},
+    {"id": "account-gone", "label": "Account gone", "doc": "The domain manager finds that the printer has no owner any more."},
+    {"id": "stop", "label": "Stop", "doc": "The network goes down, LAN-only mode starts or the printer is removed from the account."}
+  ],
+  "initial": "idle",
+  "states": [
+    {"id": "idle", "label": "Idle", "value": "m_tidReg = 0, m_isCnt = 0", "doc": "No registration is held and no thread runs."},
+    {"id": "no-address", "label": "No address", "doc": "Registration waits for a service address."},
+    {"id": "registering", "label": "Registering", "value": "m_tidReg != 0", "doc": "The registration thread is running."},
+    {"id": "accepted", "label": "Accepted", "doc": "The cloud accepted the printer and the application decides what to start.", "kind": "choice"},
+    {"id": "registered", "label": "Registered", "value": "m_isCnt = 1", "doc": "The printer holds a token and passed the message credentials to MQTT."},
+    {"id": "registered-lan", "label": "Registered, LAN mode", "value": "m_isCnt = 1", "doc": "The cloud accepted the printer, but nothing further is started."}
+  ],
+  "transitions": [
+    {"from": "idle", "to": "no-address", "event": "register", "guard": "!addressKnown", "actions": ["fastLookup = 1"], "returns": "0", "doc": "No address is stored. The printer asks for one in fast mode and does not register.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w23.cpp:532"},
+    {"from": "idle", "to": "idle", "event": "register", "guard": "!threadStarts", "actions": ["registered = 0", "againFlag = 0"], "returns": "-1", "doc": "The thread could not be created. Nothing retries at this point.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w23.cpp:558"},
+    {"from": "idle", "to": "registering", "event": "register", "actions": ["registered = 0", "againFlag = 0"], "returns": "0", "doc": "The old token is cleared and a new registration thread starts.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w23.cpp:555"},
+    {"from": "no-address", "to": "no-address", "event": "register", "returns": "0", "doc": "There is still no address, so the printer asks for one again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w23.cpp:533"},
+    {"from": "registering", "to": "registering", "event": "register", "actions": ["againFlag = 1"], "returns": "0", "doc": "A registration is already running. The call only leaves a flag.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w23.cpp:538"},
+    {"from": "registered", "to": "registered", "event": "register", "actions": ["againFlag = 1"], "returns": "0", "doc": "The printer already counts as registered. The call only leaves a flag.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w23.cpp:538"},
+    {"from": "registered-lan", "to": "registered-lan", "event": "register", "actions": ["againFlag = 1"], "returns": "0", "doc": "The printer already counts as registered. The call only leaves a flag.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w23.cpp:538"},
+    {"from": "*", "to": "*", "event": "address-update", "guard": "addressKnown && !addressChanged", "doc": "The address is the one already in use, so nothing changes.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:671"},
+    {"from": "idle", "to": "registering", "event": "address-update", "actions": ["addressKnown = 1", "againFlag = 0"], "doc": "The new address is stored and registration starts.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:678"},
+    {"from": "no-address", "to": "registering", "event": "address-update", "actions": ["addressKnown = 1", "againFlag = 0"], "doc": "The first address arrived and registration starts.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:678"},
+    {"from": "*", "to": "registering", "event": "address-update", "actions": ["registered = 0", "againFlag = 0"], "calls": ["mqtt-connection"], "doc": "The service moved to another address. MQTT is dropped, the old thread gets one second to end, and the printer registers again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:676"},
+    {"from": "registering", "to": "accepted", "event": "success", "actions": ["registered = 1", "fastLookup = 0"], "doc": "The printer counts as registered and address lookups return to the slow pace.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w7.cpp:448"},
+    {"from": "accepted", "to": "registered-lan", "guard": "lanMode", "doc": "LAN-only mode is on, so no message link is started.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/appclient_reg_w49.cpp:182"},
+    {"from": "accepted", "to": "registered", "actions": ["retryTimes = 0"], "calls": ["mqtt-connection"], "doc": "The file list is sent to the cloud and MQTT gets its credentials.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/appclient_reg_w49.cpp:199"},
+    {"from": "registering", "to": "registering", "event": "timeout", "actions": ["reconnectOnce = 0"], "doc": "The screens that wait for a cloud code show a time-out and the printer looks up its service address again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp:1087"},
+    {"from": "registered", "to": "registered", "event": "login-failed", "guard": "reconnectOnce", "actions": ["reconnectOnce = 0", "againFlag = 1"], "doc": "The main window asks for a new registration once. AppClient still counts as registered, so the request ends as a flag.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1415"},
+    {"from": "registered", "to": "registered", "event": "login-failed", "doc": "The printer only looks up its service address again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client.cpp:464"},
+    {"from": "registered", "to": "idle", "event": "session-lost", "actions": ["registered = 0", "retryTimes++"], "doc": "The registration is dropped and the lost session is counted.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp:1142"},
+    {"from": "*", "to": "*", "event": "account-gone", "actions": ["againFlag = 1", "fastLookup = 1"], "doc": "The screens are told that the printer has no owner any more, and address lookups speed up.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w7.cpp:437"},
+    {"from": "*", "to": "idle", "event": "stop", "actions": ["registered = 0"], "doc": "The registration is dropped. A running thread is asked to stop and gets up to one second.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:437"}
+  ],
+  "notes": [
+    "The body of the registration thread (appRegThread) is not matched. What it sends, how often it retries and when it reads the m_accountCleared flag are open.",
+    "What starts a new registration after a lost session is not in the matched code. The same is true for the place that sets m_appOpen; the simulator starts with it set."
+  ],
+  "findings": [
+    "After a failed login the request to register again has no direct effect, because doNimLoginFailed leaves m_isCnt set."
+  ]
+}

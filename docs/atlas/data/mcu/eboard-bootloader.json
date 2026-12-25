@@ -1,0 +1,457 @@
+{
+  "id": "eboard-bootloader",
+  "title": "Extruder board bootloader (factory)",
+  "level": 2,
+  "parent": "mcu-overview",
+  "subsystem": "mcu",
+  "kind": "protocol",
+  "summary": "The first 64 KiB of the extruder board's flash. It waits on the serial port for 'A' (start the firmware) or 'C' (erase and receive new firmware).",
+  "stateVar": "g_iap_state",
+  "sources": [
+    {
+      "function": "main",
+      "file": "lab/eboard-iap-rebrew/src/main.c",
+      "va": "0x080020ac",
+      "basis": "source"
+    },
+    {
+      "function": "iap_load_app",
+      "file": "lab/eboard-iap-rebrew/src/main.c",
+      "va": "0x08002070",
+      "basis": "source"
+    },
+    {
+      "function": "USART1_IRQHandler",
+      "file": "lab/eboard-iap-rebrew/src/n32g45x_it.c",
+      "va": "0x080011a8",
+      "basis": "source"
+    },
+    {
+      "function": "Xmodem_Crc16",
+      "file": "lab/eboard-iap-rebrew/src/crc16.c",
+      "va": "0x08001698",
+      "basis": "source"
+    },
+    {
+      "function": "Extruder board bootloader notes",
+      "file": "docs/board-notes/eboard-iap-bootloader.md",
+      "basis": "doc"
+    }
+  ],
+  "variables": [
+    {
+      "name": "warm",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Backup register holds 0x1234, written by the running firmware before it restarted the chip."
+    },
+    {
+      "name": "frame_good",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The checksum of the received block is right."
+    },
+    {
+      "name": "app_valid",
+      "role": "internal",
+      "type": "bool",
+      "init": 1,
+      "doc": "The first word at 0x08010000 looks like a stack address. No other check is made."
+    },
+    {
+      "name": "locked",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "An 'A' or 'C' was accepted. No second one is accepted until the chip restarts."
+    },
+    {
+      "name": "frame_ready",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "A block of 1030 bytes waits for the main loop."
+    },
+    {
+      "name": "stale",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "The waiting block came before 'C', and its buffer has been overwritten since."
+    },
+    {
+      "name": "written",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "KiB written since the erase."
+    },
+    {
+      "name": "acks",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "ACK bytes (0x06) sent."
+    },
+    {
+      "name": "naks",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "NAK bytes (0x15) sent."
+    }
+  ],
+  "events": [
+    {
+      "id": "power-up",
+      "label": "Chip leaves reset",
+      "doc": "Power comes on or the chip was restarted."
+    },
+    {
+      "id": "byte-a",
+      "label": "'A' received",
+      "doc": "A single byte 0x41 followed by a pause on the line."
+    },
+    {
+      "id": "byte-c",
+      "label": "'C' received",
+      "doc": "A single byte 0x43 followed by a pause on the line."
+    },
+    {
+      "id": "frame",
+      "label": "1030 byte block received",
+      "doc": "One start byte, number, length, 1024 data bytes and checksum, without a pause."
+    },
+    {
+      "id": "broken-burst",
+      "label": "Block with a gap",
+      "doc": "The line goes quiet in the middle of a block, so the receiver sees two short pieces."
+    },
+    {
+      "id": "eot",
+      "label": "End byte received",
+      "doc": "A single byte 0x04 followed by a pause on the line."
+    },
+    {
+      "id": "loop",
+      "label": "Main loop pass",
+      "doc": "The main loop looks at the state once."
+    }
+  ],
+  "initial": "reset",
+  "states": [
+    {
+      "id": "reset",
+      "label": "Chip in reset",
+      "doc": "All bootloader variables are cleared when the chip starts."
+    },
+    {
+      "id": "ready",
+      "label": "Sending Ready",
+      "doc": "The board sends \"Ready.\" again and again and waits for a command.",
+      "value": "0"
+    },
+    {
+      "id": "erase",
+      "label": "Erasing",
+      "doc": "The old firmware is erased.",
+      "value": "1"
+    },
+    {
+      "id": "receive",
+      "label": "Receiving",
+      "doc": "Each good block is written behind the one before.",
+      "value": "2"
+    },
+    {
+      "id": "eot",
+      "label": "Upload finished",
+      "doc": "The end byte is confirmed.",
+      "value": "3"
+    },
+    {
+      "id": "restart",
+      "label": "Restarting",
+      "doc": "The flash is locked and the chip is about to restart.",
+      "value": "4"
+    },
+    {
+      "id": "boot",
+      "label": "Starting firmware",
+      "doc": "'A' is confirmed and the board tries to jump to the firmware.",
+      "value": "5"
+    },
+    {
+      "id": "app",
+      "label": "Firmware runs",
+      "doc": "The Klipper firmware at 0x08010000 has taken over.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "reset",
+      "to": "app",
+      "event": "power-up",
+      "guard": "warm && app_valid",
+      "actions": [
+        "warm = 0"
+      ],
+      "calls": [
+        "iap_load_app"
+      ],
+      "doc": "The running firmware asked for this restart, so the bootloader steps aside at once.",
+      "src": "lab/eboard-iap-rebrew/src/main.c:57"
+    },
+    {
+      "from": "reset",
+      "to": "ready",
+      "event": "power-up",
+      "guard": "warm",
+      "actions": [
+        "warm = 0"
+      ],
+      "calls": [
+        "BSP_Init",
+        "uart_iap_init"
+      ],
+      "doc": "The mark is cleared but there is no valid firmware, so the bootloader stays.",
+      "src": "lab/eboard-iap-rebrew/src/main.c:61"
+    },
+    {
+      "from": "reset",
+      "to": "ready",
+      "event": "power-up",
+      "calls": [
+        "BSP_Init",
+        "uart_iap_init"
+      ],
+      "doc": "After power on the board always waits for the printer's main processor.",
+      "src": "lab/eboard-iap-rebrew/src/main.c:62"
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "event": "loop",
+      "calls": [
+        "usart1_printf_str"
+      ],
+      "doc": "\"Ready.\" goes out once every 2863437 passes.",
+      "src": "lab/eboard-iap-rebrew/src/main.c:70"
+    },
+    {
+      "from": "ready",
+      "to": "boot",
+      "event": "byte-a",
+      "guard": "!locked",
+      "actions": [
+        "locked = 1"
+      ],
+      "doc": "The printer wants to start normally.",
+      "src": "lab/eboard-iap-rebrew/src/n32g45x_it.c:116"
+    },
+    {
+      "from": "ready",
+      "to": "erase",
+      "event": "byte-c",
+      "guard": "!locked",
+      "actions": [
+        "locked = 1"
+      ],
+      "doc": "The printer wants to load new firmware.",
+      "src": "lab/eboard-iap-rebrew/src/n32g45x_it.c:122"
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "event": "frame",
+      "actions": [
+        "frame_ready = 1",
+        "stale = 1"
+      ],
+      "doc": "A block arrives before 'C'. It gets no answer but is remembered.",
+      "src": "lab/eboard-iap-rebrew/src/n32g45x_it.c:131"
+    },
+    {
+      "from": "erase",
+      "to": "receive",
+      "event": "loop",
+      "actions": [
+        "acks++",
+        "app_valid = 0",
+        "written = 0"
+      ],
+      "calls": [
+        "FLASH_EraseOnePage"
+      ],
+      "doc": "'C' is confirmed first, then 80 pages (160 KiB) are erased. From here on the old firmware is gone.",
+      "src": "lab/eboard-iap-rebrew/src/main.c:80"
+    },
+    {
+      "from": "receive",
+      "to": "receive",
+      "event": "frame",
+      "actions": [
+        "frame_ready = 1",
+        "stale = 0"
+      ],
+      "doc": "The block waits for the main loop. Its number is not looked at.",
+      "src": "lab/eboard-iap-rebrew/src/n32g45x_it.c:131"
+    },
+    {
+      "from": "receive",
+      "to": "receive",
+      "event": "broken-burst",
+      "doc": "Neither piece is 1030 bytes long, so both are dropped without an answer.",
+      "src": "lab/eboard-iap-rebrew/src/n32g45x_it.c:130"
+    },
+    {
+      "from": "receive",
+      "to": "receive",
+      "event": "loop",
+      "guard": "frame_ready && stale",
+      "actions": [
+        "frame_ready = 0",
+        "stale = 0",
+        "written++",
+        "acks++"
+      ],
+      "calls": [
+        "FLASH_ProgramWord"
+      ],
+      "doc": "The remembered block is now all zeros, and so is its checksum, so it passes. 1 KiB of zeros is written and the real firmware lands 1 KiB too high.",
+      "src": "lab/eboard-iap-rebrew/src/main.c:90"
+    },
+    {
+      "from": "receive",
+      "to": "receive",
+      "event": "loop",
+      "guard": "frame_ready && frame_good",
+      "actions": [
+        "frame_ready = 0",
+        "app_valid = written == 0 || app_valid",
+        "written++",
+        "acks++"
+      ],
+      "calls": [
+        "FLASH_ProgramWord"
+      ],
+      "doc": "The block is written and confirmed. The result of the write is stored but never checked.",
+      "src": "lab/eboard-iap-rebrew/src/main.c:96"
+    },
+    {
+      "from": "receive",
+      "to": "receive",
+      "event": "loop",
+      "guard": "frame_ready",
+      "actions": [
+        "naks++"
+      ],
+      "doc": "The checksum is wrong. The block stays marked as ready, so another NAK goes out on every pass until a good block arrives.",
+      "src": "lab/eboard-iap-rebrew/src/main.c:102"
+    },
+    {
+      "from": "receive",
+      "to": "receive",
+      "event": "byte-c",
+      "doc": "Only one command is accepted per restart, so a second 'C' is ignored.",
+      "src": "lab/eboard-iap-rebrew/src/n32g45x_it.c:119"
+    },
+    {
+      "from": "receive",
+      "to": "receive",
+      "event": "byte-a",
+      "doc": "'A' is ignored too. The printer has to send the end byte first.",
+      "src": "lab/eboard-iap-rebrew/src/n32g45x_it.c:113"
+    },
+    {
+      "from": "boot",
+      "to": "boot",
+      "event": "byte-c",
+      "doc": "The board cannot be updated from here. It needs the end byte or a power cut first.",
+      "src": "lab/eboard-iap-rebrew/src/n32g45x_it.c:119"
+    },
+    {
+      "from": "ready",
+      "to": "eot",
+      "event": "eot",
+      "doc": "The end byte is accepted in any state, even without an upload.",
+      "src": "lab/eboard-iap-rebrew/src/n32g45x_it.c:127"
+    },
+    {
+      "from": "receive",
+      "to": "eot",
+      "event": "eot",
+      "doc": "The printer has sent the last block.",
+      "src": "lab/eboard-iap-rebrew/src/n32g45x_it.c:127"
+    },
+    {
+      "from": "boot",
+      "to": "eot",
+      "event": "eot",
+      "doc": "The end byte also gets the board out of the endless start attempt.",
+      "src": "lab/eboard-iap-rebrew/src/n32g45x_it.c:127"
+    },
+    {
+      "from": "eot",
+      "to": "restart",
+      "event": "loop",
+      "actions": [
+        "acks++"
+      ],
+      "doc": "The end byte is confirmed.",
+      "src": "lab/eboard-iap-rebrew/src/main.c:109"
+    },
+    {
+      "from": "restart",
+      "to": "reset",
+      "event": "loop",
+      "actions": [
+        "acks++",
+        "locked = 0",
+        "frame_ready = 0",
+        "stale = 0"
+      ],
+      "calls": [
+        "FLASH_Lock",
+        "NVIC_SystemReset"
+      ],
+      "doc": "A second ACK goes out and the chip restarts. The mark for a quick start is not set, so the board waits at \"Ready.\" again.",
+      "src": "lab/eboard-iap-rebrew/src/main.c:122"
+    },
+    {
+      "from": "boot",
+      "to": "app",
+      "event": "loop",
+      "guard": "app_valid",
+      "actions": [
+        "acks++"
+      ],
+      "calls": [
+        "iap_load_app"
+      ],
+      "doc": "'A' is confirmed and the firmware starts.",
+      "src": "lab/eboard-iap-rebrew/src/main.c:130"
+    },
+    {
+      "from": "boot",
+      "to": "boot",
+      "event": "loop",
+      "actions": [
+        "acks++"
+      ],
+      "calls": [
+        "iap_load_app"
+      ],
+      "doc": "There is no valid firmware. The board stays here and sends an ACK on every pass, so it looks as if it had started.",
+      "src": "lab/eboard-iap-rebrew/src/main.c:127"
+    }
+  ],
+  "notes": [
+    "State 6 (IAP_STATE_DONE) exists but nothing sets it (bsp_iap.h:54).",
+    "The code sets the serial port to 115200 baud without parity (bsp_uart.c:131). The board notes and IAPCommand use even parity (eboard-iap-bootloader.md:30, stm32.c:162). Which one a real board accepts was not checked here.",
+    "The model treats the firmware as valid once the first real block is written at the start. The jump check reads only the first word."
+  ]
+}

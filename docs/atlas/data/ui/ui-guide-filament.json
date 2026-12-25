@@ -1,0 +1,65 @@
+{
+  "id": "ui-guide-filament",
+  "title": "Guide: load the filament",
+  "level": 3,
+  "parent": "ui-setup-guide",
+  "subsystem": "ui",
+  "kind": "fsm",
+  "summary": "A one-second timer walks through six numbered states: heat to 220 degrees, push 200 mm of filament, count down 40 seconds. It gives up after three hot readings in a row or ten minutes.",
+  "stateVar": "m_state",
+  "sources": [
+    {"function": "GuiderFilament::initWidget", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp", "va": "0x18d238", "basis": "source"},
+    {"function": "GuiderFilament::on_load_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp", "va": "0x18d8c0", "basis": "source"},
+    {"function": "GuiderFilament::doLoadProgress", "file": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp", "va": "0x18debc", "basis": "source"},
+    {"function": "GuiderFilament::on_cancel_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp", "va": "0x18dc00", "basis": "source"},
+    {"function": "GuiderFilament::on_back2_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui.cpp", "va": "0x18d4a4", "basis": "source"},
+    {"function": "GuiderFilament::on_filamentType_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/flashforge_ui.cpp", "va": "0x18d4a8", "basis": "source"}
+  ],
+  "variables": [
+    {"name": "nozzle", "role": "input", "type": "int", "init": 25, "min": 0, "max": 500, "doc": "Measured nozzle temperature in degrees."},
+    {"name": "target", "role": "output", "type": "int", "init": 0, "max": 220, "doc": "Nozzle target in degrees."},
+    {"name": "ticks", "role": "internal", "type": "int", "init": 0, "max": 601, "doc": "Seconds since Load was tapped."},
+    {"name": "hotCount", "role": "internal", "type": "int", "init": 0, "max": 3, "doc": "Readings above 400 degrees in a row."},
+    {"name": "countdown", "role": "internal", "type": "int", "init": 40, "max": 40, "doc": "Seconds left for the filament to travel."},
+    {"name": "timerOn", "role": "internal", "type": "bool", "init": 0, "doc": "The one-second timer is running."},
+    {"name": "backShown", "role": "output", "type": "bool", "init": 1, "doc": "The Back button is visible."}
+  ],
+  "events": [
+    {"id": "tap-load", "label": "Load", "doc": "The Load button. It is visible only before loading."},
+    {"id": "tick", "label": "1 s passes", "doc": "The page timer fires once per second."},
+    {"id": "tap-cancel", "label": "Cancel", "doc": "The Cancel button. It is visible while the nozzle heats."},
+    {"id": "tap-back2", "label": "Back on the last page", "doc": "The Back button beside the Print button."},
+    {"id": "three-seconds", "label": "3 s pass", "doc": "The one-shot timer after a failure runs out."}
+  ],
+  "initial": "idle",
+  "states": [
+    {"id": "idle", "label": "Ready to load", "value": "0", "doc": "Load and Skip are visible. The type is fixed to PLA because its button is disabled."},
+    {"id": "heating", "label": "Preheating", "value": "1", "doc": "The text shows the measured and the target temperature."},
+    {"id": "hot", "label": "Hot enough", "value": "2", "doc": "The temperature is in range. The next tick removes the Cancel button."},
+    {"id": "push", "label": "Push filament", "value": "3", "doc": "The next tick sends the extrusion command."},
+    {"id": "loading", "label": "Loading", "value": "4", "doc": "The extruder moves while the page counts down."},
+    {"id": "loaded", "label": "Loaded", "value": "5", "doc": "The heater goes off and the Print button appears."},
+    {"id": "stopping", "label": "Giving up", "doc": "The timer has stopped. The page resets itself 3 seconds later."}
+  ],
+  "transitions": [
+    {"from": "idle", "to": "heating", "event": "tap-load", "actions": ["target = 220", "timerOn = 1", "backShown = 0"], "calls": ["setNozzleHeat"], "doc": "The heater gets its target and the timer starts. Back and Skip disappear.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:2067"},
+    {"from": "*", "to": "stopping", "event": "tick", "guard": "timerOn && nozzle > 400 && hotCount >= 2", "actions": ["ticks += 1", "hotCount += 1", "timerOn = 0"], "calls": ["QTimer::singleShot 3000"], "doc": "Third reading above 400 degrees in a row. The timer stops and Cancel is called 3 seconds later.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:222"},
+    {"from": "*", "to": "*", "event": "tick", "guard": "timerOn && nozzle > 400", "actions": ["ticks += 1", "hotCount += 1"], "doc": "A reading above 400 degrees is counted and the rest of the step is left out.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:224"},
+    {"from": "*", "to": "stopping", "event": "tick", "guard": "timerOn && ticks >= 600", "actions": ["ticks += 1", "hotCount = 0", "timerOn = 0"], "calls": ["QTimer::singleShot 3000"], "doc": "More than 600 seconds have passed. The timer stops and Cancel is called 3 seconds later.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:230"},
+    {"from": "heating", "to": "hot", "event": "tick", "guard": "nozzle >= target - 2 && nozzle <= target + 19", "actions": ["ticks += 1", "hotCount = 0"], "doc": "The nozzle is between 2 degrees below and 19 degrees above its target.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:238"},
+    {"from": "heating", "to": "heating", "event": "tick", "actions": ["ticks += 1", "hotCount = 0"], "doc": "Not in range yet. The text is updated.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:235"},
+    {"from": "hot", "to": "push", "event": "tick", "actions": ["ticks += 1", "hotCount = 0"], "doc": "\"Heating completed. Loading...\" appears and the Cancel button goes away.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:246"},
+    {"from": "push", "to": "loading", "event": "tick", "actions": ["ticks += 1", "hotCount = 0"], "calls": ["G92 E0", "G1 E200 F300"], "doc": "The extruder position is set to zero and 200 mm are pushed at 300 mm per minute, which takes 40 seconds.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:251"},
+    {"from": "loading", "to": "loaded", "event": "tick", "guard": "countdown <= 1", "actions": ["ticks += 1", "hotCount = 0", "countdown = 0"], "doc": "The countdown reaches zero.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:257"},
+    {"from": "loading", "to": "loading", "event": "tick", "actions": ["ticks += 1", "hotCount = 0", "countdown -= 1"], "doc": "One second less. Nothing checks whether filament really moves.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:254"},
+    {"from": "loaded", "to": "loaded", "event": "tick", "guard": "timerOn", "actions": ["ticks += 1", "timerOn = 0", "target = 0"], "calls": ["setNozzleHeat"], "doc": "The timer stops, the heater goes off and the page with the Print button opens.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:266"},
+    {"from": "heating", "to": "idle", "event": "tap-cancel", "actions": ["target = 0", "timerOn = 0", "ticks = 0", "hotCount = 0", "countdown = 40"], "calls": ["setNozzleHeat", "initWidget"], "doc": "The heater goes off and the page is set up again. The Back button stays hidden.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:2086"},
+    {"from": "hot", "to": "idle", "event": "tap-cancel", "actions": ["target = 0", "timerOn = 0", "ticks = 0", "hotCount = 0", "countdown = 40"], "calls": ["setNozzleHeat", "initWidget"], "doc": "Cancel still works for the second before the next tick removes it.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:2086"},
+    {"from": "stopping", "to": "idle", "event": "three-seconds", "actions": ["target = 0", "ticks = 0", "hotCount = 0", "countdown = 40"], "calls": ["on_cancel_clicked"], "doc": "The page behaves as if Cancel had been tapped. No message explains the failure.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:2081"},
+    {"from": "loaded", "to": "idle", "event": "tap-back2", "guard": "!timerOn", "actions": ["ticks = 0", "hotCount = 0", "countdown = 40"], "calls": ["initWidget"], "doc": "The page returns to its first view and filament can be loaded again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui.cpp:540"}
+  ],
+  "notes": [
+    "In the tick that passes 600 seconds the stock code still runs the current step once after stopping the timer. The model leaves that out.",
+    "On the first page the Back, Skip and Print buttons leave this step. ui-setup-guide shows where they lead."
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "id": "flash-client-status",
+  "title": "Legacy cloud print status",
+  "level": 2,
+  "parent": "cloud-overview",
+  "subsystem": "cloud",
+  "kind": "fsm",
+  "summary": "The older FlashCloud client keeps a printer status and a job status. Every change is sent two seconds later, and what is sent is the status at that moment, not the one that caused it.",
+  "stateVar": "PrinterStatus.status, detail.jobStatus",
+  "sources": [
+    {"function": "MainWindow::connectNetworkDo", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp", "va": "0x52d8c", "basis": "source"},
+    {"function": "FlashClient::setPrinterBusy", "file": "lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w4.cpp", "va": "0x105868", "basis": "source"},
+    {"function": "FlashClient::setPrinterReady", "file": "lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w4.cpp", "va": "0x105a34", "basis": "source"},
+    {"function": "FlashClient::startPrint", "file": "lab/firmwareexe-rebrew/src/firmwareexe/tu_flash_client_w66.cpp", "va": "0x106fa4", "basis": "source"},
+    {"function": "FlashClient::doCmdPause", "file": "lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w4.cpp", "va": "0x106184", "basis": "source"},
+    {"function": "FlashClient::doCmdResume", "file": "lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w4.cpp", "va": "0x106dc0", "basis": "source"},
+    {"function": "FlashClient::doCmdCancel", "file": "lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w4.cpp", "va": "0x107258", "basis": "source"},
+    {"function": "FlashClient::completePrint", "file": "lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w4.cpp", "va": "0x106c00", "basis": "source"},
+    {"function": "FlashClient::idlePrint", "file": "lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w4.cpp", "va": "0x1089a0", "basis": "source"},
+    {"function": "FlashClient::handleError", "file": "lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w7.cpp", "va": "0x1090f8", "basis": "source"},
+    {"function": "FlashClient::delaySetStatus", "file": "lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w4.cpp", "va": "0x102140", "basis": "source"},
+    {"function": "FlashClient::clouldStop", "file": "lab/firmwareexe-rebrew/src/firmwareexe/tu_flash_client_w66.cpp", "va": "0x108ec0", "basis": "source"},
+    {"function": "FlashClient::setStatus", "file": "lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w4.cpp", "va": "0x105528", "basis": "source"},
+    {"function": "FlashClient::cancelthreadPrint", "file": "lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w14.cpp", "va": "0x108bd8", "basis": "source"},
+    {"function": "FlashClient::machineStatusMonitor", "file": "lab/firmwareexe-rebrew/src/firmwareexe/flashclient_w47.cpp", "va": "0x104858", "basis": "source"},
+    {"function": "threadPrint", "file": "lab/firmwareexe-rebrew/src/firmwareexe/thread_print_w63.cpp", "va": "0x105f98", "basis": "source"},
+    {"function": "threadStatus", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ffup_o0_w18.cpp", "va": "0x2c9cb4", "basis": "source"}
+  ],
+  "variables": [
+    {"name": "startOk", "role": "input", "type": "bool", "init": 1, "doc": "FlashClient::start returns zero or more."},
+    {"name": "job", "role": "internal", "type": "int", "init": 0, "min": 0, "max": 5, "values": {"0": "none", "1": "printing", "2": "paused", "3": "completed", "4": "canceled", "5": "error"}, "doc": "Job status on the printer."},
+    {"name": "pending", "role": "internal", "type": "int", "init": 0, "min": 0, "doc": "Status messages waiting for their two-second delay."},
+    {"name": "sentJob", "role": "output", "type": "int", "init": 0, "min": 0, "max": 5, "values": {"0": "none", "1": "printing", "2": "paused", "3": "completed", "4": "canceled", "5": "error"}, "doc": "Job status the cloud received last."}
+  ],
+  "events": [
+    {"id": "network-ready", "label": "Network ready", "doc": "The network is up and FlashCloud is enabled."},
+    {"id": "busy", "label": "Printer busy", "doc": "The printer starts an operation that is not a cloud job."},
+    {"id": "free", "label": "Printer free", "doc": "That operation ended."},
+    {"id": "print", "label": "Print starts", "doc": "A print job starts."},
+    {"id": "pause", "label": "Pause", "doc": "The job is paused."},
+    {"id": "resume", "label": "Resume", "doc": "The job is resumed."},
+    {"id": "cancel", "label": "Cancel", "doc": "The job is cancelled."},
+    {"id": "complete", "label": "Complete", "doc": "The job is finished."},
+    {"id": "idle", "label": "Back to idle", "doc": "The user closes the print screen."},
+    {"id": "error", "label": "Error", "doc": "The job fails before or during the start."},
+    {"id": "two-seconds", "label": "2 s", "doc": "The delay of one waiting status message ends."},
+    {"id": "stop", "label": "Stop", "doc": "The FlashCloud client is stopped."}
+  ],
+  "initial": "stopped",
+  "states": [
+    {"id": "stopped", "label": "Stopped", "value": "m_isStart = 0", "doc": "The FlashCloud client does not run and ignores status changes."},
+    {"id": "ready", "label": "Ready", "value": "status = ready", "doc": "The printer can take a job."},
+    {"id": "busy", "label": "Busy", "value": "status = busy", "doc": "The printer is occupied without a cloud job."},
+    {"id": "printing", "label": "Printing", "value": "jobStatus = printing", "doc": "A job is running."},
+    {"id": "paused", "label": "Paused", "value": "jobStatus = paused", "doc": "The job is paused."},
+    {"id": "completed", "label": "Completed", "value": "jobStatus = completed", "doc": "The job is finished and still shown."}
+  ],
+  "transitions": [
+    {"from": "stopped", "to": "stopped", "event": "network-ready", "guard": "!startOk", "doc": "The client did not start. It is deleted, and the other cloud clients are not started either.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:863"},
+    {"from": "stopped", "to": "ready", "event": "network-ready", "doc": "The client runs and reports the printer status.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:860"},
+    {"from": "ready", "to": "busy", "event": "busy", "actions": ["pending++"], "doc": "The cloud will see the printer as busy.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w4.cpp:213"},
+    {"from": "busy", "to": "ready", "event": "free", "actions": ["pending++"], "doc": "The printer can take jobs again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w4.cpp:228"},
+    {"from": "ready", "to": "printing", "event": "print", "actions": ["job = 1", "pending++"], "doc": "The job and its file name are stored for the next status message.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/tu_flash_client_w66.cpp:656"},
+    {"from": "busy", "to": "printing", "event": "print", "actions": ["job = 1", "pending++"], "doc": "The job and its file name are stored for the next status message.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/tu_flash_client_w66.cpp:656"},
+    {"from": "printing", "to": "paused", "event": "pause", "actions": ["job = 2", "pending++"], "doc": "The job is reported as paused.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w4.cpp:243"},
+    {"from": "paused", "to": "printing", "event": "resume", "actions": ["job = 1", "pending++"], "doc": "The job is reported as printing again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w4.cpp:285"},
+    {"from": "printing", "to": "printing", "event": "resume", "doc": "The job is not paused, so the request is ignored.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w4.cpp:283"},
+    {"from": "printing", "to": "ready", "event": "cancel", "actions": ["job = 0", "pending += 2"], "doc": "The status becomes canceled and is cleared again in the same call, before anything is sent.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w4.cpp:304"},
+    {"from": "paused", "to": "ready", "event": "cancel", "actions": ["job = 0", "pending += 2"], "doc": "The status becomes canceled and is cleared again in the same call, before anything is sent.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w4.cpp:304"},
+    {"from": "printing", "to": "completed", "event": "complete", "actions": ["job = 3", "pending += 2"], "doc": "The job is reported as completed, twice.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w4.cpp:268"},
+    {"from": "completed", "to": "ready", "event": "idle", "actions": ["job = 0", "pending += 2"], "doc": "All job data is cleared and the idle status is sent twice.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w4.cpp:365"},
+    {"from": "completed", "to": "printing", "event": "print", "actions": ["job = 1", "pending++"], "doc": "The next job starts.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/tu_flash_client_w66.cpp:656"},
+    {"from": "stopped", "to": "stopped", "event": "error", "doc": "The client does not run, so the error is not stored.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w7.cpp:75"},
+    {"from": "*", "to": "ready", "event": "error", "actions": ["job = 0", "pending += 2"], "doc": "The error and its text are stored and cleared again in the same call, before anything is sent.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w7.cpp:98"},
+    {"from": "*", "to": "*", "event": "two-seconds", "guard": "pending > 0", "actions": ["pending--", "sentJob = job"], "doc": "The status stored at this moment goes to the cloud client.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w4.cpp:169"},
+    {"from": "*", "to": "stopped", "event": "stop", "actions": ["job = 0", "pending = 0"], "doc": "The client stops and the cloud symbol goes off.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/tu_flash_client_w66.cpp:779"}
+  ],
+  "notes": [
+    "FlashClient::start is not matched. Its return value is read from the caller.",
+    "A separate thread sends the stored status at a fixed interval as well. A status that lives only inside one call can reach the cloud only if that thread copies it in the same instant."
+  ],
+  "findings": [
+    "The states canceled and error are overwritten before their status message is sent."
+  ]
+}

@@ -1,0 +1,364 @@
+{
+  "id": "printer-print-start",
+  "title": "Preparing a print",
+  "level": 3,
+  "parent": "printer-print-job",
+  "subsystem": "printer",
+  "kind": "sequence",
+  "summary": "The steps between the start key and the first line of the file: a preparation thread, an optional bed measurement, bed heating with a cooling fan for a bed that is too hot, and a three second pause.",
+  "sources": [
+    {
+      "function": "Print::initPrintStep",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp",
+      "va": "0x12f334",
+      "basis": "source"
+    },
+    {
+      "function": "Print::preStartPrint",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp",
+      "va": "0x133830",
+      "basis": "source"
+    },
+    {
+      "function": "pthreadPreparation",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_controllers.cpp",
+      "va": "0x140c74",
+      "basis": "source"
+    },
+    {
+      "function": "Print::slot_preparationFinished",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_w9.cpp",
+      "va": "0x141fd8",
+      "basis": "source"
+    },
+    {
+      "function": "Print::startAutoCalibrationThread",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp",
+      "va": "0x1335bc",
+      "basis": "source"
+    },
+    {
+      "function": "Print::hideDataWidget",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w5.cpp",
+      "va": "0x142520",
+      "basis": "source"
+    },
+    {
+      "function": "Print::preHeatingPrint",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_w7.cpp",
+      "va": "0x12ffc4",
+      "basis": "source"
+    },
+    {
+      "function": "Print::preHeatingPrintDo",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_w7.cpp",
+      "va": "0x142144",
+      "basis": "source"
+    },
+    {
+      "function": "Print::startPrint",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp",
+      "va": "0x134684",
+      "basis": "source"
+    },
+    {
+      "function": "SerialObject::startPrintPthread",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w25.cpp",
+      "va": "0xb96e4",
+      "basis": "source"
+    },
+    {
+      "function": "SerialObject::printNow",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w4.cpp",
+      "va": "0xc8ce8",
+      "basis": "source"
+    },
+    {
+      "function": "Print::homePrintStartSendGcode",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp",
+      "va": "0x130a68",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "level_each_print",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The setting to measure the bed before every print."
+    },
+    {
+      "name": "cancelled",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "The owner cancelled during the preparation."
+    },
+    {
+      "name": "prep_error",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "The preparation found a problem with the file."
+    },
+    {
+      "name": "bed_target",
+      "role": "input",
+      "type": "int",
+      "init": 60,
+      "min": 0,
+      "max": 110,
+      "doc": "Bed temperature from the file."
+    },
+    {
+      "name": "bed_real",
+      "role": "input",
+      "type": "int",
+      "init": 25,
+      "min": 0,
+      "max": 120,
+      "doc": "Measured bed temperature."
+    },
+    {
+      "name": "time_extra",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "values": {
+        "0": "none",
+        "25": "0.025"
+      },
+      "doc": "Addition to the shown total time in thousandths of its unit."
+    },
+    {
+      "name": "chamber_fan",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "The chamber fan cools a bed that is too hot."
+    }
+  ],
+  "events": [
+    {
+      "id": "start",
+      "label": "Start",
+      "doc": "The print page has opened and the keys become active."
+    },
+    {
+      "id": "measure",
+      "label": "Measure the bed",
+      "doc": "The step list contains Calibration."
+    },
+    {
+      "id": "prep-done",
+      "label": "Preparation done",
+      "doc": "The preparation thread reports its end."
+    },
+    {
+      "id": "measured",
+      "label": "Bed measured",
+      "doc": "The bed measurement is over, with or without an error."
+    },
+    {
+      "id": "wait-3s",
+      "label": "Three seconds",
+      "doc": "A single timer of 3000 milliseconds runs out."
+    },
+    {
+      "id": "hot",
+      "label": "Temperatures reached",
+      "doc": "Bed and nozzle reached their targets."
+    },
+    {
+      "id": "file-opens",
+      "label": "File thread runs",
+      "doc": "The thread hands the file to Klipper."
+    }
+  ],
+  "initial": "opened",
+  "states": [
+    {
+      "id": "opened",
+      "label": "Page open",
+      "doc": "The step list shows three steps, or four with Calibration."
+    },
+    {
+      "id": "preparing",
+      "label": "Preparing",
+      "doc": "A thread prepares the file while the page shows the first step."
+    },
+    {
+      "id": "measuring",
+      "label": "Measuring the bed",
+      "machine": "printer-print-mesh",
+      "doc": "The probe measures a grid of points before the print."
+    },
+    {
+      "id": "prep-result",
+      "label": "Result",
+      "kind": "choice",
+      "doc": "A cancel counts before an error."
+    },
+    {
+      "id": "bed-on",
+      "label": "Bed heating",
+      "doc": "The bed target is sent. The page shows \"- Pre-Heating -\".",
+      "entry": [
+        "time_extra = bed_target > 79 ? 25 : 0"
+      ]
+    },
+    {
+      "id": "bed-check",
+      "label": "Bed too hot?",
+      "kind": "choice",
+      "doc": "The program checks for a cancel and compares the bed with its target."
+    },
+    {
+      "id": "heating",
+      "label": "Heating",
+      "doc": "The page waits until the temperatures are reached."
+    },
+    {
+      "id": "settling",
+      "label": "Short pause",
+      "doc": "The job data is reset and the nozzle temperature is stored."
+    },
+    {
+      "id": "sending",
+      "label": "Sending the file",
+      "doc": "A thread with an 8 MB stack gives the file to Klipper."
+    },
+    {
+      "id": "running",
+      "label": "Print runs",
+      "kind": "final",
+      "doc": "The first line is under way."
+    },
+    {
+      "id": "cancelled",
+      "label": "Cancelled",
+      "kind": "final",
+      "doc": "Z has moved to 200 and the cancel routine runs."
+    },
+    {
+      "id": "failed",
+      "label": "Page closed",
+      "kind": "final",
+      "doc": "A message named the problem."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "opened",
+      "to": "preparing",
+      "event": "start",
+      "doc": "The stop and pause keys become active and the preparation thread starts.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp:156"
+    },
+    {
+      "from": "preparing",
+      "to": "measuring",
+      "event": "measure",
+      "guard": "level_each_print",
+      "doc": "The bed measurement starts in its own thread.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp:201"
+    },
+    {
+      "from": "preparing",
+      "to": "prep-result",
+      "event": "prep-done",
+      "doc": "The thread signals the page.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_controllers.cpp:609"
+    },
+    {
+      "from": "prep-result",
+      "to": "cancelled",
+      "guard": "cancelled",
+      "doc": "Z moves to 200 and the cancel routine runs.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w9.cpp:91"
+    },
+    {
+      "from": "prep-result",
+      "to": "failed",
+      "guard": "prep_error",
+      "doc": "A message shows the error text and the page closes.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w9.cpp:99"
+    },
+    {
+      "from": "prep-result",
+      "to": "bed-on",
+      "doc": "Preheating starts 10 milliseconds later.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w9.cpp:102"
+    },
+    {
+      "from": "measuring",
+      "to": "bed-on",
+      "event": "measured",
+      "doc": "The measurement view closes and preheating starts.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w5.cpp:177"
+    },
+    {
+      "from": "bed-on",
+      "to": "bed-check",
+      "event": "wait-3s",
+      "doc": "The bed target was sent and three seconds have passed.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w7.cpp:121"
+    },
+    {
+      "from": "bed-check",
+      "to": "cancelled",
+      "guard": "cancelled",
+      "doc": "Z moves to 200 and the cancel routine runs.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w7.cpp:132"
+    },
+    {
+      "from": "bed-check",
+      "to": "heating",
+      "guard": "bed_real - bed_target >= 10",
+      "actions": [
+        "chamber_fan = 1"
+      ],
+      "doc": "The bed is at least 10 degrees above its target, so the chamber fan runs at full speed.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w7.cpp:136"
+    },
+    {
+      "from": "bed-check",
+      "to": "heating",
+      "doc": "The page counts as prepared and waits for the heat.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w7.cpp:149"
+    },
+    {
+      "from": "heating",
+      "to": "settling",
+      "event": "hot",
+      "calls": [
+        "SerialObject::initPrint"
+      ],
+      "doc": "The job data is set up for a new print or for a print that lost power.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp:458"
+    },
+    {
+      "from": "settling",
+      "to": "sending",
+      "event": "wait-3s",
+      "doc": "The start is delayed by three seconds.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp:460"
+    },
+    {
+      "from": "sending",
+      "to": "running",
+      "event": "file-opens",
+      "doc": "The page changes to Play.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp:1008"
+    }
+  ],
+  "notes": [
+    "The order of measuring and heating follows the step list: Homing, Calibration, Move to start position, Preheating. The function that starts the measurement has no matched body.",
+    "doPreparation, delayStartPrint and the check that the temperatures are reached have no matched body. A cancel after the bed check is therefore not modelled.",
+    "The unit of the added time is not named in the code. It is added for bed targets above 79 degrees."
+  ],
+  "findings": [
+    "The chamber fan that cools an overheated bed is switched on here. No matched function of this sequence switches it off."
+  ]
+}

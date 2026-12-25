@@ -1,0 +1,125 @@
+{
+  "id": "uboot-env-load",
+  "title": "U-Boot settings load",
+  "level": 3,
+  "parent": "uboot-bootcmd",
+  "subsystem": "boot",
+  "kind": "fsm",
+  "summary": "U-Boot keeps its settings twice, on partitions 2 and 3, each copy with its own checksum. Before it reads them in a normal boot, the vendor code waits for the display driver to finish, with no time limit.",
+  "sources": [
+    { "function": "env_load", "file": "tools/build/patches/stock-uboot-2025-backup.patch", "basis": "source" },
+    { "function": "Device name", "file": "br-external/board/ad5m/stock/rootfs-overlay/etc/fw_env.config", "basis": "source" },
+    { "function": "environment", "file": "tools/build/build-stock-board-data.py", "basis": "source" },
+    { "function": "Fix a bad U-Boot environment", "file": "docs/FLASHING-AND-RECOVERY.md", "basis": "doc" }
+  ],
+  "variables": [
+    {
+      "name": "work_mode",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 255,
+      "doc": "Work mode in the U-Boot header. 0 is the value the code tests for before it waits."
+    },
+    { "name": "driver_usable", "role": "input", "type": "bool", "init": 1, "doc": "A storage driver for the settings exists and is initialised." },
+    { "name": "lcd_done", "role": "input", "type": "bool", "init": 0, "doc": "The display driver reports that the panel is switched on." },
+    { "name": "primary_ok", "role": "input", "type": "bool", "init": 1, "doc": "The checksum of the copy on partition 2 is right." },
+    { "name": "backup_ok", "role": "input", "type": "bool", "init": 1, "doc": "The checksum of the copy on partition 3 is right." },
+    { "name": "waited_ms", "role": "output", "type": "int", "init": 0, "doc": "Milliseconds spent waiting for the display." },
+    {
+      "name": "source_copy",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "values": { "0": "none", "2": "partition 2", "3": "partition 3" },
+      "doc": "The partition the settings came from."
+    }
+  ],
+  "events": [
+    { "id": "step", "label": "Step", "doc": "The current action finishes." },
+    { "id": "millisecond", "label": "1 ms passes", "doc": "The wait loop sleeps for one millisecond and looks again." }
+  ],
+  "initial": "find-driver",
+  "states": [
+    { "id": "find-driver", "label": "Find storage driver", "doc": "U-Boot asks for the next driver that can load settings." },
+    { "id": "wait-display", "label": "Wait for display", "doc": "The loop looks at one flag of the display driver. Only that flag ends it." },
+    { "id": "read-copies", "label": "Read both copies", "doc": "The serial console names the storage it loads from. Each copy is checked against its checksum." },
+    { "id": "loaded", "label": "Settings loaded", "kind": "final", "doc": "U-Boot uses the settings. A wrong value with a right checksum is accepted as well." },
+    { "id": "not-loaded", "label": "No settings", "kind": "final", "doc": "No driver could deliver settings, and the function returns an error." }
+  ],
+  "transitions": [
+    {
+      "from": "find-driver",
+      "to": "wait-display",
+      "event": "step",
+      "guard": "driver_usable && work_mode == 0",
+      "doc": "In a normal boot the panel comes first.",
+      "src": "tools/build/patches/stock-uboot-2025-backup.patch:2446"
+    },
+    {
+      "from": "find-driver",
+      "to": "read-copies",
+      "event": "step",
+      "guard": "driver_usable",
+      "doc": "In other work modes the settings are read at once.",
+      "src": "tools/build/patches/stock-uboot-2025-backup.patch:2449"
+    },
+    {
+      "from": "find-driver",
+      "to": "not-loaded",
+      "event": "step",
+      "returns": "-ENODEV",
+      "doc": "There is no further driver to try.",
+      "src": "tools/build/patches/stock-uboot-2025-backup.patch:2465"
+    },
+    {
+      "from": "wait-display",
+      "to": "read-copies",
+      "event": "millisecond",
+      "guard": "lcd_done",
+      "doc": "The panel is on and U-Boot continues.",
+      "src": "tools/build/patches/stock-uboot-2025-backup.patch:2447"
+    },
+    {
+      "from": "wait-display",
+      "to": "wait-display",
+      "event": "millisecond",
+      "actions": ["waited_ms++"],
+      "doc": "The panel is not ready yet. If it never is, the printer hangs here.",
+      "src": "tools/build/patches/stock-uboot-2025-backup.patch:2448"
+    },
+    {
+      "from": "read-copies",
+      "to": "loaded",
+      "event": "step",
+      "guard": "primary_ok",
+      "actions": ["source_copy = 2"],
+      "returns": "0",
+      "doc": "The copy on partition 2 is used.",
+      "src": "tools/build/patches/stock-uboot-2025-backup.patch:2462"
+    },
+    {
+      "from": "read-copies",
+      "to": "loaded",
+      "event": "step",
+      "guard": "backup_ok",
+      "actions": ["source_copy = 3"],
+      "returns": "0",
+      "doc": "The checksum on partition 2 is wrong, so the spare copy is used.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:511"
+    },
+    {
+      "from": "read-copies",
+      "to": "find-driver",
+      "event": "step",
+      "actions": ["driver_usable = 0"],
+      "doc": "Both copies are damaged. U-Boot prints a failure and asks for another driver.",
+      "src": "tools/build/patches/stock-uboot-2025-backup.patch:2459"
+    }
+  ],
+  "notes": [
+    "How U-Boot chooses when both checksums are right is not in this repository. The stock image holds two identical copies, so the choice makes no difference there.",
+    "What U-Boot does after the error return is not shown here. The recovery guide speaks of stock settings that are compiled in."
+  ]
+}

@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 1428" width="520" height="1428" role="img" aria-labelledby="t d" data-machine="ui-startup" data-body="0 82 520 1346">
+<title id="t">Application start</title><desc id="d">From the &quot;Initialization...&quot; box to the first usable screen. Four fixed waits add up to 17 seconds before the box closes, however fast the motion software answers.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#f0689e;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#f0689e;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#f0689e}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H520 V1428 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Application start</text>
+<text class="fa-sub" x="24" y="58">Sequence, level 2, ui: 9 states, 8 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="496" y2="72"/></g>
+<g class="fa-body" transform="translate(84.5,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M229,40 L229,84" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M229,40 L229,84"/>
+</g>
+<g class="fa-edge" data-edge="0">
+<path class="fa-line" d="M229,128 L229,250" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M229,128 L229,250"/>
+<rect class="fa-lbg" x="181" y="172" width="95" height="34"/>
+<text class="fa-ev" x="228.5" y="186" text-anchor="middle">show-window</text>
+<text class="fa-ac" x="228.5" y="200" text-anchor="middle">/ waitBox = 1</text>
+</g>
+<g class="fa-edge" data-edge="1">
+<path class="fa-line" d="M229,294 L229,416" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M229,294 L229,416"/>
+<rect class="fa-lbg" x="169" y="338" width="120" height="34"/>
+<text class="fa-ev" x="229" y="352" text-anchor="middle">ten-seconds</text>
+<text class="fa-ac" x="229" y="366" text-anchor="middle">/ fixedWait += 10</text>
+</g>
+<g class="fa-edge" data-edge="2">
+<path class="fa-line" d="M229,460 L229,568" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M229,460 L229,568"/>
+<rect class="fa-lbg" x="184" y="504" width="90" height="20"/>
+<text class="fa-ev" x="229" y="518" text-anchor="middle">ready-signal</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M229,612 L229,734" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M229,612 L229,734"/>
+<rect class="fa-lbg" x="172" y="656" width="114" height="34"/>
+<text class="fa-ev" x="229" y="670" text-anchor="middle">one-second</text>
+<text class="fa-ac" x="229" y="684" text-anchor="middle">/ fixedWait += 1</text>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M229,778 L229,900" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M229,778 L229,900"/>
+<rect class="fa-lbg" x="172" y="822" width="114" height="34"/>
+<text class="fa-ev" x="229" y="836" text-anchor="middle">three-seconds</text>
+<text class="fa-ac" x="229" y="850" text-anchor="middle">/ fixedWait += 3</text>
+</g>
+<g class="fa-edge" data-edge="5">
+<path class="fa-line" d="M229,944 L229,1066" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M229,944 L229,1066"/>
+<rect class="fa-lbg" x="166" y="988" width="126" height="34"/>
+<text class="fa-ev" x="229" y="1002" text-anchor="middle">three-seconds</text>
+<text class="fa-ac" x="229" y="1016" text-anchor="middle">/ fixedWait += 3 …</text>
+</g>
+<g class="fa-edge" data-edge="6">
+<path class="fa-line" d="M248,1110 L248,1260" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M248,1110 L248,1260"/>
+<rect class="fa-lbg" x="206" y="1175" width="83" height="20"/>
+<text class="fa-gd" x="247.5" y="1189" text-anchor="middle">[guideFlag]</text>
+</g>
+<g class="fa-edge" data-edge="7">
+<path class="fa-line" d="M209,1110 L209,1123 L200,1132 L109,1132 L100,1141 L100,1154" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M209,1110 L209,1123 L200,1132 L109,1132 L100,1141 L100,1154"/>
+</g>
+<rect class="fa-dot" x="224" y="27" width="10" height="10"/>
+<g class="fa-state fa-initial" data-state="created">
+<path d="M167,84 H301 V128 H157 V94 Z"/>
+<text x="229" y="111" text-anchor="middle">Window created</text>
+</g>
+<g class="fa-state" data-state="klipper-wait">
+<path d="M148,250 H320 V294 H138 V260 Z"/>
+<text x="229" y="277" text-anchor="middle">Waiting for Klipper</text>
+</g>
+<g class="fa-state" data-state="klipper-ready">
+<path d="M185,416 H282 V460 H175 V426 Z"/>
+<text x="228.5" y="443" text-anchor="middle">Wait over</text>
+</g>
+<g class="fa-state" data-state="connecting">
+<path d="M152,568 H316 V612 H142 V578 Z"/>
+<text x="229" y="595" text-anchor="middle">Serial object open</text>
+</g>
+<g class="fa-state" data-state="print-server">
+<path d="M141,734 H327 V778 H131 V744 Z"/>
+<text x="229" y="761" text-anchor="middle">Print server starting</text>
+</g>
+<g class="fa-state" data-state="services">
+<path d="M159,900 H308 V944 H149 V910 Z"/>
+<text x="228.5" y="927" text-anchor="middle">Services running</text>
+</g>
+<g class="fa-state fa-choice" data-state="ready">
+<path d="M181,1066 H286 V1110 H171 V1076 Z"/>
+<text x="228.5" y="1093" text-anchor="middle">Box closed</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="setup-guide" data-child="ui-setup-guide">
+<path d="M182,1260 H324 V1322 H172 V1270 Z"/>
+<text x="248" y="1287" text-anchor="middle">First-run guide</text>
+<text class="fa-child" x="248" y="1306" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="main-window" data-child="ui-page-switch">
+<path d="M34,1154 H176 V1216 H24 V1164 Z"/>
+<text x="100" y="1181" text-anchor="middle">Main window</text>
+<text class="fa-child" x="100" y="1200" text-anchor="middle">has its own machine</text>
+</g>
+</g></svg>

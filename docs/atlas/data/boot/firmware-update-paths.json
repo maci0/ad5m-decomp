@@ -1,0 +1,170 @@
+{
+  "id": "firmware-update-paths",
+  "title": "Firmware update paths",
+  "level": 2,
+  "parent": "boot-overview",
+  "subsystem": "boot",
+  "kind": "dispatcher",
+  "summary": "Stock firmware can be replaced in six ways: a USB package, a plain USB script, the controller update flag, the software and the kernel or library installers inside a package, and a cloud download. All of them end in a script that runs with full rights.",
+  "sources": [
+    { "function": "The five upgrade paths", "file": "docs/board-notes/fw-upgrade-mechanisms.md", "basis": "doc" },
+    { "function": "USB OTA Flash", "file": "docs/FLASHING-AND-RECOVERY.md", "basis": "doc" },
+    { "function": "UpdateManager::startInstallUpdatePackets", "file": "lab/firmwareexe-rebrew/src/firmwareexe/mqtt_update_mgr.cpp", "va": "0x0015a244", "basis": "source" },
+    { "function": "UpdateManager::upgradeFirewareToPrinter", "file": "lab/firmwareexe-rebrew/src/firmwareexe/update_mgr_w53.cpp", "va": "0x00153a24", "basis": "source" },
+    { "function": "UpdateManager::checkCB", "file": "lab/firmwareexe-rebrew/src/firmwareexe/updatemgr_checkcb_w58.cpp", "va": "0x00158088", "basis": "source" },
+    { "function": "UpdateManager::checkPacketDamage", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_net_cloud.cpp", "basis": "source" },
+    { "function": "UpdateManager::checkDecompressedPacketDamage", "file": "lab/firmwareexe-rebrew/src/firmwareexe/update_mgr_dmg_w54.cpp", "va": "0x0015953c", "basis": "source" }
+  ],
+  "variables": [
+    { "name": "usb_package", "role": "input", "type": "bool", "init": 1, "doc": "The stick holds a stock package for this model." },
+    { "name": "usb_script", "role": "input", "type": "bool", "init": 0, "doc": "The stick holds a plain flashforge_init.sh." },
+    { "name": "exit_code", "role": "input", "type": "int", "init": 0, "min": 0, "max": 255, "doc": "Result of the script from the stick. 0 means success." },
+    { "name": "update_flag", "role": "internal", "type": "bool", "init": 0, "doc": "The flag that asks for a controller update at the next start." },
+    { "name": "download_ok", "role": "input", "type": "bool", "init": 1, "doc": "The downloaded files match the checksums from the server." },
+    { "name": "reboots", "role": "output", "type": "int", "init": 0, "doc": "Restarts since the update began." }
+  ],
+  "events": [
+    { "id": "step", "label": "Step", "doc": "The current phase finishes." },
+    { "id": "restart", "label": "Pull stick, restart", "doc": "The user removes the stick and power-cycles the printer." },
+    { "id": "cloud-update", "label": "Update from the cloud", "doc": "The application finds a newer version on the vendor server." },
+    { "id": "accept", "label": "Install", "doc": "The user accepts the update on the touchscreen." }
+  ],
+  "initial": "start-script",
+  "states": [
+    { "id": "start-script", "label": "Start script", "doc": "The stock start script looks for work in a fixed order: stick first, controller flag second." },
+    {
+      "id": "usb-package",
+      "label": "USB package",
+      "machine": "usb-update-package",
+      "doc": "Path 1. The installer from the package runs and calls the component installers, paths 4 and 5."
+    },
+    { "id": "usb-script", "label": "USB script", "doc": "Path 2. A script runs straight from the stick." },
+    { "id": "parked", "label": "Parked", "doc": "The start script sleeps for 100000 seconds, so the touchscreen application stays off." },
+    { "id": "controller-update", "label": "Controller update", "machine": "mcu-overview", "doc": "Path 3. The main board controller and the print head controller are flashed." },
+    { "id": "application", "label": "Application runs", "doc": "No update was waiting, and the printer is in normal use." },
+    { "id": "download", "label": "Download", "doc": "Path 6. The component archives are fetched and checked." },
+    { "id": "unpack", "label": "Unpack in place", "doc": "The archives are unpacked next to the installed versions." },
+    { "id": "run-scripts", "label": "Run component scripts", "doc": "The old folder of the same version is deleted, and the scripts of the new files run." }
+  ],
+  "transitions": [
+    {
+      "from": "start-script",
+      "to": "usb-package",
+      "event": "step",
+      "guard": "usb_package",
+      "doc": "The newest matching package is copied to the data partition and unpacked.",
+      "src": "docs/board-notes/fw-upgrade-mechanisms.md:40"
+    },
+    {
+      "from": "start-script",
+      "to": "usb-script",
+      "event": "step",
+      "guard": "usb_script",
+      "doc": "No package is there, but a plain script is.",
+      "src": "docs/board-notes/fw-upgrade-mechanisms.md:75"
+    },
+    {
+      "from": "start-script",
+      "to": "controller-update",
+      "event": "step",
+      "guard": "update_flag",
+      "doc": "The flag from an earlier install is found in the newest controller folder.",
+      "src": "docs/board-notes/fw-upgrade-mechanisms.md:94"
+    },
+    { "from": "start-script", "to": "application", "event": "step", "doc": "Nothing to update, and the supervisor starts.", "src": "docs/board-notes/fw-upgrade-mechanisms.md:10" },
+    {
+      "from": "usb-package",
+      "to": "parked",
+      "event": "step",
+      "guard": "exit_code == 0",
+      "actions": ["update_flag = 1"],
+      "doc": "The files are installed and the controller flag is set.",
+      "src": "docs/board-notes/fw-upgrade-mechanisms.md:48"
+    },
+    {
+      "from": "usb-package",
+      "to": "start-script",
+      "event": "step",
+      "actions": ["usb_package = 0"],
+      "doc": "The installer reported an error. The script goes on with the next device name.",
+      "src": "docs/board-notes/fw-upgrade-mechanisms.md:51"
+    },
+    {
+      "from": "usb-script",
+      "to": "parked",
+      "event": "step",
+      "guard": "exit_code == 0",
+      "doc": "The script reported success, and the printer stays parked.",
+      "src": "docs/board-notes/fw-upgrade-mechanisms.md:78"
+    },
+    {
+      "from": "usb-script",
+      "to": "start-script",
+      "event": "step",
+      "actions": ["usb_script = 0"],
+      "doc": "The script reported an error, and the normal start continues.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:115"
+    },
+    {
+      "from": "parked",
+      "to": "start-script",
+      "event": "restart",
+      "actions": ["usb_package = 0", "usb_script = 0", "reboots++"],
+      "doc": "With the stick removed the next start sees only the flag.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:113"
+    },
+    {
+      "from": "controller-update",
+      "to": "start-script",
+      "event": "step",
+      "actions": ["update_flag = 0", "reboots++"],
+      "doc": "Both controllers are flashed, and the printer reboots by force.",
+      "src": "docs/board-notes/fw-upgrade-mechanisms.md:97"
+    },
+    {
+      "from": "application",
+      "to": "download",
+      "event": "cloud-update",
+      "calls": ["downloadLatestVersion"],
+      "doc": "The download starts as soon as the server names new packages. The user is not asked first.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/updatemgr_checkcb_w58.cpp:163"
+    },
+    {
+      "from": "download",
+      "to": "unpack",
+      "event": "accept",
+      "guard": "download_ok",
+      "doc": "The archives passed the first check, and the user accepted.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/mqtt_update_mgr.cpp:846"
+    },
+    {
+      "from": "download",
+      "to": "application",
+      "event": "step",
+      "guard": "!download_ok",
+      "doc": "A checksum is wrong. The damaged file is deleted and nothing is installed.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_net_cloud.cpp:661"
+    },
+    {
+      "from": "unpack",
+      "to": "run-scripts",
+      "event": "step",
+      "calls": ["checkDecompressedPacketDamage", "renameTempDirToVersionDir"],
+      "doc": "The unpacked files are checked too, but the result is not used. The install goes on in either case.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/mqtt_update_mgr.cpp:847"
+    },
+    {
+      "from": "run-scripts",
+      "to": "start-script",
+      "event": "step",
+      "actions": ["reboots++"],
+      "doc": "The library, software and kernel scripts ran. The printer restarts with the new version.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/update_mgr_w53.cpp:212"
+    }
+  ],
+  "notes": [
+    "The quoted start script does not show what deletes the controller flag. The model clears it after the flash.",
+    "The cloud path runs no controller script itself. The controller package ships with its own Update file, which the next start would find.",
+    "The checks compare MD5 sums only. No signature is checked on any path."
+  ]
+}

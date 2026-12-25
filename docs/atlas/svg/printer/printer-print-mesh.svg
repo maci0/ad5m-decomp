@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 1059" width="520" height="1059" role="img" aria-labelledby="t d" data-machine="printer-print-mesh" data-body="0 82 520 977">
+<title id="t">Bed measurement before a print</title><desc id="d">With the option for leveling before every print, the probe measures 25 points three times each. Afterwards the Z position is shifted by 0.25 mm. An error skips the shift, but the matched code still goes on to preheating.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#f58a4c;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#f58a4c;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#f58a4c}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H520 V1059 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Bed measurement before a print</text>
+<text class="fa-sub" x="24" y="58">Sequence, level 4, printer: 7 states, 12 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="496" y2="72"/></g>
+<g class="fa-body" transform="translate(18.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M373,40 L373,84" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M373,40 L373,84"/>
+</g>
+<g class="fa-edge" data-edge="0">
+<path class="fa-line" d="M373,128 L373,250" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M373,128 L373,250"/>
+<rect class="fa-lbg" x="331" y="172" width="83" height="34"/>
+<text class="fa-ev" x="372.5" y="186" text-anchor="middle">begin</text>
+<text class="fa-ac" x="372.5" y="200" text-anchor="middle">/ row = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="1">
+<path class="fa-line" d="M373,294 L373,402" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M373,294 L373,402"/>
+<rect class="fa-lbg" x="331" y="338" width="84" height="20"/>
+<text class="fa-ev" x="373" y="352" text-anchor="middle">two-seconds</text>
+</g>
+<g class="fa-edge" data-edge="2">
+<path class="fa-line" d="M395,446 L395,702 L386,711 L291,711 L282,720 L282,733" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M395,446 L395,702 L386,711 L291,711 L282,720 L282,733"/>
+<rect class="fa-lbg" x="332" y="526.5" width="126" height="34"/>
+<text class="fa-gd" x="395" y="540.5" text-anchor="middle">[!pin_ok]</text>
+<text class="fa-ac" x="395" y="554.5" text-anchor="middle">/ pin_failed = 1 …</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M351,446 L351,459 L342,468 L172,468 L163,477 L163,490" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M351,446 L351,459 L342,468 L172,468 L163,477 L163,490"/>
+</g>
+<g class="fa-edge" data-edge="7">
+<path class="fa-line" d="M209,597 L209,610 L218,619 L245,619 L254,628 L254,733" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M209,597 L209,610 L218,619 L245,619 L254,628 L254,733"/>
+<rect class="fa-lbg" x="188" y="641" width="132" height="48"/>
+<text class="fa-ev" x="254" y="655" text-anchor="middle">mesh-reply</text>
+<text class="fa-gd" x="254" y="669" text-anchor="middle">[probe_error]</text>
+<text class="fa-ac" x="254" y="683" text-anchor="middle">/ mesh_failed = 1 …</text>
+</g>
+<g class="fa-edge" data-edge="8">
+<path class="fa-line" d="M117,597 L117,702 L126,711 L216,711 L225,720 L225,733" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M117,597 L117,702 L126,711 L216,711 L225,720 L225,733"/>
+<rect class="fa-lbg" x="60" y="648" width="114" height="34"/>
+<text class="fa-ev" x="117" y="662" text-anchor="middle">mesh-reply</text>
+<text class="fa-ac" x="117" y="676" text-anchor="middle">/ bed_target = 0</text>
+</g>
+<g class="fa-edge" data-edge="9">
+<path class="fa-line" d="M273,777 L273,909" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M273,777 L273,909"/>
+<rect class="fa-lbg" x="182" y="833" width="182" height="20"/>
+<text class="fa-gd" x="273" y="847" text-anchor="middle">[pin_failed || mesh_failed]</text>
+</g>
+<g class="fa-edge" data-edge="10">
+<path class="fa-line" d="M234,777 L234,790 L225,799 L109,799 L100,808 L100,821" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M234,777 L234,790 L225,799 L109,799 L100,808 L100,821"/>
+</g>
+<g class="fa-edge" data-edge="11">
+<path class="fa-line" d="M100,865 L100,878 L109,887 L219,887 L228,896 L228,909" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M100,865 L100,878 L109,887 L219,887 L228,896 L228,909"/>
+</g>
+<rect class="fa-dot" x="368" y="27" width="10" height="10"/>
+<g class="fa-state fa-initial" data-state="idle">
+<path d="M322,84 H434 V128 H312 V94 Z"/>
+<text x="373" y="111" text-anchor="middle">Not started</text>
+</g>
+<g class="fa-state" data-state="parking">
+<path d="M296,250 H460 V294 H286 V260 Z"/>
+<text x="373" y="277" text-anchor="middle">Moving to a corner</text>
+</g>
+<g class="fa-state fa-choice" data-state="sensor">
+<path d="M318,402 H438 V446 H308 V412 Z"/>
+<text x="373" y="429" text-anchor="middle">Probe clear?</text>
+</g>
+<g class="fa-state" data-state="probing">
+<path d="M34,490 H302 V597 H24 V500 Z"/>
+<text x="163" y="517" text-anchor="middle">Probing</text>
+</g>
+<line class="fa-split" x1="24" y1="534" x2="302" y2="534"/>
+<g class="fa-edge fa-stay" data-edge="4"><rect class="fa-hit" x="28" y="540" width="270" height="17"/><text x="38" y="552.5"><tspan class="fa-ev">sample</tspan><tspan class="fa-gd" dx="7">[row &lt;= 24 &amp;&amp; col &lt; 2] / col += 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="5"><rect class="fa-hit" x="28" y="557" width="270" height="17"/><text x="38" y="569.5"><tspan class="fa-ev">sample</tspan><tspan class="fa-gd" dx="7">[row &lt;= 24] / col = 0 …</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="6"><rect class="fa-hit" x="28" y="574" width="270" height="17"/><text x="38" y="586.5"><tspan class="fa-ev">sample</tspan></text></g>
+<g class="fa-state fa-choice" data-state="evaluate">
+<path d="M206,733 H311 V777 H196 V743 Z"/>
+<text x="253.5" y="760" text-anchor="middle">Any error?</text>
+</g>
+<g class="fa-state" data-state="shift">
+<path d="M58,821 H152 V865 H48 V831 Z"/>
+<text x="100" y="848" text-anchor="middle">Shift Z</text>
+</g>
+<g class="fa-state fa-final" data-state="done">
+<path d="M192,909 H319 V953 H182 V919 Z"/>
+<path class="fa-inner" d="M194,912.5 H315.5 V949.5 H185.5 V921 Z"/>
+<text x="250.5" y="936" text-anchor="middle">To preheating</text>
+</g>
+</g></svg>

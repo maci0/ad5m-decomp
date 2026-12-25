@@ -1,0 +1,302 @@
+{
+  "id": "printer-buzzer",
+  "title": "Buzzer",
+  "level": 2,
+  "parent": "printer-overview",
+  "subsystem": "printer",
+  "kind": "lifecycle",
+  "summary": "One object plays tunes on the buzzer. A thread takes tune numbers from a queue. A failed print starts the thread and queues the first tune.",
+  "sources": [
+    {
+      "function": "buzzerPlay::getInstance",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/buzzer_play_w13.cpp",
+      "va": "0x1a9458",
+      "basis": "source"
+    },
+    {
+      "function": "buzzerPlay::buzzerPlay",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp",
+      "va": "0x1a919c",
+      "basis": "source"
+    },
+    {
+      "function": "buzzerPlay::start",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch9_app_o2.cpp",
+      "va": "0x1a8f04",
+      "basis": "source"
+    },
+    {
+      "function": "buzzerPlay::play",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp",
+      "va": "0x1a8f30",
+      "basis": "source"
+    },
+    {
+      "function": "buzzerPlay::stop",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp",
+      "va": "0x1a97f8",
+      "basis": "source"
+    },
+    {
+      "function": "Print::homePrintHappendError",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp",
+      "va": "0x14182c",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "enabled",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The buzzer setting of the owner."
+    },
+    {
+      "name": "thread_ok",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The system can create a thread."
+    },
+    {
+      "name": "requested",
+      "role": "input",
+      "type": "int",
+      "init": 6,
+      "values": {
+        "1": "pwm1",
+        "2": "pwm2",
+        "3": "pwm3",
+        "6": "pwm6"
+      },
+      "doc": "Number of the PWM output that the caller names."
+    },
+    {
+      "name": "output",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "PWM output that the object uses."
+    },
+    {
+      "name": "queue",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "doc": "Tunes that wait."
+    },
+    {
+      "name": "open_files",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "doc": "Descriptors opened by stop and not closed."
+    }
+  ],
+  "events": [
+    {
+      "id": "get",
+      "label": "Get the object",
+      "doc": "A caller asks for the buzzer and names a PWM output."
+    },
+    {
+      "id": "print-error",
+      "label": "Print fails",
+      "doc": "The print page reports a failed print."
+    },
+    {
+      "id": "start",
+      "label": "Start",
+      "doc": "The player thread is requested."
+    },
+    {
+      "id": "play",
+      "label": "Play a tune",
+      "doc": "A tune is requested."
+    },
+    {
+      "id": "stop",
+      "label": "Stop",
+      "doc": "The buzzer has to be silent."
+    }
+  ],
+  "initial": "none",
+  "states": [
+    {
+      "id": "none",
+      "label": "Not created",
+      "doc": "Nobody has used the buzzer yet."
+    },
+    {
+      "id": "silent",
+      "label": "Silent",
+      "doc": "The object exists but no thread runs. Queued tunes wait."
+    },
+    {
+      "id": "playing",
+      "label": "Player runs",
+      "doc": "The thread looks at the queue."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "none",
+      "to": "silent",
+      "event": "get",
+      "actions": [
+        "output = requested"
+      ],
+      "doc": "The first caller decides which PWM output is used.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/buzzer_play_w13.cpp:34"
+    },
+    {
+      "from": "silent",
+      "to": "silent",
+      "event": "get",
+      "doc": "The existing object is returned. The name of the output is ignored.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/buzzer_play_w13.cpp:37"
+    },
+    {
+      "from": "playing",
+      "to": "playing",
+      "event": "get",
+      "doc": "The existing object is returned. The name of the output is ignored.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/buzzer_play_w13.cpp:37"
+    },
+    {
+      "from": "none",
+      "to": "playing",
+      "event": "print-error",
+      "guard": "enabled && thread_ok",
+      "actions": [
+        "output = 6",
+        "queue += 1"
+      ],
+      "doc": "The object is created for pwm6, the thread starts and the first tune is queued.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp:569"
+    },
+    {
+      "from": "silent",
+      "to": "playing",
+      "event": "print-error",
+      "guard": "enabled && thread_ok",
+      "actions": [
+        "queue += 1"
+      ],
+      "doc": "The thread starts and the first tune is queued.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp:569"
+    },
+    {
+      "from": "playing",
+      "to": "playing",
+      "event": "print-error",
+      "guard": "enabled",
+      "actions": [
+        "queue += 1"
+      ],
+      "doc": "The thread runs already, so only the tune is queued.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp:569"
+    },
+    {
+      "from": "none",
+      "to": "silent",
+      "event": "print-error",
+      "guard": "enabled",
+      "actions": [
+        "output = 6",
+        "queue += 1"
+      ],
+      "doc": "The object is created for pwm6 and the tune is queued, but no thread could be created.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp:569"
+    },
+    {
+      "from": "silent",
+      "to": "silent",
+      "event": "print-error",
+      "guard": "enabled",
+      "actions": [
+        "queue += 1"
+      ],
+      "doc": "The tune is queued, but no thread could be created.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp:569"
+    },
+    {
+      "from": "silent",
+      "to": "playing",
+      "event": "start",
+      "guard": "thread_ok",
+      "returns": "true",
+      "doc": "The thread is created and the object counts as playing.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch9_app_o2.cpp:214"
+    },
+    {
+      "from": "silent",
+      "to": "silent",
+      "event": "start",
+      "returns": "false",
+      "doc": "No thread could be created.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch9_app_o2.cpp:213"
+    },
+    {
+      "from": "playing",
+      "to": "playing",
+      "event": "start",
+      "returns": "true",
+      "doc": "The thread runs already.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch9_app_o2.cpp:211"
+    },
+    {
+      "from": "silent",
+      "to": "silent",
+      "event": "play",
+      "actions": [
+        "queue += 1"
+      ],
+      "doc": "The tune is queued although nothing plays it yet.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp:2366"
+    },
+    {
+      "from": "playing",
+      "to": "playing",
+      "event": "play",
+      "actions": [
+        "queue += 1"
+      ],
+      "doc": "The tune is queued.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp:2366"
+    },
+    {
+      "from": "playing",
+      "to": "silent",
+      "event": "stop",
+      "actions": [
+        "queue = 0",
+        "open_files += 1"
+      ],
+      "returns": "true",
+      "doc": "The queue is emptied, \"0\" is written to the enable file, and the thread is cancelled.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp:2414"
+    },
+    {
+      "from": "silent",
+      "to": "silent",
+      "event": "stop",
+      "actions": [
+        "queue = 0"
+      ],
+      "returns": "true",
+      "doc": "Only the queue is emptied.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp:2411"
+    }
+  ],
+  "notes": [
+    "The player thread is not part of the matched functions, so the model does not take tunes from the queue. What happens if the PWM files cannot be opened is not shown."
+  ],
+  "findings": [
+    "Every stop opens the enable file and leaves it open.",
+    "Only the first caller can choose the PWM output. Later names are ignored without a message."
+  ]
+}

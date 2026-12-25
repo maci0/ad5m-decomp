@@ -1,0 +1,68 @@
+{
+  "id": "network-services-start",
+  "title": "Start of network services",
+  "level": 2,
+  "parent": "network-overview",
+  "subsystem": "network",
+  "kind": "sequence",
+  "summary": "Once a network has an address, the application starts the clock sync, the older FlashCloud client, Polar Cloud and the FlashForge cloud in this order. A failure in the second step skips the rest.",
+  "sources": [
+    {"function": "MainWindow::connectNetworkDo", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp", "va": "0x52d8c", "basis": "source"},
+    {"function": "MainWindow::setMainNetworkIp", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_w13.cpp", "va": "0x50558", "basis": "source"},
+    {"function": "NetworkMode::on_switchMode_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ui_methods_1k_w17.cpp", "va": "0x1e6540", "basis": "source"},
+    {"function": "MainWindow::startNtpSyncAfterNetwork", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x4f3cc", "basis": "source"},
+    {"function": "MainWindow::ensureAiliLiveStarted", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w12.cpp", "va": "0x4fad0", "basis": "source"},
+    {"function": "MainWindow::mainCloseAppClient", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_w8.cpp", "va": "0x50468", "basis": "source"}
+  ],
+  "variables": [
+    {"name": "hasAddress", "role": "input", "type": "bool", "init": 1, "doc": "The main window has a printer address."},
+    {"name": "flashCloud", "role": "input", "type": "bool", "init": 1, "doc": "FlashCloud is enabled in the configuration."},
+    {"name": "flashStarts", "role": "input", "type": "bool", "init": 1, "doc": "The FlashCloud client starts without an error."},
+    {"name": "polarCloud", "role": "input", "type": "bool", "init": 0, "doc": "Polar Cloud is enabled in the configuration."},
+    {"name": "lanMode", "role": "internal", "type": "bool", "init": 0, "doc": "LAN-only mode is on."},
+    {"name": "clockSync", "role": "output", "type": "bool", "init": 0, "doc": "The clock was set from the network once in this run."},
+    {"name": "deletedClient", "role": "internal", "type": "bool", "init": 0, "doc": "The FlashCloud client was deleted, but the pointer to it is still stored."},
+    {"name": "signalSets", "role": "output", "type": "int", "init": 0, "min": 0, "max": 99, "doc": "Sets of Polar Cloud signals connected to the main window."}
+  ],
+  "events": [
+    {"id": "network-up", "label": "Network up", "doc": "An address was found and connectNetworkDo runs."},
+    {"id": "network-down", "label": "Network down", "doc": "The printer address is cleared."},
+    {"id": "lan-mode-on", "label": "LAN mode on", "doc": "The user turns on LAN-only mode."},
+    {"id": "lan-mode-off", "label": "LAN mode off", "doc": "The user turns off LAN-only mode."}
+  ],
+  "initial": "idle",
+  "states": [
+    {"id": "idle", "label": "Idle", "doc": "No cloud client runs."},
+    {"id": "flash-step", "label": "FlashCloud step", "doc": "The older cloud client is started if it is enabled.", "kind": "choice"},
+    {"id": "polar-step", "label": "Polar step", "doc": "Polar Cloud is started if it is enabled.", "kind": "choice"},
+    {"id": "app-step", "label": "FlashForge cloud step", "doc": "The FlashForge cloud is started unless LAN-only mode is on.", "kind": "choice"},
+    {"id": "running", "label": "Running", "doc": "All enabled clients were started."},
+    {"id": "running-lan", "label": "Running, LAN only", "doc": "The FlashForge cloud was left out."},
+    {"id": "cut-short", "label": "Cut short", "doc": "The FlashCloud client failed, so the later steps never ran."},
+    {"id": "deleted-object", "label": "Deleted object used", "doc": "The application calls a client that no longer exists. What follows is undefined.", "kind": "final"}
+  ],
+  "transitions": [
+    {"from": "*", "to": "*", "event": "network-up", "guard": "!hasAddress", "doc": "There is no address after all, so nothing starts.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:855"},
+    {"from": "*", "to": "flash-step", "event": "network-up", "actions": ["clockSync = 1"], "doc": "The clock is set from the network, once per run of the application.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:858"},
+    {"from": "flash-step", "to": "deleted-object", "guard": "flashCloud && deletedClient", "doc": "The client was deleted on an earlier attempt and is called again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:860"},
+    {"from": "flash-step", "to": "cut-short", "guard": "flashCloud && !flashStarts", "actions": ["deletedClient = 1"], "doc": "The client failed and is deleted. Polar Cloud and the FlashForge cloud are not started.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:862"},
+    {"from": "flash-step", "to": "polar-step", "guard": "flashCloud", "calls": ["flash-client-status"], "doc": "The FlashCloud client runs.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:860"},
+    {"from": "flash-step", "to": "polar-step", "doc": "FlashCloud is off and is skipped.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:859"},
+    {"from": "polar-step", "to": "app-step", "guard": "polarCloud", "actions": ["signalSets = min(signalSets + 1, 99)"], "calls": ["polar-connection"], "doc": "Polar Cloud starts, and seven of its signals are connected to the main window.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:867"},
+    {"from": "polar-step", "to": "app-step", "actions": ["signalSets = min(signalSets + 1, 99)"], "doc": "Polar Cloud is off. Its signals are connected all the same.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:869"},
+    {"from": "app-step", "to": "running-lan", "guard": "lanMode", "doc": "LAN-only mode is on, so the FlashForge cloud stays off.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:876"},
+    {"from": "app-step", "to": "running", "calls": ["app-registration"], "doc": "The printer registers with the FlashForge cloud.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:884"},
+    {"from": "*", "to": "idle", "event": "network-down", "doc": "The FlashForge cloud links are closed. This function does not stop the other two clients.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_w13.cpp:221"},
+    {"from": "idle", "to": "idle", "event": "lan-mode-on", "doc": "The screen asks for a network connection. LAN-only mode stays off.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ui_methods_1k_w17.cpp:187"},
+    {"from": "*", "to": "running-lan", "event": "lan-mode-on", "guard": "!lanMode", "actions": ["lanMode = 1"], "calls": ["orca-server"], "doc": "The FlashForge cloud links are closed and the LAN server restarts.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ui_methods_1k_w17.cpp:197"},
+    {"from": "idle", "to": "idle", "event": "lan-mode-off", "guard": "lanMode", "actions": ["lanMode = 0"], "doc": "The setting is changed. The cloud follows once a network is up.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ui_methods_1k_w17.cpp:178"},
+    {"from": "*", "to": "running", "event": "lan-mode-off", "guard": "lanMode", "actions": ["lanMode = 0"], "calls": ["app-registration"], "doc": "The printer registers with the FlashForge cloud again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ui_methods_1k_w17.cpp:183"}
+  ],
+  "notes": [
+    "With LAN-only mode off and no network, the switch still asks for a registration. It has nothing to work with until an address exists."
+  ],
+  "findings": [
+    "After a failed start the pointer to the deleted FlashCloud client is used again on the next network start.",
+    "The Polar Cloud signals are connected again on every network start and never disconnected here, so one signal can run its handler several times."
+  ]
+}

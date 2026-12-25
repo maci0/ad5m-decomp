@@ -1,0 +1,54 @@
+{
+  "id": "ui-serial-error",
+  "title": "Printer error dialog and its latch",
+  "level": 2,
+  "parent": "ui-overview",
+  "subsystem": "ui",
+  "kind": "fsm",
+  "summary": "Errors from the motion software open one dialog and set a flag that blocks every later error. Only the cleanup of a failed print clears the flag, so an error on an idle printer keeps it set.",
+  "stateVar": "m_isError",
+  "sources": [
+    {"function": "MainWindow::doShowSerialError", "file": "lab/firmwareexe-rebrew/src/firmwareexe/mw_w30.cpp", "va": "0x4b484", "basis": "source"},
+    {"function": "MainWindow::initSerialObject", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp", "va": "0x4a9b0", "basis": "source"},
+    {"function": "MainWindow::resetIsError", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window.cpp", "va": "0x44e94", "basis": "source"},
+    {"function": "ErrorDialog::on_close_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui2.cpp", "va": "0x2366d4", "basis": "source"},
+    {"function": "Print::homePrintHappendError", "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp", "va": "0x14182c", "basis": "source"},
+    {"function": "ShowFileList::preBuildPrint", "file": "lab/firmwareexe-rebrew/src/firmwareexe/show_file_list_methods_w4.cpp", "va": "0x6a374", "basis": "source"}
+  ],
+  "variables": [
+    {"name": "codeE0011", "role": "input", "type": "bool", "init": 0, "doc": "The report carries error code E0011. Its meaning is not recorded in the sources used here."},
+    {"name": "force", "role": "input", "type": "bool", "init": 0, "doc": "The sender asks for the dialog at once."},
+    {"name": "count", "role": "internal", "type": "int", "init": 0, "min": 0, "max": 5, "doc": "E0011 reports seen since the last dialog. Time does not reset it."},
+    {"name": "printing", "role": "internal", "type": "bool", "init": 0, "doc": "A print page object exists."},
+    {"name": "dialogOpen", "role": "output", "type": "bool", "init": 0, "doc": "The error dialog is on the screen."},
+    {"name": "ignored", "role": "output", "type": "int", "init": 0, "doc": "Reports dropped while the flag was set."}
+  ],
+  "events": [
+    {"id": "error-report", "label": "Error report", "doc": "The serial object sends message, code and force flag."},
+    {"id": "tap-ok", "label": "OK", "doc": "The owner closes the error dialog."},
+    {"id": "print-opens", "label": "Print starts", "doc": "A print page is created."},
+    {"id": "print-failed", "label": "Print cleanup", "doc": "The print job reports its failure and the print page cleans up."},
+    {"id": "serial-init", "label": "Serial start", "doc": "The application sets up the serial connection during start-up."}
+  ],
+  "initial": "starting",
+  "states": [
+    {"id": "starting", "label": "Application starting", "doc": "The serial object is not connected to the main window yet."},
+    {"id": "armed", "label": "Armed", "value": "false", "doc": "The next error opens the dialog."},
+    {"id": "latched", "label": "Latched", "value": "true", "doc": "One error was shown. Every further report returns at the first check."}
+  ],
+  "transitions": [
+    {"from": "starting", "to": "armed", "event": "serial-init", "calls": ["connect showSerialError"], "doc": "The flag and the stored error code are cleared and the error signal is connected.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:789"},
+    {"from": "latched", "to": "latched", "event": "error-report", "actions": ["ignored += 1"], "doc": "An earlier error still holds the flag, so this report shows nothing and cancels nothing.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/mw_w30.cpp:186"},
+    {"from": "armed", "to": "armed", "event": "error-report", "guard": "codeE0011 && !force && count < 4", "actions": ["count += 1"], "doc": "The first four E0011 reports are counted and dropped.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/mw_w30.cpp:191"},
+    {"from": "armed", "to": "latched", "event": "error-report", "guard": "printing", "actions": ["count = 0", "dialogOpen = 1"], "calls": ["setErrorCode", "ErrorDialog::setVisible", "sig_errorCancelPrint"], "doc": "The dialog opens and the running print is told to cancel.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/mw_w30.cpp:207"},
+    {"from": "armed", "to": "latched", "event": "error-report", "actions": ["count = 0", "dialogOpen = 1"], "calls": ["setErrorCode", "ErrorDialog::setVisible"], "doc": "The dialog opens. No print is running, so nothing is cancelled.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/mw_w30.cpp:203"},
+    {"from": "*", "to": "*", "event": "tap-ok", "guard": "dialogOpen", "actions": ["dialogOpen = 0"], "calls": ["ErrorDialog::close"], "doc": "The dialog closes. The flag stays as it is.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui2.cpp:1019"},
+    {"from": "*", "to": "*", "event": "print-opens", "guard": "!printing", "actions": ["printing = 1"], "calls": ["showPrintWidget"], "doc": "A new print page opens. It does not clear the flag.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/show_file_list_methods_w4.cpp:413"},
+    {"from": "latched", "to": "armed", "event": "print-failed", "guard": "printing", "actions": ["printing = 0"], "calls": ["FlashClient::doCmdCancel", "resetIsError", "Print::close"], "doc": "The failed print clears the flag, resets the stored code and closes its page.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp:575"}
+  ],
+  "notes": [
+    "Three places write the flag: initSerialObject, doShowSerialError and resetIsError. homePrintHappendError is the only caller of resetIsError.",
+    "The path from sig_errorCancelPrint to homePrintHappendError runs through the print job and is not modelled here.",
+    "A normal end of a print also leaves the flag as it is."
+  ]
+}

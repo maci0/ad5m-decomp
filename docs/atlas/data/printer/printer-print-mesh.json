@@ -1,0 +1,313 @@
+{
+  "id": "printer-print-mesh",
+  "title": "Bed measurement before a print",
+  "level": 4,
+  "parent": "printer-print-start",
+  "subsystem": "printer",
+  "kind": "sequence",
+  "summary": "With the option for leveling before every print, the probe measures 25 points three times each. Afterwards the Z position is shifted by 0.25 mm. An error skips the shift, but the matched code still goes on to preheating.",
+  "sources": [
+    {
+      "function": "Print::startAutoCalibrationThread",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp",
+      "va": "0x1335bc",
+      "basis": "source"
+    },
+    {
+      "function": "Print::doAutoCalibration",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp",
+      "va": "0x12fab4",
+      "basis": "source"
+    },
+    {
+      "function": "Print::showBedMeshInfo",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp",
+      "va": "0x1353e4",
+      "basis": "source"
+    },
+    {
+      "function": "Print::doAutoCalibrationComplete",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp",
+      "va": "0x13432c",
+      "basis": "source"
+    },
+    {
+      "function": "Print::resetZcheck",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp",
+      "va": "0x1340c0",
+      "basis": "source"
+    },
+    {
+      "function": "Print::hideDataWidget",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w5.cpp",
+      "va": "0x142520",
+      "basis": "source"
+    },
+    {
+      "function": "Print::saveLevelPrintData",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_save_level_w54.cpp",
+      "va": "0x13eb80",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "pin_ok",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The level probe can be cleared."
+    },
+    {
+      "name": "probe_error",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "The answer to the measurement contains \"No trigger\" or \"!!\"."
+    },
+    {
+      "name": "bed_real",
+      "role": "input",
+      "type": "int",
+      "init": 60,
+      "min": 0,
+      "max": 120,
+      "doc": "Measured bed temperature at the start."
+    },
+    {
+      "name": "row",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 25,
+      "doc": "Points finished so far."
+    },
+    {
+      "name": "col",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 2,
+      "doc": "Samples taken at the current point."
+    },
+    {
+      "name": "bed_target",
+      "role": "output",
+      "type": "int",
+      "init": 60,
+      "doc": "Bed target while measuring."
+    },
+    {
+      "name": "pin_failed",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "The level probe could not be cleared."
+    },
+    {
+      "name": "mesh_failed",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "The measurement failed."
+    },
+    {
+      "name": "z_shift",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Shift of the Z position in hundredths of a millimeter."
+    }
+  ],
+  "events": [
+    {
+      "id": "begin",
+      "label": "Thread starts",
+      "doc": "The measurement thread begins."
+    },
+    {
+      "id": "two-seconds",
+      "label": "Two seconds",
+      "doc": "The head rests before the probe is cleared."
+    },
+    {
+      "id": "sample",
+      "label": "Probe sample",
+      "doc": "Klipper reports a height with \"z=\"."
+    },
+    {
+      "id": "mesh-reply",
+      "label": "Measurement ends",
+      "doc": "Klipper answers the measurement command."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Not started",
+      "doc": "The page shows the Calibration step."
+    },
+    {
+      "id": "parking",
+      "label": "Moving to a corner",
+      "doc": "The head moves to X -100, Y -100 and then to Z 5. The nozzle does not touch the bed there."
+    },
+    {
+      "id": "sensor",
+      "label": "Probe clear?",
+      "kind": "choice",
+      "doc": "The program clears the level probe before it is used."
+    },
+    {
+      "id": "probing",
+      "label": "Probing",
+      "doc": "The probe touches the bed 75 times: 25 points with three samples each."
+    },
+    {
+      "id": "evaluate",
+      "label": "Any error?",
+      "kind": "choice",
+      "doc": "Three error flags are checked together."
+    },
+    {
+      "id": "shift",
+      "label": "Shift Z",
+      "entry": [
+        "z_shift = 25"
+      ],
+      "doc": "The position is read, and G92 declares it 0.25 mm higher than it was."
+    },
+    {
+      "id": "done",
+      "label": "To preheating",
+      "kind": "final",
+      "doc": "The view closes and the bed is heated for the print."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "idle",
+      "to": "parking",
+      "event": "begin",
+      "actions": [
+        "row = 0",
+        "bed_target = bed_real - 2"
+      ],
+      "doc": "The point counter returns to 0 and the bed target drops 2 degrees below the measured value.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp:118"
+    },
+    {
+      "from": "parking",
+      "to": "sensor",
+      "event": "two-seconds",
+      "doc": "The program clears the level probe after two seconds of rest.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp:123"
+    },
+    {
+      "from": "sensor",
+      "to": "evaluate",
+      "guard": "!pin_ok",
+      "actions": [
+        "pin_failed = 1",
+        "bed_target = 0"
+      ],
+      "doc": "The level probe cannot be cleared. Z moves to 200 and the bed heater is switched off.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp:124"
+    },
+    {
+      "from": "sensor",
+      "to": "probing",
+      "calls": [
+        "SerialObject::cmdBedCalibration"
+      ],
+      "doc": "Klipper starts the bed measurement.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp:131"
+    },
+    {
+      "from": "probing",
+      "to": "probing",
+      "event": "sample",
+      "guard": "row <= 24 && col < 2",
+      "actions": [
+        "col += 1"
+      ],
+      "doc": "The first and second samples of a point are stored side by side.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp:178"
+    },
+    {
+      "from": "probing",
+      "to": "probing",
+      "event": "sample",
+      "guard": "row <= 24",
+      "actions": [
+        "col = 0",
+        "row += 1"
+      ],
+      "doc": "The third sample completes the point.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp:181"
+    },
+    {
+      "from": "probing",
+      "to": "probing",
+      "event": "sample",
+      "doc": "All 25 points are full. Further samples are ignored.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp:184"
+    },
+    {
+      "from": "probing",
+      "to": "evaluate",
+      "event": "mesh-reply",
+      "guard": "probe_error",
+      "actions": [
+        "mesh_failed = 1",
+        "bed_target = 0"
+      ],
+      "doc": "The error is noted. The rest runs as usual: Z moves to 200, the axes home and the bed heater stops.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp:133"
+    },
+    {
+      "from": "probing",
+      "to": "evaluate",
+      "event": "mesh-reply",
+      "actions": [
+        "bed_target = 0"
+      ],
+      "doc": "The measured mesh is loaded, Z moves to 200, the axes home and the bed heater stops.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp:136"
+    },
+    {
+      "from": "evaluate",
+      "to": "done",
+      "guard": "pin_failed || mesh_failed",
+      "doc": "An error flag is set. The view closes and preheating follows without the Z shift.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp:1148"
+    },
+    {
+      "from": "evaluate",
+      "to": "shift",
+      "calls": [
+        "Print::resetZcheck"
+      ],
+      "doc": "No error. The Z position is corrected.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp:1150"
+    },
+    {
+      "from": "shift",
+      "to": "done",
+      "doc": "The view closes and preheating follows.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp:240"
+    }
+  ],
+  "notes": [
+    "A third error flag belongs to the check of the finished mesh: a spread above 1.5 mm or a lowest point above 5 mm sets it (print_w7.cpp:85 and :88). Its caller has no matched body.",
+    "The measurement command itself is a placeholder in the reconstruction. The reverse engineering notes name BED_MESH_CALIBRATE.",
+    "Two keys on the measurement view, one to go on and one to cancel, are left out because the code that shows them is not matched."
+  ],
+  "findings": [
+    "In the matched code a level probe that cannot be cleared or a failed measurement does not stop the print. Both paths end in preheating.",
+    "The start resets the point counter but not the sample counter. A measurement that stops in the middle of a point would shift the samples of the next one on the same page."
+  ]
+}

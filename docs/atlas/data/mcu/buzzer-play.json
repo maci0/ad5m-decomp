@@ -1,0 +1,252 @@
+{
+  "id": "buzzer-play",
+  "title": "Start-up tune",
+  "level": 2,
+  "parent": "mcu-overview",
+  "subsystem": "mcu",
+  "kind": "sequence",
+  "summary": "The play tool sounds the start-up tune on a PWM buzzer: 16 entries, 3.74 seconds. The program exits 4 seconds after it queued the tune.",
+  "sources": [
+    {
+      "function": "main",
+      "file": "lab/tools-rebrew/play/main.cpp",
+      "basis": "source"
+    },
+    {
+      "function": "buzzerPlay::start",
+      "file": "lab/tools-rebrew/play/buzzer.cpp",
+      "basis": "source"
+    },
+    {
+      "function": "buzzerPlay::play",
+      "file": "lab/tools-rebrew/play/buzzer.cpp",
+      "basis": "source"
+    },
+    {
+      "function": "PlayerThreadHandler",
+      "file": "lab/tools-rebrew/play/buzzer.cpp",
+      "basis": "source"
+    },
+    {
+      "function": "tune_sailfish_startup",
+      "file": "lab/tools-rebrew/play/buzzer.cpp",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "pwm_ok",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The three control files of PWM channel 6 can be opened."
+    },
+    {
+      "name": "queue",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Tunes waiting to be played."
+    },
+    {
+      "name": "note",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Position in the tune."
+    },
+    {
+      "name": "freq",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Tone in hertz. 0 is silence."
+    },
+    {
+      "name": "length",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Length of the current entry in milliseconds."
+    },
+    {
+      "name": "elapsed",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Milliseconds since the thread began, without the time the calls themselves take."
+    }
+  ],
+  "events": [
+    {
+      "id": "start",
+      "label": "Player thread starts",
+      "doc": "The main program creates the thread and queues the tune."
+    },
+    {
+      "id": "poll",
+      "label": "200 ms pass",
+      "doc": "The thread wakes up and looks into the queue."
+    },
+    {
+      "id": "note-over",
+      "label": "Entry ends",
+      "doc": "The length of the current tone or pause is over."
+    },
+    {
+      "id": "exit",
+      "label": "Main program exits",
+      "doc": "The 4 second sleep in main is over."
+    }
+  ],
+  "initial": "created",
+  "states": [
+    {
+      "id": "created",
+      "label": "Created",
+      "doc": "The player exists but the thread does not run yet."
+    },
+    {
+      "id": "waiting",
+      "label": "Looking for a tune",
+      "doc": "The thread sleeps 200 ms at a time between looks into the queue."
+    },
+    {
+      "id": "next",
+      "label": "Next entry",
+      "doc": "The next entry of the tune is read.",
+      "kind": "choice",
+      "entry": [
+        "freq = note == 0 ? 1047 : note == 1 ? 1047 : note == 2 ? 0 : note == 3 ? 1319 : note == 4 ? 0 : note == 5 ? 1397 : note == 6 ? 0 : note == 7 ? 1568 : note == 8 ? 0 : note == 9 ? 1760 : note == 10 ? 0 : note == 11 ? 1568 : note == 12 ? 0 : note == 13 ? 1568 : note == 14 ? 0 : 2093",
+        "length = note == 0 ? 1000 : note == 1 ? 200 : note == 2 ? 220 : note == 3 ? 100 : note == 4 ? 120 : note == 5 ? 200 : note == 6 ? 220 : note == 7 ? 100 : note == 8 ? 120 : note == 9 ? 200 : note == 10 ? 220 : note == 11 ? 200 : note == 12 ? 220 : note == 13 ? 200 : note == 14 ? 220 : 200"
+      ]
+    },
+    {
+      "id": "tone",
+      "label": "Tone",
+      "doc": "The buzzer sounds with equal on and off times."
+    },
+    {
+      "id": "pause",
+      "label": "Pause",
+      "doc": "The buzzer is silent between two tones."
+    },
+    {
+      "id": "failed",
+      "label": "Thread ended",
+      "doc": "A PWM file could not be opened. The thread ends and the program sits out its 4 seconds in silence."
+    },
+    {
+      "id": "exited",
+      "label": "Program ended",
+      "doc": "The process is gone. A tone that was sounding is not switched off by the program.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "created",
+      "to": "failed",
+      "event": "start",
+      "guard": "!pwm_ok",
+      "actions": [
+        "queue = 1"
+      ],
+      "doc": "The buzzer cannot be reached.",
+      "src": "lab/tools-rebrew/play/buzzer.cpp:151"
+    },
+    {
+      "from": "created",
+      "to": "waiting",
+      "event": "start",
+      "actions": [
+        "queue = 1"
+      ],
+      "calls": [
+        "pthread_create",
+        "buzzerPlay::play"
+      ],
+      "doc": "The PWM channel is exported and its files are open. The tune waits in the queue.",
+      "src": "lab/tools-rebrew/play/buzzer.cpp:131"
+    },
+    {
+      "from": "waiting",
+      "to": "next",
+      "event": "poll",
+      "guard": "queue > 0",
+      "actions": [
+        "queue--",
+        "note = 0",
+        "elapsed += 200"
+      ],
+      "doc": "The thread takes the tune from the queue.",
+      "src": "lab/tools-rebrew/play/buzzer.cpp:183"
+    },
+    {
+      "from": "waiting",
+      "to": "waiting",
+      "event": "poll",
+      "actions": [
+        "elapsed += 200"
+      ],
+      "doc": "The queue is empty.",
+      "src": "lab/tools-rebrew/play/buzzer.cpp:179"
+    },
+    {
+      "from": "next",
+      "to": "waiting",
+      "guard": "note >= 16",
+      "actions": [
+        "freq = 0",
+        "length = 0"
+      ],
+      "doc": "The end mark of the tune is reached.",
+      "src": "lab/tools-rebrew/play/buzzer.cpp:186"
+    },
+    {
+      "from": "next",
+      "to": "tone",
+      "guard": "freq > 0",
+      "doc": "Period and on-time are written and the buzzer is switched on.",
+      "src": "lab/tools-rebrew/play/buzzer.cpp:196"
+    },
+    {
+      "from": "next",
+      "to": "pause",
+      "doc": "The entry has no tone.",
+      "src": "lab/tools-rebrew/play/buzzer.cpp:200"
+    },
+    {
+      "from": "tone",
+      "to": "next",
+      "event": "note-over",
+      "actions": [
+        "elapsed += length",
+        "note++"
+      ],
+      "doc": "The buzzer is switched off.",
+      "src": "lab/tools-rebrew/play/buzzer.cpp:198"
+    },
+    {
+      "from": "pause",
+      "to": "next",
+      "event": "note-over",
+      "actions": [
+        "elapsed += length",
+        "note++"
+      ],
+      "doc": "The pause is over.",
+      "src": "lab/tools-rebrew/play/buzzer.cpp:200"
+    },
+    {
+      "from": "*",
+      "to": "exited",
+      "event": "exit",
+      "doc": "The program ends and takes the player thread with it, whether the tune is over or not.",
+      "src": "lab/tools-rebrew/play/main.cpp:11"
+    }
+  ],
+  "notes": [
+    "The buzzer class has eight tunes and a stop function. This tool uses one tune and never calls stop (main.cpp:9)."
+  ]
+}

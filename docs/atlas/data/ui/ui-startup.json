@@ -1,0 +1,58 @@
+{
+  "id": "ui-startup",
+  "title": "Application start",
+  "level": 2,
+  "parent": "ui-overview",
+  "subsystem": "ui",
+  "kind": "sequence",
+  "summary": "From the \"Initialization...\" box to the first usable screen. Four fixed waits add up to 17 seconds before the box closes, however fast the motion software answers.",
+  "sources": [
+    {"function": "MainWindow::firstMainShow", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp", "va": "0x4914c", "basis": "source"},
+    {"function": "pthreadCheckKlipperStart", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_controllers.cpp", "va": "0x49744", "basis": "source"},
+    {"function": "MainWindow::readyKlipper", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x49674", "basis": "source"},
+    {"function": "MainWindow::doReadyKlipper", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x49764", "basis": "source"},
+    {"function": "MainWindow::checkSendCmd", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp", "va": "0x59218", "basis": "source"},
+    {"function": "MainWindow::startFlashPrint", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w13.cpp", "va": "0x4bf20", "basis": "source"},
+    {"function": "MainWindow::initSerialObject", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp", "va": "0x4a9b0", "basis": "source"},
+    {"function": "MainWindow::initTimer", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp", "va": "0x4a540", "basis": "source"}
+  ],
+  "variables": [
+    {"name": "guideFlag", "role": "input", "type": "bool", "init": 0, "doc": "Guide status stored in the configuration file. While it is set, the first-run guide opens instead of the main window."},
+    {"name": "fixedWait", "role": "output", "type": "int", "init": 0, "min": 0, "max": 17, "doc": "Seconds of unconditional delay spent so far."},
+    {"name": "waitBox", "role": "output", "type": "bool", "init": 0, "doc": "Whether the \"Initialization...\" box covers the screen."}
+  ],
+  "events": [
+    {"id": "show-window", "label": "Main window shown", "doc": "The main window asks for its first-show routine."},
+    {"id": "ten-seconds", "label": "10 s pass", "doc": "The start-up thread finishes its sleep."},
+    {"id": "ready-signal", "label": "Ready signal", "doc": "The thread tells the user interface thread that it may open the printer connection."},
+    {"id": "one-second", "label": "1 s passes", "doc": "The one-shot timer set after opening the connection runs out."},
+    {"id": "three-seconds", "label": "3 s pass", "doc": "A blocking sleep inside the start-up routine ends."}
+  ],
+  "initial": "created",
+  "states": [
+    {"id": "created", "label": "Window created", "doc": "The main window object exists but has not started any service."},
+    {"id": "klipper-wait", "label": "Waiting for Klipper", "doc": "A background thread sleeps for 10 seconds to give the motion software time to start."},
+    {"id": "klipper-ready", "label": "Wait over", "doc": "The thread has finished and the ready signal is on its way to the interface thread."},
+    {"id": "connecting", "label": "Serial object open", "doc": "The serial object for /tmp/printer exists. A one-second timer runs before anything is sent."},
+    {"id": "print-server", "label": "Print server starting", "doc": "The local network print server on port 8899 has been started, followed by a blocking sleep."},
+    {"id": "services", "label": "Services running", "doc": "Serial receive thread, cloud clients, main page, USB watch, filament sensor, light and timers are set up. A second blocking sleep follows."},
+    {"id": "ready", "label": "Box closed", "kind": "choice", "doc": "The wait box is gone and the guide flag decides what comes next."},
+    {"id": "setup-guide", "label": "First-run guide", "machine": "ui-setup-guide", "doc": "The language page of the setup guide is on the screen."},
+    {"id": "main-window", "label": "Main window", "machine": "ui-page-switch", "doc": "The home page is on the screen. One second later the application looks for an interrupted print."}
+  ],
+  "transitions": [
+    {"from": "created", "to": "klipper-wait", "event": "show-window", "actions": ["waitBox = 1"], "calls": ["WaitMovieDialog::show", "pthread_create"], "doc": "The \"Initialization...\" box appears and a thread starts in the background.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:730"},
+    {"from": "klipper-wait", "to": "klipper-ready", "event": "ten-seconds", "actions": ["fixedWait += 10"], "calls": ["MainWindow::readyKlipper"], "doc": "The thread sleeps for a fixed 10 seconds. It does not ask whether the motion software is up.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_controllers.cpp:392"},
+    {"from": "klipper-ready", "to": "connecting", "event": "ready-signal", "calls": ["SerialObject::getInstance"], "doc": "The interface thread creates the serial object for /tmp/printer.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1201"},
+    {"from": "connecting", "to": "print-server", "event": "one-second", "actions": ["fixedWait += 1"], "calls": ["initClearEthStatus", "FanRunInfo::initFanInfo", "startFlashPrint"], "doc": "The long start-up routine begins. The local print server is its first network service.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:1147"},
+    {"from": "print-server", "to": "services", "event": "three-seconds", "actions": ["fixedWait += 3"], "calls": ["initSerialObject", "startFlashCloud", "startPrinterOs", "startPolarCloud", "startApp", "initMainWindow", "startHotPlug", "startPthread", "initFilamentDetect", "initLed", "setPrinterName", "initTimer"], "doc": "The print server start ends with a 3 second sleep on the interface thread, then the remaining services start one after another.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w13.cpp:519"},
+    {"from": "services", "to": "ready", "event": "three-seconds", "actions": ["fixedWait += 3", "waitBox = 0"], "calls": ["setPrinterStatus", "WaitMovieDialog::close"], "doc": "A last 3 second sleep ends, the printer status is set to idle and the wait box closes.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:1160"},
+    {"from": "ready", "to": "setup-guide", "guard": "guideFlag", "calls": ["showGuiderWidget"], "doc": "The guide flag is still set, so the printer opens the first-run guide.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:1167"},
+    {"from": "ready", "to": "main-window", "calls": ["showMainwindow", "checkRocoveryPrint after 1 s"], "doc": "The guide was finished or skipped earlier, so the home page opens.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:1169"}
+  ],
+  "notes": [
+    "The body of pthreadCheckKlipperStart was matched without comparing text or call targets. Its first line prints a message in the reconstruction. docs/reverse-engineering/ad5m-pro-klipper-hardware-config.md records the shell command that starts Klipper.",
+    "checkRocoveryPrint has no reconstructed body, so what happens after a power loss is not modelled here.",
+    "Each sleep in checkSendCmd and startFlashPrint runs on the interface thread, so the screen does not react to touch while it lasts."
+  ]
+}

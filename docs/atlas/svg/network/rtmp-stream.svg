@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 572 1184" width="572" height="1184" role="img" aria-labelledby="t d" data-machine="rtmp-stream" data-body="0 82 572 1102">
+<title id="t">Live video stream</title><desc id="d">For remote viewing the application encodes camera pictures as H.264 and pushes them to an RTMP server. One failed picture pauses the stream, and closing it takes about five seconds.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#5fb4f0;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#5fb4f0;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#5fb4f0}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H572 V1184 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Live video stream</text>
+<text class="fa-sub" x="24" y="58">State machine, level 3, network: 6 states, 16 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="548" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M225,781 L225,794 L234,803 L262,803 L271,812 L271,825" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M225,781 L225,794 L234,803 L262,803 L271,812 L271,825"/>
+</g>
+<g class="fa-edge" data-edge="0">
+<path class="fa-line" d="M271,898 L271,911 L262,920 L223,920 L214,929 L214,1034" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M271,898 L271,911 L262,920 L223,920 L214,929 L214,1034"/>
+<rect class="fa-lbg" x="194" y="956" width="40" height="20"/>
+<text class="fa-ev" x="214" y="970" text-anchor="middle">open</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M240,1034 L240,1021 L249,1012 L296,1012 L305,1003 L305,898" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M240,1034 L240,1021 L249,1012 L296,1012 L305,1003 L305,898"/>
+<rect class="fa-lbg" x="248" y="942" width="114" height="48"/>
+<text class="fa-ev" x="305" y="956" text-anchor="middle">opened</text>
+<text class="fa-gd" x="305" y="970" text-anchor="middle">[!connectOk]</text>
+<text class="fa-ac" x="305" y="984" text-anchor="middle">/ watchTimer = 0</text>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M188,1034 L188,1021 L179,1012 L96,1012 L87,1003 L87,162 L96,153 L153,153 L162,144 L162,131" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188,1034 L188,1021 L179,1012 L96,1012 L87,1003 L87,162 L96,153 L153,153 L162,144 L162,131"/>
+<rect class="fa-lbg" x="24" y="595" width="126" height="34"/>
+<text class="fa-ev" x="87" y="609" text-anchor="middle">opened</text>
+<text class="fa-ac" x="87" y="623" text-anchor="middle">/ watchTimer = 1 …</text>
+</g>
+<g class="fa-edge" data-edge="6">
+<path class="fa-line" d="M203,131 L203,281" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M203,131 L203,281"/>
+<rect class="fa-lbg" x="149" y="189" width="107" height="48"/>
+<text class="fa-ev" x="202.5" y="203" text-anchor="middle">frame</text>
+<text class="fa-gd" x="202.5" y="217" text-anchor="middle">[!serverUp]</text>
+<text class="fa-ac" x="202.5" y="231" text-anchor="middle">/ sending = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="10">
+<path class="fa-line" d="M243,131 L243,158 L252,167 L365,167 L374,176 L374,462 L365,471 L324,471 L315,480 L315,507" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M243,131 L243,158 L252,167 L365,167 L374,176 L374,462 L365,471 L324,471 L315,480 L315,507"/>
+<rect class="fa-lbg" x="320" y="309" width="107" height="34"/>
+<text class="fa-ev" x="373.5" y="323" text-anchor="middle">close</text>
+<text class="fa-ac" x="373.5" y="337" text-anchor="middle">/ sending = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="11">
+<path class="fa-line" d="M174,371 L174,389.5 L170.5,393 L170.5,393 L167,396.5 L167,462 L176,471 L265,471 L274,480 L274,507" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M174,371 L174,389.5 L170.5,393 L170.5,393 L167,396.5 L167,462 L176,471 L265,471 L274,480 L274,507"/>
+<rect class="fa-lbg" x="110" y="415" width="114" height="34"/>
+<text class="fa-ev" x="167" y="429" text-anchor="middle">close</text>
+<text class="fa-ac" x="167" y="443" text-anchor="middle">/ watchTimer = 0</text>
+</g>
+<g class="fa-edge" data-edge="12">
+<path class="fa-line" d="M284,131 L284,144 L293,153 L486,153 L495,162 L495,476 L486,485 L345,485 L336,494 L336,507" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M284,131 L284,144 L293,153 L486,153 L495,162 L495,476 L486,485 L345,485 L336,494 L336,507"/>
+<rect class="fa-lbg" x="441" y="309" width="107" height="34"/>
+<text class="fa-ev" x="494.5" y="323" text-anchor="middle">cloud-gone</text>
+<text class="fa-ac" x="494.5" y="337" text-anchor="middle">/ sending = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="13">
+<path class="fa-line" d="M232,371 L232,384 L241,393 L286,393 L295,402 L295,507" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M232,371 L232,384 L241,393 L286,393 L295,402 L295,507"/>
+<rect class="fa-lbg" x="238" y="415" width="114" height="34"/>
+<text class="fa-ev" x="295" y="429" text-anchor="middle">cloud-gone</text>
+<text class="fa-ac" x="295" y="443" text-anchor="middle">/ watchTimer = 0</text>
+</g>
+<g class="fa-edge" data-edge="14">
+<path class="fa-line" d="M305,551 L305,673" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M305,551 L305,673"/>
+<rect class="fa-lbg" x="256" y="602" width="97" height="20"/>
+<text class="fa-ev" x="304.5" y="616" text-anchor="middle">three-seconds</text>
+</g>
+<g class="fa-edge" data-edge="15">
+<path class="fa-line" d="M305,717 L305,825" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M305,717 L305,825"/>
+<rect class="fa-lbg" x="263" y="761" width="84" height="20"/>
+<text class="fa-ev" x="305" y="775" text-anchor="middle">two-seconds</text>
+</g>
+<rect class="fa-dot" x="220" y="768" width="10" height="10"/>
+<g class="fa-state fa-initial" data-state="closed">
+<path d="M246,825 H340 V898 H236 V835 Z"/>
+<text x="288" y="852" text-anchor="middle">Closed</text>
+</g>
+<line class="fa-split" x1="236" y1="869" x2="340" y2="869"/>
+<g class="fa-edge fa-stay" data-edge="9"><rect class="fa-hit" x="240" y="875" width="96" height="17"/><text x="250" y="887.5"><tspan class="fa-ev">close</tspan></text></g>
+<g class="fa-state" data-state="opening">
+<path d="M172,1034 H266 V1078 H162 V1044 Z"/>
+<text x="214" y="1061" text-anchor="middle">Opening</text>
+</g>
+<g class="fa-state" data-state="streaming">
+<path d="M131,24 H325 V131 H121 V34 Z"/>
+<text x="223" y="51" text-anchor="middle">Streaming</text>
+</g>
+<line class="fa-split" x1="121" y1="68" x2="325" y2="68"/>
+<g class="fa-edge fa-stay" data-edge="1"><rect class="fa-hit" x="125" y="74" width="196" height="17"/><text x="135" y="86.5"><tspan class="fa-ev">open</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="5"><rect class="fa-hit" x="125" y="91" width="196" height="17"/><text x="135" y="103.5"><tspan class="fa-ev">frame</tspan><tspan class="fa-gd" dx="7">[!network] / dropped++</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="7"><rect class="fa-hit" x="125" y="108" width="196" height="17"/><text x="135" y="120.5"><tspan class="fa-ev">frame</tspan><tspan class="fa-gd" dx="7">/ frames++</tspan></text></g>
+<g class="fa-state" data-state="paused">
+<path d="M126,281 H290 V371 H116 V291 Z"/>
+<text x="203" y="308" text-anchor="middle">Paused after error</text>
+</g>
+<line class="fa-split" x1="116" y1="325" x2="290" y2="325"/>
+<g class="fa-edge fa-stay" data-edge="2"><rect class="fa-hit" x="120" y="331" width="166" height="17"/><text x="130" y="343.5"><tspan class="fa-ev">open</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="8"><rect class="fa-hit" x="120" y="348" width="166" height="17"/><text x="130" y="360.5"><tspan class="fa-ev">frame</tspan><tspan class="fa-gd" dx="7">/ dropped++</tspan></text></g>
+<g class="fa-state" data-state="draining">
+<path d="M263,507 H357 V551 H253 V517 Z"/>
+<text x="305" y="534" text-anchor="middle">Draining</text>
+</g>
+<g class="fa-state" data-state="settling">
+<path d="M263,673 H357 V717 H253 V683 Z"/>
+<text x="305" y="700" text-anchor="middle">Settling</text>
+</g>
+</g></svg>

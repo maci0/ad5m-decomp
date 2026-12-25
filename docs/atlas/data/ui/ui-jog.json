@@ -1,0 +1,82 @@
+{
+  "id": "ui-jog",
+  "title": "Manual axis moves",
+  "level": 3,
+  "parent": "ui-settings",
+  "subsystem": "ui",
+  "kind": "fsm",
+  "summary": "Each arrow key sends one absolute move. The page keeps its own copy of the position and refuses a step that would cross the limit instead of shortening it.",
+  "sources": [
+    {"function": "Settings::checkAllowOperation", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp", "va": "0x79bc0", "basis": "source"},
+    {"function": "Settings::checkGoHome", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp", "va": "0x77304", "basis": "source"},
+    {"function": "Settings::on_move_1_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp", "va": "0x76568", "basis": "source"},
+    {"function": "Settings::on_move_10_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp", "va": "0x76674", "basis": "source"},
+    {"function": "Settings::on_move_50_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp", "va": "0x76780", "basis": "source"},
+    {"function": "Settings::on_move_100_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp", "va": "0x7688c", "basis": "source"},
+    {"function": "Settings::on_move_x_left_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp", "va": "0x7a104", "basis": "source"},
+    {"function": "Settings::on_move_x_right_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp", "va": "0x7a340", "basis": "source"},
+    {"function": "Settings::on_move_z_up_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp", "va": "0x7a578", "basis": "source"},
+    {"function": "Settings::on_move_z_down_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp", "va": "0x7a7b4", "basis": "source"},
+    {"function": "Settings::on_xyzMutex_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp", "va": "0x7a9f0", "basis": "source"},
+    {"function": "Settings::doHomeFinished", "file": "lab/firmwareexe-rebrew/src/firmwareexe/settings_methods_w4.cpp", "va": "0x76ee4", "basis": "source"},
+    {"function": "Settings::calibrateMoveLimit", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp", "va": "0x7699c", "basis": "source"}
+  ],
+  "variables": [
+    {"name": "printing", "role": "input", "type": "bool", "init": 0, "doc": "A print page object exists."},
+    {"name": "step", "role": "internal", "type": "int", "init": 10, "values": {"1": "1 mm", "10": "10 mm", "50": "50 mm", "100": "100 mm"}, "doc": "Step size in millimeters. The value selected when the page opens was not checked."},
+    {"name": "xLimit", "role": "input", "type": "int", "init": 110, "doc": "Largest allowed distance from the center on X. It grows when a report shows the head further out."},
+    {"name": "x", "role": "internal", "type": "int", "init": 0, "doc": "X position the page believes in."},
+    {"name": "z", "role": "internal", "type": "int", "init": 0, "doc": "Z position the page believes in. Larger values move the bed down."},
+    {"name": "homeX", "role": "input", "type": "int", "init": 110, "doc": "X position reported after homing. The factory configuration puts the X end stop at 110."},
+    {"name": "homeZ", "role": "input", "type": "int", "init": 220, "doc": "Z position reported after homing. The factory configuration puts the Z end stop at 220."},
+    {"name": "refusal", "role": "output", "type": "int", "init": 0, "values": {"0": "none", "1": "print running", "2": "not homed", "3": "outside the limit"}, "doc": "Why the last key did nothing."}
+  ],
+  "events": [
+    {"id": "step-1", "label": "1 mm", "doc": "Step size button."},
+    {"id": "step-10", "label": "10 mm", "doc": "Step size button."},
+    {"id": "step-50", "label": "50 mm", "doc": "Step size button."},
+    {"id": "step-100", "label": "100 mm", "doc": "Step size button."},
+    {"id": "x-left", "label": "X left", "doc": "Arrow key for the X axis."},
+    {"id": "x-right", "label": "X right", "doc": "Arrow key for the X axis."},
+    {"id": "z-up", "label": "Z up", "doc": "Arrow key, brings nozzle and bed together."},
+    {"id": "z-down", "label": "Z down", "doc": "Arrow key, moves them apart."},
+    {"id": "home-done", "label": "Homing finished", "doc": "The homing thread reports its end."},
+    {"id": "motors-off", "label": "Motors off", "doc": "Releases all axis motors."}
+  ],
+  "initial": "not-homed",
+  "states": [
+    {"id": "not-homed", "label": "Not homed", "doc": "The motion software has no reference position."},
+    {"id": "homed", "label": "Homed", "doc": "The position is known and the arrow keys work."}
+  ],
+  "transitions": [
+    {"from": "*", "to": "*", "event": "step-1", "actions": ["step = 1"], "doc": "The step becomes 1 mm.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:604"},
+    {"from": "*", "to": "*", "event": "step-10", "actions": ["step = 10"], "doc": "The step becomes 10 mm.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:615"},
+    {"from": "*", "to": "*", "event": "step-50", "actions": ["step = 50"], "doc": "The step becomes 50 mm.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:626"},
+    {"from": "*", "to": "*", "event": "step-100", "actions": ["step = 100"], "doc": "The step becomes 100 mm.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:637"},
+    {"from": "*", "to": "*", "event": "x-left", "guard": "printing", "actions": ["refusal = 1"], "calls": ["checkAllowOperation"], "doc": "A notice \"Printing,operation not allowed.\" shows for 2 seconds.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:896"},
+    {"from": "*", "to": "*", "event": "x-right", "guard": "printing", "actions": ["refusal = 1"], "calls": ["checkAllowOperation"], "doc": "A notice \"Printing,operation not allowed.\" shows for 2 seconds.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:896"},
+    {"from": "*", "to": "*", "event": "z-up", "guard": "printing", "actions": ["refusal = 1"], "calls": ["checkAllowOperation"], "doc": "A notice \"Printing,operation not allowed.\" shows for 2 seconds.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:896"},
+    {"from": "*", "to": "*", "event": "z-down", "guard": "printing", "actions": ["refusal = 1"], "calls": ["checkAllowOperation"], "doc": "A notice \"Printing,operation not allowed.\" shows for 2 seconds.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:896"},
+    {"from": "*", "to": "*", "event": "motors-off", "guard": "printing", "actions": ["refusal = 1"], "calls": ["checkAllowOperation"], "doc": "A notice \"Printing,operation not allowed.\" shows for 2 seconds.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:896"},
+    {"from": "not-homed", "to": "not-homed", "event": "x-left", "actions": ["refusal = 2"], "calls": ["checkGoHome"], "doc": "A message \"Please go home first\" opens.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:667"},
+    {"from": "not-homed", "to": "not-homed", "event": "x-right", "actions": ["refusal = 2"], "calls": ["checkGoHome"], "doc": "A message \"Please go home first\" opens.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:667"},
+    {"from": "not-homed", "to": "not-homed", "event": "z-up", "actions": ["refusal = 2"], "calls": ["checkGoHome"], "doc": "A message \"Please go home first\" opens.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:667"},
+    {"from": "not-homed", "to": "not-homed", "event": "z-down", "actions": ["refusal = 2"], "calls": ["checkGoHome"], "doc": "A message \"Please go home first\" opens.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:667"},
+    {"from": "homed", "to": "homed", "event": "x-left", "guard": "x - step < -xLimit", "actions": ["refusal = 3"], "calls": ["showMoveBoundaryWarning"], "doc": "The next position would lie outside the limit, so a warning appears and nothing moves.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:939"},
+    {"from": "homed", "to": "homed", "event": "x-left", "actions": ["x -= step", "refusal = 0"], "calls": ["G1 X"], "doc": "The head moves left at 2000 mm per minute.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:943"},
+    {"from": "homed", "to": "homed", "event": "x-right", "guard": "x + step > xLimit", "actions": ["refusal = 3"], "calls": ["showMoveBoundaryWarning"], "doc": "The next position would lie outside the limit, so a warning appears and nothing moves.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:954"},
+    {"from": "homed", "to": "homed", "event": "x-right", "actions": ["x += step", "refusal = 0"], "calls": ["G1 X"], "doc": "The head moves right at 2000 mm per minute.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:958"},
+    {"from": "homed", "to": "homed", "event": "z-up", "guard": "z - step < 0", "actions": ["refusal = 3"], "calls": ["showMoveBoundaryWarning"], "doc": "The next position would lie outside the limit, so a warning appears and nothing moves.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:969"},
+    {"from": "homed", "to": "homed", "event": "z-up", "actions": ["z -= step", "refusal = 0"], "calls": ["G1 Z"], "doc": "The gap between nozzle and bed shrinks at 800 mm per minute.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:973"},
+    {"from": "homed", "to": "homed", "event": "z-down", "guard": "z + step > 220", "actions": ["refusal = 3"], "calls": ["showMoveBoundaryWarning"], "doc": "The next position would lie outside the limit, so a warning appears and nothing moves.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:984"},
+    {"from": "homed", "to": "homed", "event": "z-down", "actions": ["z += step", "refusal = 0"], "calls": ["G1 Z"], "doc": "The gap between nozzle and bed grows at 800 mm per minute.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:988"},
+    {"from": "*", "to": "homed", "event": "home-done", "actions": ["x = homeX", "z = homeZ", "xLimit = max(xLimit, abs(homeX))", "refusal = 0"], "calls": ["M114", "calibrateMoveLimit"], "doc": "The wait box closes and the page reads the real position with M114.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/settings_methods_w4.cpp:322"},
+    {"from": "*", "to": "*", "event": "motors-off", "actions": ["refusal = 0"], "calls": ["M18"], "doc": "The command M18 releases the motors. The page keeps its old position numbers.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:999"}
+  ],
+  "notes": [
+    "The Y keys work like the X keys with their own limit. The start value 110 of both limits was read from the stock program, because the constructor has no reconstructed body.",
+    "The real lower Z limit is -0.5 mm (ff_batch11_kb_temp.cpp:968). With whole-millimeter steps from a whole position it acts like 0.",
+    "The homing key has no reconstructed body, and whether M18 clears the homed mark was not checked.",
+    "The end stop positions come from docs/reverse-engineering/ad5m-pro-klipper-hardware-config.md."
+  ]
+}

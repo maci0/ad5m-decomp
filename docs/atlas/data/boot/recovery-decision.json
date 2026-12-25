@@ -1,0 +1,236 @@
+{
+  "id": "recovery-decision",
+  "title": "Recovery decision",
+  "level": 2,
+  "parent": "boot-overview",
+  "subsystem": "boot",
+  "kind": "dispatcher",
+  "summary": "Which repair fits which symptom. The further the printer still gets through its start, the easier the repair: from a USB stick, through a serial cable, to an eMMC reader or a debug probe. Set the inputs to the tools you have.",
+  "sources": [
+    { "function": "Quick Triage Table", "file": "docs/FLASHING-AND-RECOVERY.md", "basis": "doc" },
+    { "function": "Unbrick & Recovery Playbook", "file": "docs/FLASHING-AND-RECOVERY.md", "basis": "doc" },
+    { "function": "Brick-Safety Boundary", "file": "docs/board-notes/partition-map.md", "basis": "doc" }
+  ],
+  "variables": [
+    { "name": "has_shell", "role": "input", "type": "bool", "init": 1, "doc": "A login over the network or the serial port works." },
+    { "name": "has_serial", "role": "input", "type": "bool", "init": 0, "doc": "A serial adapter is soldered to the internal console pads." },
+    { "name": "has_usb0", "role": "input", "type": "bool", "init": 0, "doc": "A USB cable is soldered to the internal USB0 pads." },
+    { "name": "hears_ready", "role": "input", "type": "bool", "init": 1, "doc": "The print head controller sends the word Ready on its serial line." },
+    { "name": "works", "role": "input", "type": "bool", "init": 1, "doc": "The repair that is tried next solves the problem." }
+  ],
+  "events": [
+    { "id": "screen-dead", "label": "Splash, no working screen", "doc": "Linux is up, but the application crashes, loops or never appears." },
+    { "id": "no-linux", "label": "Linux never starts", "doc": "U-Boot still writes to the serial port, and then the boot stops." },
+    { "id": "silent", "label": "Completely silent", "doc": "Black screen and nothing on the serial port, or an error from boot0." },
+    { "id": "main-board-lost", "label": "Main board not found", "doc": "Klipper cannot connect to the controller on the main board." },
+    { "id": "head-lost", "label": "Print head not found", "doc": "Klipper cannot connect to the controller in the print head." },
+    { "id": "try", "label": "Try the repair", "doc": "The repair of the current state is carried out." }
+  ],
+  "initial": "triage",
+  "states": [
+    { "id": "triage", "label": "Look at the symptom", "doc": "The last sign of life tells how far the start still gets." },
+    { "id": "shell-repair", "label": "Repair from a login", "doc": "The damaged overlay or add-on is removed, and the printer restarts." },
+    { "id": "usb-package", "label": "Stock USB package", "machine": "usb-update-package", "doc": "A stock package on a stick installs clean files before the application starts." },
+    { "id": "u-boot-settings", "label": "Restore U-Boot settings", "doc": "At the U-Boot prompt the settings go back to their stock values." },
+    {
+      "id": "u-boot-kernel",
+      "label": "Kernel from USB stick",
+      "doc": "U-Boot starts a known good kernel from a stick without writing to the eMMC, and then restores the partition."
+    },
+    { "id": "usb-recovery", "label": "USB recovery mode", "machine": "boot-rom-select", "doc": "A computer writes boot0 and the boot package through the processor ROM." },
+    { "id": "emmc-reader", "label": "eMMC reader", "doc": "The printer is opened, and a full backup is written with an external reader. This always reaches the data." },
+    { "id": "main-board-flash", "label": "Flash main board controller", "doc": "The controller has a loader in ROM, so a bad image cannot lock it for good." },
+    { "id": "listen-head", "label": "Listen to print head", "doc": "After a cold start the print head controller waits in its loader. That alone is not a fault." },
+    { "id": "head-flash", "label": "Flash print head controller", "doc": "New firmware goes in through the resident loader of the controller." },
+    { "id": "debug-probe", "label": "Debug probe", "doc": "A probe on the debug pins writes the controller directly." },
+    { "id": "repaired", "label": "Repaired", "kind": "final", "doc": "The printer starts normally again." },
+    { "id": "unsolved", "label": "Beyond this guide", "kind": "final", "doc": "The documented repairs did not help." }
+  ],
+  "transitions": [
+    {
+      "from": "triage",
+      "to": "shell-repair",
+      "event": "screen-dead",
+      "guard": "has_shell",
+      "doc": "Linux runs and lets you in. This is the mildest case.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:470"
+    },
+    {
+      "from": "triage",
+      "to": "usb-package",
+      "event": "screen-dead",
+      "doc": "Linux runs, so the start script still looks at the USB stick.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:482"
+    },
+    {
+      "from": "triage",
+      "to": "u-boot-settings",
+      "event": "no-linux",
+      "guard": "has_serial",
+      "doc": "The U-Boot prompt can be reached with the serial cable.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:500"
+    },
+    {
+      "from": "triage",
+      "to": "usb-recovery",
+      "event": "no-linux",
+      "guard": "has_usb0",
+      "doc": "Without a serial cable the prompt is out of reach. The internal USB port still works.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:497"
+    },
+    { "from": "triage", "to": "emmc-reader", "event": "no-linux", "doc": "Neither pads nor cable: the printer has to be opened.", "src": "docs/FLASHING-AND-RECOVERY.md:497" },
+    {
+      "from": "triage",
+      "to": "usb-recovery",
+      "event": "silent",
+      "guard": "has_usb0",
+      "doc": "Boot0, U-Boot or the partition table is damaged. The processor ROM is still there.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:541"
+    },
+    {
+      "from": "triage",
+      "to": "emmc-reader",
+      "event": "silent",
+      "doc": "Nothing on the printer can help, so the eMMC is written from outside.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:571"
+    },
+    {
+      "from": "triage",
+      "to": "main-board-flash",
+      "event": "main-board-lost",
+      "doc": "Linux is fine. Only the controller on the main board needs new firmware.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:461"
+    },
+    {
+      "from": "triage",
+      "to": "listen-head",
+      "event": "head-lost",
+      "doc": "Linux is fine. First find out whether the print head controller only waits.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:462"
+    },
+    {
+      "from": "shell-repair",
+      "to": "repaired",
+      "event": "try",
+      "guard": "works",
+      "doc": "The stock application from the program folder is used again.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:480"
+    },
+    { "from": "shell-repair", "to": "usb-package", "event": "try", "doc": "The damage is larger than one file.", "src": "docs/FLASHING-AND-RECOVERY.md:482" },
+    { "from": "usb-package", "to": "repaired", "event": "try", "guard": "works", "doc": "The package replaced the damaged files.", "src": "docs/FLASHING-AND-RECOVERY.md:484" },
+    {
+      "from": "usb-package",
+      "to": "emmc-reader",
+      "event": "try",
+      "doc": "The root file system itself is damaged and has to be written from outside.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:488"
+    },
+    {
+      "from": "u-boot-settings",
+      "to": "repaired",
+      "event": "try",
+      "guard": "works",
+      "doc": "The settings are saved, and the next start finds the kernel.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:508"
+    },
+    {
+      "from": "u-boot-settings",
+      "to": "u-boot-kernel",
+      "event": "try",
+      "doc": "The settings were not the cause, so the kernel files are next.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:512"
+    },
+    {
+      "from": "u-boot-kernel",
+      "to": "repaired",
+      "event": "try",
+      "guard": "works",
+      "doc": "The first partition is written with a clean image.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:528"
+    },
+    {
+      "from": "u-boot-kernel",
+      "to": "emmc-reader",
+      "event": "try",
+      "doc": "Kernel and settings are good, so the fault lies in the root file system.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:488"
+    },
+    {
+      "from": "usb-recovery",
+      "to": "repaired",
+      "event": "try",
+      "guard": "works",
+      "doc": "Both copies of boot0 and of the boot package are written.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:554"
+    },
+    {
+      "from": "usb-recovery",
+      "to": "emmc-reader",
+      "event": "try",
+      "doc": "The direct way did not work. A full image from outside replaces everything.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:573"
+    },
+    {
+      "from": "emmc-reader",
+      "to": "repaired",
+      "event": "try",
+      "guard": "works",
+      "doc": "The backup is on the eMMC. User data from after the backup is lost.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:581"
+    },
+    {
+      "from": "emmc-reader",
+      "to": "unsolved",
+      "event": "try",
+      "doc": "A good image does not start either, so the firmware is not the cause.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:589"
+    },
+    { "from": "main-board-flash", "to": "repaired", "event": "try", "guard": "works", "doc": "The controller answers again.", "src": "docs/FLASHING-AND-RECOVERY.md:599" },
+    { "from": "main-board-flash", "to": "debug-probe", "event": "try", "doc": "The serial line or the reset pins are damaged.", "src": "docs/FLASHING-AND-RECOVERY.md:606" },
+    {
+      "from": "listen-head",
+      "to": "head-flash",
+      "event": "try",
+      "guard": "hears_ready && !works",
+      "doc": "The loader answers, but the program behind it does not start.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:625"
+    },
+    {
+      "from": "listen-head",
+      "to": "repaired",
+      "event": "try",
+      "guard": "hears_ready",
+      "doc": "One letter sent to the loader starts the program. Nothing was broken.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:624"
+    },
+    { "from": "listen-head", "to": "debug-probe", "event": "try", "doc": "The loader is gone, and no serial method is left.", "src": "docs/FLASHING-AND-RECOVERY.md:632" },
+    {
+      "from": "head-flash",
+      "to": "repaired",
+      "event": "try",
+      "guard": "works",
+      "doc": "The new program runs, and the loader was not touched.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:629"
+    },
+    { "from": "head-flash", "to": "debug-probe", "event": "try", "doc": "The loader does not accept the file.", "src": "docs/FLASHING-AND-RECOVERY.md:633" },
+    {
+      "from": "debug-probe",
+      "to": "repaired",
+      "event": "try",
+      "guard": "works",
+      "doc": "Loader and program are written through the debug pins.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:639"
+    },
+    {
+      "from": "debug-probe",
+      "to": "unsolved",
+      "event": "try",
+      "doc": "The controller cannot be reached at all, so the board itself is suspect.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:633"
+    }
+  ],
+  "notes": [
+    "The guide lists the repairs side by side. The order from mild to heavy follows its text; the steps after a failed repair are a reading aid.",
+    "No step of the guide has been confirmed on hardware with images built from this repository."
+  ]
+}

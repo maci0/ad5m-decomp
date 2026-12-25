@@ -1,0 +1,306 @@
+{
+  "id": "printer-connection",
+  "title": "Connection to Klipper",
+  "level": 2,
+  "parent": "printer-overview",
+  "subsystem": "printer",
+  "kind": "lifecycle",
+  "summary": "One object owns the socket to Klipper, /tmp/uds. It is created at the first use, retries once a second without a limit, and then asks for the temperatures every second.",
+  "sources": [
+    {
+      "function": "SerialObject::getInstance",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w10.cpp",
+      "va": "0xb8d60",
+      "basis": "source"
+    },
+    {
+      "function": "SerialObject::clientOpen",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w5.cpp",
+      "va": "0xb8b74",
+      "basis": "source"
+    },
+    {
+      "function": "ClientAPI::clientOpen",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/net_1800_w40.cpp",
+      "va": "0x1525b4",
+      "basis": "source"
+    },
+    {
+      "function": "ClientAPI::startOpen",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_net.cpp",
+      "va": "0x150d58",
+      "basis": "source"
+    },
+    {
+      "function": "ClientAPI::clientClose",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_net.cpp",
+      "va": "0x150994",
+      "basis": "source"
+    },
+    {
+      "function": "SerialObject::apiClientOpen",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object.cpp",
+      "va": "0xb6750",
+      "basis": "source"
+    },
+    {
+      "function": "SerialObject::apiClientClose",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object.cpp",
+      "va": "0xb6748",
+      "basis": "source"
+    },
+    {
+      "function": "SerialObject::connectRecv",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w4.cpp",
+      "va": "0xc21f8",
+      "basis": "source"
+    },
+    {
+      "function": "MainWindow::initSerialObject",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp",
+      "va": "0x4a9b0",
+      "basis": "source"
+    },
+    {
+      "function": "MainWindow::initTimer",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp",
+      "va": "0x4a540",
+      "basis": "source"
+    },
+    {
+      "function": "pthreadM105",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch9_free_funcs.cpp",
+      "va": "0xbd690",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "klipper_up",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Klipper listens on the socket."
+    },
+    {
+      "name": "fd_open",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "The client holds an open descriptor. The code tests m_clientFd >= 0."
+    },
+    {
+      "name": "attempts",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "doc": "Failed connection attempts, one per second."
+    },
+    {
+      "name": "polls",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "doc": "Temperature requests started by the background thread."
+    }
+  ],
+  "events": [
+    {
+      "id": "first-use",
+      "label": "First use",
+      "doc": "Any part of the program asks for the shared connection object."
+    },
+    {
+      "id": "try-connect",
+      "label": "Next attempt",
+      "doc": "One second has passed and connect() is called again."
+    },
+    {
+      "id": "socket-fails",
+      "label": "No socket",
+      "doc": "The system refuses to create a socket."
+    },
+    {
+      "id": "subscribe",
+      "label": "Subscribe",
+      "doc": "The program connects its signals and sends an empty command of type 1."
+    },
+    {
+      "id": "start-timer",
+      "label": "Start status timer",
+      "doc": "The main window starts its timers."
+    },
+    {
+      "id": "second",
+      "label": "One second",
+      "doc": "The background thread wakes up."
+    },
+    {
+      "id": "close-client",
+      "label": "Close",
+      "doc": "The socket is closed on purpose."
+    },
+    {
+      "id": "reopen",
+      "label": "Reopen",
+      "doc": "The program asks for the connection again, for example after saving the Klipper config."
+    }
+  ],
+  "initial": "none",
+  "states": [
+    {
+      "id": "none",
+      "label": "No client",
+      "doc": "The shared object has no client yet."
+    },
+    {
+      "id": "connecting",
+      "label": "Connecting",
+      "doc": "connect() is repeated every second. The calling thread blocks here."
+    },
+    {
+      "id": "open",
+      "label": "Connected",
+      "doc": "The socket is open but nothing listens to Klipper messages yet."
+    },
+    {
+      "id": "listening",
+      "label": "Listening",
+      "machine": "printer-messages",
+      "doc": "Replies and status messages reach their handlers."
+    },
+    {
+      "id": "polling",
+      "label": "Polling",
+      "machine": "printer-messages",
+      "doc": "A thread asks for the temperatures every second while messages keep arriving."
+    },
+    {
+      "id": "closed",
+      "label": "Closed",
+      "doc": "The buffers are cleared and the descriptor is gone."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "none",
+      "to": "connecting",
+      "event": "first-use",
+      "calls": [
+        "SerialObject::clientOpen",
+        "ClientAPI::startOpen"
+      ],
+      "doc": "The first caller creates the client, which opens a socket. A lock keeps a second thread from doing the same.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w10.cpp:67"
+    },
+    {
+      "from": "connecting",
+      "to": "connecting",
+      "event": "try-connect",
+      "guard": "!klipper_up",
+      "actions": [
+        "attempts += 1"
+      ],
+      "doc": "Klipper does not answer yet. The thread sleeps one second and tries again.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_net.cpp:738"
+    },
+    {
+      "from": "connecting",
+      "to": "open",
+      "event": "try-connect",
+      "actions": [
+        "fd_open = 1"
+      ],
+      "doc": "Klipper accepted the connection and the descriptor is stored.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/net_1800_w40.cpp:93"
+    },
+    {
+      "from": "connecting",
+      "to": "none",
+      "event": "socket-fails",
+      "doc": "Opening failed, so the new client object is deleted. The next use starts over.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w5.cpp:81"
+    },
+    {
+      "from": "open",
+      "to": "listening",
+      "event": "subscribe",
+      "calls": [
+        "SerialObject::connectRecv",
+        "SerialObject::sendGcodeCmd"
+      ],
+      "doc": "The handlers for replies, status and delayed commands are connected and the first command goes out.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:793"
+    },
+    {
+      "from": "listening",
+      "to": "polling",
+      "event": "start-timer",
+      "calls": [
+        "SerialObject::startM105"
+      ],
+      "doc": "The main window starts the temperature thread.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:779"
+    },
+    {
+      "from": "polling",
+      "to": "polling",
+      "event": "second",
+      "actions": [
+        "polls += 1"
+      ],
+      "doc": "The thread asks for the temperatures and sleeps one second.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch9_free_funcs.cpp:234"
+    },
+    {
+      "from": "listening",
+      "to": "closed",
+      "event": "close-client",
+      "actions": [
+        "fd_open = 0"
+      ],
+      "doc": "The descriptor is closed and set to -1.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_net.cpp:679"
+    },
+    {
+      "from": "polling",
+      "to": "closed",
+      "event": "close-client",
+      "actions": [
+        "fd_open = 0"
+      ],
+      "doc": "The descriptor is closed and set to -1. The temperature thread keeps running.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_net.cpp:679"
+    },
+    {
+      "from": "polling",
+      "to": "polling",
+      "event": "reopen",
+      "guard": "fd_open",
+      "returns": "0",
+      "doc": "The descriptor is still set, so the client reports success without contacting Klipper.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/net_1800_w40.cpp:86"
+    },
+    {
+      "from": "closed",
+      "to": "connecting",
+      "event": "reopen",
+      "calls": [
+        "ClientAPI::startOpen"
+      ],
+      "doc": "No descriptor exists, so a new socket is opened.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/net_1800_w40.cpp:88"
+    }
+  ],
+  "notes": [
+    "sendGcodeCmd, startM105 and hostHeartCheckTemperature have no matched body. What command type 1 sends is not shown; the local print API note lists a console subscription.",
+    "No matched function calls apiClientClose.",
+    "In the model the subscribe step is needed after every new connection."
+  ],
+  "findings": [
+    "The connection loop has no limit and no way to cancel it. Without Klipper the program waits here until power off.",
+    "SerialObject::serialClose, startRecvPthread and doApiAsyncRecv sound like part of this lifecycle. The first only writes a log line and the other two are empty."
+  ]
+}

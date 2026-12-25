@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 918 846" width="918" height="846" role="img" aria-labelledby="t d" data-machine="flash-client-status" data-body="0 82 918 764">
+<title id="t">Legacy cloud print status</title><desc id="d">The older FlashCloud client keeps a printer status and a job status. Every change is sent two seconds later, and what is sent is the status at that moment, not the one that caused it.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#5fb4f0;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#5fb4f0;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#5fb4f0}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H918 V846 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Legacy cloud print status</text>
+<text class="fa-sub" x="24" y="58">State machine, level 2, cloud: 6 states, 18 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="894" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M518,161 L518,174 L509,183 L508,183 L499,192 L499,205" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M518,161 L518,174 L509,183 L508,183 L499,192 L499,205"/>
+</g>
+<g class="fa-edge" data-edge="1">
+<path class="fa-line" d="M469,295 L469,308 L478,317 L548,317 L557,326 L557,414 L548,423 L476,423 L467,432 L467,473" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M469,295 L469,308 L478,317 L548,317 L557,326 L557,414 L548,423 L476,423 L467,432 L467,473"/>
+<rect class="fa-lbg" x="508" y="374" width="97" height="20"/>
+<text class="fa-ev" x="556.5" y="388" text-anchor="middle">network-ready</text>
+</g>
+<g class="fa-edge" data-edge="2">
+<path class="fa-line" d="M438,473 L438,432 L429,423 L365,423 L356,414 L356,340 L347,331 L306,331 L297,322 L297,295" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M438,473 L438,432 L429,423 L365,423 L356,414 L356,340 L347,331 L306,331 L297,322 L297,295"/>
+<rect class="fa-lbg" x="314" y="367" width="83" height="34"/>
+<text class="fa-ev" x="355.5" y="381" text-anchor="middle">busy</text>
+<text class="fa-ac" x="355.5" y="395" text-anchor="middle">/ pending++</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M323,295 L323,308 L332,317 L444,317 L453,326 L453,473" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M323,295 L323,308 L332,317 L444,317 L453,326 L453,473"/>
+<rect class="fa-lbg" x="411" y="367" width="83" height="34"/>
+<text class="fa-ev" x="452.5" y="381" text-anchor="middle">free</text>
+<text class="fa-ac" x="452.5" y="395" text-anchor="middle">/ pending++</text>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M443,517 L443,530 L434,539 L389,539 L380,548 L380,667" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M443,517 L443,530 L434,539 L389,539 L380,548 L380,667"/>
+<rect class="fa-lbg" x="338" y="561" width="83" height="34"/>
+<text class="fa-ev" x="379.5" y="575" text-anchor="middle">print</text>
+<text class="fa-ac" x="379.5" y="589" text-anchor="middle">/ job = 1 …</text>
+</g>
+<g class="fa-edge" data-edge="5">
+<path class="fa-line" d="M271,295 L271,336 L280,345 L282,345 L291,354 L291,608 L300,617 L358,617 L367,626 L367,667" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M271,295 L271,336 L280,345 L282,345 L291,354 L291,608 L300,617 L358,617 L367,626 L367,667"/>
+<rect class="fa-lbg" x="249" y="478" width="83" height="34"/>
+<text class="fa-ev" x="290.5" y="492" text-anchor="middle">print</text>
+<text class="fa-ac" x="290.5" y="506" text-anchor="middle">/ job = 1 …</text>
+</g>
+<g class="fa-edge" data-edge="6">
+<path class="fa-line" d="M341,667 L341,654 L332,645 L75,645 L66,636 L66,326 L75,317 L128,317 L137,308 L137,295" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M341,667 L341,654 L332,645 L75,645 L66,636 L66,326 L75,317 L128,317 L137,308 L137,295"/>
+<rect class="fa-lbg" x="24" y="478" width="83" height="34"/>
+<text class="fa-ev" x="65.5" y="492" text-anchor="middle">pause</text>
+<text class="fa-ac" x="65.5" y="506" text-anchor="middle">/ job = 2 …</text>
+</g>
+<g class="fa-edge" data-edge="7">
+<path class="fa-line" d="M163,295 L163,622 L172,631 L345,631 L354,640 L354,667" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M163,295 L163,622 L172,631 L345,631 L354,640 L354,667"/>
+<rect class="fa-lbg" x="121" y="478" width="83" height="34"/>
+<text class="fa-ev" x="162.5" y="492" text-anchor="middle">resume</text>
+<text class="fa-ac" x="162.5" y="506" text-anchor="middle">/ job = 1 …</text>
+</g>
+<g class="fa-edge" data-edge="9">
+<path class="fa-line" d="M393,667 L393,626 L402,617 L468,617 L477,608 L477,517" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M393,667 L393,626 L402,617 L468,617 L477,608 L477,517"/>
+<rect class="fa-lbg" x="435" y="561" width="83" height="34"/>
+<text class="fa-ev" x="476.5" y="575" text-anchor="middle">cancel</text>
+<text class="fa-ac" x="476.5" y="589" text-anchor="middle">/ job = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="10">
+<path class="fa-line" d="M189,295 L189,308 L198,317 L219,317 L228,326 L228,428 L237,437 L414,437 L423,446 L423,473" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M189,295 L189,308 L198,317 L219,317 L228,326 L228,428 L237,437 L414,437 L423,446 L423,473"/>
+<rect class="fa-lbg" x="186" y="367" width="83" height="34"/>
+<text class="fa-ev" x="227.5" y="381" text-anchor="middle">cancel</text>
+<text class="fa-ac" x="227.5" y="395" text-anchor="middle">/ job = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="11">
+<path class="fa-line" d="M419,667 L419,654 L428,645 L844,645 L853,636 L853,326 L844,317 L791,317 L782,308 L782,295" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M419,667 L419,654 L428,645 L844,645 L853,636 L853,326 L844,317 L791,317 L782,308 L782,295"/>
+<rect class="fa-lbg" x="811" y="478" width="83" height="34"/>
+<text class="fa-ev" x="852.5" y="492" text-anchor="middle">complete</text>
+<text class="fa-ac" x="852.5" y="506" text-anchor="middle">/ job = 3 …</text>
+</g>
+<g class="fa-edge" data-edge="12">
+<path class="fa-line" d="M729,295 L729,308 L720,317 L702,317 L693,326 L693,442 L684,451 L506,451 L497,460 L497,473" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M729,295 L729,308 L720,317 L702,317 L693,326 L693,442 L684,451 L506,451 L497,460 L497,473"/>
+<rect class="fa-lbg" x="651" y="367" width="83" height="34"/>
+<text class="fa-ev" x="692.5" y="381" text-anchor="middle">idle</text>
+<text class="fa-ac" x="692.5" y="395" text-anchor="middle">/ job = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="13">
+<path class="fa-line" d="M756,295 L756,622 L747,631 L415,631 L406,640 L406,667" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M756,295 L756,622 L747,631 L415,631 L406,640 L406,667"/>
+<rect class="fa-lbg" x="714" y="478" width="83" height="34"/>
+<text class="fa-ev" x="755.5" y="492" text-anchor="middle">print</text>
+<text class="fa-ac" x="755.5" y="506" text-anchor="middle">/ job = 1 …</text>
+</g>
+<g class="fa-edge" data-edge="15">
+<path class="fa-line" d="M529,83 L529,96 L538,105 L622,105 L631,114 L631,315.5 L629.5,317 L629.5,317 L628,318.5 L628,428 L619,437 L491,437 L482,446 L482,473" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M529,83 L529,96 L538,105 L622,105 L631,114 L631,315.5 L629.5,317 L629.5,317 L628,318.5 L628,428 L619,437 L491,437 L482,446 L482,473"/>
+<rect class="fa-lbg" x="589" y="233" width="83" height="34"/>
+<text class="fa-ev" x="630.5" y="247" text-anchor="middle">error</text>
+<text class="fa-ac" x="630.5" y="261" text-anchor="middle">/ job = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="17">
+<path class="fa-line" d="M439,83 L439,205" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M439,83 L439,205"/>
+<rect class="fa-lbg" x="397" y="127" width="83" height="34"/>
+<text class="fa-ev" x="438.5" y="141" text-anchor="middle">stop</text>
+<text class="fa-ac" x="438.5" y="155" text-anchor="middle">/ job = 0 …</text>
+</g>
+<rect class="fa-dot" x="513" y="148" width="10" height="10"/>
+<g class="fa-any"><path d="M356,24 H620 V83 H348 V32 Z"/><text x="484" y="43" text-anchor="middle">any state</text></g>
+<line class="fa-split" x1="348" y1="54" x2="620" y2="54"/>
+<g class="fa-edge fa-stay" data-edge="16"><rect class="fa-hit" x="352" y="60" width="264" height="17"/><text x="362" y="72.5"><tspan class="fa-ev">two-seconds</tspan><tspan class="fa-gd" dx="7">[pending &gt; 0] / pending-- …</tspan></text></g>
+<g class="fa-state fa-initial" data-state="stopped">
+<path d="M389,205 H559 V295 H379 V215 Z"/>
+<text x="469" y="232" text-anchor="middle">Stopped</text>
+</g>
+<line class="fa-split" x1="379" y1="249" x2="559" y2="249"/>
+<g class="fa-edge fa-stay" data-edge="0"><rect class="fa-hit" x="383" y="255" width="172" height="17"/><text x="393" y="267.5"><tspan class="fa-ev">network-ready</tspan><tspan class="fa-gd" dx="7">[!startOk]</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="14"><rect class="fa-hit" x="383" y="272" width="172" height="17"/><text x="393" y="284.5"><tspan class="fa-ev">error</tspan></text></g>
+<g class="fa-state" data-state="ready">
+<path d="M418,473 H512 V517 H408 V483 Z"/>
+<text x="460" y="500" text-anchor="middle">Ready</text>
+</g>
+<g class="fa-state" data-state="busy">
+<path d="M255,251 H349 V295 H245 V261 Z"/>
+<text x="297" y="278" text-anchor="middle">Busy</text>
+</g>
+<g class="fa-state" data-state="printing">
+<path d="M338,667 H432 V740 H328 V677 Z"/>
+<text x="380" y="694" text-anchor="middle">Printing</text>
+</g>
+<line class="fa-split" x1="328" y1="711" x2="432" y2="711"/>
+<g class="fa-edge fa-stay" data-edge="8"><rect class="fa-hit" x="332" y="717" width="96" height="17"/><text x="342" y="729.5"><tspan class="fa-ev">resume</tspan></text></g>
+<g class="fa-state" data-state="paused">
+<path d="M121,251 H215 V295 H111 V261 Z"/>
+<text x="163" y="278" text-anchor="middle">Paused</text>
+</g>
+<g class="fa-state" data-state="completed">
+<path d="M712,251 H809 V295 H702 V261 Z"/>
+<text x="755.5" y="278" text-anchor="middle">Completed</text>
+</g>
+</g></svg>

@@ -1,0 +1,67 @@
+{
+  "id": "lan-file-upload",
+  "title": "LAN file upload",
+  "level": 3,
+  "parent": "lan-tcp-control",
+  "subsystem": "network",
+  "kind": "fsm",
+  "summary": "M28 starts a file transfer over the LAN control port, raw data follows, and M29 ends it and checks the size. Any other command in between closes the file.",
+  "stateVar": "m_file, m_currentSize, m_totalSize",
+  "sources": [
+    {"function": "ServerListener::cmdReceived", "file": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w4.cpp", "va": "0x101d04", "basis": "source"},
+    {"function": "ServerListener::dataReceived", "file": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w4.cpp", "va": "0xffc64", "basis": "source"},
+    {"function": "ServerListener::cmd_M29", "file": "lab/firmwareexe-rebrew/src/firmwareexe/srv_m29_w63.cpp", "va": "0x10068c", "basis": "source"},
+    {"function": "ServerListener::slot_checkSendFile", "file": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w14.cpp", "va": "0xfff30", "basis": "source"},
+    {"function": "LAN protocol and discovery", "file": "docs/reverse-engineering/stock-ui/firmwareexe-lan-protocol-and-crypto.md", "basis": "doc"}
+  ],
+  "variables": [
+    {"name": "fileSize", "role": "input", "type": "int", "init": 400, "min": 1, "max": 100000, "doc": "File size announced with M28, in KiB."},
+    {"name": "chunk", "role": "input", "type": "int", "init": 100, "min": 1, "max": 100000, "doc": "Size of the next data block, in KiB."},
+    {"name": "received", "role": "internal", "type": "int", "init": 0, "min": 0, "max": 100000, "doc": "Data received so far, in KiB."},
+    {"name": "lastSeen", "role": "internal", "type": "int", "init": 0, "min": 0, "max": 100000, "doc": "Amount received at the last check, in KiB."},
+    {"name": "stalled", "role": "internal", "type": "int", "init": 0, "min": 0, "max": 11, "doc": "Checks in a row without new data."},
+    {"name": "percent", "role": "output", "type": "int", "init": 0, "min": 0, "max": 100, "doc": "Progress on the screen."},
+    {"name": "result", "role": "output", "type": "int", "init": 0, "min": 0, "max": 3, "values": {"0": "none", "1": "saved", "2": "wrong size, file deleted", "3": "timed out, file deleted"}, "doc": "Outcome of the last transfer."}
+  ],
+  "events": [
+    {"id": "m28", "label": "M28", "doc": "The program announces a file with name and size."},
+    {"id": "data", "label": "Data block", "doc": "A block of file data arrives."},
+    {"id": "m29", "label": "M29", "doc": "The program ends the transfer."},
+    {"id": "other-code", "label": "Other code", "doc": "Another G or M code arrives."},
+    {"id": "one-second", "label": "1 s", "doc": "The transfer watch fires."}
+  ],
+  "initial": "idle",
+  "states": [
+    {"id": "idle", "label": "Idle", "doc": "No transfer is running."},
+    {"id": "receiving", "label": "Receiving", "doc": "The file is open and data is written."},
+    {"id": "interrupted", "label": "Interrupted", "doc": "The file was closed in the middle of the transfer."},
+    {"id": "complete", "label": "Complete", "doc": "All announced data arrived and the file is closed."},
+    {"id": "verify", "label": "Verify size", "doc": "The printer compares the size on disk with the announced size.", "kind": "choice"}
+  ],
+  "transitions": [
+    {"from": "*", "to": "receiving", "event": "m28", "actions": ["received = 0", "lastSeen = 0", "stalled = 0", "percent = 0", "result = 0"], "doc": "A file that is still open is closed. A new one is opened and the screen shows a transfer.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w4.cpp:860"},
+    {"from": "receiving", "to": "complete", "event": "data", "guard": "received + chunk >= fileSize", "actions": ["received = min(received + chunk, 100000)", "percent = 100"], "doc": "The last block arrived. The file is closed and written to storage.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w4.cpp:836"},
+    {"from": "receiving", "to": "receiving", "event": "data", "actions": ["received += chunk", "percent = received * 100 / fileSize"], "doc": "The block is written and the progress on the screen moves on.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w4.cpp:833"},
+    {"from": "interrupted", "to": "interrupted", "event": "data", "doc": "The file is closed, so the block is thrown away.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w4.cpp:827"},
+    {"from": "receiving", "to": "interrupted", "event": "other-code", "doc": "The dispatcher closes the open file before it looks at the code.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w4.cpp:848"},
+    {"from": "receiving", "to": "verify", "event": "m29", "doc": "The file is closed and checked.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/srv_m29_w63.cpp:76"},
+    {"from": "interrupted", "to": "verify", "event": "m29", "doc": "The file is checked although data is missing.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/srv_m29_w63.cpp:76"},
+    {"from": "complete", "to": "verify", "event": "m29", "doc": "The file is closed and checked.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/srv_m29_w63.cpp:76"},
+    {"from": "verify", "to": "idle", "guard": "received != fileSize", "actions": ["result = 2"], "returns": "-1", "doc": "The size is wrong and the file is deleted. The reply text says that the file was saved.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/srv_m29_w63.cpp:82"},
+    {"from": "verify", "to": "idle", "actions": ["result = 1"], "returns": "0", "doc": "The size matches. The file appears in the file list.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/srv_m29_w63.cpp:85"},
+    {"from": "receiving", "to": "receiving", "event": "one-second", "guard": "received != lastSeen", "actions": ["lastSeen = received", "stalled = 0"], "doc": "New data arrived since the last check.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w14.cpp:225"},
+    {"from": "interrupted", "to": "interrupted", "event": "one-second", "guard": "received != lastSeen", "actions": ["lastSeen = received", "stalled = 0"], "doc": "The last block before the interruption is noted.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w14.cpp:225"},
+    {"from": "receiving", "to": "idle", "event": "one-second", "guard": "stalled >= 10", "actions": ["stalled = 0", "lastSeen = 0", "result = 3"], "doc": "Eleven checks passed without new data. The partial file is deleted.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w14.cpp:236"},
+    {"from": "interrupted", "to": "idle", "event": "one-second", "guard": "stalled >= 10", "actions": ["stalled = 0", "lastSeen = 0", "result = 3"], "doc": "Eleven checks passed without new data. The partial file is deleted.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w14.cpp:236"},
+    {"from": "receiving", "to": "receiving", "event": "one-second", "actions": ["stalled++"], "doc": "No new data arrived in the last second.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w14.cpp:228"},
+    {"from": "interrupted", "to": "interrupted", "event": "one-second", "actions": ["stalled++"], "doc": "No new data arrived in the last second.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w14.cpp:228"},
+    {"from": "complete", "to": "complete", "event": "one-second", "actions": ["lastSeen = 0", "stalled = 0"], "doc": "All data is here, so the watch stops.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w14.cpp:243"}
+  ],
+  "notes": [
+    "The M28 handler is not matched. That it opens the file and stores the announced size is read from the code that uses both.",
+    "The three functions use different names for the same fields. They were matched by their offsets in the object."
+  ],
+  "findings": [
+    "M29 builds its success text before it checks the size."
+  ]
+}

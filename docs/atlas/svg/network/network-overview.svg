@@ -1,0 +1,211 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1218 1188" width="1218" height="1188" role="img" aria-labelledby="t d" data-machine="network-overview" data-body="0 82 1218 1106">
+<title id="t">Network connection</title><desc id="d">The touchscreen application uses one network at a time: Wi-Fi, Ethernet or its own hotspot. The stored printer address decides whether LAN discovery, the LAN server and the cloud clients run.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#5fb4f0;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#5fb4f0;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#5fb4f0}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H1218 V1188 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Network connection</text>
+<text class="fa-sub" x="24" y="58">State machine, level 1, network: 7 states, 26 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="1194" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M719,772 L719,799 L710,808 L552,808 L543,817 L543,858" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M719,772 L719,799 L710,808 L552,808 L543,817 L543,858"/>
+</g>
+<g class="fa-edge" data-edge="0">
+<path class="fa-line" d="M492,858 L492,817 L483,808 L362,808 L353,799 L353,443 L362,434 L408,434 L417,425 L417,412" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M492,858 L492,817 L483,808 L362,808 L353,799 L353,443 L362,434 L408,434 L417,425 L417,412"/>
+<rect class="fa-lbg" x="299" y="632" width="107" height="34"/>
+<text class="fa-ev" x="352.5" y="646" text-anchor="middle">wifi-on</text>
+<text class="fa-ac" x="352.5" y="660" text-anchor="middle">/ netType = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="1">
+<path class="fa-line" d="M587,618 L587,577 L578,568 L477,568 L468,559 L468,412" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M587,618 L587,577 L578,568 L477,568 L468,559 L468,412"/>
+<rect class="fa-lbg" x="414" y="498" width="107" height="34"/>
+<text class="fa-ev" x="467.5" y="512" text-anchor="middle">wifi-on</text>
+<text class="fa-ac" x="467.5" y="526" text-anchor="middle">/ netType = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="2">
+<path class="fa-line" d="M726,115 L726,156 L717,165 L574,165 L565,174 L565,262 L556,271 L492,271 L483,280 L483,321" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M726,115 L726,156 L717,165 L574,165 L565,174 L565,262 L556,271 L492,271 L483,280 L483,321"/>
+<rect class="fa-lbg" x="511" y="215" width="107" height="34"/>
+<text class="fa-ev" x="564.5" y="229" text-anchor="middle">wifi-on</text>
+<text class="fa-ac" x="564.5" y="243" text-anchor="middle">/ netType = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M881,115 L881,170 L872,179 L695,179 L686,188 L686,276 L677,285 L523,285 L514,294 L514,321" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M881,115 L881,170 L872,179 L695,179 L686,188 L686,276 L677,285 L523,285 L514,294 L514,321"/>
+<rect class="fa-lbg" x="632" y="215" width="107" height="34"/>
+<text class="fa-ev" x="685.5" y="229" text-anchor="middle">wifi-on</text>
+<text class="fa-ac" x="685.5" y="243" text-anchor="middle">/ netType = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M443,412 L443,439 L434,448 L385,448 L376,457 L376,587 L385,596 L444,596 L453,605 L453,785 L462,794 L496,794 L505,803 L505,858" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M443,412 L443,439 L434,448 L385,448 L376,457 L376,587 L385,596 L444,596 L453,605 L453,785 L462,794 L496,794 L505,803 L505,858"/>
+<rect class="fa-lbg" x="420" y="639" width="65" height="20"/>
+<text class="fa-ev" x="452.5" y="653" text-anchor="middle">wifi-off</text>
+</g>
+<g class="fa-edge" data-edge="5">
+<path class="fa-line" d="M212,115 L212,142 L203,151 L164,151 L155,160 L155,827 L164,836 L458,836 L467,845 L467,858" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M212,115 L212,142 L203,151 L164,151 L155,160 L155,827 L164,836 L458,836 L467,845 L467,858"/>
+<rect class="fa-lbg" x="101" y="498" width="107" height="34"/>
+<text class="fa-ev" x="154.5" y="512" text-anchor="middle">wifi-off</text>
+<text class="fa-ac" x="154.5" y="526" text-anchor="middle">/ netType = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="6">
+<path class="fa-line" d="M453,321 L453,275.5 L448.5,271 L448.5,271 L444,266.5 L444,146 L435,137 L323,137 L314,128 L314,115" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M453,321 L453,275.5 L448.5,271 L448.5,271 L444,266.5 L444,146 L435,137 L323,137 L314,128 L314,115"/>
+<rect class="fa-lbg" x="390" y="215" width="107" height="34"/>
+<text class="fa-ev" x="443.5" y="229" text-anchor="middle">wifi-connected</text>
+<text class="fa-ac" x="443.5" y="243" text-anchor="middle">/ netType = 1 …</text>
+</g>
+<g class="fa-edge" data-edge="8">
+<path class="fa-line" d="M280,115 L280,156 L289,165 L314,165 L323,174 L323,262 L332,271 L413,271 L422,280 L422,321" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M280,115 L280,156 L289,165 L314,165 L323,174 L323,262 L332,271 L413,271 L422,280 L422,321"/>
+<rect class="fa-lbg" x="269" y="215" width="107" height="34"/>
+<text class="fa-ev" x="322.5" y="229" text-anchor="middle">wifi-lost</text>
+<text class="fa-ac" x="322.5" y="243" text-anchor="middle">/ netType = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="9">
+<path class="fa-line" d="M518,858 L518,711 L527,702 L571,702 L580,693 L580,680" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M518,858 L518,711 L527,702 L571,702 L580,693 L580,680"/>
+<rect class="fa-lbg" x="476" y="745" width="84" height="20"/>
+<text class="fa-ev" x="518" y="759" text-anchor="middle">ethernet-on</text>
+</g>
+<g class="fa-edge" data-edge="10">
+<path class="fa-line" d="M493,412 L493,439 L502,448 L568,448 L577,457 L577,545 L586,554 L605,554 L614,563 L614,618" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M493,412 L493,439 L502,448 L568,448 L577,457 L577,545 L586,554 L605,554 L614,563 L614,618"/>
+<rect class="fa-lbg" x="535" y="505" width="84" height="20"/>
+<text class="fa-ev" x="577" y="519" text-anchor="middle">ethernet-on</text>
+</g>
+<g class="fa-edge" data-edge="11">
+<path class="fa-line" d="M246,115 L246,262 L255,271 L300,271 L309,280 L309,453 L318,462 L382,462 L391,471 L391,573 L400,582 L551,582 L560,591 L560,618" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M246,115 L246,262 L255,271 L300,271 L309,280 L309,453 L318,462 L382,462 L391,471 L391,573 L400,582 L551,582 L560,591 L560,618"/>
+<rect class="fa-lbg" x="255" y="349.5" width="107" height="34"/>
+<text class="fa-ev" x="308.5" y="363.5" text-anchor="middle">ethernet-on</text>
+<text class="fa-ac" x="308.5" y="377.5" text-anchor="middle">/ netType = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="12">
+<path class="fa-line" d="M902,115 L902,453 L893,462 L704,462 L695,471 L695,618" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M902,115 L902,453 L893,462 L704,462 L695,471 L695,618"/>
+<rect class="fa-lbg" x="848" y="349.5" width="107" height="34"/>
+<text class="fa-ev" x="901.5" y="363.5" text-anchor="middle">ethernet-on</text>
+<text class="fa-ac" x="901.5" y="377.5" text-anchor="middle">/ netType = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="13">
+<path class="fa-line" d="M668,618 L668,457 L677,448 L767,448 L776,439 L776,115" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M668,618 L668,457 L677,448 L767,448 L776,439 L776,115"/>
+<rect class="fa-lbg" x="718" y="349.5" width="116" height="34"/>
+<text class="fa-ev" x="776" y="363.5" text-anchor="middle">ethernet-address</text>
+<text class="fa-ac" x="776" y="377.5" text-anchor="middle">/ netType = 2 …</text>
+</g>
+<g class="fa-edge" data-edge="14">
+<path class="fa-line" d="M628,680 L628,785 L619,794 L540,794 L531,803 L531,858" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M628,680 L628,785 L619,794 L540,794 L531,803 L531,858"/>
+<rect class="fa-lbg" x="574" y="738" width="107" height="34"/>
+<text class="fa-ev" x="627.5" y="752" text-anchor="middle">ethernet-off</text>
+<text class="fa-ac" x="627.5" y="766" text-anchor="middle">/ netType = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="15">
+<path class="fa-line" d="M700,115 L700,142 L691,151 L240,151 L231,160 L231,270.5 L231.5,271 L231.5,271 L232,271.5 L232,425 L241,434 L267,434 L276,443 L276,813 L285,822 L471,822 L480,831 L480,858" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M700,115 L700,142 L691,151 L240,151 L231,160 L231,270.5 L231.5,271 L231.5,271 L232,271.5 L232,425 L241,434 L267,434 L276,443 L276,813 L285,822 L471,822 L480,831 L480,858"/>
+<rect class="fa-lbg" x="222" y="498" width="107" height="34"/>
+<text class="fa-ev" x="275.5" y="512" text-anchor="middle">ethernet-off</text>
+<text class="fa-ac" x="275.5" y="526" text-anchor="middle">/ netType = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="16">
+<path class="fa-line" d="M751,115 L751,188 L756,193 L756,193 L761,198 L761,290 L752,299 L650,299 L641,308 L641,618" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M751,115 L751,188 L756,193 L756,193 L761,198 L761,290 L752,299 L650,299 L641,308 L641,618"/>
+<rect class="fa-lbg" x="578" y="349.5" width="126" height="34"/>
+<text class="fa-ev" x="641" y="363.5" text-anchor="middle">cable-out</text>
+<text class="fa-ac" x="641" y="377.5" text-anchor="middle">/ hasAddress = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="18">
+<path class="fa-line" d="M531,902 L531,915 L540,924 L804,924 L813,933 L813,979 L822,988 L845,988 L854,997 L854,1038" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M531,902 L531,915 L540,924 L804,924 L813,933 L813,979 L822,988 L845,988 L854,997 L854,1038"/>
+<rect class="fa-lbg" x="774" y="946" width="78" height="20"/>
+<text class="fa-ev" x="813" y="960" text-anchor="middle">hotspot-on</text>
+</g>
+<g class="fa-edge" data-edge="19">
+<path class="fa-line" d="M519,412 L519,425 L528,434 L934,434 L943,443 L943,979 L934,988 L902,988 L893,997 L893,1038" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M519,412 L519,425 L528,434 L934,434 L943,443 L943,979 L934,988 L902,988 L893,997 L893,1038"/>
+<rect class="fa-lbg" x="904" y="745" width="78" height="20"/>
+<text class="fa-ev" x="943" y="759" text-anchor="middle">hotspot-on</text>
+</g>
+<g class="fa-edge" data-edge="20">
+<path class="fa-line" d="M178,115 L178,128 L169,137 L87,137 L78,146 L78,1007 L87,1016 L805,1016 L814,1025 L814,1038" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M178,115 L178,128 L169,137 L87,137 L78,146 L78,1007 L87,1016 L805,1016 L814,1025 L814,1038"/>
+<rect class="fa-lbg" x="24" y="632" width="107" height="34"/>
+<text class="fa-ev" x="77.5" y="646" text-anchor="middle">hotspot-on</text>
+<text class="fa-ac" x="77.5" y="660" text-anchor="middle">/ netType = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="21">
+<path class="fa-line" d="M802,115 L802,184 L811,193 L1011,193 L1020,202 L1020,993 L1011,1002 L922,1002 L913,1011 L913,1038" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M802,115 L802,184 L811,193 L1011,193 L1020,202 L1020,993 L1011,1002 L922,1002 L913,1011 L913,1038"/>
+<rect class="fa-lbg" x="966" y="632" width="107" height="34"/>
+<text class="fa-ev" x="1019.5" y="646" text-anchor="middle">hotspot-on</text>
+<text class="fa-ac" x="1019.5" y="660" text-anchor="middle">/ netType = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="22">
+<path class="fa-line" d="M675,680 L675,707 L684,716 L865,716 L874,725 L874,1038" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M675,680 L675,707 L684,716 L865,716 L874,725 L874,1038"/>
+<rect class="fa-lbg" x="826" y="863" width="95" height="34"/>
+<text class="fa-ev" x="873.5" y="877" text-anchor="middle">hotspot-on</text>
+<text class="fa-ac" x="873.5" y="891" text-anchor="middle">/ netType = 0</text>
+</g>
+<g class="fa-edge" data-edge="23">
+<path class="fa-line" d="M933,1038 L933,1025 L942,1016 L1132,1016 L1141,1007 L1141,146 L1132,137 L952,137 L943,128 L943,115" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M933,1038 L933,1025 L942,1016 L1132,1016 L1141,1007 L1141,146 L1132,137 L952,137 L943,128 L943,115"/>
+<rect class="fa-lbg" x="1087" y="632" width="107" height="34"/>
+<text class="fa-ev" x="1140.5" y="646" text-anchor="middle">hotspot-up</text>
+<text class="fa-ac" x="1140.5" y="660" text-anchor="middle">/ netType = 3 …</text>
+</g>
+<g class="fa-edge" data-edge="24">
+<path class="fa-line" d="M922,115 L922,142 L931,151 L968,151 L977,160 L977,467 L968,476 L877,476 L868,485 L868,697.5 L863.5,702 L863.5,702 L859,706.5 L859,813 L850,822 L565,822 L556,831 L556,858" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M922,115 L922,142 L931,151 L968,151 L977,160 L977,467 L968,476 L877,476 L868,485 L868,697.5 L863.5,702 L863.5,702 L859,706.5 L859,813 L850,822 L565,822 L556,831 L556,858"/>
+<rect class="fa-lbg" x="814" y="498" width="107" height="34"/>
+<text class="fa-ev" x="867.5" y="512" text-anchor="middle">hotspot-off</text>
+<text class="fa-ac" x="867.5" y="526" text-anchor="middle">/ netType = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="25">
+<path class="fa-line" d="M834,1038 L834,1011 L825,1002 L501,1002 L492,993 L492,902" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M834,1038 L834,1011 L825,1002 L501,1002 L492,993 L492,902"/>
+<rect class="fa-lbg" x="450" y="946" width="84" height="20"/>
+<text class="fa-ev" x="492" y="960" text-anchor="middle">hotspot-off</text>
+</g>
+<rect class="fa-dot" x="714" y="759" width="10" height="10"/>
+<g class="fa-state fa-initial" data-state="none">
+<path d="M464,858 H569 V902 H454 V868 Z"/>
+<text x="511.5" y="885" text-anchor="middle">No network</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="wifi-joining" data-child="wifi-radio-mode">
+<path d="M402,321 H544 V412 H392 V331 Z"/>
+<text x="468" y="348" text-anchor="middle">Joining Wi-Fi</text>
+<text class="fa-child" x="468" y="367" text-anchor="middle">has its own machine</text>
+</g>
+<line class="fa-split" x1="392" y1="383" x2="544" y2="383"/>
+<g class="fa-edge fa-stay" data-edge="7"><rect class="fa-hit" x="396" y="389" width="144" height="17"/><text x="406" y="401.5"><tspan class="fa-ev">wifi-failed</tspan></text></g>
+<g class="fa-state fa-sub-machine" data-state="wifi" data-child="wifi-internet-monitor">
+<path d="M154,24 H348 V115 H144 V34 Z"/>
+<text x="246" y="51" text-anchor="middle">Wi-Fi</text>
+<text class="fa-child" x="246" y="70" text-anchor="middle">has its own machine</text>
+</g>
+<line class="fa-split" x1="144" y1="86" x2="348" y2="86"/>
+<g class="fa-edge fa-stay" data-edge="17"><rect class="fa-hit" x="148" y="92" width="196" height="17"/><text x="158" y="104.5"><tspan class="fa-ev">cable-out</tspan><tspan class="fa-gd" dx="7">/ hasAddress = 0 …</tspan></text></g>
+<g class="fa-state fa-sub-machine" data-state="ethernet-waiting" data-child="ethernet-connect">
+<path d="M543,618 H722 V680 H533 V628 Z"/>
+<text x="627.5" y="645" text-anchor="middle">Waiting for Ethernet</text>
+<text class="fa-child" x="627.5" y="664" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="ethernet" data-child="network-services-start">
+<path d="M685,53 H827 V115 H675 V63 Z"/>
+<text x="751" y="80" text-anchor="middle">Ethernet</text>
+<text class="fa-child" x="751" y="99" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state" data-state="hotspot-starting">
+<path d="M804,1038 H953 V1082 H794 V1048 Z"/>
+<text x="873.5" y="1065" text-anchor="middle">Starting hotspot</text>
+</g>
+<g class="fa-state" data-state="hotspot">
+<path d="M870,71 H964 V115 H860 V81 Z"/>
+<text x="912" y="98" text-anchor="middle">Hotspot</text>
+</g>
+</g></svg>

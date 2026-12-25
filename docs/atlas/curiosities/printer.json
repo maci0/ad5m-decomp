@@ -1,0 +1,297 @@
+[
+  {
+    "title": "Success while the filament still moves",
+    "category": "bug",
+    "machine": "printer-filament-load",
+    "text": "The Change panel pushes 300 mm of PLA at 300 mm per minute, which takes 60 seconds, but it counts only 45. With TPU the push takes 150 seconds and the panel counts 75. When the count ends, the panel reports success and switches the heater off. The Load panel pushes 200 mm and counts the exact time.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp:263",
+      "lab/firmwareexe-rebrew/src/firmwareexe/change_filament_type_w49.cpp:79",
+      "lab/firmwareexe-rebrew/src/firmwareexe/change_filament_type_w49.cpp:122",
+      "lab/firmwareexe-rebrew/src/firmwareexe/load_filament_type_w39.cpp:81",
+      "lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp:192"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "A failed measurement does not stop the print",
+    "category": "bug",
+    "machine": "printer-print-mesh",
+    "machines": [
+      "printer-print-start"
+    ],
+    "text": "If the level probe cannot be cleared or the bed measurement returns an error, the page sets an error flag. The flag skips the correction of Z. The next function sees the same flag and starts preheating anyway.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp:124",
+      "lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp:133",
+      "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp:1146",
+      "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w5.cpp:175"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Waiting forever with a hot nozzle",
+    "category": "bug",
+    "machine": "printer-leveling",
+    "text": "After the probe calibration the thread waits until a console line with \"z=\" delivers the height. The loop has no time limit. If the line is lost, the thread waits forever with targets of 60 degrees for the bed and 230 degrees for the nozzle.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/autocal_mesh_guider_w53.cpp:49",
+      "lab/firmwareexe-rebrew/src/firmwareexe/autocal_mesh_guider_w53.cpp:54",
+      "lab/firmwareexe-rebrew/src/firmwareexe/autocal_mesh_guider_w53.cpp:68"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "A closed socket looks like an empty message",
+    "category": "bug",
+    "machine": "printer-messages",
+    "machines": [
+      "printer-connection"
+    ],
+    "text": "When Klipper closes the connection, recv() returns 0. The client only treats negative values as an error. It adds what is in the buffer and waits again, but a closed socket is always readable, so the loop spins without a pause.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:65",
+      "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:69",
+      "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:44"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Old bytes behind a new message",
+    "category": "bug",
+    "machine": "printer-messages",
+    "text": "The client clears its 4096 byte buffer once per call, not before every read. A short read after a long one leaves old bytes behind the new ones, and the append takes them along. A read that fills the whole buffer has no zero at the end, so the append runs into the memory behind it.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:43",
+      "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:64",
+      "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:69"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "The digit 3 instead of the end",
+    "category": "bug",
+    "machine": "printer-messages",
+    "text": "Messages end with the byte 0x03. The second reader, clientRecvSync, should cut the text there. It writes the character \"3\" over the end byte instead of a zero, so the text gets an extra 3 and whatever follows it. No caller exists in the reconstructed source.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/sys_3100_w43.cpp:64",
+      "lab/firmwareexe-rebrew/src/firmwareexe/sys_3100_w43.cpp:65"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Silence is blamed on memory",
+    "category": "odd",
+    "machine": "printer-messages",
+    "text": "If Klipper sends nothing before the timeout, the program tells the kernel to drop its file caches. It then saves the kernel log and the memory figures to files, flushes the storage and waits again.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:56",
+      "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:57",
+      "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:58",
+      "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:61"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "The check that only sleeps",
+    "category": "odd",
+    "machine": "printer-overview",
+    "machines": [
+      "printer-connection"
+    ],
+    "text": "A thread named pthreadCheckKlipperStart decides when Klipper is ready. It sleeps ten seconds and then reports success. It never asks Klipper.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_controllers.cpp:392",
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_controllers.cpp:393"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "One byte too far",
+    "category": "bug",
+    "machine": "printer-overview",
+    "text": "Two functions that look for the motion boards and for /tmp/printer read the output of ls into a buffer of 128 bytes and then write a zero behind the last byte. If the output fills the buffer, the zero lands outside. The normal output is much shorter.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/main_window_w25.cpp:352",
+      "lab/firmwareexe-rebrew/src/firmwareexe/main_window_w25.cpp:354",
+      "lab/firmwareexe-rebrew/src/firmwareexe/main_window_w25.cpp:358",
+      "lab/firmwareexe-rebrew/src/firmwareexe/main_window_w25.cpp:386"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "A settings file without a safety net",
+    "category": "bug",
+    "machine": "printer-config-file",
+    "text": "Every change opens the settings file for writing, which empties it, and then writes the whole text again. No temporary file is used. If the power fails between the two steps, all settings are lost and not only the changed one.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/config_w10.cpp:103",
+      "lab/firmwareexe-rebrew/src/firmwareexe/config_w10.cpp:108"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "35 writes for one missing section",
+    "category": "odd",
+    "machine": "printer-config-file",
+    "text": "If the section \"general\" is missing, the program sets 34 defaults one after the other. Each setter writes and flushes the whole file, and one more write follows at the end.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/config_file.cpp:363",
+      "lab/firmwareexe-rebrew/src/firmwareexe/config_w10.cpp:110",
+      "lab/firmwareexe-rebrew/src/firmwareexe/config_ctor_w19.cpp:229"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Bed too cold, says the nozzle",
+    "category": "odd",
+    "machine": "printer-heat-fans",
+    "text": "The function that heats the bed refuses to work if the bed sensor reads below -10 degrees. The line it writes to the log speaks of the nozzle temperature.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/ser_platheat_w63.cpp:32",
+      "lab/firmwareexe-rebrew/src/firmwareexe/ser_platheat_w63.cpp:33"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Two temperatures that lead nowhere",
+    "category": "odd",
+    "machine": "printer-heat-fans",
+    "text": "The phone app can send temperatures for the bed, the right nozzle, the left nozzle and the chamber. The program logs all four and uses the first two.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:748",
+      "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:749",
+      "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:751",
+      "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:754"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Functions without a body",
+    "category": "dead",
+    "machine": "printer-connection",
+    "text": "startRecvPthread and doApiAsyncRecv are empty, and the thread function pthreadAsyncRecv returns at once. serialClose writes \"close serial device\" to the log and closes nothing.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/serial_object.cpp:489",
+      "lab/firmwareexe-rebrew/src/firmwareexe/serial_object.cpp:494",
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_controllers.cpp:512",
+      "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w7.cpp:15"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Vibration values built and thrown away",
+    "category": "dead",
+    "machine": "printer-leveling",
+    "text": "When Klipper recommends an input shaper, the setup guide cuts the type and the frequency out of the text and builds the matching command. The command is never sent. The two functions that react to the start of the calculation are empty.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/bed_mesh_twins_w44.cpp:64",
+      "lab/firmwareexe-rebrew/src/firmwareexe/bed_mesh_twins_w44.cpp:67",
+      "lab/firmwareexe-rebrew/src/firmwareexe/flashforge_ui.cpp:1386",
+      "lab/firmwareexe-rebrew/src/firmwareexe/flashforge_ui.cpp:1392"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "A runout message that forgets the side",
+    "category": "odd",
+    "machine": "printer-filament-runout",
+    "text": "When filament is missing, the program chooses between \"Left extruder\" and \"Right extruder\". The next line replaces the choice with \"Not detected the filament.\"",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/print_w12.cpp:155",
+      "lab/firmwareexe-rebrew/src/firmwareexe/print_w12.cpp:157",
+      "lab/firmwareexe-rebrew/src/firmwareexe/print_w12.cpp:159"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "An old error hides the empty spool",
+    "category": "bug",
+    "machine": "printer-filament-runout",
+    "text": "The code E0113 for missing filament is stored only if no other code is stored. The reset after an error clears a flag and a number but not the stored text, and no matched function removes a code other than E0113. After such an error a runout no longer shows up as a code.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w5.cpp:64",
+      "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w5.cpp:60",
+      "lab/firmwareexe-rebrew/src/firmwareexe/main_window.cpp:808"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Fifteen seconds without a screen",
+    "category": "odd",
+    "machine": "printer-filament-unload",
+    "machines": [
+      "printer-filament-load"
+    ],
+    "text": "The unload panel sleeps 15 seconds inside a timer function of the interface. During that time the program draws nothing and reacts to no touch. No function in the reconstructed source creates this panel; the Unload tab opens the Change panel instead.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:322",
+      "lab/firmwareexe-rebrew/src/firmwareexe/filament_w15.cpp:102"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Again inherits the clock",
+    "category": "bug",
+    "machine": "printer-filament-load",
+    "text": "A run ends after 600 seconds. The key Again restarts the run but does not reset the counter; only a full reset of the panel does. Several runs in a row share the 600 seconds, so a later one can end early.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui2.cpp:876",
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui2.cpp:879",
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:1621"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "A comma brings the object back",
+    "category": "bug",
+    "machine": "printer-exclude-objects",
+    "machines": [
+      "printer-power-loss"
+    ],
+    "text": "The names of skipped objects are saved as one line with commas between them. A name that contains a comma is left out. After a power cut that object is no longer on the list and would be printed again.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/print_w28.cpp:255",
+      "lab/firmwareexe-rebrew/src/firmwareexe/print_w28.cpp:262"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "The buzzer that leaves files open",
+    "category": "bug",
+    "machine": "printer-buzzer",
+    "text": "Each stop opens the enable file of the PWM output, writes \"0\" and never closes it. Each stop of a running player costs one file descriptor.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp:2415",
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp:2416"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "A retry loop that rarely repeats",
+    "category": "odd",
+    "machine": "printer-save-config",
+    "machines": [
+      "printer-connection"
+    ],
+    "text": "After SAVE_CONFIG the page repeats \"open the connection\" until it works. The inner function already waits for Klipper without a limit, and it reports success at once if the old descriptor is still set. The outer loop repeats only if the system cannot create a socket.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:2188",
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_net.cpp:737",
+      "lab/firmwareexe-rebrew/src/firmwareexe/net_1800_w40.cpp:86"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Waiting for a text that cannot come",
+    "category": "bug",
+    "machine": "printer-save-config",
+    "text": "After saving, guiderPrintSaveValue looks at the temperature line up to 60 times, as long as it contains \"ok T:0\". The function that builds the line starts it with \"ok B:\", so the loop ends at the first look. No caller exists in the reconstructed source.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/print_w22.cpp:198",
+      "lab/firmwareexe-rebrew/src/firmwareexe/print_w22.cpp:199",
+      "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w27.cpp:292"
+    ],
+    "basis": "source"
+  }
+]

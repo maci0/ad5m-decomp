@@ -1,0 +1,323 @@
+{
+  "id": "printer-exclude-objects",
+  "title": "Skipping single objects",
+  "level": 3,
+  "parent": "printer-print-job",
+  "subsystem": "printer",
+  "kind": "fsm",
+  "summary": "If one of several objects fails, the owner can skip it and print the rest. The last remaining object cannot be skipped. The list of skipped names is saved for a restart after a power cut.",
+  "sources": [
+    {
+      "function": "Print::homePrintStartSendGcode",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp",
+      "va": "0x130a68",
+      "basis": "source"
+    },
+    {
+      "function": "Print::on_exclude_clicked",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_print_wifi.cpp",
+      "va": "0x131df4",
+      "basis": "source"
+    },
+    {
+      "function": "DrawWidget::on_set_clicked",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/draw_widget.cpp",
+      "va": "0x244534",
+      "basis": "source"
+    },
+    {
+      "function": "DrawWidget::on_close_clicked",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/draw_widget.cpp",
+      "va": "0x244684",
+      "basis": "source"
+    },
+    {
+      "function": "DrawWidget::on_xInc_clicked",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/draw_widget.cpp",
+      "va": "0x2449f4",
+      "basis": "source"
+    },
+    {
+      "function": "DrawWidget::on_xDec_clicked",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/draw_widget.cpp",
+      "va": "0x244c10",
+      "basis": "source"
+    },
+    {
+      "function": "Print::saveExcludeObjectsToRecovery",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_w28.cpp",
+      "va": "0x13b2f8",
+      "basis": "source"
+    },
+    {
+      "function": "Print::restoreRecoveryExcludeObjects",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_w28.cpp",
+      "va": "0x13b74c",
+      "basis": "source"
+    },
+    {
+      "function": "Print::homeGcodeLoadedDoRecoveryExclude",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp",
+      "va": "0x13c25c",
+      "basis": "source"
+    },
+    {
+      "function": "SerialObject::setRecoveryExcludeObjects",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w27.cpp",
+      "va": "0xc1788",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "objects",
+      "role": "input",
+      "type": "int",
+      "init": 3,
+      "min": 0,
+      "max": 20,
+      "doc": "Objects on the plate."
+    },
+    {
+      "name": "marked",
+      "role": "input",
+      "type": "int",
+      "init": 1,
+      "min": 0,
+      "max": 20,
+      "doc": "Objects the owner has marked in the drawing."
+    },
+    {
+      "name": "saved",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 20,
+      "doc": "Names in the power-loss file."
+    },
+    {
+      "name": "skipped",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "doc": "Objects that are skipped already."
+    },
+    {
+      "name": "resend",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "Names were restored and still have to be sent to Klipper."
+    },
+    {
+      "name": "zoom",
+      "role": "output",
+      "type": "int",
+      "init": 20,
+      "min": 5,
+      "doc": "Scale of the drawing in tenths."
+    }
+  ],
+  "events": [
+    {
+      "id": "print-starts",
+      "label": "Print starts",
+      "doc": "The first line of the file is under way."
+    },
+    {
+      "id": "restore",
+      "label": "Restore names",
+      "doc": "The page continues a print that lost power."
+    },
+    {
+      "id": "gcode-loaded",
+      "label": "File loaded",
+      "doc": "Klipper has loaded the file of the continued print."
+    },
+    {
+      "id": "open",
+      "label": "Tap Skip",
+      "doc": "The owner opens the drawing of the plate."
+    },
+    {
+      "id": "confirm",
+      "label": "Tap Set",
+      "doc": "The owner confirms the marked objects."
+    },
+    {
+      "id": "close",
+      "label": "Tap Close",
+      "doc": "The owner leaves the drawing."
+    },
+    {
+      "id": "zoom-in",
+      "label": "Zoom in",
+      "doc": "The owner enlarges the drawing."
+    },
+    {
+      "id": "zoom-out",
+      "label": "Zoom out",
+      "doc": "The owner shrinks the drawing."
+    },
+    {
+      "id": "save-names",
+      "label": "Save names",
+      "doc": "The page stores the skipped names."
+    }
+  ],
+  "initial": "hidden",
+  "states": [
+    {
+      "id": "hidden",
+      "label": "Key hidden",
+      "doc": "The skip key is not shown."
+    },
+    {
+      "id": "available",
+      "label": "Key shown",
+      "doc": "The skip key is visible on the print page."
+    },
+    {
+      "id": "drawing",
+      "label": "Drawing open",
+      "doc": "The plate is drawn and objects can be marked."
+    },
+    {
+      "id": "last-check",
+      "label": "One left?",
+      "kind": "choice",
+      "doc": "At least one object has to remain."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "hidden",
+      "to": "available",
+      "event": "print-starts",
+      "guard": "objects > 1",
+      "doc": "More than one object is on the plate, so the key appears.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp:1014"
+    },
+    {
+      "from": "hidden",
+      "to": "hidden",
+      "event": "print-starts",
+      "doc": "With a single object the key stays hidden.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp:1016"
+    },
+    {
+      "from": "hidden",
+      "to": "hidden",
+      "event": "restore",
+      "guard": "saved == 0",
+      "doc": "The file has no skipped names.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w28.cpp:278"
+    },
+    {
+      "from": "hidden",
+      "to": "hidden",
+      "event": "restore",
+      "actions": [
+        "resend = 1"
+      ],
+      "doc": "Saved names are looked up on the plate and marked again.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w28.cpp:304"
+    },
+    {
+      "from": "hidden",
+      "to": "hidden",
+      "event": "gcode-loaded",
+      "guard": "resend",
+      "actions": [
+        "resend = 0",
+        "skipped = min(saved, objects)"
+      ],
+      "doc": "The restored objects are sent to Klipper once.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp:557"
+    },
+    {
+      "from": "hidden",
+      "to": "hidden",
+      "event": "gcode-loaded",
+      "doc": "Nothing was restored, so nothing is sent.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp:555"
+    },
+    {
+      "from": "available",
+      "to": "drawing",
+      "event": "open",
+      "doc": "The drawing opens with the current list.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_print_wifi.cpp:1701"
+    },
+    {
+      "from": "drawing",
+      "to": "last-check",
+      "event": "confirm",
+      "doc": "Marked objects and remaining objects are counted.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/draw_widget.cpp:248"
+    },
+    {
+      "from": "last-check",
+      "to": "drawing",
+      "guard": "marked >= objects - skipped && objects > skipped",
+      "doc": "The message \"Unable to skip the last model.\" appears and nothing changes.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/draw_widget.cpp:256"
+    },
+    {
+      "from": "last-check",
+      "to": "available",
+      "actions": [
+        "skipped = min(objects, skipped + marked)",
+        "marked = 0"
+      ],
+      "doc": "The marked objects are skipped from now on and the drawing closes.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/draw_widget.cpp:263"
+    },
+    {
+      "from": "drawing",
+      "to": "available",
+      "event": "close",
+      "doc": "The drawing closes and nothing changes.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/draw_widget.cpp:272"
+    },
+    {
+      "from": "drawing",
+      "to": "drawing",
+      "event": "zoom-in",
+      "actions": [
+        "zoom += 5"
+      ],
+      "doc": "The scale grows by 0.5. There is no upper limit.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/draw_widget.cpp:286"
+    },
+    {
+      "from": "drawing",
+      "to": "drawing",
+      "event": "zoom-out",
+      "actions": [
+        "zoom = max(5, zoom - 5)"
+      ],
+      "doc": "The scale shrinks by 0.5 and stops at 0.5.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/draw_widget.cpp:298"
+    },
+    {
+      "from": "available",
+      "to": "available",
+      "event": "save-names",
+      "actions": [
+        "saved = skipped"
+      ],
+      "doc": "The names are joined with commas and written to the power-loss file. Names that contain a comma are left out.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w28.cpp:262"
+    }
+  ],
+  "notes": [
+    "updateExcludeList, which sends the command to Klipper, and the touch code of the drawing have no matched body. The marks are an input here.",
+    "When the names are saved is not shown."
+  ],
+  "findings": [
+    "An object whose name contains a comma or a line break is skipped now, but it is missing from the power-loss file and would be printed after a restart."
+  ]
+}

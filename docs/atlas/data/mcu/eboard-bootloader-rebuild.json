@@ -1,0 +1,426 @@
+{
+  "id": "eboard-bootloader-rebuild",
+  "title": "Extruder board bootloader (clean-room)",
+  "level": 2,
+  "parent": "mcu-overview",
+  "subsystem": "mcu",
+  "kind": "protocol",
+  "summary": "A drop-in replacement written from scratch for the same protocol. It adds time limits, checks block numbers and flash writes, and erases only the pages it needs.",
+  "sources": [
+    {
+      "function": "Reset_Handler",
+      "file": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c",
+      "basis": "source"
+    },
+    {
+      "function": "run_iap_download",
+      "file": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c",
+      "basis": "source"
+    },
+    {
+      "function": "app_is_valid",
+      "file": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c",
+      "basis": "source"
+    },
+    {
+      "function": "check_and_clear_bkp_bypass",
+      "file": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c",
+      "basis": "source"
+    },
+    {
+      "function": "jump_to_app",
+      "file": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "warm",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Backup register holds 0x1234."
+    },
+    {
+      "name": "complete",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The rest of the block arrives with less than 1 second between bytes."
+    },
+    {
+      "name": "header_ok",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Length is 1 to 1024, the number is the expected one and the block fits into flash."
+    },
+    {
+      "name": "crc_ok",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The checksum of the block is right."
+    },
+    {
+      "name": "flash_ok",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Erase and write succeed and the written words read back correctly."
+    },
+    {
+      "name": "app_valid",
+      "role": "internal",
+      "type": "bool",
+      "init": 1,
+      "doc": "Stack address and start address of the firmware are both plausible."
+    },
+    {
+      "name": "written",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "KiB written in this upload."
+    },
+    {
+      "name": "erased",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "KiB erased in this upload. Pages are 2 KiB."
+    },
+    {
+      "name": "acks",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "ACK bytes sent."
+    },
+    {
+      "name": "naks",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "NAK bytes sent."
+    }
+  ],
+  "events": [
+    {
+      "id": "power-up",
+      "label": "Chip leaves reset",
+      "doc": "Power comes on or the chip was restarted."
+    },
+    {
+      "id": "byte-a",
+      "label": "'A' received",
+      "doc": "The printer wants to start the firmware."
+    },
+    {
+      "id": "byte-c",
+      "label": "'C' received",
+      "doc": "The printer wants to load new firmware."
+    },
+    {
+      "id": "block",
+      "label": "Start byte received",
+      "doc": "0x01 arrives and the board collects the other 1029 bytes."
+    },
+    {
+      "id": "eot",
+      "label": "End byte received",
+      "doc": "0x04 arrives: the upload is complete."
+    },
+    {
+      "id": "quiet",
+      "label": "Line stays quiet",
+      "doc": "Nothing arrives until the time limit of the current state is over."
+    }
+  ],
+  "initial": "reset",
+  "states": [
+    {
+      "id": "reset",
+      "label": "Chip in reset",
+      "doc": "The chip has just started."
+    },
+    {
+      "id": "ready",
+      "label": "Sending Ready",
+      "doc": "\"Ready.\" goes out every 500 ms while the board waits for a command."
+    },
+    {
+      "id": "download",
+      "label": "Waiting for block",
+      "doc": "The board waits up to 10 seconds for the next block or command."
+    },
+    {
+      "id": "checking",
+      "label": "Checking block",
+      "doc": "Length of the pause, header and checksum are tested in this order.",
+      "kind": "choice"
+    },
+    {
+      "id": "writing",
+      "label": "Writing block",
+      "doc": "A new page is erased if needed, then the data is written and read back.",
+      "kind": "choice"
+    },
+    {
+      "id": "after-upload",
+      "label": "Upload finished",
+      "doc": "The flash is locked. The board waits 3 seconds for 'A'."
+    },
+    {
+      "id": "app",
+      "label": "Firmware runs",
+      "doc": "The firmware at 0x08010000 has taken over.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "reset",
+      "to": "app",
+      "event": "power-up",
+      "guard": "warm && app_valid",
+      "actions": [
+        "warm = 0"
+      ],
+      "calls": [
+        "jump_to_app"
+      ],
+      "doc": "The running firmware asked for this restart, so the bootloader starts it again at once.",
+      "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:443"
+    },
+    {
+      "from": "reset",
+      "to": "ready",
+      "event": "power-up",
+      "actions": [
+        "warm = 0"
+      ],
+      "calls": [
+        "usart1_init"
+      ],
+      "doc": "The board waits for the printer's main processor.",
+      "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:447"
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "event": "quiet",
+      "doc": "\"Ready.\" is sent again.",
+      "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:451"
+    },
+    {
+      "from": "ready",
+      "to": "app",
+      "event": "byte-a",
+      "guard": "app_valid",
+      "actions": [
+        "acks++"
+      ],
+      "calls": [
+        "jump_to_app"
+      ],
+      "doc": "'A' is confirmed and the firmware starts.",
+      "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:459"
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "event": "byte-a",
+      "doc": "Without valid firmware the board gives no answer, so the printer can tell that something is wrong.",
+      "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:456"
+    },
+    {
+      "from": "ready",
+      "to": "download",
+      "event": "byte-c",
+      "actions": [
+        "acks++",
+        "written = 0",
+        "erased = 0"
+      ],
+      "calls": [
+        "run_iap_download"
+      ],
+      "doc": "'C' is confirmed. Nothing is erased yet.",
+      "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:462"
+    },
+    {
+      "from": "download",
+      "to": "download",
+      "event": "byte-c",
+      "guard": "written == 0",
+      "actions": [
+        "acks++"
+      ],
+      "doc": "The printer repeats 'C' because it missed the first ACK. It gets another one.",
+      "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:317"
+    },
+    {
+      "from": "download",
+      "to": "download",
+      "event": "byte-c",
+      "doc": "In the middle of an upload 'C' is ignored.",
+      "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:345"
+    },
+    {
+      "from": "download",
+      "to": "app",
+      "event": "byte-a",
+      "guard": "written == 0 && app_valid",
+      "actions": [
+        "acks++"
+      ],
+      "calls": [
+        "jump_to_app"
+      ],
+      "doc": "The printer changed its mind. The old firmware is untouched and starts.",
+      "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:325"
+    },
+    {
+      "from": "download",
+      "to": "download",
+      "event": "byte-a",
+      "doc": "In the middle of an upload, or without valid firmware, 'A' is ignored.",
+      "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:345"
+    },
+    {
+      "from": "download",
+      "to": "checking",
+      "event": "block",
+      "doc": "The board collects the block.",
+      "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:352"
+    },
+    {
+      "from": "checking",
+      "to": "download",
+      "guard": "!complete",
+      "actions": [
+        "naks++"
+      ],
+      "doc": "A byte is more than 1 second late. The board asks for the block again.",
+      "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:358"
+    },
+    {
+      "from": "checking",
+      "to": "download",
+      "guard": "!header_ok",
+      "actions": [
+        "naks++"
+      ],
+      "doc": "The block has the wrong number or length and is refused. A repeated block is refused as well, so it cannot be written twice.",
+      "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:370"
+    },
+    {
+      "from": "checking",
+      "to": "download",
+      "guard": "!crc_ok",
+      "actions": [
+        "naks++"
+      ],
+      "doc": "The block is damaged. The board asks for it again.",
+      "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:375"
+    },
+    {
+      "from": "checking",
+      "to": "writing",
+      "actions": [
+        "app_valid = written == 0 ? 0 : app_valid",
+        "erased += erased <= written ? 2 : 0"
+      ],
+      "calls": [
+        "flash_erase_page"
+      ],
+      "doc": "Every second block needs a fresh 2 KiB page. The first erase removes the start of the old firmware.",
+      "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:383"
+    },
+    {
+      "from": "writing",
+      "to": "download",
+      "guard": "flash_ok",
+      "actions": [
+        "app_valid = written == 0 || app_valid",
+        "written++",
+        "acks++"
+      ],
+      "calls": [
+        "flash_program_word"
+      ],
+      "doc": "The block is in flash and has been read back. The board asks for the next one.",
+      "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:423"
+    },
+    {
+      "from": "writing",
+      "to": "download",
+      "actions": [
+        "erased = written",
+        "naks++"
+      ],
+      "doc": "A word did not read back correctly. The page is marked for another erase and the block is requested again.",
+      "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:408"
+    },
+    {
+      "from": "download",
+      "to": "after-upload",
+      "event": "eot",
+      "actions": [
+        "acks++"
+      ],
+      "calls": [
+        "flash_lock"
+      ],
+      "doc": "The end byte is confirmed.",
+      "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:332"
+    },
+    {
+      "from": "download",
+      "to": "ready",
+      "event": "quiet",
+      "doc": "The printer went away for 10 seconds. The board drops the upload and sends \"Ready.\" again.",
+      "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:313"
+    },
+    {
+      "from": "after-upload",
+      "to": "app",
+      "event": "byte-a",
+      "guard": "app_valid",
+      "actions": [
+        "acks++"
+      ],
+      "calls": [
+        "jump_to_app"
+      ],
+      "doc": "The new firmware starts without a chip restart.",
+      "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:339"
+    },
+    {
+      "from": "after-upload",
+      "to": "ready",
+      "event": "byte-a",
+      "doc": "The new firmware is not valid. The board waits for another try.",
+      "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:342"
+    },
+    {
+      "from": "after-upload",
+      "to": "ready",
+      "event": "byte-c",
+      "doc": "Any byte other than 'A' ends the wait. This 'C' is lost and must be sent again.",
+      "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:342"
+    },
+    {
+      "from": "after-upload",
+      "to": "ready",
+      "event": "quiet",
+      "doc": "3 seconds pass without 'A'. The board waits at \"Ready.\"",
+      "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:342"
+    }
+  ],
+  "notes": [
+    "flash_ok covers the erase and the write. If the erase itself fails, the board also sends NAK but does not move the erase mark back (eboard_iap.c:384).",
+    "This is project code, not factory code. No test on a real board is recorded in the files read for this page."
+  ]
+}

@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1271 605" width="1271" height="605" role="img" aria-labelledby="t d" data-machine="mcu-timer-dispatch" data-body="0 82 1271 523">
+<title id="t">Timer dispatch</title><desc id="d">The SysTick interrupt runs every timed action: motor steps, sensor samples and timeouts. It must keep time without starving the rest of the firmware.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#c98f52;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#c98f52;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#c98f52}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H1271 V605 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Timer dispatch</text>
+<text class="fa-sub" x="24" y="58">State machine, level 2, mcu: 4 states, 10 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="1247" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M744,354 L744,426" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M744,354 L744,426"/>
+</g>
+<g class="fa-edge" data-edge="0">
+<path class="fa-line" d="M779,426 L779,378.5 L776.5,376 L776.5,376 L774,373.5 L774,141 L765,132 L605,132 L596,123 L596,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M779,426 L779,378.5 L776.5,376 L776.5,376 L774,373.5 L774,141 L765,132 L605,132 L596,123 L596,68"/>
+<rect class="fa-lbg" x="689" y="237" width="169" height="34"/>
+<text class="fa-ev" x="773.5" y="251" text-anchor="middle">systick</text>
+<text class="fa-ac" x="773.5" y="265" text-anchor="middle">/ window -= reload + cost</text>
+</g>
+<g class="fa-edge" data-edge="1">
+<path class="fa-line" d="M814,426 L814,385 L823,376 L920,376 L929,367 L929,127 L920,118 L624,118 L615,109 L615,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M814,426 L814,385 L823,376 L920,376 L929,367 L929,127 L920,118 L624,118 L615,109 L615,68"/>
+<rect class="fa-lbg" x="872" y="237" width="114" height="34"/>
+<text class="fa-ev" x="929" y="251" text-anchor="middle">kick</text>
+<text class="fa-ac" x="929" y="265" text-anchor="middle">/ window -= cost</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M634,68 L634,95 L643,104 L1045,104 L1054,113 L1054,381 L1045,390 L858,390 L849,399 L849,426" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M634,68 L634,95 L643,104 L1045,104 L1054,113 L1054,381 L1045,390 L858,390 L849,399 L849,426"/>
+<rect class="fa-lbg" x="1000" y="237" width="107" height="34"/>
+<text class="fa-gd" x="1053.5" y="251" text-anchor="middle">[diff &gt; 288]</text>
+<text class="fa-ac" x="1053.5" y="265" text-anchor="middle">/ reload = diff</text>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M557,68 L557,109 L548,118 L430,118 L421,127 L421,201 L412,210 L373,210 L364,219 L364,232" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M557,68 L557,109 L548,118 L430,118 L421,127 L421,201 L412,210 L373,210 L364,219 L364,232"/>
+<rect class="fa-lbg" x="373" y="161" width="95" height="20"/>
+<text class="fa-gd" x="420.5" y="175" text-anchor="middle">[window &gt;= 0]</text>
+</g>
+<g class="fa-edge" data-edge="5">
+<path class="fa-line" d="M576,68 L576,232" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M576,68 L576,232"/>
+<rect class="fa-lbg" x="482" y="154" width="188" height="34"/>
+<text class="fa-gd" x="576" y="168" text-anchor="middle">[diff &lt; -144000 &amp;&amp; !stopped]</text>
+<text class="fa-ac" x="576" y="182" text-anchor="middle">/ stopped = 1</text>
+</g>
+<g class="fa-edge" data-edge="6">
+<path class="fa-line" d="M654,68 L654,81 L663,90 L1175,90 L1184,99 L1184,395 L1175,404 L894,404 L885,413 L885,426" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M654,68 L654,81 L663,90 L1175,90 L1184,99 L1184,395 L1175,404 L894,404 L885,413 L885,426"/>
+<rect class="fa-lbg" x="1121" y="237" width="126" height="34"/>
+<text class="fa-gd" x="1184" y="251" text-anchor="middle">[busy]</text>
+<text class="fa-ac" x="1184" y="265" text-anchor="middle">/ window = 14400 …</text>
+</g>
+<g class="fa-edge" data-edge="7">
+<path class="fa-line" d="M538,68 L538,95 L529,104 L311,104 L302,113 L302,232" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M538,68 L538,95 L529,104 L311,104 L302,113 L302,232"/>
+<rect class="fa-lbg" x="245" y="161" width="114" height="20"/>
+<text class="fa-ac" x="302" y="175" text-anchor="middle">/ window = 72000</text>
+</g>
+<g class="fa-edge" data-edge="8">
+<path class="fa-line" d="M240,232 L240,219 L231,210 L137,210 L128,201 L128,99 L137,90 L509,90 L518,81 L518,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M240,232 L240,219 L231,210 L137,210 L128,201 L128,99 L137,90 L509,90 L518,81 L518,68"/>
+<rect class="fa-lbg" x="24" y="154" width="207" height="34"/>
+<text class="fa-ev" x="127.5" y="168" text-anchor="middle">due</text>
+<text class="fa-ac" x="127.5" y="182" text-anchor="middle">/ window -= max(diff, 0) + cost</text>
+</g>
+<g class="fa-edge" data-edge="9">
+<path class="fa-line" d="M576,276 L576,367 L585,376 L699,376 L708,385 L708,426" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M576,276 L576,367 L585,376 L699,376 L708,385 L708,426"/>
+<rect class="fa-lbg" x="531" y="320" width="89" height="34"/>
+<text class="fa-ev" x="575.5" y="334" text-anchor="middle">list-reset</text>
+<text class="fa-ac" x="575.5" y="348" text-anchor="middle">/ reload = 0</text>
+</g>
+<rect class="fa-dot" x="739" y="341" width="10" height="10"/>
+<g class="fa-state fa-initial" data-state="armed">
+<path d="M683,426 H920 V499 H673 V436 Z"/>
+<text x="796.5" y="453" text-anchor="middle">Waiting for SysTick</text>
+</g>
+<line class="fa-split" x1="673" y1="470" x2="920" y2="470"/>
+<g class="fa-edge fa-stay" data-edge="2"><rect class="fa-hit" x="677" y="476" width="239" height="17"/><text x="687" y="488.5"><tspan class="fa-ev">task-pass</tspan><tspan class="fa-gd" dx="7">/ window = max(window, 0)</tspan></text></g>
+<g class="fa-state fa-choice" data-state="check">
+<path d="M509,24 H673 V68 H499 V34 Z"/>
+<text x="586" y="51" text-anchor="middle">Timer function ran</text>
+</g>
+<g class="fa-state" data-state="spin">
+<path d="M188,232 H426 V276 H178 V242 Z"/>
+<text x="302" y="259" text-anchor="middle">Waiting inside the interrupt</text>
+</g>
+<g class="fa-state" data-state="late">
+<path d="M502,232 H659 V276 H492 V242 Z"/>
+<text x="575.5" y="259" text-anchor="middle">Timer in the past</text>
+</g>
+</g></svg>

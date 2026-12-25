@@ -1,0 +1,474 @@
+{
+  "id": "mcu-adc-sampling",
+  "title": "Temperature sampling",
+  "level": 2,
+  "parent": "mcu-overview",
+  "subsystem": "mcu",
+  "kind": "fsm",
+  "summary": "Reads a heater's temperature sensor several times, adds the readings up and stops the board when the sum stays out of range. The extruder board has a second check with fixed limits.",
+  "stateVar": "a->state",
+  "sources": [
+    {
+      "function": "analog_in_event",
+      "file": "lab/mcu-rebrew/src/mcu/adccmds.c",
+      "va": "0x080009a0",
+      "basis": "source"
+    },
+    {
+      "function": "command_query_analog_in",
+      "file": "lab/mcu-rebrew/src/mcu/adccmds.c",
+      "va": "0x08000a4c",
+      "basis": "source"
+    },
+    {
+      "function": "analog_in_task",
+      "file": "lab/mcu-rebrew/src/mcu/adccmds.c",
+      "va": "0x08000aa4",
+      "basis": "source"
+    },
+    {
+      "function": "analog_in_shutdown",
+      "file": "lab/mcu-rebrew/src/mcu/adccmds.c",
+      "va": "0x08000b40",
+      "basis": "source"
+    },
+    {
+      "function": "gpio_adc_sample",
+      "file": "lab/mcu-rebrew/src/mcu/ff_gpio_adc.c",
+      "va": "0x08005ac0",
+      "basis": "source"
+    },
+    {
+      "function": "ff_swtimer_poll",
+      "file": "lab/mcu-rebrew/src/mcu/ff_loadcell_tvoc.c",
+      "va": "0x080059c4",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "reading",
+      "role": "input",
+      "type": "int",
+      "init": 2000,
+      "min": 0,
+      "max": 4095,
+      "doc": "Next raw reading of the sensor."
+    },
+    {
+      "name": "sample_count",
+      "role": "input",
+      "type": "int",
+      "init": 4,
+      "min": 0,
+      "max": 16,
+      "doc": "Readings added up for one result. 0 turns sampling off."
+    },
+    {
+      "name": "min_value",
+      "role": "input",
+      "type": "int",
+      "init": 1000,
+      "min": 0,
+      "max": 65535,
+      "doc": "Lowest sum the host allows."
+    },
+    {
+      "name": "max_value",
+      "role": "input",
+      "type": "int",
+      "init": 15000,
+      "min": 0,
+      "max": 65535,
+      "doc": "Highest sum the host allows."
+    },
+    {
+      "name": "range_checks",
+      "role": "input",
+      "type": "int",
+      "init": 3,
+      "min": 0,
+      "max": 255,
+      "doc": "Bad results in a row before the board stops."
+    },
+    {
+      "name": "extruder_board",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "1 for the extruder board, 0 for the mainboard."
+    },
+    {
+      "name": "taken",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Readings in the current sum."
+    },
+    {
+      "name": "sum",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Sum of the readings, kept in 16 bits."
+    },
+    {
+      "name": "invalid",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Results in a row outside the host's limits."
+    },
+    {
+      "name": "fixed_bad",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Results in a row outside the fixed limits. All sensors on the board share this counter."
+    },
+    {
+      "name": "in_shutdown",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "The board is shut down. Sampling goes on."
+    },
+    {
+      "name": "pb7_off",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "The extruder board was told to drive pin PB7 low."
+    },
+    {
+      "name": "sent",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Results sent to the host."
+    },
+    {
+      "name": "lost",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Results overwritten before they were sent."
+    }
+  ],
+  "events": [
+    {
+      "id": "query",
+      "label": "query_analog_in command",
+      "doc": "The host starts or changes sampling."
+    },
+    {
+      "id": "busy",
+      "label": "Converter not ready",
+      "doc": "The timer fires while the conversion has not finished."
+    },
+    {
+      "id": "sample",
+      "label": "Reading ready",
+      "doc": "The timer fires and the converter has a value."
+    },
+    {
+      "id": "task",
+      "label": "Task loop runs",
+      "doc": "The task sends finished results."
+    },
+    {
+      "id": "hooks",
+      "label": "Shutdown hooks run",
+      "doc": "The shutdown code restarts sampling."
+    }
+  ],
+  "initial": "off",
+  "states": [
+    {
+      "id": "off",
+      "label": "Off",
+      "doc": "The sensor is not read."
+    },
+    {
+      "id": "resting",
+      "label": "Waiting for next round",
+      "doc": "The last result was sent, or none was taken yet.",
+      "value": "sample_count + 1"
+    },
+    {
+      "id": "sampling",
+      "label": "Collecting readings",
+      "doc": "Some readings are in the sum and more are needed.",
+      "value": "1 to sample_count - 1"
+    },
+    {
+      "id": "summed",
+      "label": "Reading added",
+      "doc": "The new reading is in the sum.",
+      "kind": "choice"
+    },
+    {
+      "id": "fixed-bad",
+      "label": "Outside fixed limits",
+      "doc": "The sum is below 816 or above 32760.",
+      "kind": "choice"
+    },
+    {
+      "id": "host-check",
+      "label": "Checking host limits",
+      "doc": "The sum is compared with the limits from the host.",
+      "kind": "choice"
+    },
+    {
+      "id": "host-bad",
+      "label": "Outside host limits",
+      "doc": "The bad result is counted.",
+      "kind": "choice"
+    },
+    {
+      "id": "ready",
+      "label": "Result ready",
+      "doc": "The sum waits to be sent. The timer for the next round is already set.",
+      "value": "sample_count"
+    },
+    {
+      "id": "stopped",
+      "label": "Shut down",
+      "doc": "The board stopped with \"ADC out of range\"."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "*",
+      "to": "off",
+      "event": "query",
+      "guard": "sample_count == 0",
+      "actions": [
+        "taken = 0"
+      ],
+      "doc": "The host turns this sensor off.",
+      "src": "lab/mcu-rebrew/src/mcu/adccmds.c:111"
+    },
+    {
+      "from": "*",
+      "to": "resting",
+      "event": "query",
+      "actions": [
+        "taken = 0"
+      ],
+      "calls": [
+        "sched_add_timer"
+      ],
+      "doc": "Sampling starts at the time the host chose.",
+      "src": "lab/mcu-rebrew/src/mcu/adccmds.c:112"
+    },
+    {
+      "from": "resting",
+      "to": "resting",
+      "event": "busy",
+      "doc": "The board starts the converter and looks again after 20 microseconds.",
+      "src": "lab/mcu-rebrew/src/mcu/adccmds.c:55"
+    },
+    {
+      "from": "sampling",
+      "to": "sampling",
+      "event": "busy",
+      "doc": "The board looks again after 20 microseconds.",
+      "src": "lab/mcu-rebrew/src/mcu/adccmds.c:55"
+    },
+    {
+      "from": "resting",
+      "to": "summed",
+      "event": "sample",
+      "actions": [
+        "sum = reading",
+        "taken = 1"
+      ],
+      "calls": [
+        "gpio_adc_read"
+      ],
+      "doc": "The first reading replaces the old sum.",
+      "src": "lab/mcu-rebrew/src/mcu/adccmds.c:61"
+    },
+    {
+      "from": "ready",
+      "to": "summed",
+      "event": "sample",
+      "actions": [
+        "sum = reading",
+        "taken = 1",
+        "lost++"
+      ],
+      "calls": [
+        "gpio_adc_read"
+      ],
+      "doc": "The next round starts before the old result was sent. The old result is lost.",
+      "src": "lab/mcu-rebrew/src/mcu/adccmds.c:61"
+    },
+    {
+      "from": "sampling",
+      "to": "summed",
+      "event": "sample",
+      "actions": [
+        "sum = (sum + reading) & 0xffff",
+        "taken++"
+      ],
+      "calls": [
+        "gpio_adc_read"
+      ],
+      "doc": "One more reading is added.",
+      "src": "lab/mcu-rebrew/src/mcu/adccmds.c:63"
+    },
+    {
+      "from": "summed",
+      "to": "sampling",
+      "guard": "taken < sample_count",
+      "doc": "More readings are needed. The timer is set to the next one.",
+      "src": "lab/mcu-rebrew/src/mcu/adccmds.c:68"
+    },
+    {
+      "from": "summed",
+      "to": "fixed-bad",
+      "guard": "extruder_board && (sum < 0x330 || sum > 0x7ff8)",
+      "actions": [
+        "fixed_bad++"
+      ],
+      "doc": "The extruder board counts results outside the limits built into its firmware.",
+      "src": "lab/mcu-rebrew/src/mcu/adccmds.c:73"
+    },
+    {
+      "from": "summed",
+      "to": "host-check",
+      "guard": "extruder_board",
+      "actions": [
+        "fixed_bad = 0"
+      ],
+      "doc": "The result is inside the fixed limits. This clears the shared counter, even if another sensor is still bad.",
+      "src": "lab/mcu-rebrew/src/mcu/adccmds.c:79"
+    },
+    {
+      "from": "summed",
+      "to": "host-check",
+      "doc": "The mainboard firmware has no fixed limits.",
+      "src": "lab/mcu-rebrew/src/mcu/adccmds.c:82"
+    },
+    {
+      "from": "fixed-bad",
+      "to": "stopped",
+      "guard": "fixed_bad > 4 && !in_shutdown",
+      "actions": [
+        "in_shutdown = 1"
+      ],
+      "calls": [
+        "sched_try_shutdown"
+      ],
+      "doc": "The fifth bad result in a row stops the board, whatever the host allows.",
+      "src": "lab/mcu-rebrew/src/mcu/adccmds.c:74"
+    },
+    {
+      "from": "fixed-bad",
+      "to": "host-check",
+      "guard": "fixed_bad > 4",
+      "actions": [
+        "pb7_off = 1",
+        "fixed_bad = 0"
+      ],
+      "doc": "The board is already shut down and the sensor is still bad. The board marks pin PB7 to be switched off.",
+      "src": "lab/mcu-rebrew/src/mcu/adccmds.c:75"
+    },
+    {
+      "from": "fixed-bad",
+      "to": "host-check",
+      "doc": "Fewer than five bad results so far. The host's limits are checked as well.",
+      "src": "lab/mcu-rebrew/src/mcu/adccmds.c:82"
+    },
+    {
+      "from": "host-check",
+      "to": "host-bad",
+      "guard": "sum < min_value || sum > max_value",
+      "actions": [
+        "invalid++"
+      ],
+      "doc": "The temperature is outside the range the host set.",
+      "src": "lab/mcu-rebrew/src/mcu/adccmds.c:83"
+    },
+    {
+      "from": "host-check",
+      "to": "ready",
+      "actions": [
+        "invalid = 0"
+      ],
+      "calls": [
+        "sched_wake_task"
+      ],
+      "doc": "The result is good and waits for the task loop.",
+      "src": "lab/mcu-rebrew/src/mcu/adccmds.c:87"
+    },
+    {
+      "from": "host-bad",
+      "to": "ready",
+      "guard": "invalid < range_checks",
+      "calls": [
+        "sched_wake_task"
+      ],
+      "doc": "A few bad results are tolerated. The value is still sent.",
+      "src": "lab/mcu-rebrew/src/mcu/adccmds.c:84"
+    },
+    {
+      "from": "host-bad",
+      "to": "stopped",
+      "guard": "!in_shutdown",
+      "actions": [
+        "in_shutdown = 1"
+      ],
+      "calls": [
+        "sched_try_shutdown"
+      ],
+      "doc": "Too many bad results in a row. The board stops and the heaters go off.",
+      "src": "lab/mcu-rebrew/src/mcu/adccmds.c:85"
+    },
+    {
+      "from": "host-bad",
+      "to": "ready",
+      "actions": [
+        "invalid = 0"
+      ],
+      "calls": [
+        "sched_wake_task"
+      ],
+      "doc": "The board is already shut down, so it only reports the value.",
+      "src": "lab/mcu-rebrew/src/mcu/adccmds.c:87"
+    },
+    {
+      "from": "ready",
+      "to": "resting",
+      "event": "task",
+      "actions": [
+        "sent++"
+      ],
+      "calls": [
+        "command_sendf"
+      ],
+      "doc": "The sum goes to the host, which turns it into a temperature.",
+      "src": "lab/mcu-rebrew/src/mcu/adccmds.c:132"
+    },
+    {
+      "from": "stopped",
+      "to": "resting",
+      "event": "hooks",
+      "actions": [
+        "taken = 0"
+      ],
+      "calls": [
+        "sched_add_timer"
+      ],
+      "doc": "Sampling starts again during shutdown, so the host still gets temperatures.",
+      "src": "lab/mcu-rebrew/src/mcu/adccmds.c:151"
+    }
+  ],
+  "notes": [
+    "The shutdown jumps out of the interrupt before the counter is cleared (adccmds.c:74), so the first bad result after the shutdown already sets the PB7 flag. PB7 goes low at the next software timer check, which runs every 10000 timer ticks (ff_loadcell_tvoc.c:235).",
+    "What the extruder board connects to PB7 is not named in the pin tables of this repository.",
+    "Sample counts and limits here are examples. The host sends the real ones."
+  ]
+}

@@ -1,0 +1,492 @@
+{
+  "id": "printer-filament-unload",
+  "title": "Unloading filament",
+  "level": 3,
+  "parent": "printer-filament-load",
+  "subsystem": "printer",
+  "kind": "fsm",
+  "summary": "The unload panel first pushes 50 mm, pulls back 10 mm, switches the heater off, waits 15 seconds and pulls out another 40 mm. The whole program stands still during the wait.",
+  "stateVar": "UnloadFilament::m_state",
+  "sources": [
+    {
+      "function": "UnloadFilament::initWidget",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ui_1400_w39.cpp",
+      "va": "0x11fa30",
+      "basis": "source"
+    },
+    {
+      "function": "UnloadFilament::on_start_clicked",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp",
+      "va": "0x11f36c",
+      "basis": "source"
+    },
+    {
+      "function": "UnloadFilament::doLoadProgress",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp",
+      "va": "0x11e91c",
+      "basis": "source"
+    },
+    {
+      "function": "UnloadFilament::closeWidget",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp",
+      "va": "0x11f234",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "nozzle",
+      "role": "input",
+      "type": "int",
+      "init": 25,
+      "min": -50,
+      "max": 600,
+      "doc": "Measured nozzle temperature."
+    },
+    {
+      "name": "confirm",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Answer to the question \"Are you sure to cancel unload?\"."
+    },
+    {
+      "name": "target",
+      "role": "internal",
+      "type": "int",
+      "init": 220,
+      "doc": "Nozzle target in degrees."
+    },
+    {
+      "name": "heater",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "The nozzle heater has a target."
+    },
+    {
+      "name": "ticks",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "doc": "Seconds counted by the panel."
+    },
+    {
+      "name": "too_hot",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "doc": "Readings above 400 degrees in a row."
+    },
+    {
+      "name": "count",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 20,
+      "doc": "Seconds after the pull."
+    },
+    {
+      "name": "filament_mm",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Sum of the extruder moves in millimeters. Negative values point out of the nozzle."
+    },
+    {
+      "name": "frozen",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "The screen does not react."
+    }
+  ],
+  "events": [
+    {
+      "id": "start",
+      "label": "Tap Start",
+      "doc": "The owner starts the run."
+    },
+    {
+      "id": "tick",
+      "label": "One second",
+      "doc": "The timer of the panel runs out."
+    },
+    {
+      "id": "fifteen-seconds",
+      "label": "Fifteen seconds",
+      "doc": "The sleep inside the timer function ends."
+    },
+    {
+      "id": "three-seconds",
+      "label": "Three seconds",
+      "doc": "The delay after an abort is over."
+    },
+    {
+      "id": "close",
+      "label": "Tap Close",
+      "doc": "The owner closes the panel."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Idle",
+      "value": "0",
+      "doc": "The panel shows the filament type and the start key."
+    },
+    {
+      "id": "heating",
+      "label": "Heating",
+      "value": "1",
+      "doc": "The nozzle heats to 220 degrees."
+    },
+    {
+      "id": "hot",
+      "label": "Hot",
+      "value": "2",
+      "doc": "The nozzle is between 2 degrees below and 19 degrees above the target."
+    },
+    {
+      "id": "pulling",
+      "label": "Push and pull",
+      "value": "3",
+      "doc": "The next tick sends the extruder moves."
+    },
+    {
+      "id": "frozen-wait",
+      "label": "Program asleep",
+      "value": "3",
+      "entry": [
+        "frozen = 1"
+      ],
+      "doc": "sleep(15) runs in the thread that draws the screen and reads the touch panel."
+    },
+    {
+      "id": "settling",
+      "label": "Settling",
+      "value": "4",
+      "doc": "Twenty more seconds pass."
+    },
+    {
+      "id": "ending",
+      "label": "Almost done",
+      "value": "5",
+      "doc": "The next tick ends the run."
+    },
+    {
+      "id": "finished",
+      "label": "Finished",
+      "value": "5",
+      "doc": "The panel says \"UnLoad finished.\"."
+    },
+    {
+      "id": "aborting",
+      "label": "Aborted",
+      "doc": "The panel closes itself after three seconds."
+    },
+    {
+      "id": "closed",
+      "label": "Closed",
+      "kind": "final",
+      "doc": "The heater is off and the panel is gone."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "idle",
+      "to": "heating",
+      "event": "start",
+      "actions": [
+        "heater = 1"
+      ],
+      "doc": "The nozzle heats and the timer starts.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:1757"
+    },
+    {
+      "from": "heating",
+      "to": "aborting",
+      "event": "tick",
+      "guard": "nozzle > 400 && too_hot >= 2",
+      "actions": [
+        "ticks += 1",
+        "too_hot += 1"
+      ],
+      "doc": "A third reading above 400 degrees in a row ends the run. The timer stops.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:286"
+    },
+    {
+      "from": "heating",
+      "to": "heating",
+      "event": "tick",
+      "guard": "nozzle > 400",
+      "actions": [
+        "ticks += 1",
+        "too_hot += 1"
+      ],
+      "doc": "A reading above 400 degrees is counted and nothing else happens in this second.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:282"
+    },
+    {
+      "from": "heating",
+      "to": "aborting",
+      "event": "tick",
+      "guard": "ticks >= 600",
+      "actions": [
+        "ticks += 1",
+        "too_hot = 0"
+      ],
+      "doc": "The run has taken more than 600 seconds. The timer stops.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:294"
+    },
+    {
+      "from": "hot",
+      "to": "aborting",
+      "event": "tick",
+      "guard": "nozzle > 400 && too_hot >= 2",
+      "actions": [
+        "ticks += 1",
+        "too_hot += 1"
+      ],
+      "doc": "A third reading above 400 degrees in a row ends the run. The timer stops.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:286"
+    },
+    {
+      "from": "hot",
+      "to": "hot",
+      "event": "tick",
+      "guard": "nozzle > 400",
+      "actions": [
+        "ticks += 1",
+        "too_hot += 1"
+      ],
+      "doc": "A reading above 400 degrees is counted and nothing else happens in this second.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:282"
+    },
+    {
+      "from": "hot",
+      "to": "aborting",
+      "event": "tick",
+      "guard": "ticks >= 600",
+      "actions": [
+        "ticks += 1",
+        "too_hot = 0"
+      ],
+      "doc": "The run has taken more than 600 seconds. The timer stops.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:294"
+    },
+    {
+      "from": "pulling",
+      "to": "aborting",
+      "event": "tick",
+      "guard": "nozzle > 400 && too_hot >= 2",
+      "actions": [
+        "ticks += 1",
+        "too_hot += 1"
+      ],
+      "doc": "A third reading above 400 degrees in a row ends the run. The timer stops.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:286"
+    },
+    {
+      "from": "pulling",
+      "to": "pulling",
+      "event": "tick",
+      "guard": "nozzle > 400",
+      "actions": [
+        "ticks += 1",
+        "too_hot += 1"
+      ],
+      "doc": "A reading above 400 degrees is counted and nothing else happens in this second.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:282"
+    },
+    {
+      "from": "pulling",
+      "to": "aborting",
+      "event": "tick",
+      "guard": "ticks >= 600",
+      "actions": [
+        "ticks += 1",
+        "too_hot = 0"
+      ],
+      "doc": "The run has taken more than 600 seconds. The timer stops.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:294"
+    },
+    {
+      "from": "settling",
+      "to": "aborting",
+      "event": "tick",
+      "guard": "nozzle > 400 && too_hot >= 2",
+      "actions": [
+        "ticks += 1",
+        "too_hot += 1"
+      ],
+      "doc": "A third reading above 400 degrees in a row ends the run. The timer stops.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:286"
+    },
+    {
+      "from": "settling",
+      "to": "settling",
+      "event": "tick",
+      "guard": "nozzle > 400",
+      "actions": [
+        "ticks += 1",
+        "too_hot += 1"
+      ],
+      "doc": "A reading above 400 degrees is counted and nothing else happens in this second.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:282"
+    },
+    {
+      "from": "settling",
+      "to": "aborting",
+      "event": "tick",
+      "guard": "ticks >= 600",
+      "actions": [
+        "ticks += 1",
+        "too_hot = 0"
+      ],
+      "doc": "The run has taken more than 600 seconds. The timer stops.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:294"
+    },
+    {
+      "from": "heating",
+      "to": "hot",
+      "event": "tick",
+      "guard": "nozzle >= target - 2 && nozzle <= target + 19",
+      "actions": [
+        "ticks += 1",
+        "too_hot = 0"
+      ],
+      "doc": "The nozzle is close enough to its target.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:302"
+    },
+    {
+      "from": "heating",
+      "to": "heating",
+      "event": "tick",
+      "actions": [
+        "ticks += 1",
+        "too_hot = 0"
+      ],
+      "doc": "The panel shows the new temperature.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:299"
+    },
+    {
+      "from": "hot",
+      "to": "pulling",
+      "event": "tick",
+      "actions": [
+        "ticks += 1",
+        "too_hot = 0"
+      ],
+      "doc": "The panel says \"Heating completed. Unloading...\".",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:312"
+    },
+    {
+      "from": "pulling",
+      "to": "frozen-wait",
+      "event": "tick",
+      "actions": [
+        "ticks += 1",
+        "too_hot = 0",
+        "filament_mm = 50 - 10",
+        "heater = 0"
+      ],
+      "doc": "50 mm go forward, 10 mm come back, and the heater goes off. Then the function sleeps.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:322"
+    },
+    {
+      "from": "frozen-wait",
+      "to": "settling",
+      "event": "fifteen-seconds",
+      "actions": [
+        "frozen = 0",
+        "filament_mm -= 40"
+      ],
+      "doc": "The filament has cooled and is pulled out another 40 mm.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:326"
+    },
+    {
+      "from": "settling",
+      "to": "ending",
+      "event": "tick",
+      "guard": "count >= 19",
+      "actions": [
+        "ticks += 1",
+        "too_hot = 0",
+        "count = 0"
+      ],
+      "doc": "The twentieth second has passed.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:334"
+    },
+    {
+      "from": "settling",
+      "to": "settling",
+      "event": "tick",
+      "actions": [
+        "ticks += 1",
+        "too_hot = 0",
+        "count += 1"
+      ],
+      "doc": "One second more.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:331"
+    },
+    {
+      "from": "ending",
+      "to": "finished",
+      "event": "tick",
+      "actions": [
+        "ticks += 1",
+        "too_hot = 0",
+        "heater = 0"
+      ],
+      "doc": "The timer stops and the heater gets its off command again.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:345"
+    },
+    {
+      "from": "finished",
+      "to": "closed",
+      "event": "close",
+      "doc": "A finished run closes without a question.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:1738"
+    },
+    {
+      "from": "heating",
+      "to": "closed",
+      "event": "close",
+      "guard": "confirm",
+      "actions": [
+        "heater = 0"
+      ],
+      "doc": "The heater goes off and the panel closes.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:1734"
+    },
+    {
+      "from": "heating",
+      "to": "heating",
+      "event": "close",
+      "doc": "The owner answers No and the run goes on.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:1730"
+    },
+    {
+      "from": "aborting",
+      "to": "closed",
+      "event": "three-seconds",
+      "actions": [
+        "heater = 0"
+      ],
+      "doc": "The heater goes off and the panel closes without a question.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:1734"
+    }
+  ],
+  "notes": [
+    "No matched function creates this panel. The Unload tab of the filament page creates the Change panel instead (filament_w15.cpp:102), so this one may be left over.",
+    "The moves 50, -10 and -40 mm add up to zero. The text of the commands comes from the reconstruction."
+  ],
+  "findings": [
+    "The 15 second sleep blocks the interface thread. No touch, no temperature display and no cancel works during that time."
+  ]
+}

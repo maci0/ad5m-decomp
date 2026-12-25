@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 878 1021" width="878" height="1021" role="img" aria-labelledby="t d" data-machine="optee-smc-dispatch" data-body="0 82 878 939">
+<title id="t">OP-TEE request dispatch</title><desc id="d">After boot, OP-TEE only runs when Linux calls it. A call number selects the service: processor power, wake sources for standby, or a set of vendor helpers. Two of these helpers read and write any mapped register that Linux names.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#c98f52;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#c98f52;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#c98f52}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H878 V1021 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">OP-TEE request dispatch</text>
+<text class="fa-sub" x="24" y="58">Dispatcher, level 2, boot: 5 states, 20 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="854" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M40,454 L84,454" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M40,454 L84,454"/>
+</g>
+<g class="fa-edge" data-edge="0">
+<path class="fa-line" d="M199,436 L226,436 L235,427 L235,81 L244,72 L621,72 L630,81 L630,158 L639,167 L680,167" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M199,436 L226,436 L235,427 L235,81 L244,72 L621,72 L630,81 L630,158 L639,167 L680,167"/>
+<rect class="fa-lbg" x="418.5" y="47" width="126" height="48"/>
+<text class="fa-ev" x="481.5" y="61" text-anchor="middle">set-wake-irq</text>
+<text class="fa-gd" x="481.5" y="75" text-anchor="middle">[irq &lt; 1024]</text>
+<text class="fa-ac" x="481.5" y="89" text-anchor="middle">/ wake_sources++ …</text>
+</g>
+<g class="fa-edge" data-edge="1">
+<path class="fa-line" d="M199,438 L240,438 L249,429 L249,137 L258,128 L607,128 L616,137 L616,163 L625,172 L680,172" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M199,438 L240,438 L249,429 L249,137 L258,128 L607,128 L616,137 L616,163 L625,172 L680,172"/>
+<rect class="fa-lbg" x="436.5" y="110" width="90" height="34"/>
+<text class="fa-ev" x="481.5" y="124" text-anchor="middle">set-wake-irq</text>
+<text class="fa-ac" x="481.5" y="138" text-anchor="middle">/ result = 0</text>
+</g>
+<g class="fa-edge" data-edge="2">
+<path class="fa-line" d="M199,440 L254,440 L263,431 L263,186 L272,177 L680,177" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M199,440 L254,440 L263,431 L263,186 L272,177 L680,177"/>
+<rect class="fa-lbg" x="400" y="159" width="163" height="34"/>
+<text class="fa-ev" x="481.5" y="173" text-anchor="middle">set-wake-timer</text>
+<text class="fa-ac" x="481.5" y="187" text-anchor="middle">/ wakeup_ms = timer_ms …</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M199,442 L268,442 L277,433 L277,235 L286,226 L607,226 L616,217 L616,190 L625,181 L680,181" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M199,442 L268,442 L277,433 L277,235 L286,226 L607,226 L616,217 L616,190 L625,181 L680,181"/>
+<rect class="fa-lbg" x="369" y="208" width="225" height="34"/>
+<text class="fa-ev" x="481.5" y="222" text-anchor="middle">clear-wake-irq</text>
+<text class="fa-ac" x="481.5" y="236" text-anchor="middle">/ audio_wake = audio_wake &amp;&amp; ir… …</text>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M199,445 L282,445 L291,436 L291,284 L300,275 L621,275 L630,266 L630,195 L639,186 L680,186" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M199,445 L282,445 L291,436 L291,284 L300,275 L621,275 L630,266 L630,195 L639,186 L680,186"/>
+<rect class="fa-lbg" x="421.5" y="257" width="120" height="34"/>
+<text class="fa-ev" x="481.5" y="271" text-anchor="middle">clear-wake-timer</text>
+<text class="fa-ac" x="481.5" y="285" text-anchor="middle">/ wakeup_ms = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="5">
+<path class="fa-line" d="M199,447 L296,447 L305,438 L305,333 L314,324 L635,324 L644,315 L644,200 L653,191 L680,191" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M199,447 L296,447 L305,438 L305,333 L314,324 L635,324 L644,315 L644,200 L653,191 L680,191"/>
+<rect class="fa-lbg" x="381.5" y="306" width="200" height="34"/>
+<text class="fa-ev" x="481.5" y="320" text-anchor="middle">standby-settings</text>
+<text class="fa-ac" x="481.5" y="334" text-anchor="middle">/ checksum_on = setting != 0 …</text>
+</g>
+<g class="fa-edge" data-edge="6">
+<path class="fa-line" d="M199,449 L310,449 L319,440 L319,382 L328,373 L649,373 L658,364 L658,205 L667,196 L680,196" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M199,449 L310,449 L319,440 L319,382 L328,373 L649,373 L658,364 L658,205 L667,196 L680,196"/>
+<rect class="fa-lbg" x="427" y="355" width="109" height="34"/>
+<text class="fa-ev" x="481.5" y="369" text-anchor="middle">other-wake-call</text>
+<text class="fa-ac" x="481.5" y="383" text-anchor="middle">/ result = -1</text>
+</g>
+<g class="fa-edge" data-edge="7">
+<path class="fa-line" d="M680,162 L653,162 L644,153 L644,33 L635,24 L230,24 L221,33 L221,425 L212,434 L199,434" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M680,162 L653,162 L644,153 L644,33 L635,24 L230,24 L221,33 L221,425 L212,434 L199,434"/>
+</g>
+<g class="fa-edge" data-edge="8">
+<path class="fa-line" d="M199,453 L621,453 L630,462 L630,539 L639,548 L680,548" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M199,453 L621,453 L630,462 L630,539 L639,548 L680,548"/>
+<rect class="fa-lbg" x="424.5" y="435" width="114" height="34"/>
+<text class="fa-ev" x="481.5" y="449" text-anchor="middle">read-register</text>
+<text class="fa-gd" x="481.5" y="463" text-anchor="middle">[address_mapped]</text>
+</g>
+<g class="fa-edge" data-edge="9">
+<path class="fa-line" d="M199,455 L338,455 L347,464 L347,493 L356,502 L607,502 L616,511 L616,544 L625,553 L680,553" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M199,455 L338,455 L347,464 L347,493 L356,502 L607,502 L616,511 L616,544 L625,553 L680,553"/>
+<rect class="fa-lbg" x="433" y="484" width="97" height="34"/>
+<text class="fa-ev" x="481.5" y="498" text-anchor="middle">read-register</text>
+<text class="fa-ac" x="481.5" y="512" text-anchor="middle">/ result = 4</text>
+</g>
+<g class="fa-edge" data-edge="10">
+<path class="fa-line" d="M199,457 L324,457 L333,466 L333,549 L342,558 L680,558" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M199,457 L324,457 L333,466 L333,549 L342,558 L680,558"/>
+<rect class="fa-lbg" x="424.5" y="533" width="114" height="48"/>
+<text class="fa-ev" x="481.5" y="547" text-anchor="middle">write-register</text>
+<text class="fa-gd" x="481.5" y="561" text-anchor="middle">[address_mapped]</text>
+<text class="fa-ac" x="481.5" y="575" text-anchor="middle">/ result = 0</text>
+</g>
+<g class="fa-edge" data-edge="11">
+<path class="fa-line" d="M199,459 L310,459 L319,468 L319,605 L328,614 L607,614 L616,605 L616,571 L625,562 L680,562" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M199,459 L310,459 L319,468 L319,605 L328,614 L607,614 L616,605 L616,571 L625,562 L680,562"/>
+<rect class="fa-lbg" x="430" y="596" width="103" height="34"/>
+<text class="fa-ev" x="481.5" y="610" text-anchor="middle">write-register</text>
+<text class="fa-ac" x="481.5" y="624" text-anchor="middle">/ result = 4</text>
+</g>
+<g class="fa-edge" data-edge="12">
+<path class="fa-line" d="M199,461 L296,461 L305,470 L305,654 L314,663 L621,663 L630,654 L630,576 L639,567 L680,567" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M199,461 L296,461 L305,470 L305,654 L314,663 L621,663 L630,654 L630,576 L639,567 L680,567"/>
+<rect class="fa-lbg" x="424.5" y="645" width="114" height="34"/>
+<text class="fa-ev" x="481.5" y="659" text-anchor="middle">set-resume</text>
+<text class="fa-ac" x="481.5" y="673" text-anchor="middle">/ resume_set = 1</text>
+</g>
+<g class="fa-edge" data-edge="13">
+<path class="fa-line" d="M199,463 L282,463 L291,472 L291,703 L300,712 L635,712 L644,703 L644,581 L653,572 L680,572" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M199,463 L282,463 L291,472 L291,703 L300,712 L635,712 L644,703 L644,581 L653,572 L680,572"/>
+<rect class="fa-lbg" x="423.5" y="694" width="116" height="34"/>
+<text class="fa-ev" x="481.5" y="708" text-anchor="middle">protected-memory</text>
+<text class="fa-ac" x="481.5" y="722" text-anchor="middle">/ result = 0</text>
+</g>
+<g class="fa-edge" data-edge="14">
+<path class="fa-line" d="M199,466 L268,466 L277,475 L277,745 L286,754 L649,754 L658,745 L658,586 L667,577 L680,577" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M199,466 L268,466 L277,475 L277,745 L286,754 L649,754 L658,745 L658,586 L667,577 L680,577"/>
+<rect class="fa-lbg" x="436.5" y="743" width="90" height="20"/>
+<text class="fa-ev" x="481.5" y="757" text-anchor="middle">unknown-call</text>
+</g>
+<g class="fa-edge" data-edge="15">
+<path class="fa-line" d="M680,543 L653,543 L644,534 L644,421 L635,412 L342,412 L333,421 L333,442 L324,451 L199,451" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M680,543 L653,543 L644,534 L644,421 L635,412 L342,412 L333,421 L333,442 L324,451 L199,451"/>
+</g>
+<g class="fa-edge" data-edge="16">
+<path class="fa-line" d="M199,474 L212,474 L221,483 L221,885 L230,894 L680,894" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M199,474 L212,474 L221,483 L221,885 L230,894 L680,894"/>
+<rect class="fa-lbg" x="442.5" y="883" width="78" height="20"/>
+<text class="fa-ev" x="481.5" y="897" text-anchor="middle">power-call</text>
+</g>
+<g class="fa-edge" data-edge="17">
+<path class="fa-line" d="M199,470 L240,470 L249,479 L249,815 L258,824 L607,824 L616,815 L616,811 L625,802 L680,802" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M199,470 L240,470 L249,479 L249,815 L258,824 L607,824 L616,815 L616,811 L625,802 L680,802"/>
+<rect class="fa-lbg" x="436.5" y="813" width="90" height="20"/>
+<text class="fa-ev" x="481.5" y="827" text-anchor="middle">suspend-call</text>
+</g>
+<g class="fa-edge" data-edge="18">
+<path class="fa-line" d="M680,874 L623.5,874 L616,866.5 L616,866.5 L608.5,859 L244,859 L235,850 L235,481 L226,472 L199,472" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M680,874 L623.5,874 L616,866.5 L616,866.5 L608.5,859 L244,859 L235,850 L235,481 L226,472 L199,472"/>
+<rect class="fa-lbg" x="442.5" y="848" width="78" height="20"/>
+<text class="fa-ev" x="481.5" y="862" text-anchor="middle">power-done</text>
+</g>
+<g class="fa-edge" data-edge="19">
+<path class="fa-line" d="M680,782 L619.5,782 L616,785.5 L616,785.5 L612.5,789 L272,789 L263,780 L263,477 L254,468 L199,468" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M680,782 L619.5,782 L616,785.5 L616,785.5 L612.5,789 L272,789 L263,780 L263,477 L254,468 L199,468"/>
+<rect class="fa-lbg" x="442.5" y="778" width="78" height="20"/>
+<text class="fa-ev" x="481.5" y="792" text-anchor="middle">power-done</text>
+</g>
+<rect class="fa-dot" x="27" y="449" width="10" height="10"/>
+<g class="fa-state fa-initial" data-state="linux-running">
+<path d="M94,432 H199 V476 H84 V442 Z"/>
+<text x="141.5" y="459" text-anchor="middle">Linux runs</text>
+</g>
+<g class="fa-state" data-state="wake-service">
+<path d="M690,157 H810 V201 H680 V167 Z"/>
+<text x="745" y="184" text-anchor="middle">Wake service</text>
+</g>
+<g class="fa-state" data-state="vendor-service">
+<path d="M690,538 H824 V582 H680 V548 Z"/>
+<text x="752" y="565" text-anchor="middle">Vendor service</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="power-service" data-child="psci-cpu-power">
+<path d="M690,853 H854 V915 H680 V863 Z"/>
+<text x="767" y="880" text-anchor="middle">Core power service</text>
+<text class="fa-child" x="767" y="899" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="suspend-service" data-child="psci-system-suspend">
+<path d="M690,761 H832 V823 H680 V771 Z"/>
+<text x="756" y="788" text-anchor="middle">Suspend service</text>
+<text class="fa-child" x="756" y="807" text-anchor="middle">has its own machine</text>
+</g>
+</g></svg>

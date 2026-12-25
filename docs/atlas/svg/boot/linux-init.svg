@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 1626" width="520" height="1626" role="img" aria-labelledby="t d" data-machine="linux-init" data-body="0 82 520 1544">
+<title id="t">Linux init</title><desc id="d">The first Linux process mounts the file systems, runs the system start script once and then keeps a login on the serial port alive. On shutdown it stops the services in reverse order. This is the open replacement for the stock scripts, with the same order of steps.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#c98f52;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#c98f52;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#c98f52}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H520 V1626 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Linux init</text>
+<text class="fa-sub" x="24" y="58">Sequence, level 2, boot: 10 states, 17 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="496" y2="72"/></g>
+<g class="fa-body" transform="translate(54.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M151,40 L151,84" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M151,40 L151,84"/>
+</g>
+<g class="fa-edge" data-edge="0">
+<path class="fa-line" d="M122,128 L122,250" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M122,128 L122,250"/>
+<rect class="fa-lbg" x="74" y="172" width="95" height="34"/>
+<text class="fa-ev" x="121.5" y="186" text-anchor="middle">step</text>
+<text class="fa-gd" x="121.5" y="200" text-anchor="middle">[has_preinit]</text>
+</g>
+<g class="fa-edge" data-edge="1">
+<path class="fa-line" d="M180,128 L180,141 L189,150 L261,150 L270,159 L270,400 L261,409 L176,409 L167,418 L167,431" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M180,128 L180,141 L189,150 L261,150 L270,159 L270,400 L261,409 L176,409 L167,418 L167,431"/>
+<rect class="fa-lbg" x="250" y="276.5" width="40" height="20"/>
+<text class="fa-ev" x="270" y="290.5" text-anchor="middle">step</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M122,323 L122,431" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M122,323 L122,431"/>
+<rect class="fa-lbg" x="102" y="367" width="40" height="20"/>
+<text class="fa-ev" x="122" y="381" text-anchor="middle">step</text>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M167,475 L167,488 L176,497 L200,497 L209,506 L209,597" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M167,475 L167,488 L176,497 L200,497 L209,506 L209,597"/>
+<rect class="fa-lbg" x="174" y="519" width="70" height="34"/>
+<text class="fa-ev" x="209" y="533" text-anchor="middle">step</text>
+<text class="fa-gd" x="209" y="547" text-anchor="middle">[has_mac]</text>
+</g>
+<g class="fa-edge" data-edge="5">
+<path class="fa-line" d="M122,475 L122,597" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M122,475 L122,597"/>
+<rect class="fa-lbg" x="102" y="526" width="40" height="20"/>
+<text class="fa-ev" x="122" y="540" text-anchor="middle">step</text>
+</g>
+<g class="fa-edge" data-edge="7">
+<path class="fa-line" d="M166,670 L166,778" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M166,670 L166,778"/>
+<rect class="fa-lbg" x="146" y="714" width="40" height="20"/>
+<text class="fa-ev" x="166" y="728" text-anchor="middle">step</text>
+</g>
+<g class="fa-edge" data-edge="8">
+<path class="fa-line" d="M191,822 L191,835 L200,844 L303,844 L312,853 L312,944" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M191,822 L191,835 L200,844 L303,844 L312,853 L312,944"/>
+<rect class="fa-lbg" x="243" y="866" width="138" height="34"/>
+<text class="fa-ev" x="312" y="880" text-anchor="middle">step</text>
+<text class="fa-gd" x="312" y="894" text-anchor="middle">[has_printer_script]</text>
+</g>
+<g class="fa-edge" data-edge="9">
+<path class="fa-line" d="M141,822 L141,953" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M141,822 L141,953"/>
+<rect class="fa-lbg" x="121" y="873" width="40" height="20"/>
+<text class="fa-ev" x="141" y="887" text-anchor="middle">step</text>
+</g>
+<g class="fa-edge" data-edge="12">
+<path class="fa-line" d="M312,1035 L312,1143" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M312,1035 L312,1143"/>
+<rect class="fa-lbg" x="286" y="1079" width="52" height="20"/>
+<text class="fa-ev" x="312" y="1093" text-anchor="middle">reboot</text>
+</g>
+<g class="fa-edge" data-edge="13">
+<path class="fa-line" d="M141,1026 L141,1112 L150,1121 L231,1121 L240,1130 L240,1143" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M141,1026 L141,1112 L150,1121 L231,1121 L240,1130 L240,1143"/>
+<rect class="fa-lbg" x="115" y="1079" width="52" height="20"/>
+<text class="fa-ev" x="141" y="1093" text-anchor="middle">reboot</text>
+</g>
+<g class="fa-edge" data-edge="15">
+<path class="fa-line" d="M276,1216 L276,1324" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M276,1216 L276,1324"/>
+<rect class="fa-lbg" x="256" y="1260" width="40" height="20"/>
+<text class="fa-ev" x="276" y="1274" text-anchor="middle">step</text>
+</g>
+<g class="fa-edge" data-edge="16">
+<path class="fa-line" d="M276,1368 L276,1476" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M276,1368 L276,1476"/>
+<rect class="fa-lbg" x="256" y="1412" width="40" height="20"/>
+<text class="fa-ev" x="276" y="1426" text-anchor="middle">step</text>
+</g>
+<rect class="fa-dot" x="146" y="27" width="10" height="10"/>
+<g class="fa-state fa-initial" data-state="mount-system">
+<path d="M74,84 H238 V128 H64 V94 Z"/>
+<text x="151" y="111" text-anchor="middle">Mount file systems</text>
+</g>
+<g class="fa-state" data-state="preinit">
+<path d="M34,250 H220 V323 H24 V260 Z"/>
+<text x="122" y="277" text-anchor="middle">Optional early script</text>
+</g>
+<line class="fa-split" x1="24" y1="294" x2="220" y2="294"/>
+<g class="fa-edge fa-stay" data-edge="2"><rect class="fa-hit" x="28" y="300" width="188" height="17"/><text x="38" y="312.5"><tspan class="fa-ev">step</tspan><tspan class="fa-gd" dx="7">[preinit_hangs]</tspan></text></g>
+<g class="fa-state" data-state="network-port">
+<path d="M86,431 H213 V475 H76 V441 Z"/>
+<text x="144.5" y="458" text-anchor="middle">Ethernet port</text>
+</g>
+<g class="fa-state" data-state="start-services">
+<path d="M46,597 H295 V670 H36 V607 Z"/>
+<text x="165.5" y="624" text-anchor="middle">Start services</text>
+</g>
+<line class="fa-split" x1="36" y1="641" x2="295" y2="641"/>
+<g class="fa-edge fa-stay" data-edge="6"><rect class="fa-hit" x="40" y="647" width="251" height="17"/><text x="50" y="659.5"><tspan class="fa-ev">step</tspan><tspan class="fa-gd" dx="7">[running &lt; services] / running++</tspan></text></g>
+<g class="fa-state" data-state="sound">
+<path d="M100,778 H242 V822 H90 V788 Z"/>
+<text x="166" y="805" text-anchor="middle">Sound and links</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="printer-script" data-child="auto-run">
+<path d="M246,944 H388 V1035 H236 V954 Z"/>
+<text x="312" y="971" text-anchor="middle">Printer script</text>
+<text class="fa-child" x="312" y="990" text-anchor="middle">has its own machine</text>
+</g>
+<line class="fa-split" x1="236" y1="1006" x2="388" y2="1006"/>
+<g class="fa-edge fa-stay" data-edge="10"><rect class="fa-hit" x="240" y="1012" width="144" height="17"/><text x="250" y="1024.5"><tspan class="fa-ev">login-exit</tspan></text></g>
+<g class="fa-state" data-state="console-only">
+<path d="M86,953 H206 V1026 H76 V963 Z"/>
+<text x="141" y="980" text-anchor="middle">Console only</text>
+</g>
+<line class="fa-split" x1="76" y1="997" x2="206" y2="997"/>
+<g class="fa-edge fa-stay" data-edge="11"><rect class="fa-hit" x="80" y="1003" width="122" height="17"/><text x="90" y="1015.5"><tspan class="fa-ev">login-exit</tspan></text></g>
+<g class="fa-state" data-state="stop-services">
+<path d="M178,1143 H384 V1216 H168 V1153 Z"/>
+<text x="276" y="1170" text-anchor="middle">Stop services</text>
+</g>
+<line class="fa-split" x1="168" y1="1187" x2="384" y2="1187"/>
+<g class="fa-edge fa-stay" data-edge="14"><rect class="fa-hit" x="172" y="1193" width="208" height="17"/><text x="182" y="1205.5"><tspan class="fa-ev">step</tspan><tspan class="fa-gd" dx="7">[running &gt; 0] / running--</tspan></text></g>
+<g class="fa-state" data-state="unmount">
+<path d="M234,1324 H328 V1368 H224 V1334 Z"/>
+<text x="276" y="1351" text-anchor="middle">Unmount</text>
+</g>
+<g class="fa-state fa-final" data-state="halted">
+<path d="M234,1476 H328 V1520 H224 V1486 Z"/>
+<path class="fa-inner" d="M236,1479.5 H324.5 V1516.5 H227.5 V1488 Z"/>
+<text x="276" y="1503" text-anchor="middle">Halted</text>
+</g>
+</g></svg>

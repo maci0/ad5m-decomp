@@ -1,0 +1,62 @@
+{
+  "id": "lan-discovery",
+  "title": "LAN discovery",
+  "level": 2,
+  "parent": "network-overview",
+  "subsystem": "network",
+  "kind": "lifecycle",
+  "summary": "The printer answers search requests from slicers on the local network. The service opens a multicast and a broadcast socket and runs one thread, and a failed start can block the next one.",
+  "stateVar": "m_mcSock1, m_threadId",
+  "sources": [
+    {"function": "OrcaMulticast::start", "file": "lab/firmwareexe-rebrew/src/firmwareexe/orca_multicast.cpp", "va": "0x2164b0", "basis": "source"},
+    {"function": "ServerListener::stopMultiCase", "file": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w4.cpp", "va": "0xff2f8", "basis": "source"},
+    {"function": "OrcaMulticast::setConnectMode", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_net.cpp", "va": "0x21032c", "basis": "source"},
+    {"function": "OrcaMulticast::stop", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_final_o2.cpp", "va": "0x20ff48", "basis": "source"},
+    {"function": "ServerListener::initOrcaMulticast", "file": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w7.cpp", "va": "0xf989c", "basis": "source"},
+    {"function": "OrcaMulticast::setStatus", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_net.cpp", "va": "0x20fef4", "basis": "source"},
+    {"function": "OrcaMulticast::setBindStatus", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_net.cpp", "va": "0x210118", "basis": "source"},
+    {"function": "ServerListener::setBindStatus", "file": "lab/firmwareexe-rebrew/src/firmwareexe/polar_flash_client.cpp", "va": "0xfa7d8", "basis": "source"},
+    {"function": "MainWindow::setMainNetworkIp", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_w13.cpp", "va": "0x50558", "basis": "source"},
+    {"function": "LAN protocol and discovery", "file": "docs/reverse-engineering/stock-ui/firmwareexe-lan-protocol-and-crypto.md", "basis": "doc"}
+  ],
+  "variables": [
+    {"name": "interface", "role": "input", "type": "bool", "init": 1, "doc": "The caller names a network interface."},
+    {"name": "multicastOk", "role": "input", "type": "bool", "init": 1, "doc": "The multicast socket can be opened."},
+    {"name": "broadcastOk", "role": "input", "type": "bool", "init": 1, "doc": "The broadcast socket can be opened."},
+    {"name": "threadStarts", "role": "input", "type": "bool", "init": 1, "doc": "The system can create the discovery thread."},
+    {"name": "marked", "role": "input", "type": "bool", "init": 1, "doc": "The listener has marked discovery as running. The code that sets the mark is not matched."},
+    {"name": "connectMode", "role": "output", "type": "int", "init": 1, "min": 0, "max": 1, "values": {"0": "LAN only", "1": "cloud"}, "doc": "Mode announced to slicers."},
+    {"name": "sockets", "role": "output", "type": "int", "init": 0, "min": 0, "max": 2, "doc": "Open sockets of the service."}
+  ],
+  "events": [
+    {"id": "start", "label": "Start", "doc": "The main window has a new address and starts discovery on that interface."},
+    {"id": "stop", "label": "Stop", "doc": "The main window has no network any more, or the printer gets a new name."},
+    {"id": "mode-change", "label": "LAN mode switch", "doc": "The user changes LAN-only mode."}
+  ],
+  "initial": "stopped",
+  "states": [
+    {"id": "stopped", "label": "Stopped", "doc": "No socket is open. Slicers cannot find the printer."},
+    {"id": "running", "label": "Running", "doc": "The printer answers searches with its name, serial number and address."},
+    {"id": "half-open", "label": "Half open", "doc": "A socket is open, but no thread answers."}
+  ],
+  "transitions": [
+    {"from": "stopped", "to": "stopped", "event": "start", "guard": "!interface", "returns": "-1", "doc": "No interface was named, so nothing starts.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/orca_multicast.cpp:261"},
+    {"from": "stopped", "to": "stopped", "event": "start", "guard": "!multicastOk", "returns": "-1", "doc": "The multicast socket could not be opened.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/orca_multicast.cpp:279"},
+    {"from": "stopped", "to": "half-open", "event": "start", "guard": "!broadcastOk", "actions": ["sockets = 1"], "returns": "-1", "doc": "The broadcast socket could not be opened. The multicast socket stays open.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/orca_multicast.cpp:284"},
+    {"from": "stopped", "to": "half-open", "event": "start", "guard": "!threadStarts", "actions": ["sockets = 2"], "returns": "-1", "doc": "Both sockets are open, but the thread could not be created.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/orca_multicast.cpp:303"},
+    {"from": "stopped", "to": "running", "event": "start", "actions": ["sockets = 2"], "returns": "0", "doc": "The printer can be found on the local network.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/orca_multicast.cpp:305"},
+    {"from": "running", "to": "running", "event": "start", "returns": "-1", "doc": "The service runs already and keeps its old interface.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/orca_multicast.cpp:269"},
+    {"from": "half-open", "to": "half-open", "event": "start", "returns": "-1", "doc": "The open socket makes the service look active, so the start is refused.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/orca_multicast.cpp:269"},
+    {"from": "running", "to": "stopped", "event": "stop", "guard": "marked", "actions": ["sockets = 0"], "doc": "The thread ends and the sockets are closed.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w4.cpp:793"},
+    {"from": "half-open", "to": "stopped", "event": "stop", "guard": "marked", "actions": ["sockets = 0"], "doc": "The leftover socket is closed, so the next start can work.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w4.cpp:793"},
+    {"from": "*", "to": "*", "event": "stop", "doc": "Discovery is not marked as running, so nothing is stopped.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w4.cpp:791"},
+    {"from": "*", "to": "*", "event": "mode-change", "actions": ["connectMode = 1 - connectMode"], "doc": "The next answers carry the new mode.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_net.cpp:1009"}
+  ],
+  "notes": [
+    "ServerListener::startMultiCase calls the start and is not matched. It may stop an old service before it starts a new one, and it decides when the running mark is set.",
+    "Only the first interface is shown. The service can open a second pair of sockets for another interface."
+  ],
+  "findings": [
+    "The answers carry the serial number and the cloud binding state in clear text, according to the protocol notes."
+  ]
+}

@@ -1,0 +1,394 @@
+{
+  "id": "serial-test",
+  "title": "serial-test",
+  "level": 2,
+  "parent": "mcu-overview",
+  "subsystem": "mcu",
+  "kind": "fsm",
+  "summary": "A developer tool that talks G-code to a printer on /dev/ttyUSB0: by hand, from a file, or the same line over and over.",
+  "sources": [
+    {
+      "function": "main",
+      "file": "lab/tools-rebrew/serial-test/Main.cpp",
+      "basis": "source"
+    },
+    {
+      "function": "interactive",
+      "file": "lab/tools-rebrew/serial-test/Main.cpp",
+      "basis": "source"
+    },
+    {
+      "function": "repeat",
+      "file": "lab/tools-rebrew/serial-test/Main.cpp",
+      "basis": "source"
+    },
+    {
+      "function": "print",
+      "file": "lab/tools-rebrew/serial-test/Print.cpp",
+      "basis": "source"
+    },
+    {
+      "function": "wait_buf",
+      "file": "lab/tools-rebrew/serial-test/Print.cpp",
+      "basis": "source"
+    },
+    {
+      "function": "Serial::send",
+      "file": "lab/tools-rebrew/serial-test/Serial.cpp",
+      "basis": "source"
+    },
+    {
+      "function": "Serial::recv",
+      "file": "lab/tools-rebrew/serial-test/Serial.cpp",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "mode",
+      "role": "input",
+      "type": "int",
+      "init": 2,
+      "min": 0,
+      "max": 3,
+      "values": {
+        "0": "none",
+        "1": "interactive (-i)",
+        "2": "print a file (-p)",
+        "3": "repeat (-r)"
+      },
+      "doc": "Mode chosen on the command line."
+    },
+    {
+      "name": "port_ok",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "/dev/ttyUSB0 can be opened."
+    },
+    {
+      "name": "file_lines",
+      "role": "input",
+      "type": "int",
+      "init": 3,
+      "min": 1,
+      "max": 100000,
+      "doc": "G-code lines in the file."
+    },
+    {
+      "name": "line_len",
+      "role": "input",
+      "type": "int",
+      "init": 20,
+      "min": 0,
+      "max": 400,
+      "doc": "Length of the next line."
+    },
+    {
+      "name": "number",
+      "role": "input",
+      "type": "int",
+      "init": 5,
+      "min": -1,
+      "max": 100,
+      "doc": "First number in the printer's answer: free places in its buffer. -1 means the answer holds no number."
+    },
+    {
+      "name": "left",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Lines of the file still to be sent."
+    },
+    {
+      "name": "sent",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Lines sent to the printer so far."
+    },
+    {
+      "name": "exit_code",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Exit code of the tool."
+    }
+  ],
+  "events": [
+    {
+      "id": "open",
+      "label": "Port opened or not",
+      "doc": "The tool starts and opens the port at 230400 baud."
+    },
+    {
+      "id": "type-line",
+      "label": "User enters a line",
+      "doc": "The user types a G-code line."
+    },
+    {
+      "id": "type-q",
+      "label": "User enters q",
+      "doc": "The user wants to stop."
+    },
+    {
+      "id": "write",
+      "label": "Line is written",
+      "doc": "The tool adds ~ in front and a line end, then writes to the port."
+    },
+    {
+      "id": "reply",
+      "label": "Answer line arrives",
+      "doc": "The printer sends a line that ends with CR and LF."
+    },
+    {
+      "id": "silence",
+      "label": "Nothing arrives",
+      "doc": "A read from the port returns without data."
+    },
+    {
+      "id": "interval",
+      "label": "Interval is over",
+      "doc": "The pause between two repeats has passed."
+    }
+  ],
+  "initial": "opening",
+  "states": [
+    {
+      "id": "opening",
+      "label": "Opening the port",
+      "doc": "The command line has been read."
+    },
+    {
+      "id": "prompt",
+      "label": "Waiting for input",
+      "doc": "The tool asks for a G-code line."
+    },
+    {
+      "id": "sending",
+      "label": "Sending",
+      "doc": "A line is ready to be written."
+    },
+    {
+      "id": "waiting",
+      "label": "Waiting for the answer",
+      "doc": "Every line needs an answer before the next one is sent."
+    },
+    {
+      "id": "buffer-full",
+      "label": "Printer buffer full",
+      "doc": "The printer reported 0 free places. The tool only listens."
+    },
+    {
+      "id": "resting",
+      "label": "Pause",
+      "doc": "Repeat mode waits before it sends the line again."
+    },
+    {
+      "id": "ended",
+      "label": "Ended",
+      "doc": "The tool has ended.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "opening",
+      "to": "ended",
+      "event": "open",
+      "guard": "!port_ok",
+      "actions": [
+        "exit_code = -1"
+      ],
+      "doc": "The port cannot be opened.",
+      "src": "lab/tools-rebrew/serial-test/Main.cpp:101"
+    },
+    {
+      "from": "opening",
+      "to": "prompt",
+      "event": "open",
+      "guard": "mode == 1",
+      "calls": [
+        "interactive"
+      ],
+      "doc": "The user can type lines.",
+      "src": "lab/tools-rebrew/serial-test/Main.cpp:105"
+    },
+    {
+      "from": "opening",
+      "to": "sending",
+      "event": "open",
+      "guard": "mode == 2",
+      "actions": [
+        "left = file_lines"
+      ],
+      "calls": [
+        "print"
+      ],
+      "doc": "The tool skips the file header and reads the first G-code line.",
+      "src": "lab/tools-rebrew/serial-test/Print.cpp:43"
+    },
+    {
+      "from": "opening",
+      "to": "sending",
+      "event": "open",
+      "guard": "mode == 3",
+      "calls": [
+        "repeat"
+      ],
+      "doc": "The tool prepares the line from the command line.",
+      "src": "lab/tools-rebrew/serial-test/Main.cpp:109"
+    },
+    {
+      "from": "opening",
+      "to": "ended",
+      "event": "open",
+      "doc": "No mode was chosen, so there is nothing to do.",
+      "src": "lab/tools-rebrew/serial-test/Main.cpp:112"
+    },
+    {
+      "from": "prompt",
+      "to": "ended",
+      "event": "type-q",
+      "doc": "The user is done.",
+      "src": "lab/tools-rebrew/serial-test/Main.cpp:124"
+    },
+    {
+      "from": "prompt",
+      "to": "sending",
+      "event": "type-line",
+      "doc": "The line is passed on as typed.",
+      "src": "lab/tools-rebrew/serial-test/Main.cpp:127"
+    },
+    {
+      "from": "sending",
+      "to": "ended",
+      "event": "write",
+      "guard": "line_len > 253",
+      "actions": [
+        "exit_code = -1"
+      ],
+      "doc": "The line does not fit into the send buffer. The tool gives up, even in the middle of a file.",
+      "src": "lab/tools-rebrew/serial-test/Serial.cpp:98"
+    },
+    {
+      "from": "sending",
+      "to": "waiting",
+      "event": "write",
+      "actions": [
+        "sent++"
+      ],
+      "calls": [
+        "Serial::send"
+      ],
+      "doc": "The line goes to the printer.",
+      "src": "lab/tools-rebrew/serial-test/Serial.cpp:109"
+    },
+    {
+      "from": "waiting",
+      "to": "waiting",
+      "event": "silence",
+      "doc": "The tool prints \"waiting...\" and keeps reading. There is no limit.",
+      "src": "lab/tools-rebrew/serial-test/Serial.cpp:146"
+    },
+    {
+      "from": "waiting",
+      "to": "prompt",
+      "event": "reply",
+      "guard": "mode == 1",
+      "doc": "The answer is shown and the user can type again.",
+      "src": "lab/tools-rebrew/serial-test/Main.cpp:139"
+    },
+    {
+      "from": "waiting",
+      "to": "resting",
+      "event": "reply",
+      "guard": "mode == 3",
+      "doc": "The answer is shown.",
+      "src": "lab/tools-rebrew/serial-test/Main.cpp:165"
+    },
+    {
+      "from": "waiting",
+      "to": "ended",
+      "event": "reply",
+      "guard": "number < 0",
+      "doc": "The answer holds no number. The tool stops printing but still reports success.",
+      "src": "lab/tools-rebrew/serial-test/Print.cpp:63"
+    },
+    {
+      "from": "waiting",
+      "to": "buffer-full",
+      "event": "reply",
+      "guard": "number == 0",
+      "actions": [
+        "left--"
+      ],
+      "calls": [
+        "wait_buf"
+      ],
+      "doc": "The printer took the line but has no room for more.",
+      "src": "lab/tools-rebrew/serial-test/Print.cpp:67"
+    },
+    {
+      "from": "waiting",
+      "to": "sending",
+      "event": "reply",
+      "guard": "left > 1",
+      "actions": [
+        "left--"
+      ],
+      "doc": "There is room, so the next line follows.",
+      "src": "lab/tools-rebrew/serial-test/Print.cpp:45"
+    },
+    {
+      "from": "waiting",
+      "to": "ended",
+      "event": "reply",
+      "actions": [
+        "left = 0"
+      ],
+      "doc": "The last line was answered and the file is done.",
+      "src": "lab/tools-rebrew/serial-test/Print.cpp:72"
+    },
+    {
+      "from": "buffer-full",
+      "to": "buffer-full",
+      "event": "silence",
+      "doc": "The tool keeps listening.",
+      "src": "lab/tools-rebrew/serial-test/Serial.cpp:146"
+    },
+    {
+      "from": "buffer-full",
+      "to": "buffer-full",
+      "event": "reply",
+      "guard": "number == 0",
+      "doc": "Still no room.",
+      "src": "lab/tools-rebrew/serial-test/Print.cpp:93"
+    },
+    {
+      "from": "buffer-full",
+      "to": "sending",
+      "event": "reply",
+      "guard": "left > 0",
+      "doc": "There is room again. An answer without a number also ends the wait, because its error is ignored.",
+      "src": "lab/tools-rebrew/serial-test/Print.cpp:67"
+    },
+    {
+      "from": "buffer-full",
+      "to": "ended",
+      "event": "reply",
+      "doc": "The file is done.",
+      "src": "lab/tools-rebrew/serial-test/Print.cpp:72"
+    },
+    {
+      "from": "resting",
+      "to": "sending",
+      "event": "interval",
+      "doc": "The same line is sent again. Only Ctrl-C ends this mode.",
+      "src": "lab/tools-rebrew/serial-test/Main.cpp:165"
+    }
+  ],
+  "notes": [
+    "The meaning of the number as free buffer places follows from the names in the code (parse_result, wait_buf). The printer side is not part of this tool."
+  ]
+}

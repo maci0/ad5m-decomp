@@ -1,0 +1,392 @@
+{
+  "id": "mcu-stepper-queue",
+  "title": "Stepper queue",
+  "level": 2,
+  "parent": "mcu-overview",
+  "subsystem": "mcu",
+  "kind": "fsm",
+  "summary": "The host sends moves as step count, interval and change per step. The board plays them back to one motor and refuses new ones after a stop until the step clock is set again.",
+  "stateVar": "s->count, s->flags",
+  "sources": [
+    {
+      "function": "command_queue_step",
+      "file": "lab/mcu-rebrew/src/mcu/stepper.c",
+      "va": "0x08003d40",
+      "basis": "source"
+    },
+    {
+      "function": "stepper_load_next",
+      "file": "lab/mcu-rebrew/src/mcu/stepper.c",
+      "va": "0x08003a9c",
+      "basis": "source"
+    },
+    {
+      "function": "stepper_event_full",
+      "file": "lab/mcu-rebrew/src/mcu/stepper.c",
+      "va": "0x08003b18",
+      "basis": "source"
+    },
+    {
+      "function": "stepper_event_edge",
+      "file": "lab/mcu-rebrew/src/mcu/stepper.c",
+      "va": "0x08003d08",
+      "basis": "source"
+    },
+    {
+      "function": "command_reset_step_clock",
+      "file": "lab/mcu-rebrew/src/mcu/stepper.c",
+      "va": "0x08003e28",
+      "basis": "source"
+    },
+    {
+      "function": "stepper_stop",
+      "file": "lab/mcu-rebrew/src/mcu/stepper.c",
+      "va": "0x08003c84",
+      "basis": "source"
+    },
+    {
+      "function": "move_alloc",
+      "file": "lab/mcu-rebrew/src/mcu/basecmd.c",
+      "va": "0x08000c1c",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "steps",
+      "role": "input",
+      "type": "int",
+      "init": 5,
+      "min": 0,
+      "max": 65535,
+      "doc": "Steps in each queued move."
+    },
+    {
+      "name": "dir",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Direction from set_next_step_dir: 1 counts up, 0 counts down."
+    },
+    {
+      "name": "pool_empty",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "The move pool shared by all motors has no free entry."
+    },
+    {
+      "name": "late_us",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 5000,
+      "doc": "Microseconds by which the next move starts behind schedule."
+    },
+    {
+      "name": "steps_left",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Steps left in the current move."
+    },
+    {
+      "name": "queued",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Moves waiting behind the current one."
+    },
+    {
+      "name": "position",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Motor position in steps, as stepper_get_position reports it."
+    },
+    {
+      "name": "discarded",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Moves thrown away because the step clock was not set."
+    }
+  ],
+  "events": [
+    {
+      "id": "queue-step",
+      "label": "queue_step command",
+      "doc": "The host adds a move."
+    },
+    {
+      "id": "step",
+      "label": "Step is due",
+      "doc": "The step timer fires for the next motor step."
+    },
+    {
+      "id": "trigger",
+      "label": "Stop signal",
+      "doc": "An endstop or a timeout fires the trsync that this motor listens to."
+    },
+    {
+      "id": "reset-clock",
+      "label": "reset_step_clock command",
+      "doc": "The host sets the time from which the next move is counted."
+    },
+    {
+      "id": "clear-shutdown",
+      "label": "clear_shutdown command",
+      "doc": "The host lets the board work again after a shutdown."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Standing still",
+      "doc": "The queue is empty and the step clock is valid, so a new move starts at once."
+    },
+    {
+      "id": "stepping",
+      "label": "Stepping",
+      "doc": "The step timer plays the current move and loads the next one when it is done."
+    },
+    {
+      "id": "need-reset",
+      "label": "Waiting for a new step clock",
+      "doc": "The motor was stopped from outside. Moves already on their way from the host are dropped.",
+      "value": "SF_NEED_RESET"
+    },
+    {
+      "id": "fault",
+      "label": "Shut down",
+      "doc": "The board is in shutdown. The shutdown code has stopped the motor and emptied the queue."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "idle",
+      "to": "fault",
+      "event": "queue-step",
+      "guard": "pool_empty",
+      "calls": [
+        "sched_shutdown"
+      ],
+      "doc": "The host sent more moves than the board can hold. The board stops with \"Move queue overflow\".",
+      "src": "lab/mcu-rebrew/src/mcu/basecmd.c:77"
+    },
+    {
+      "from": "stepping",
+      "to": "fault",
+      "event": "queue-step",
+      "guard": "pool_empty",
+      "actions": [
+        "queued = 0",
+        "steps_left = 0"
+      ],
+      "calls": [
+        "sched_shutdown"
+      ],
+      "doc": "The host sent more moves than the board can hold. The board stops with \"Move queue overflow\".",
+      "src": "lab/mcu-rebrew/src/mcu/basecmd.c:77"
+    },
+    {
+      "from": "idle",
+      "to": "fault",
+      "event": "queue-step",
+      "guard": "steps == 0",
+      "calls": [
+        "sched_shutdown"
+      ],
+      "doc": "A move without steps is an error. The board stops with \"Invalid count parameter\".",
+      "src": "lab/mcu-rebrew/src/mcu/stepper.c:233"
+    },
+    {
+      "from": "stepping",
+      "to": "fault",
+      "event": "queue-step",
+      "guard": "steps == 0",
+      "actions": [
+        "queued = 0",
+        "steps_left = 0"
+      ],
+      "calls": [
+        "sched_shutdown"
+      ],
+      "doc": "A move without steps is an error. The board stops with \"Invalid count parameter\".",
+      "src": "lab/mcu-rebrew/src/mcu/stepper.c:233"
+    },
+    {
+      "from": "idle",
+      "to": "stepping",
+      "event": "queue-step",
+      "actions": [
+        "steps_left = steps"
+      ],
+      "calls": [
+        "stepper_load_next",
+        "sched_add_timer"
+      ],
+      "doc": "The motor starts on the new move.",
+      "src": "lab/mcu-rebrew/src/mcu/stepper.c:252"
+    },
+    {
+      "from": "stepping",
+      "to": "stepping",
+      "event": "queue-step",
+      "actions": [
+        "queued++"
+      ],
+      "calls": [
+        "move_queue_push"
+      ],
+      "doc": "The move waits behind the ones already queued.",
+      "src": "lab/mcu-rebrew/src/mcu/stepper.c:245"
+    },
+    {
+      "from": "stepping",
+      "to": "stepping",
+      "event": "step",
+      "guard": "steps_left > 1",
+      "actions": [
+        "position += dir ? 1 : -1",
+        "steps_left--"
+      ],
+      "doc": "The motor makes one step. The wait before the next one changes by a fixed amount, which gives the acceleration.",
+      "src": "lab/mcu-rebrew/src/mcu/stepper.c:145"
+    },
+    {
+      "from": "stepping",
+      "to": "fault",
+      "event": "step",
+      "guard": "queued > 0 && late_us > 1000",
+      "actions": [
+        "position += dir ? 1 : -1",
+        "queued = 0",
+        "steps_left = 0"
+      ],
+      "calls": [
+        "sched_shutdown"
+      ],
+      "doc": "The next move should have started more than 1 ms ago. The board stops with \"Stepper too far in past\".",
+      "src": "lab/mcu-rebrew/src/mcu/stepper.c:159"
+    },
+    {
+      "from": "stepping",
+      "to": "stepping",
+      "event": "step",
+      "guard": "queued > 0",
+      "actions": [
+        "position += dir ? 1 : -1",
+        "queued--",
+        "steps_left = steps"
+      ],
+      "calls": [
+        "stepper_load_next",
+        "move_free"
+      ],
+      "doc": "The last step of this move is done and the next move begins. Its pool entry is free again.",
+      "src": "lab/mcu-rebrew/src/mcu/stepper.c:153"
+    },
+    {
+      "from": "stepping",
+      "to": "idle",
+      "event": "step",
+      "actions": [
+        "position += dir ? 1 : -1",
+        "steps_left = 0"
+      ],
+      "doc": "The last step of the last move is done and the motor stands still.",
+      "src": "lab/mcu-rebrew/src/mcu/stepper.c:106"
+    },
+    {
+      "from": "stepping",
+      "to": "need-reset",
+      "event": "trigger",
+      "actions": [
+        "steps_left = 0",
+        "queued = 0"
+      ],
+      "calls": [
+        "sched_del_timer",
+        "move_free"
+      ],
+      "doc": "The motor stops between two steps. Unfinished moves are deleted and the position keeps only the steps that were made.",
+      "src": "lab/mcu-rebrew/src/mcu/stepper.c:199"
+    },
+    {
+      "from": "idle",
+      "to": "need-reset",
+      "event": "trigger",
+      "doc": "The motor was already standing, but it still needs a new step clock before it moves again.",
+      "src": "lab/mcu-rebrew/src/mcu/stepper.c:199"
+    },
+    {
+      "from": "need-reset",
+      "to": "need-reset",
+      "event": "queue-step",
+      "guard": "!pool_empty && steps > 0",
+      "actions": [
+        "discarded++"
+      ],
+      "calls": [
+        "move_free"
+      ],
+      "doc": "The host had not heard of the stop yet. Its move is dropped without an error.",
+      "src": "lab/mcu-rebrew/src/mcu/stepper.c:247"
+    },
+    {
+      "from": "need-reset",
+      "to": "fault",
+      "event": "queue-step",
+      "calls": [
+        "sched_shutdown"
+      ],
+      "doc": "The checks for an empty pool and for zero steps come first, even for a move that would be dropped.",
+      "src": "lab/mcu-rebrew/src/mcu/stepper.c:231"
+    },
+    {
+      "from": "need-reset",
+      "to": "idle",
+      "event": "reset-clock",
+      "doc": "The host knows about the stop and gives a new start time. Moves are accepted again.",
+      "src": "lab/mcu-rebrew/src/mcu/stepper.c:281"
+    },
+    {
+      "from": "idle",
+      "to": "idle",
+      "event": "reset-clock",
+      "doc": "The start time for the next move is set, for example before the first move.",
+      "src": "lab/mcu-rebrew/src/mcu/stepper.c:278"
+    },
+    {
+      "from": "stepping",
+      "to": "fault",
+      "event": "reset-clock",
+      "actions": [
+        "queued = 0",
+        "steps_left = 0"
+      ],
+      "calls": [
+        "sched_shutdown"
+      ],
+      "doc": "The clock must not change while the motor runs. The board stops with \"Can't reset time when stepper active\".",
+      "src": "lab/mcu-rebrew/src/mcu/stepper.c:275"
+    },
+    {
+      "from": "fault",
+      "to": "need-reset",
+      "event": "clear-shutdown",
+      "calls": [
+        "sched_clear_shutdown"
+      ],
+      "doc": "The shutdown code stopped every motor, so each one needs a new step clock.",
+      "src": "lab/mcu-rebrew/src/mcu/stepper.c:321"
+    }
+  ],
+  "notes": [
+    "The model counts whole steps and uses one step count for all queued moves. The firmware counts two pin edges per step, except for drivers that step on both edges (stepper.c:113-119).",
+    "The firmware fixes the direction when a move is queued. The model reads dir at each step."
+  ]
+}

@@ -1,0 +1,325 @@
+{
+  "id": "printer-messages",
+  "title": "Klipper messages",
+  "level": 3,
+  "parent": "printer-connection",
+  "subsystem": "printer",
+  "kind": "protocol",
+  "summary": "Klipper sends JSON texts that end with the byte 0x03. The client collects bytes until it sees that byte and then sorts each message by its id: status, console text or reply to a command.",
+  "sources": [
+    {
+      "function": "ClientAPI::clientRecv",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp",
+      "va": "0x150f5c",
+      "basis": "source"
+    },
+    {
+      "function": "ClientAPI::clientSend",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_net.cpp",
+      "va": "0x1509b8",
+      "basis": "source"
+    },
+    {
+      "function": "SerialObject::sendGcodeCmd",
+      "file": "docs/reverse-engineering/stock-ui/firmwareexe-local-print-api.md",
+      "basis": "doc"
+    },
+    {
+      "function": "SerialObject::doQueryResponse",
+      "file": "docs/reverse-engineering/stock-ui/firmwareexe-local-print-api.md",
+      "basis": "doc"
+    },
+    {
+      "function": "SerialObject::doApiResponse",
+      "file": "docs/reverse-engineering/stock-ui/firmwareexe-local-print-api.md",
+      "basis": "doc"
+    }
+  ],
+  "variables": [
+    {
+      "name": "chunk",
+      "role": "input",
+      "type": "int",
+      "init": 900,
+      "min": 0,
+      "max": 4096,
+      "doc": "Bytes that the next recv() call delivers. 0 means Klipper closed the socket."
+    },
+    {
+      "name": "has_end",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The new bytes contain at least one 0x03."
+    },
+    {
+      "name": "tail",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 4095,
+      "doc": "Bytes that follow the last 0x03 in the buffer."
+    },
+    {
+      "name": "kind",
+      "role": "input",
+      "type": "int",
+      "init": 1,
+      "values": {
+        "1": "status, id 98888888",
+        "2": "console text, key 99999999",
+        "3": "reply to a command"
+      },
+      "doc": "What the message is."
+    },
+    {
+      "name": "next_id",
+      "role": "internal",
+      "type": "int",
+      "init": 1,
+      "doc": "Number for the next command. It counts up so a reply can be matched."
+    },
+    {
+      "name": "waiting_replies",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "doc": "Commands sent without a reply yet."
+    },
+    {
+      "name": "buffered",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "doc": "Bytes kept from earlier reads."
+    },
+    {
+      "name": "dumps",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "doc": "Times the timeout wrote log files."
+    },
+    {
+      "name": "empty_reads",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "doc": "Reads that returned nothing."
+    }
+  ],
+  "events": [
+    {
+      "id": "send-command",
+      "label": "Send a command",
+      "doc": "Any part of the program sends a line of G-code."
+    },
+    {
+      "id": "readable",
+      "label": "Data arrives",
+      "doc": "select() reports that the socket can be read."
+    },
+    {
+      "id": "timeout",
+      "label": "Nothing arrives",
+      "doc": "The time limit of select() runs out."
+    },
+    {
+      "id": "select-error",
+      "label": "select() fails",
+      "doc": "select() returns a negative value."
+    },
+    {
+      "id": "recv-error",
+      "label": "recv() fails",
+      "doc": "recv() returns a negative value."
+    },
+    {
+      "id": "handle",
+      "label": "Handle the message",
+      "doc": "The caller takes the message."
+    },
+    {
+      "id": "call-again",
+      "label": "Next call",
+      "doc": "The caller asks for the next message."
+    }
+  ],
+  "initial": "waiting",
+  "states": [
+    {
+      "id": "waiting",
+      "label": "Waiting",
+      "doc": "select() waits for bytes from Klipper."
+    },
+    {
+      "id": "dump",
+      "label": "Dump logs",
+      "doc": "The program frees file caches and saves the kernel log and memory figures under /data/logFiles."
+    },
+    {
+      "id": "received",
+      "label": "End byte?",
+      "kind": "choice",
+      "doc": "The new bytes are added to the buffer and searched for 0x03."
+    },
+    {
+      "id": "message",
+      "label": "Message complete",
+      "doc": "Everything up to the last 0x03 is returned to the caller."
+    },
+    {
+      "id": "sort",
+      "label": "Sort by id",
+      "kind": "choice",
+      "doc": "The id decides which handler gets the message."
+    },
+    {
+      "id": "failed",
+      "label": "Read failed",
+      "doc": "The call returned -1."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "waiting",
+      "to": "waiting",
+      "event": "send-command",
+      "actions": [
+        "next_id += 1",
+        "waiting_replies += 1"
+      ],
+      "calls": [
+        "ClientAPI::clientSend"
+      ],
+      "doc": "The G-code is wrapped in a gcode/script request with its own number and an end byte.",
+      "src": "docs/reverse-engineering/stock-ui/firmwareexe-local-print-api.md:17"
+    },
+    {
+      "from": "waiting",
+      "to": "waiting",
+      "event": "readable",
+      "guard": "chunk == 0",
+      "actions": [
+        "empty_reads += 1"
+      ],
+      "doc": "A closed socket reads as 0 bytes. Only negative values are treated as an error, so the loop goes back to select() at once.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:65"
+    },
+    {
+      "from": "waiting",
+      "to": "received",
+      "event": "readable",
+      "actions": [
+        "buffered += chunk"
+      ],
+      "doc": "Up to 4096 bytes are read and added to the kept text.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:69"
+    },
+    {
+      "from": "received",
+      "to": "message",
+      "guard": "has_end",
+      "actions": [
+        "buffered = tail"
+      ],
+      "doc": "The text up to the last 0x03 becomes the result and the rest is kept.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:73"
+    },
+    {
+      "from": "received",
+      "to": "waiting",
+      "doc": "No end byte yet. The loop waits for more.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:70"
+    },
+    {
+      "from": "waiting",
+      "to": "dump",
+      "event": "timeout",
+      "actions": [
+        "dumps += 1"
+      ],
+      "doc": "The program treats silence as a system problem and collects evidence.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:56"
+    },
+    {
+      "from": "dump",
+      "to": "waiting",
+      "doc": "The files are flushed to storage and the wait starts again.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:61"
+    },
+    {
+      "from": "waiting",
+      "to": "waiting",
+      "event": "select-error",
+      "doc": "The error is logged and the loop repeats.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:54"
+    },
+    {
+      "from": "waiting",
+      "to": "failed",
+      "event": "recv-error",
+      "returns": "-1",
+      "doc": "The call ends with an error.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:66"
+    },
+    {
+      "from": "failed",
+      "to": "waiting",
+      "event": "call-again",
+      "doc": "The next call starts with an empty read buffer.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:43"
+    },
+    {
+      "from": "message",
+      "to": "sort",
+      "event": "handle",
+      "doc": "The handler looks at the id in the JSON text.",
+      "src": "docs/reverse-engineering/stock-ui/firmwareexe-local-print-api.md:27"
+    },
+    {
+      "from": "sort",
+      "to": "waiting",
+      "guard": "kind == 1",
+      "calls": [
+        "SerialObject::doQueryResponse"
+      ],
+      "doc": "Temperatures, positions, print progress and sensors are updated.",
+      "src": "docs/reverse-engineering/stock-ui/firmwareexe-local-print-api.md:24"
+    },
+    {
+      "from": "sort",
+      "to": "waiting",
+      "guard": "kind == 2",
+      "calls": [
+        "SerialObject::doApiResponse"
+      ],
+      "doc": "Console text is searched for words such as \"action:paused\", \"action:cancel\" and \"Done printing file\".",
+      "src": "docs/reverse-engineering/stock-ui/firmwareexe-local-print-api.md:28"
+    },
+    {
+      "from": "sort",
+      "to": "waiting",
+      "actions": [
+        "waiting_replies = max(0, waiting_replies - 1)"
+      ],
+      "doc": "The reply is matched with the command of the same number.",
+      "src": "docs/reverse-engineering/stock-ui/firmwareexe-local-print-api.md:26"
+    }
+  ],
+  "notes": [
+    "The sorting step comes from the local print API note. doQueryResponse, doApiResponse and sendGcodeCmd have no matched body.",
+    "If several messages arrive together, the caller gets them as one text with the 0x03 bytes still between them, because the cut is made at the last one.",
+    "The timeout length is a parameter of the call; its value at the call sites is not shown."
+  ],
+  "findings": [
+    "The read buffer has 4096 bytes and recv() may fill all of them, but the append treats it as a zero-terminated text. A full read runs past the end of the buffer.",
+    "The buffer is cleared once per call, not once per read. After a long read, a shorter one in the same call is followed by old bytes.",
+    "A second reader, clientRecvSync, overwrites the end byte with the digit 3 instead of a zero, so its text does not end where it should."
+  ]
+}

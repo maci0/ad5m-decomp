@@ -1,0 +1,248 @@
+{
+  "id": "printer-config-recovery",
+  "title": "Repairing a config file",
+  "level": 3,
+  "parent": "printer-config-file",
+  "subsystem": "printer",
+  "kind": "sequence",
+  "summary": "A repair function judges a config file by its size alone. If the file is missing or more than 100 bytes smaller than the built-in copy, it is replaced by the backup, or else by the built-in copy.",
+  "sources": [
+    {
+      "function": "recoverCfgFile",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp",
+      "va": "0xa5ad4",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "has_builtin",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The built-in copy exists in the program."
+    },
+    {
+      "name": "builtin_size",
+      "role": "input",
+      "type": "int",
+      "init": 2000,
+      "min": 0,
+      "max": 100000,
+      "doc": "Size of the built-in copy in bytes."
+    },
+    {
+      "name": "size",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 100000,
+      "doc": "Size of the file in use. 0 stands for missing or empty."
+    },
+    {
+      "name": "backup_size",
+      "role": "input",
+      "type": "int",
+      "init": 2000,
+      "min": 0,
+      "max": 100000,
+      "doc": "Size of the backup. 0 stands for missing or empty."
+    },
+    {
+      "name": "copy_ok",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Copying to the config folder works."
+    },
+    {
+      "name": "min_size",
+      "role": "internal",
+      "type": "int",
+      "init": 1,
+      "min": 1,
+      "doc": "Smallest size that counts as valid."
+    },
+    {
+      "name": "tries",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 5,
+      "doc": "Attempts to copy the built-in file."
+    }
+  ],
+  "events": [
+    {
+      "id": "check",
+      "label": "Check the file",
+      "doc": "The program calls the repair function."
+    },
+    {
+      "id": "copied",
+      "label": "Copy attempt ends",
+      "doc": "The copy was made or failed, and the size was checked."
+    }
+  ],
+  "initial": "called",
+  "states": [
+    {
+      "id": "called",
+      "label": "Not checked",
+      "doc": "Nothing is known about the file."
+    },
+    {
+      "id": "measure",
+      "label": "Big enough?",
+      "kind": "choice",
+      "doc": "The sizes are compared. The content is not read."
+    },
+    {
+      "id": "look-backup",
+      "label": "Backup usable?",
+      "kind": "choice",
+      "doc": "The backup has to pass the same size test."
+    },
+    {
+      "id": "from-backup",
+      "label": "Copying the backup",
+      "doc": "The bad file is deleted and the backup takes its place."
+    },
+    {
+      "id": "from-builtin",
+      "label": "Copying the built-in file",
+      "doc": "The bad file is deleted and the built-in copy takes its place."
+    },
+    {
+      "id": "valid",
+      "label": "Valid",
+      "kind": "final",
+      "doc": "The function returns true."
+    },
+    {
+      "id": "no-source",
+      "label": "No built-in copy",
+      "kind": "final",
+      "doc": "The function returns false and changes nothing."
+    },
+    {
+      "id": "gave-up",
+      "label": "Failed",
+      "kind": "final",
+      "doc": "The function returns false after five attempts. The file may be missing now."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "called",
+      "to": "no-source",
+      "event": "check",
+      "guard": "!has_builtin",
+      "returns": "false",
+      "doc": "Without the built-in copy there is no size to compare with.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:132"
+    },
+    {
+      "from": "called",
+      "to": "measure",
+      "event": "check",
+      "actions": [
+        "min_size = max(1, builtin_size - 100)"
+      ],
+      "doc": "The limit is the size of the built-in copy minus 100 bytes, but at least 1.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:134"
+    },
+    {
+      "from": "measure",
+      "to": "valid",
+      "guard": "size >= min_size",
+      "returns": "true",
+      "doc": "The file is large enough and is not touched.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:139"
+    },
+    {
+      "from": "measure",
+      "to": "look-backup",
+      "doc": "The file is missing or too small.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:141"
+    },
+    {
+      "from": "look-backup",
+      "to": "from-backup",
+      "guard": "backup_size >= min_size",
+      "doc": "The bad file is deleted before the copy starts.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:144"
+    },
+    {
+      "from": "look-backup",
+      "to": "from-builtin",
+      "doc": "The backup is missing or too small.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:157"
+    },
+    {
+      "from": "from-backup",
+      "to": "valid",
+      "event": "copied",
+      "guard": "copy_ok",
+      "actions": [
+        "size = backup_size"
+      ],
+      "returns": "true",
+      "doc": "The copy has the right size.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:152"
+    },
+    {
+      "from": "from-backup",
+      "to": "from-builtin",
+      "event": "copied",
+      "actions": [
+        "size = 0"
+      ],
+      "doc": "The copy failed. The backup is tried only once.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:157"
+    },
+    {
+      "from": "from-builtin",
+      "to": "valid",
+      "event": "copied",
+      "guard": "copy_ok",
+      "actions": [
+        "size = builtin_size"
+      ],
+      "returns": "true",
+      "doc": "The copy has the right size. All personal values are back to the factory state.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:166"
+    },
+    {
+      "from": "from-builtin",
+      "to": "gave-up",
+      "event": "copied",
+      "guard": "tries >= 4",
+      "actions": [
+        "tries += 1",
+        "size = 0"
+      ],
+      "returns": "false",
+      "doc": "The fifth attempt failed.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:171"
+    },
+    {
+      "from": "from-builtin",
+      "to": "from-builtin",
+      "event": "copied",
+      "actions": [
+        "tries += 1"
+      ],
+      "doc": "The attempt failed and the next one starts at once.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:159"
+    }
+  ],
+  "notes": [
+    "The matched code does not show which files are repaired this way: the three paths are parameters and the caller has no matched body."
+  ],
+  "findings": [
+    "A damaged file of the right size passes the test, because only the size is compared."
+  ]
+}

@@ -1,0 +1,313 @@
+{
+  "id": "mcu-command-dispatch",
+  "title": "Command dispatch",
+  "level": 2,
+  "parent": "mcu-overview",
+  "subsystem": "mcu",
+  "kind": "dispatcher",
+  "summary": "One checked block can hold several commands. The board looks each one up in a table of 75, reads its arguments and runs it, or refuses it in shutdown.",
+  "sources": [
+    {
+      "function": "command_dispatch",
+      "file": "lab/mcu-rebrew/src/mcu/command.c",
+      "va": "0x08001610",
+      "basis": "source"
+    },
+    {
+      "function": "command_parsef",
+      "file": "lab/mcu-rebrew/src/mcu/command.c",
+      "va": "0x0800131c",
+      "basis": "source"
+    },
+    {
+      "function": "command_lookup_parser",
+      "file": "lab/mcu-rebrew/src/mcu/command.c",
+      "basis": "source"
+    },
+    {
+      "function": "console_task",
+      "file": "lab/mcu-rebrew/src/mcu/ff_main.c",
+      "va": "0x080068f0",
+      "basis": "source"
+    },
+    {
+      "function": "command_index",
+      "file": "lab/mcu-rebrew/src/mcu_boot/compile_time_request.c",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "block_commands",
+      "role": "input",
+      "type": "int",
+      "init": 3,
+      "min": 1,
+      "max": 20,
+      "doc": "Commands packed into the next block."
+    },
+    {
+      "name": "cmd",
+      "role": "input",
+      "type": "int",
+      "init": 22,
+      "min": 0,
+      "max": 127,
+      "values": {
+        "1": "identify",
+        "2": "clear_shutdown",
+        "3": "emergency_stop",
+        "5": "get_clock",
+        "7": "get_config",
+        "12": "debug_read",
+        "13": "set_digital_out",
+        "22": "queue_step",
+        "75": "reset"
+      },
+      "doc": "Number of the next command."
+    },
+    {
+      "name": "args_ok",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The argument bytes fit inside the block."
+    },
+    {
+      "name": "in_shutdown",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "The board is shut down."
+    },
+    {
+      "name": "left",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Commands of this block still to do."
+    },
+    {
+      "name": "ran",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Commands that were run."
+    },
+    {
+      "name": "refused",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Commands answered with is_shutdown instead of being run."
+    },
+    {
+      "name": "skipped",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Commands lost because an earlier one in the block stopped the board."
+    },
+    {
+      "name": "acks",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Acknowledge frames sent to the host."
+    }
+  ],
+  "events": [
+    {
+      "id": "block",
+      "label": "Checked block arrives",
+      "doc": "The receive code hands over a block with a good checksum and the right number."
+    },
+    {
+      "id": "command",
+      "label": "Next command",
+      "doc": "The next command number in the block is read."
+    },
+    {
+      "id": "restart-loop",
+      "label": "Task loop starts again",
+      "doc": "The shutdown hooks are done and the board returns to its task loop."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "No block",
+      "doc": "The board waits for the next block."
+    },
+    {
+      "id": "decoding",
+      "label": "Working through a block",
+      "doc": "Commands run one after the other in the order they were packed."
+    },
+    {
+      "id": "stopped",
+      "label": "Shutdown raised",
+      "doc": "A command stopped the board. The rest of the block is never read."
+    },
+    {
+      "id": "restarted",
+      "label": "Chip restarted",
+      "doc": "The reset command never returns.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "idle",
+      "to": "decoding",
+      "event": "block",
+      "actions": [
+        "left = block_commands"
+      ],
+      "calls": [
+        "command_dispatch"
+      ],
+      "doc": "The board starts with the first command in the block.",
+      "src": "lab/mcu-rebrew/src/mcu/ff_main.c:102"
+    },
+    {
+      "from": "decoding",
+      "to": "stopped",
+      "event": "command",
+      "guard": "cmd == 0 || cmd >= 76",
+      "actions": [
+        "left--"
+      ],
+      "calls": [
+        "sched_shutdown"
+      ],
+      "doc": "The number is not in the table. The board stops with \"Invalid command\".",
+      "src": "lab/mcu-rebrew/src/mcu/command.c:273"
+    },
+    {
+      "from": "decoding",
+      "to": "stopped",
+      "event": "command",
+      "guard": "!args_ok",
+      "actions": [
+        "left--"
+      ],
+      "calls": [
+        "sched_shutdown"
+      ],
+      "doc": "The arguments run past the end of the block. The board stops with \"Command parser error\".",
+      "src": "lab/mcu-rebrew/src/mcu/command.c:120"
+    },
+    {
+      "from": "decoding",
+      "to": "decoding",
+      "event": "command",
+      "guard": "in_shutdown && !((cmd >= 1 && cmd <= 5) || cmd == 7 || (cmd >= 9 && cmd <= 12) || cmd == 75)",
+      "actions": [
+        "left--",
+        "refused++"
+      ],
+      "calls": [
+        "sched_report_shutdown"
+      ],
+      "doc": "The board is shut down and this command is not marked as safe. It reports the shutdown reason and goes on.",
+      "src": "lab/mcu-rebrew/src/mcu/command.c:289"
+    },
+    {
+      "from": "decoding",
+      "to": "restarted",
+      "event": "command",
+      "guard": "cmd == 75",
+      "calls": [
+        "armcm_reset"
+      ],
+      "doc": "The chip restarts. The block is never acknowledged.",
+      "src": "lab/mcu-rebrew/src/mcu/armcm_boot.c:100"
+    },
+    {
+      "from": "decoding",
+      "to": "stopped",
+      "event": "command",
+      "guard": "cmd == 3",
+      "actions": [
+        "left--"
+      ],
+      "calls": [
+        "command_emergency_stop"
+      ],
+      "doc": "The host asked for an emergency stop.",
+      "src": "lab/mcu-rebrew/src/mcu/basecmd.c:300"
+    },
+    {
+      "from": "decoding",
+      "to": "stopped",
+      "event": "command",
+      "guard": "cmd == 2 && !in_shutdown",
+      "actions": [
+        "left--"
+      ],
+      "calls": [
+        "command_clear_shutdown"
+      ],
+      "doc": "The host tried to clear a shutdown that is not there. The board stops because of it.",
+      "src": "lab/mcu-rebrew/src/mcu/sched.c:209"
+    },
+    {
+      "from": "decoding",
+      "to": "decoding",
+      "event": "command",
+      "guard": "cmd == 2",
+      "actions": [
+        "left--",
+        "ran++",
+        "in_shutdown = 0"
+      ],
+      "calls": [
+        "command_clear_shutdown"
+      ],
+      "doc": "The shutdown ends. Later commands in the same block already run normally.",
+      "src": "lab/mcu-rebrew/src/mcu/sched.c:213"
+    },
+    {
+      "from": "decoding",
+      "to": "decoding",
+      "event": "command",
+      "actions": [
+        "left--",
+        "ran++"
+      ],
+      "doc": "The command handler runs to its end before the next command is read.",
+      "src": "lab/mcu-rebrew/src/mcu/command.c:293"
+    },
+    {
+      "from": "decoding",
+      "to": "idle",
+      "guard": "left <= 0",
+      "actions": [
+        "acks++"
+      ],
+      "calls": [
+        "command_send_ack"
+      ],
+      "doc": "The block is removed from the buffer and acknowledged.",
+      "src": "lab/mcu-rebrew/src/mcu/ff_main.c:111"
+    },
+    {
+      "from": "stopped",
+      "to": "idle",
+      "event": "restart-loop",
+      "actions": [
+        "in_shutdown = 1",
+        "skipped += left",
+        "left = 0",
+        "acks++"
+      ],
+      "doc": "The old block is still in the buffer but its number is now out of date, so it is dropped and answered with the next number.",
+      "src": "lab/mcu-rebrew/src/mcu/command.c:241"
+    }
+  ],
+  "notes": [
+    "The commands allowed in shutdown are the rows with 1 in the third column of command_index (compile_time_request.c:573-647)."
+  ]
+}

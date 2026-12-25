@@ -1,0 +1,263 @@
+{
+  "id": "ad5m",
+  "title": "Adventurer 5M firmware",
+  "level": 0,
+  "parent": null,
+  "subsystem": "root",
+  "kind": "lifecycle",
+  "summary": "The whole printer, from mains power to a running print and back. The boot chain starts Linux, init starts the touchscreen application, and that application drives the motion controllers, the cloud and the local network. The same path ends in an update, a shutdown or a repair.",
+  "sources": [
+    { "function": "The five upgrade paths", "file": "docs/board-notes/fw-upgrade-mechanisms.md", "basis": "doc" },
+    { "function": "Unbrick & Recovery Playbook", "file": "docs/FLASHING-AND-RECOVERY.md", "basis": "doc" },
+    { "function": "bootcmd", "file": "br-external/board/ad5m/stock/environment.txt", "basis": "source" },
+    { "function": "Startup", "file": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go", "basis": "source" },
+    { "function": "ClientAPI::startOpen", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_net.cpp", "va": "0x00150d58", "basis": "source" },
+    { "function": "Print::startPrint", "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp", "va": "0x00134684", "basis": "source" },
+    { "function": "MainWindow::doPowerOff", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp", "va": "0x00049b14", "basis": "source" }
+  ],
+  "variables": [
+    {
+      "name": "boot_ok",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The bootloaders, kernel and device tree on the eMMC are intact. Set to 0 to see a printer that never reaches Linux."
+    },
+    { "name": "usb_package", "role": "input", "type": "bool", "init": 0, "doc": "A USB stick with a stock firmware package is in the front port at power on." },
+    { "name": "app_ok", "role": "input", "type": "bool", "init": 1, "doc": "The installed touchscreen application can start." },
+    { "name": "mcu_update", "role": "internal", "type": "bool", "init": 0, "doc": "The Update flag file, which tells the next start to flash both motion controllers." }
+  ],
+  "events": [
+    { "id": "power-on", "label": "Power on", "doc": "The mains switch is turned on." },
+    { "id": "phase-done", "label": "Phase ends", "doc": "The current phase finishes on its own." },
+    { "id": "restart", "label": "Pull stick, restart", "doc": "The user removes the USB stick and power-cycles the printer." },
+    { "id": "start-print", "label": "Start print", "doc": "A job is started from the touchscreen, the cloud or the local network." },
+    { "id": "print-done", "label": "Print done", "doc": "The motion controllers report that the file has finished." },
+    { "id": "cloud-connect", "label": "Cloud connects", "doc": "The application has a network link and contacts the vendor cloud." },
+    { "id": "lan-connect", "label": "Slicer connects", "doc": "A slicer on the local network talks to the printer." },
+    { "id": "link-lost", "label": "Link closes", "doc": "The remote connection ends." },
+    { "id": "power-button", "label": "Confirm power off", "doc": "The user answers Yes to the power-off question on the screen." },
+    { "id": "app-crash", "label": "Application dies", "doc": "The touchscreen application exits with an error." },
+    { "id": "repair", "label": "Repair succeeds", "doc": "The damaged part has been written again." },
+    { "id": "power-cut", "label": "Mains lost", "doc": "The printer loses mains power." }
+  ],
+  "initial": "off",
+  "states": [
+    { "id": "off", "label": "Off", "doc": "No power. The eMMC keeps the firmware, the settings and any update flag." },
+    { "id": "boot-chain", "label": "Boot chain", "machine": "boot-overview", "doc": "The processor runs its ROM, boot0, OP-TEE and U-Boot, one after the other." },
+    { "id": "linux-start", "label": "Linux starts", "machine": "linux-init", "doc": "The kernel is up and init runs the system start scripts." },
+    {
+      "id": "usb-install",
+      "label": "USB install",
+      "machine": "firmware-update-paths",
+      "doc": "The installer from the stick runs before the touchscreen application is allowed to start."
+    },
+    { "id": "install-parked", "label": "Install finished", "doc": "The start script sleeps on purpose, so the application does not run on half-updated files." },
+    { "id": "controller-flash", "label": "Controller flash", "machine": "mcu-overview", "doc": "Both motion controllers receive new firmware over their serial ports." },
+    { "id": "app-start", "label": "Application starts", "machine": "ui-supervisor", "doc": "The supervisor picks an installed version and launches it." },
+    { "id": "klipper-link", "label": "Waiting for Klipper", "doc": "The application tries to reach the Klipper host process through a local socket." },
+    { "id": "ready", "label": "Ready", "machine": "ui-overview", "doc": "The home screen responds and the printer waits for work." },
+    { "id": "printing", "label": "Printing", "machine": "printer-overview", "doc": "The job runs. Heating, motion and sensors go through the motion controllers." },
+    { "id": "cloud-session", "label": "Cloud session", "machine": "cloud-overview", "doc": "The printer is registered with the vendor cloud and accepts commands from it." },
+    { "id": "lan-session", "label": "Local network session", "machine": "network-overview", "doc": "A computer on the same network reads the status or sends a file." },
+    { "id": "app-down", "label": "Application down", "doc": "Linux still runs, but nothing draws the touchscreen." },
+    { "id": "recovery", "label": "Recovery", "machine": "recovery-decision", "doc": "Someone has to repair the firmware by hand." }
+  ],
+  "transitions": [
+    {
+      "from": "off",
+      "to": "boot-chain",
+      "event": "power-on",
+      "doc": "Power resets the processor, and its ROM reads the first boot stage from the eMMC.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:133"
+    },
+    {
+      "from": "boot-chain",
+      "to": "recovery",
+      "event": "phase-done",
+      "guard": "!boot_ok",
+      "doc": "The screen stays black and no U-Boot prompt appears. A USB update cannot help, because nothing is running that could read it.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:460"
+    },
+    {
+      "from": "boot-chain",
+      "to": "linux-start",
+      "event": "phase-done",
+      "doc": "U-Boot loads the kernel and device tree from the FAT partition and starts Linux.",
+      "src": "br-external/board/ad5m/stock/environment.txt:26"
+    },
+    {
+      "from": "linux-start",
+      "to": "usb-install",
+      "event": "phase-done",
+      "guard": "usb_package",
+      "doc": "The start script finds a firmware package on the stick and unpacks it.",
+      "src": "docs/board-notes/fw-upgrade-mechanisms.md:16"
+    },
+    {
+      "from": "linux-start",
+      "to": "controller-flash",
+      "event": "phase-done",
+      "guard": "mcu_update",
+      "doc": "The start script finds the Update flag left by an earlier install.",
+      "src": "docs/board-notes/fw-upgrade-mechanisms.md:94"
+    },
+    {
+      "from": "linux-start",
+      "to": "app-start",
+      "event": "phase-done",
+      "doc": "With no update waiting, the start script launches the application supervisor.",
+      "src": "docs/board-notes/fw-upgrade-mechanisms.md:10"
+    },
+    {
+      "from": "usb-install",
+      "to": "install-parked",
+      "event": "phase-done",
+      "actions": ["mcu_update = 1"],
+      "doc": "The new files are in place and the flag for the controller update is set for the next start.",
+      "src": "docs/board-notes/fw-upgrade-mechanisms.md:60"
+    },
+    {
+      "from": "install-parked",
+      "to": "boot-chain",
+      "event": "restart",
+      "actions": ["usb_package = 0"],
+      "doc": "Only a restart leaves this phase in practice: the script sleeps for 100000 seconds.",
+      "src": "docs/board-notes/fw-upgrade-mechanisms.md:48"
+    },
+    {
+      "from": "controller-flash",
+      "to": "boot-chain",
+      "event": "phase-done",
+      "actions": ["mcu_update = 0"],
+      "doc": "The start script forces a reboot, so the new controller firmware meets a fresh application.",
+      "src": "docs/board-notes/fw-upgrade-mechanisms.md:97"
+    },
+    {
+      "from": "app-start",
+      "to": "klipper-link",
+      "event": "phase-done",
+      "guard": "app_ok",
+      "doc": "The application process is running.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:284"
+    },
+    {
+      "from": "app-start",
+      "to": "app-down",
+      "event": "phase-done",
+      "doc": "No installed version starts, and the supervisor gives up.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:282"
+    },
+    {
+      "from": "klipper-link",
+      "to": "ready",
+      "event": "phase-done",
+      "doc": "The socket accepts the connection. Until then the application tries again once a second, without a limit.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_net.cpp:737"
+    },
+    {
+      "from": "ready",
+      "to": "printing",
+      "event": "start-print",
+      "doc": "The application sets the job temperature and starts the file three seconds later.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp:460"
+    },
+    {
+      "from": "ready",
+      "to": "cloud-session",
+      "event": "cloud-connect",
+      "doc": "The application registers the printer with the vendor cloud.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1401"
+    },
+    {
+      "from": "ready",
+      "to": "lan-session",
+      "event": "lan-connect",
+      "doc": "The built-in web server answers slicers on the local network.",
+      "src": "docs/reverse-engineering/stock-ui/firmwareexe-reverse-engineering.md:156"
+    },
+    {
+      "from": "ready",
+      "to": "off",
+      "event": "power-button",
+      "doc": "The application asks Klipper to drop the power pin. This call does not run the Linux shutdown scripts.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:758"
+    },
+    {
+      "from": "ready",
+      "to": "app-down",
+      "event": "app-crash",
+      "doc": "The supervisor sees the error exit. After 30 seconds of normal work the older version is deleted, so there is nothing to fall back to.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:296"
+    },
+    {
+      "from": "cloud-session",
+      "to": "printing",
+      "event": "start-print",
+      "doc": "A cloud command starts a file that is already on the printer.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:701"
+    },
+    {
+      "from": "cloud-session",
+      "to": "ready",
+      "event": "link-lost",
+      "doc": "The cloud login drops, and the application marks itself as offline.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1413"
+    },
+    {
+      "from": "lan-session",
+      "to": "printing",
+      "event": "start-print",
+      "doc": "A slicer starts a file that is already on the printer.",
+      "src": "docs/reverse-engineering/stock-ui/firmwareexe-orcaserver-lan-api.md:17"
+    },
+    {
+      "from": "lan-session",
+      "to": "ready",
+      "event": "link-lost",
+      "doc": "Restarting or stopping the local server closes the session.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1386"
+    },
+    {
+      "from": "printing",
+      "to": "ready",
+      "event": "print-done",
+      "doc": "The end of the job is announced to the rest of the application.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/moc_serial_object.cpp:218"
+    },
+    {
+      "from": "printing",
+      "to": "app-down",
+      "event": "app-crash",
+      "doc": "The screen dies during a print. What Klipper then does with the job is outside this machine.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:296"
+    },
+    {
+      "from": "app-down",
+      "to": "recovery",
+      "event": "phase-done",
+      "doc": "A printer that shows its splash picture but no working screen needs a repair of the root file system or the application.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:458"
+    },
+    {
+      "from": "recovery",
+      "to": "off",
+      "event": "repair",
+      "actions": ["boot_ok = 1", "app_ok = 1"],
+      "doc": "The repaired printer is closed up and can be switched on again.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:589"
+    },
+    {
+      "from": "*",
+      "to": "off",
+      "event": "power-cut",
+      "doc": "Everything stops at once. A print can later resume only from the position saved in the power-loss file.",
+      "src": "docs/reverse-engineering/stock-ui/firmwareexe-local-print-api.md:54"
+    }
+  ],
+  "notes": [
+    "Cloud, local network and printing run at the same time on the real printer. The simulator shows them one at a time.",
+    "The quoted start script does not show what clears the Update flag after the controllers are flashed. The model clears it so that the boot can continue.",
+    "The flashing guide speaks of automatic reboots after a USB install, while the quoted start script sleeps for 100000 seconds. The model waits for the user."
+  ]
+}

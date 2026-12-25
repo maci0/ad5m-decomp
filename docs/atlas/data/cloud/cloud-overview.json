@@ -1,0 +1,74 @@
+{
+  "id": "cloud-overview",
+  "title": "Cloud services",
+  "level": 1,
+  "parent": "ad5m",
+  "subsystem": "cloud",
+  "kind": "fsm",
+  "summary": "How the touchscreen application joins the FlashForge cloud: find the service address, register the printer, open a message link, and fall back to HTTP polling when that link drops. LAN-only mode keeps all of it off.",
+  "sources": [
+    {"function": "MainWindow::connectNetworkDo", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp", "va": "0x52d8c", "basis": "source"},
+    {"function": "AppClient::appStartRegister", "file": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w23.cpp", "va": "0x1ba664", "basis": "source"},
+    {"function": "AppClient::slotDomainChanged", "file": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp", "va": "0x1bab04", "basis": "source"},
+    {"function": "AppClient::doRegSuccess", "file": "lab/firmwareexe-rebrew/src/firmwareexe/appclient_reg_w49.cpp", "va": "0x1b7270", "basis": "source"},
+    {"function": "AppClient::doNimConnected", "file": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w11.cpp", "va": "0x1b84f4", "basis": "source"},
+    {"function": "AppClient::doConnectLost", "file": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp", "va": "0x1b9ba0", "basis": "source"},
+    {"function": "AppClient::doRemoveFromServer", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp", "va": "0x1b8fe0", "basis": "source"},
+    {"function": "AppClient::slotExistOutFinished", "file": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp", "va": "0x1bae1c", "basis": "source"},
+    {"function": "NetworkMode::on_switchMode_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ui_methods_1k_w17.cpp", "va": "0x1e6540", "basis": "source"},
+    {"function": "MainWindow::ensureAiliLiveStarted", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w12.cpp", "va": "0x4fad0", "basis": "source"},
+    {"function": "MainWindow::setMainNetworkIp", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_w13.cpp", "va": "0x50558", "basis": "source"},
+    {"function": "AppClient::emitRegisterSuccess", "file": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w7.cpp", "va": "0x1b6e8c", "basis": "source"}
+  ],
+  "variables": [
+    {"name": "lanOnly", "role": "internal", "type": "bool", "init": 0, "doc": "LAN-only mode is switched on in the network settings."},
+    {"name": "addressKnown", "role": "internal", "type": "bool", "init": 0, "doc": "A cloud service address is stored, so registration has somewhere to go."},
+    {"name": "online", "role": "output", "type": "bool", "init": 0, "doc": "The cloud can reach the printer through the message link."}
+  ],
+  "events": [
+    {"id": "network-ready", "label": "Network ready", "doc": "Wi-Fi or Ethernet got an address and the application starts its network services."},
+    {"id": "address-found", "label": "Address found", "doc": "The region lookup delivered a cloud service address that differs from the stored one."},
+    {"id": "registered", "label": "Registered", "doc": "The registration thread reports that the cloud accepted the printer."},
+    {"id": "link-up", "label": "Link up", "doc": "The message connection to the cloud is established."},
+    {"id": "link-lost", "label": "Link lost", "doc": "The MQTT client reports a broken connection."},
+    {"id": "account-removed", "label": "Account removed", "doc": "The owner removes the printer from the cloud account."},
+    {"id": "removal-done", "label": "Removal done", "doc": "The removal thread finished talking to the server."},
+    {"id": "lan-mode-on", "label": "LAN mode on", "doc": "The LAN-only switch in the network settings is turned on."},
+    {"id": "lan-mode-off", "label": "LAN mode off", "doc": "The LAN-only switch is turned off again."},
+    {"id": "network-lost", "label": "Network lost", "doc": "The main window clears the printer address, or only the hotspot is up."}
+  ],
+  "initial": "no-network",
+  "states": [
+    {"id": "no-network", "label": "No network", "doc": "The printer has no usable address, so no cloud client runs."},
+    {"id": "start", "label": "Start", "doc": "The application checks LAN-only mode and the stored service address.", "kind": "choice"},
+    {"id": "lan-only", "label": "LAN only", "doc": "Cloud messaging stays off. The printer is reached over the local network only."},
+    {"id": "finding-address", "label": "Finding address", "doc": "The domain manager asks for the service address of this region.", "machine": "domain-refresh"},
+    {"id": "registering", "label": "Registering", "doc": "A thread sends the printer identity to the cloud and waits for a token.", "machine": "app-registration"},
+    {"id": "connecting", "label": "Connecting", "doc": "Registration delivered message credentials and MQTT is connecting.", "machine": "mqtt-connection"},
+    {"id": "online", "label": "Online", "doc": "Status goes up and commands come down over the message link.", "machine": "app-command-dispatch"},
+    {"id": "fallback", "label": "HTTP fallback", "doc": "The message link is down, so the printer polls for commands over HTTP.", "machine": "http-command-fallback"},
+    {"id": "removing", "label": "Removing", "doc": "The printer closes its links and tells the server it is leaving the account.", "machine": "app-unbind"}
+  ],
+  "transitions": [
+    {"from": "no-network", "to": "start", "event": "network-ready", "doc": "The printer has an address. It starts the clock sync and goes on to the cloud clients.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:858"},
+    {"from": "start", "to": "lan-only", "guard": "lanOnly", "doc": "LAN-only mode is on, so the application skips the FlashForge cloud.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:876"},
+    {"from": "start", "to": "finding-address", "guard": "!addressKnown", "doc": "No service address is stored yet. The printer asks for one and does not register.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w23.cpp:533"},
+    {"from": "start", "to": "registering", "doc": "A registration thread starts and sends the printer identity to the cloud.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w23.cpp:555"},
+    {"from": "finding-address", "to": "registering", "event": "address-found", "actions": ["addressKnown = 1"], "doc": "The new address is stored and registration starts with it.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:678"},
+    {"from": "registering", "to": "connecting", "event": "registered", "doc": "The token and message credentials go to the MQTT client, which starts connecting.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/appclient_reg_w49.cpp:199"},
+    {"from": "connecting", "to": "online", "event": "link-up", "actions": ["online = 1"], "doc": "The printer counts itself online and starts to upload its status.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w11.cpp:443"},
+    {"from": "online", "to": "fallback", "event": "link-lost", "actions": ["online = 0"], "doc": "The printer switches to polling for commands over HTTP.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:628"},
+    {"from": "fallback", "to": "online", "event": "link-up", "actions": ["online = 1"], "doc": "The message link is back and the polling thread is told so.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w11.cpp:455"},
+    {"from": "online", "to": "removing", "event": "account-removed", "actions": ["online = 0"], "doc": "The printer stops its message links before it leaves the account.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp:1107"},
+    {"from": "fallback", "to": "removing", "event": "account-removed", "doc": "The printer stops polling and its message links before it leaves the account.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp:1107"},
+    {"from": "removing", "to": "registering", "event": "removal-done", "doc": "The printer registers again, now without an owner.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:694"},
+    {"from": "no-network", "to": "no-network", "event": "lan-mode-on", "doc": "The screen asks the user to connect to a network first. The switch stays off.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ui_methods_1k_w17.cpp:185"},
+    {"from": "*", "to": "lan-only", "event": "lan-mode-on", "actions": ["lanOnly = 1", "online = 0"], "doc": "The application closes the cloud links and restarts the LAN server.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ui_methods_1k_w17.cpp:197"},
+    {"from": "lan-only", "to": "start", "event": "lan-mode-off", "actions": ["lanOnly = 0"], "doc": "The application registers with the cloud again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w12.cpp:352"},
+    {"from": "*", "to": "no-network", "event": "network-lost", "actions": ["online = 0"], "doc": "The cloud links are closed. The same happens when the printer runs its own hotspot.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_w13.cpp:221"}
+  ],
+  "notes": [
+    "The older FlashCloud and Polar Cloud clients run beside this path. See flash-client-status and polar-connection.",
+    "AppClient connects its signals in code that is not matched yet. That MQTT and NIM events reach doNimConnected and doConnectLost is read from the handler names and their log texts."
+  ]
+}

@@ -1,0 +1,281 @@
+{
+  "id": "printer-filament-runout",
+  "title": "Filament runout",
+  "level": 3,
+  "parent": "printer-print-job",
+  "subsystem": "printer",
+  "kind": "flags",
+  "summary": "The runout sensor reports missing filament. The printer posts error code E0113, and a running print pauses. Another stored error code keeps E0113 from being posted.",
+  "sources": [
+    {
+      "function": "SerialObject::setE0Filament",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w5.cpp",
+      "va": "0xb5868",
+      "basis": "source"
+    },
+    {
+      "function": "SerialObject::getE0Filament",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object.cpp",
+      "va": "0xb59f4",
+      "basis": "source"
+    },
+    {
+      "function": "MainWindow::doShowSerialError",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/mw_w30.cpp",
+      "va": "0x4b484",
+      "basis": "source"
+    },
+    {
+      "function": "MainWindow::resetIsError",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window.cpp",
+      "va": "0x44e94",
+      "basis": "source"
+    },
+    {
+      "function": "MainWindow::setErrorCode",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp",
+      "va": "0x4aae8",
+      "basis": "source"
+    },
+    {
+      "function": "Print::doNoFilament",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_w12.cpp",
+      "va": "0x13995c",
+      "basis": "source"
+    },
+    {
+      "function": "Print::on_resume_clicked",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_w22.cpp",
+      "va": "0x139b24",
+      "basis": "source"
+    },
+    {
+      "function": "filament_switch_sensor e0_sensor",
+      "file": "docs/reverse-engineering/stock-ui/firmwareexe-local-print-api.md",
+      "basis": "doc"
+    }
+  ],
+  "variables": [
+    {
+      "name": "print_state",
+      "role": "input",
+      "type": "int",
+      "init": 2,
+      "values": {
+        "0": "None",
+        "2": "Play",
+        "3": "Pause",
+        "4": "Paused",
+        "5": "Resuming"
+      },
+      "doc": "State number of the print page."
+    },
+    {
+      "name": "filament",
+      "role": "internal",
+      "type": "bool",
+      "init": 1,
+      "doc": "Last sensor report."
+    },
+    {
+      "name": "code",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "values": {
+        "0": "none",
+        "1": "E0113",
+        "2": "another code"
+      },
+      "doc": "Error code that the clouds and the app can read."
+    },
+    {
+      "name": "pauses",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "doc": "Pauses requested because of missing filament."
+    }
+  ],
+  "events": [
+    {
+      "id": "filament-gone",
+      "label": "Filament gone",
+      "doc": "The sensor reports no filament."
+    },
+    {
+      "id": "filament-back",
+      "label": "Filament back",
+      "doc": "The sensor reports filament."
+    },
+    {
+      "id": "no-filament-notice",
+      "label": "Print is told",
+      "doc": "The print page receives the notice about missing filament."
+    },
+    {
+      "id": "other-error",
+      "label": "Another error",
+      "doc": "Klipper or the board reports a different error."
+    },
+    {
+      "id": "error-reset",
+      "label": "Error cleaned up",
+      "doc": "A failed print closes and resets the error flag."
+    },
+    {
+      "id": "resume",
+      "label": "Tap Resume",
+      "doc": "The owner continues the paused print."
+    }
+  ],
+  "initial": "clear",
+  "states": [
+    {
+      "id": "clear",
+      "label": "No error code",
+      "doc": "No code is stored."
+    },
+    {
+      "id": "runout",
+      "label": "E0113 posted",
+      "doc": "The code says that the filament ran out."
+    },
+    {
+      "id": "masked",
+      "label": "Other code stored",
+      "doc": "A different error came first and keeps its place."
+    },
+    {
+      "id": "notice",
+      "label": "Pause needed?",
+      "kind": "choice",
+      "doc": "The print page looks at its own state."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "clear",
+      "to": "runout",
+      "event": "filament-gone",
+      "actions": [
+        "filament = 0",
+        "code = 1"
+      ],
+      "doc": "The code E0113 is stored because no other code is present.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w5.cpp:65"
+    },
+    {
+      "from": "runout",
+      "to": "clear",
+      "event": "filament-back",
+      "actions": [
+        "filament = 1",
+        "code = 0"
+      ],
+      "doc": "The code is E0113, so it is removed.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w5.cpp:61"
+    },
+    {
+      "from": "masked",
+      "to": "masked",
+      "event": "filament-gone",
+      "actions": [
+        "filament = 0"
+      ],
+      "doc": "Another code is stored, so E0113 is not posted.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w5.cpp:64"
+    },
+    {
+      "from": "masked",
+      "to": "masked",
+      "event": "filament-back",
+      "actions": [
+        "filament = 1"
+      ],
+      "doc": "The stored code is not E0113, so it stays.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w5.cpp:60"
+    },
+    {
+      "from": "clear",
+      "to": "masked",
+      "event": "other-error",
+      "actions": [
+        "code = 2"
+      ],
+      "doc": "The error dialog opens and its code is stored.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/mw_w30.cpp:196"
+    },
+    {
+      "from": "runout",
+      "to": "masked",
+      "event": "other-error",
+      "actions": [
+        "code = 2"
+      ],
+      "doc": "The new code replaces E0113.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/mw_w30.cpp:196"
+    },
+    {
+      "from": "masked",
+      "to": "masked",
+      "event": "error-reset",
+      "doc": "The flag that blocks new error dialogs is cleared. The stored code stays.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window.cpp:808"
+    },
+    {
+      "from": "runout",
+      "to": "notice",
+      "event": "no-filament-notice",
+      "doc": "The notice reaches the print page.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w12.cpp:150"
+    },
+    {
+      "from": "notice",
+      "to": "runout",
+      "guard": "print_state == 3 || print_state == 4",
+      "doc": "The print is pausing or paused already.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w12.cpp:151"
+    },
+    {
+      "from": "notice",
+      "to": "runout",
+      "actions": [
+        "pauses += 1",
+        "print_state = 3"
+      ],
+      "calls": [
+        "Print::on_pause_clicked"
+      ],
+      "doc": "The message \"Not detected the filament.\" opens and the print pauses as if the pause key had been pressed.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w12.cpp:167"
+    },
+    {
+      "from": "runout",
+      "to": "runout",
+      "event": "resume",
+      "guard": "print_state == 4",
+      "doc": "Resume is refused with the same message until the sensor sees filament.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w22.cpp:260"
+    },
+    {
+      "from": "clear",
+      "to": "clear",
+      "event": "resume",
+      "guard": "print_state == 4",
+      "actions": [
+        "print_state = 5"
+      ],
+      "doc": "The sensor sees filament, so the print resumes.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w22.cpp:262"
+    }
+  ],
+  "notes": [
+    "The code that reads e0_sensor from the Klipper status and sends the notice has no matched body. In the model the notice is only sent while E0113 is posted."
+  ],
+  "findings": [
+    "No matched function clears a code other than E0113, and the reset after a failed print leaves the text in place. After such an error the runout code is not posted any more.",
+    "doNoFilament prepares the texts \"Left extruder\" and \"Right extruder\" and then overwrites both with \"Not detected the filament.\""
+  ]
+}

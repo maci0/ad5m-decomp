@@ -1,0 +1,144 @@
+{
+  "id": "uboot-bootcmd",
+  "title": "U-Boot start command",
+  "level": 2,
+  "parent": "boot-overview",
+  "subsystem": "boot",
+  "kind": "sequence",
+  "summary": "U-Boot waits three seconds for a key and then runs its stored command: build the kernel command line, start the audio signal processor, load the kernel and device tree from the FAT partition, and start Linux.",
+  "sources": [
+    { "function": "bootcmd", "file": "br-external/board/ad5m/stock/environment.txt", "basis": "source" },
+    { "function": "boot_uImage", "file": "br-external/board/ad5m/stock/environment.txt", "basis": "source" },
+    { "function": "Boot-time console keys", "file": "docs/FLASHING-AND-RECOVERY.md", "basis": "doc" },
+    { "function": "The seven partitions", "file": "docs/board-notes/partition-map.md", "basis": "doc" }
+  ],
+  "variables": [
+    { "name": "dsp_ok", "role": "input", "type": "bool", "init": 1, "doc": "The signal processor firmware on partition 5 is intact." },
+    { "name": "uimage_ok", "role": "input", "type": "bool", "init": 1, "doc": "The file uImage on the FAT partition is a good kernel." },
+    { "name": "dtb_ok", "role": "input", "type": "bool", "init": 1, "doc": "The file sunxi.dtb on the FAT partition is a good device tree." },
+    { "name": "seconds", "role": "internal", "type": "int", "init": 0, "min": 0, "max": 3, "doc": "Seconds left in the countdown." },
+    { "name": "dsp_running", "role": "output", "type": "bool", "init": 0, "doc": "The audio signal processor runs its own firmware." }
+  ],
+  "events": [
+    { "id": "step", "label": "Step", "doc": "The current command finishes." },
+    { "id": "second", "label": "One second", "doc": "One second of the countdown passes." },
+    { "id": "key", "label": "Press Enter or s", "doc": "A key arrives on the serial console." },
+    { "id": "run-bootcmd", "label": "Run boot command", "doc": "The user starts the stored command by hand." },
+    { "id": "reset", "label": "Reset", "doc": "The processor is reset from the prompt or by a power cycle." },
+    { "id": "efex", "label": "Type efex", "doc": "The user asks for the USB recovery mode of the processor." }
+  ],
+  "initial": "read-settings",
+  "states": [
+    { "id": "read-settings", "label": "Read settings", "machine": "uboot-env-load", "doc": "The stored environment is loaded from the eMMC." },
+    { "id": "countdown", "label": "Countdown", "doc": "The serial console shows a countdown. Without a serial cable nobody can stop it." },
+    { "id": "shell", "label": "Prompt", "doc": "The U-Boot prompt accepts commands. This is the main repair tool for a broken kernel." },
+    { "id": "set-arguments", "label": "Build command line", "doc": "The kernel command line is put together from stored values." },
+    { "id": "start-dsp", "label": "Start signal processor", "doc": "The firmware of the audio signal processor is read from partition 5." },
+    { "id": "load-kernel", "label": "Load kernel", "doc": "The file uImage is read from the first partition." },
+    { "id": "load-device-tree", "label": "Load device tree", "doc": "The file sunxi.dtb is read from the first partition and given room to grow." },
+    { "id": "linux-running", "label": "Linux runs", "kind": "final", "doc": "The kernel has control and U-Boot is gone." },
+    { "id": "no-start", "label": "Linux does not start", "doc": "The kernel does not get control or stops early. The USB update path needs Linux, so it cannot help." },
+    { "id": "fel", "label": "FEL mode", "kind": "final", "doc": "The ROM waits for a computer on the internal USB pads." }
+  ],
+  "transitions": [
+    {
+      "from": "read-settings",
+      "to": "countdown",
+      "event": "step",
+      "actions": ["seconds = 3"],
+      "doc": "The settings are ready and the countdown starts.",
+      "src": "br-external/board/ad5m/stock/environment.txt:25"
+    },
+    {
+      "from": "countdown",
+      "to": "countdown",
+      "event": "second",
+      "guard": "seconds > 1",
+      "actions": ["seconds--"],
+      "doc": "U-Boot still waits for a key.",
+      "src": "br-external/board/ad5m/stock/environment.txt:25"
+    },
+    {
+      "from": "countdown",
+      "to": "set-arguments",
+      "event": "second",
+      "actions": ["seconds = 0"],
+      "doc": "Nobody pressed a key, and the stored command runs.",
+      "src": "br-external/board/ad5m/stock/environment.txt:26"
+    },
+    { "from": "countdown", "to": "shell", "event": "key", "doc": "The countdown stops and the prompt appears.", "src": "docs/FLASHING-AND-RECOVERY.md:327" },
+    {
+      "from": "shell",
+      "to": "set-arguments",
+      "event": "run-bootcmd",
+      "doc": "The normal start continues from the prompt.",
+      "src": "br-external/board/ad5m/stock/environment.txt:26"
+    },
+    {
+      "from": "shell",
+      "to": "read-settings",
+      "event": "reset",
+      "doc": "The printer starts again, now with any settings that were saved at the prompt.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:509"
+    },
+    { "from": "shell", "to": "fel", "event": "efex", "doc": "U-Boot hands over to the USB recovery mode.", "src": "docs/FLASHING-AND-RECOVERY.md:343" },
+    {
+      "from": "set-arguments",
+      "to": "start-dsp",
+      "event": "step",
+      "doc": "The kernel will use partition 6 as its root and UART3 as its console.",
+      "src": "br-external/board/ad5m/stock/environment.txt:19"
+    },
+    {
+      "from": "start-dsp",
+      "to": "load-kernel",
+      "event": "step",
+      "guard": "dsp_ok",
+      "actions": ["dsp_running = 1"],
+      "doc": "The signal processor starts.",
+      "src": "br-external/board/ad5m/stock/environment.txt:20"
+    },
+    {
+      "from": "start-dsp",
+      "to": "load-kernel",
+      "event": "step",
+      "doc": "The signal processor stays silent. The main processor still boots.",
+      "src": "docs/board-notes/partition-map.md:22"
+    },
+    {
+      "from": "load-kernel",
+      "to": "load-device-tree",
+      "event": "step",
+      "guard": "uimage_ok",
+      "doc": "The kernel is in memory.",
+      "src": "br-external/board/ad5m/stock/environment.txt:24"
+    },
+    { "from": "load-kernel", "to": "no-start", "event": "step", "doc": "The kernel file is missing or damaged.", "src": "docs/FLASHING-AND-RECOVERY.md:459" },
+    {
+      "from": "load-device-tree",
+      "to": "linux-running",
+      "event": "step",
+      "guard": "dtb_ok",
+      "doc": "U-Boot starts the kernel with this device tree.",
+      "src": "br-external/board/ad5m/stock/environment.txt:24"
+    },
+    {
+      "from": "load-device-tree",
+      "to": "no-start",
+      "event": "step",
+      "doc": "Without a usable device tree the kernel cannot find its hardware.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:459"
+    },
+    {
+      "from": "no-start",
+      "to": "read-settings",
+      "event": "reset",
+      "doc": "A restart gives another chance to stop the countdown and repair the files.",
+      "src": "docs/FLASHING-AND-RECOVERY.md:500"
+    }
+  ],
+  "notes": [
+    "How U-Boot reacts when one command in the list fails is not in this repository. The model follows the partition notes and the recovery guide.",
+    "The settings also define boot_normal for partition 4 and boot_recovery for a partition that does not exist on this eMMC. The stored start command uses neither."
+  ]
+}

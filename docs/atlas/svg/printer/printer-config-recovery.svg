@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 715 1029" width="715" height="1029" role="img" aria-labelledby="t d" data-machine="printer-config-recovery" data-body="0 82 715 947">
+<title id="t">Repairing a config file</title><desc id="d">A repair function judges a config file by its size alone. If the file is missing or more than 100 bytes smaller than the built-in copy, it is replaced by the backup, or else by the built-in copy.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#f58a4c;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#f58a4c;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#f58a4c}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H715 V1029 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Repairing a config file</text>
+<text class="fa-sub" x="24" y="58">Sequence, level 3, printer: 8 states, 11 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="691" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M124,40 L124,84" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M124,40 L124,84"/>
+</g>
+<g class="fa-edge" data-edge="0">
+<path class="fa-line" d="M104,128 L104,264" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M104,128 L104,264"/>
+<rect class="fa-lbg" x="53" y="172" width="101" height="48"/>
+<text class="fa-ev" x="103.5" y="186" text-anchor="middle">check</text>
+<text class="fa-gd" x="103.5" y="200" text-anchor="middle">[!has_builtin]</text>
+<text class="fa-ac" x="103.5" y="214" text-anchor="middle">/ return false</text>
+</g>
+<g class="fa-edge" data-edge="1">
+<path class="fa-line" d="M144,128 L144,141 L153,150 L272,150 L281,159 L281,264" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M144,128 L144,141 L153,150 L272,150 L281,159 L281,264"/>
+<rect class="fa-lbg" x="168" y="179" width="225" height="34"/>
+<text class="fa-ev" x="280.5" y="193" text-anchor="middle">check</text>
+<text class="fa-ac" x="280.5" y="207" text-anchor="middle">/ min_size = max(1, builtin_size …</text>
+</g>
+<g class="fa-edge" data-edge="2">
+<path class="fa-line" d="M261,308 L261,848 L270,857 L325,857 L334,866 L334,879" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M261,308 L261,848 L270,857 L325,857 L334,866 L334,879"/>
+<rect class="fa-lbg" x="198" y="509" width="126" height="34"/>
+<text class="fa-gd" x="261" y="523" text-anchor="middle">[size &gt;= min_size]</text>
+<text class="fa-ac" x="261" y="537" text-anchor="middle">/ return true</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M301,308 L301,321 L310,330 L522,330 L531,339 L531,352" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M301,308 L301,321 L310,330 L522,330 L531,339 L531,352"/>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M507,396 L507,504" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M507,396 L507,504"/>
+<rect class="fa-lbg" x="422" y="440" width="169" height="20"/>
+<text class="fa-gd" x="506.5" y="454" text-anchor="middle">[backup_size &gt;= min_size]</text>
+</g>
+<g class="fa-edge" data-edge="5">
+<path class="fa-line" d="M555,396 L555,409 L564,418 L607,418 L616,427 L616,670" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M555,396 L555,409 L564,418 L607,418 L616,427 L616,670"/>
+</g>
+<g class="fa-edge" data-edge="6">
+<path class="fa-line" d="M478,548 L478,561 L469,570 L369,570 L360,579 L360,879" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M478,548 L478,561 L469,570 L369,570 L360,579 L360,879"/>
+<rect class="fa-lbg" x="284" y="682.5" width="151" height="48"/>
+<text class="fa-ev" x="359.5" y="696.5" text-anchor="middle">copied</text>
+<text class="fa-gd" x="359.5" y="710.5" text-anchor="middle">[copy_ok]</text>
+<text class="fa-ac" x="359.5" y="724.5" text-anchor="middle">/ size = backup_size …</text>
+</g>
+<g class="fa-edge" data-edge="7">
+<path class="fa-line" d="M536,548 L536,646 L538,648 L538,648 L540,650 L540,670" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M536,548 L536,646 L538,648 L538,648 L540,650 L540,670"/>
+<rect class="fa-lbg" x="498" y="592" width="76" height="34"/>
+<text class="fa-ev" x="536" y="606" text-anchor="middle">copied</text>
+<text class="fa-ac" x="536" y="620" text-anchor="middle">/ size = 0</text>
+</g>
+<g class="fa-edge" data-edge="8">
+<path class="fa-line" d="M540,743 L540,756 L531,765 L482,765 L473,774 L473,848 L464,857 L395,857 L386,866 L386,879" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M540,743 L540,756 L531,765 L482,765 L473,774 L473,848 L464,857 L395,857 L386,866 L386,879"/>
+<rect class="fa-lbg" x="394" y="787" width="157" height="48"/>
+<text class="fa-ev" x="472.5" y="801" text-anchor="middle">copied</text>
+<text class="fa-gd" x="472.5" y="815" text-anchor="middle">[copy_ok]</text>
+<text class="fa-ac" x="472.5" y="829" text-anchor="middle">/ size = builtin_size …</text>
+</g>
+<g class="fa-edge" data-edge="9">
+<path class="fa-line" d="M616,743 L616,879" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M616,743 L616,879"/>
+<rect class="fa-lbg" x="565" y="787" width="101" height="48"/>
+<text class="fa-ev" x="615.5" y="801" text-anchor="middle">copied</text>
+<text class="fa-gd" x="615.5" y="815" text-anchor="middle">[tries &gt;= 4]</text>
+<text class="fa-ac" x="615.5" y="829" text-anchor="middle">/ tries += 1 …</text>
+</g>
+<rect class="fa-dot" x="119" y="27" width="10" height="10"/>
+<g class="fa-state fa-initial" data-state="called">
+<path d="M73,84 H185 V128 H63 V94 Z"/>
+<text x="124" y="111" text-anchor="middle">Not checked</text>
+</g>
+<g class="fa-state fa-choice" data-state="measure">
+<path d="M230,264 H342 V308 H220 V274 Z"/>
+<text x="281" y="291" text-anchor="middle">Big enough?</text>
+</g>
+<g class="fa-state fa-choice" data-state="look-backup">
+<path d="M469,352 H603 V396 H459 V362 Z"/>
+<text x="531" y="379" text-anchor="middle">Backup usable?</text>
+</g>
+<g class="fa-state" data-state="from-backup">
+<path d="M430,504 H594 V548 H420 V514 Z"/>
+<text x="507" y="531" text-anchor="middle">Copying the backup</text>
+</g>
+<g class="fa-state" data-state="from-builtin">
+<path d="M475,670 H691 V743 H465 V680 Z"/>
+<text x="578" y="697" text-anchor="middle">Copying the built-in file</text>
+</g>
+<line class="fa-split" x1="465" y1="714" x2="691" y2="714"/>
+<g class="fa-edge fa-stay" data-edge="10"><rect class="fa-hit" x="469" y="720" width="218" height="17"/><text x="479" y="732.5"><tspan class="fa-ev">copied</tspan><tspan class="fa-gd" dx="7">/ tries += 1</tspan></text></g>
+<g class="fa-state fa-final" data-state="valid">
+<path d="M318,879 H412 V923 H308 V889 Z"/>
+<path class="fa-inner" d="M320,882.5 H408.5 V919.5 H311.5 V891 Z"/>
+<text x="360" y="906" text-anchor="middle">Valid</text>
+</g>
+<g class="fa-state fa-final" data-state="no-source">
+<path d="M34,264 H183 V308 H24 V274 Z"/>
+<path class="fa-inner" d="M36,267.5 H179.5 V304.5 H27.5 V276 Z"/>
+<text x="103.5" y="291" text-anchor="middle">No built-in copy</text>
+</g>
+<g class="fa-state fa-final" data-state="gave-up">
+<path d="M574,879 H668 V923 H564 V889 Z"/>
+<path class="fa-inner" d="M576,882.5 H664.5 V919.5 H567.5 V891 Z"/>
+<text x="616" y="906" text-anchor="middle">Failed</text>
+</g>
+</g></svg>

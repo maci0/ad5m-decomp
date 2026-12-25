@@ -1,0 +1,138 @@
+{
+  "id": "sram-standby",
+  "title": "Standby program in SRAM",
+  "level": 4,
+  "parent": "psci-system-suspend",
+  "subsystem": "boot",
+  "kind": "sequence",
+  "summary": "The program that runs while the main memory sleeps. It puts the memory into self refresh, turns the clocks down, waits for an interrupt and brings everything back in reverse order. It sums up a block of memory before and after, but does not compare the two numbers.",
+  "sources": [
+    { "function": "standby_entry", "file": "vendor/optee/standby-src/entry.S", "basis": "source" },
+    { "function": "standby_secure_wfi", "file": "vendor/optee/standby-src/power.S", "basis": "source" },
+    { "function": "standby_dram_checksum", "file": "vendor/optee/standby-src/memory.c", "basis": "source" },
+    { "function": "standby_dram_suspend_all", "file": "vendor/optee/standby-src/dram.S", "basis": "source" },
+    { "function": "standby_clock_enter", "file": "vendor/optee/standby-src/clock.S", "basis": "source" }
+  ],
+  "variables": [
+    { "name": "checksum_on", "role": "input", "type": "bool", "init": 1, "doc": "Sum up a memory block before and after sleep. On by default." },
+    {
+      "name": "standby_type",
+      "role": "input",
+      "type": "int",
+      "init": 1,
+      "min": 0,
+      "max": 2,
+      "values": { "0": "super", "1": "normal", "2": "audio" },
+      "doc": "Type set by OP-TEE. 0 is a deeper mode that wakes through reset."
+    },
+    { "name": "wakeup_ms", "role": "input", "type": "int", "init": 0, "min": 0, "doc": "Time for a timed wake. 0 means that an interrupt ends the sleep." },
+    { "name": "sum_before", "role": "output", "type": "bool", "init": 0, "doc": "The first sum has been stored." },
+    { "name": "sum_after", "role": "output", "type": "bool", "init": 0, "doc": "The second sum has been stored." }
+  ],
+  "events": [
+    { "id": "step", "label": "Step", "doc": "The current part finishes." },
+    { "id": "interrupt", "label": "Wake interrupt", "doc": "An interrupt from the wake list arrives." },
+    { "id": "delay-over", "label": "Delay loop ends", "doc": "The counted loop has run down." }
+  ],
+  "initial": "entered",
+  "states": [
+    { "id": "entered", "label": "Program entered", "doc": "Own variables are cleared and the stack moves into SRAM." },
+    { "id": "sum-before", "label": "First checksum", "doc": "The configured block of main memory is added up." },
+    { "id": "memory-off", "label": "Memory to sleep", "doc": "Other bus masters are locked out and the memory refreshes itself." },
+    { "id": "clocks-low", "label": "Clocks down", "doc": "The main clocks move to a slow source." },
+    { "id": "asleep", "label": "Asleep", "doc": "The core stands still until an interrupt arrives." },
+    { "id": "busy-wait", "label": "Counting down", "doc": "The core runs a counted loop. It does not sleep here." },
+    { "id": "super-standby", "label": "Super standby", "doc": "The resume address is stored in the real-time clock block and the core waits with secure settings." },
+    { "id": "clocks-back", "label": "Clocks back", "doc": "The fast clocks run again." },
+    { "id": "memory-back", "label": "Memory back", "doc": "The memory controller is set up again and the bus is open." },
+    { "id": "sum-after", "label": "Second checksum", "doc": "The same block is added up again." },
+    { "id": "returned", "label": "Back to OP-TEE", "kind": "final", "doc": "The old stack is restored and the program returns 0." }
+  ],
+  "transitions": [
+    { "from": "entered", "to": "sum-before", "event": "step", "guard": "checksum_on", "doc": "The check is switched on.", "src": "vendor/optee/standby-src/entry.S:36" },
+    {
+      "from": "entered",
+      "to": "memory-off",
+      "event": "step",
+      "doc": "The check is switched off, and the memory goes to sleep right away.",
+      "src": "vendor/optee/standby-src/entry.S:59"
+    },
+    {
+      "from": "sum-before",
+      "to": "memory-off",
+      "event": "step",
+      "actions": ["sum_before = 1"],
+      "calls": ["standby_dram_checksum"],
+      "doc": "The sum is stored in SRAM and in a register of the real-time clock block.",
+      "src": "vendor/optee/standby-src/entry.S:113"
+    },
+    {
+      "from": "memory-off",
+      "to": "clocks-low",
+      "event": "step",
+      "calls": ["standby_clock_enter"],
+      "doc": "With the memory asleep, the clocks can go down.",
+      "src": "vendor/optee/standby-src/entry.S:61"
+    },
+    {
+      "from": "clocks-low",
+      "to": "super-standby",
+      "event": "step",
+      "guard": "standby_type == 0",
+      "calls": ["standby_secure_wfi"],
+      "doc": "A flag and the resume address go into the real-time clock block for the next start.",
+      "src": "vendor/optee/standby-src/entry.S:105"
+    },
+    {
+      "from": "clocks-low",
+      "to": "busy-wait",
+      "event": "step",
+      "guard": "wakeup_ms != 0",
+      "calls": ["standby_delay_cycles"],
+      "doc": "A timer was requested. The program counts loops in place of sleeping.",
+      "src": "vendor/optee/standby-src/entry.S:68"
+    },
+    { "from": "clocks-low", "to": "asleep", "event": "step", "doc": "The core executes its wait instruction.", "src": "vendor/optee/standby-src/entry.S:74" },
+    {
+      "from": "asleep",
+      "to": "clocks-back",
+      "event": "interrupt",
+      "calls": ["standby_clock_leave"],
+      "doc": "The interrupt lets the core continue after the wait instruction.",
+      "src": "vendor/optee/standby-src/entry.S:79"
+    },
+    { "from": "super-standby", "to": "clocks-back", "event": "interrupt", "doc": "If the core was not reset, it simply continues.", "src": "vendor/optee/standby-src/entry.S:109" },
+    { "from": "busy-wait", "to": "clocks-back", "event": "delay-over", "doc": "The loop is done.", "src": "vendor/optee/standby-src/entry.S:121" },
+    {
+      "from": "clocks-back",
+      "to": "memory-back",
+      "event": "step",
+      "calls": ["standby_dram_resume_all"],
+      "doc": "The memory leaves self refresh.",
+      "src": "vendor/optee/standby-src/entry.S:81"
+    },
+    { "from": "memory-back", "to": "sum-after", "event": "step", "guard": "checksum_on", "doc": "The check is still switched on.", "src": "vendor/optee/standby-src/entry.S:87" },
+    {
+      "from": "memory-back",
+      "to": "returned",
+      "event": "step",
+      "returns": "0",
+      "doc": "Without the check the program cleans up and returns.",
+      "src": "vendor/optee/standby-src/entry.S:85"
+    },
+    {
+      "from": "sum-after",
+      "to": "returned",
+      "event": "step",
+      "actions": ["sum_after = 1"],
+      "returns": "0",
+      "doc": "The second sum is stored. This program does not look at it again.",
+      "src": "vendor/optee/standby-src/entry.S:88"
+    }
+  ],
+  "notes": [
+    "By default the check covers only 256 bytes at the start of main memory.",
+    "The loop count is the time multiplied by 16. How long that takes at the slow clock was not measured.",
+    "OP-TEE has no code in this repository that compares the two sums later."
+  ]
+}

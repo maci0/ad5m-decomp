@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 617 916" width="617" height="916" role="img" aria-labelledby="t d" data-machine="ethernet-connect" data-body="0 82 617 834">
+<title id="t">Ethernet connection</title><desc id="d">After Ethernet is switched on, the application starts a DHCP client and checks the address once a second. It gives up after 49 checks. A cable check reads the link state every second.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#5fb4f0;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#5fb4f0;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#5fb4f0}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H617 V916 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Ethernet connection</text>
+<text class="fa-sub" x="24" y="58">State machine, level 2, network: 6 states, 14 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="593" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M39,132 L39,145 L48,154 L69,154 L78,163 L78,176" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M39,132 L39,145 L48,154 L69,154 L78,163 L78,176"/>
+</g>
+<g class="fa-edge" data-edge="0">
+<path class="fa-line" d="M105,266 L105,385 L114,394 L225,394 L234,403 L234,416" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M105,266 L105,385 L114,394 L225,394 L234,403 L234,416"/>
+<rect class="fa-lbg" x="51" y="324" width="107" height="34"/>
+<text class="fa-ev" x="104.5" y="338" text-anchor="middle">switch</text>
+<text class="fa-ac" x="104.5" y="352" text-anchor="middle">/ enabled = 1 …</text>
+</g>
+<g class="fa-edge" data-edge="1">
+<path class="fa-line" d="M131,54 L131,176" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M131,54 L131,176"/>
+<rect class="fa-lbg" x="77" y="98" width="107" height="34"/>
+<text class="fa-ev" x="130.5" y="112" text-anchor="middle">switch</text>
+<text class="fa-ac" x="130.5" y="126" text-anchor="middle">/ enabled = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="2">
+<path class="fa-line" d="M241,460 L241,473 L232,482 L146,482 L137,491 L137,584.7" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M241,460 L241,473 L232,482 L146,482 L137,491 L137,584.7"/>
+<rect class="fa-lbg" x="89" y="504" width="95" height="34"/>
+<text class="fa-gd" x="136.5" y="518" text-anchor="middle">[tries &gt;= 50]</text>
+<text class="fa-ac" x="136.5" y="532" text-anchor="middle">/ address = 0</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M262,416 L262,389 L253,380 L213,380 L204,371 L204,297 L213,288 L259,288 L268,279 L268,266" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M262,416 L262,389 L253,380 L213,380 L204,371 L204,297 L213,288 L259,288 L268,279 L268,266"/>
+<rect class="fa-lbg" x="172" y="331" width="64" height="20"/>
+<text class="fa-gd" x="204" y="345" text-anchor="middle">[!hasIp]</text>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M276,460 L276,584" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M276,460 L276,584"/>
+<rect class="fa-lbg" x="228" y="511" width="95" height="20"/>
+<text class="fa-ac" x="275.5" y="525" text-anchor="middle">/ tries = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="5">
+<path class="fa-line" d="M289,266 L289,416" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M289,266 L289,416"/>
+<rect class="fa-lbg" x="250" y="331" width="78" height="20"/>
+<text class="fa-ev" x="289" y="345" text-anchor="middle">one-second</text>
+</g>
+<g class="fa-edge" data-edge="6">
+<path class="fa-line" d="M309,266 L309,293 L318,302 L427,302 L436,311 L436,371 L427,380 L326,380 L317,389 L317,416" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M309,266 L309,293 L318,302 L427,302 L436,311 L436,371 L427,380 L326,380 L317,389 L317,416"/>
+<rect class="fa-lbg" x="342" y="324" width="188" height="34"/>
+<text class="fa-ev" x="436" y="338" text-anchor="middle">ten-seconds</text>
+<text class="fa-ac" x="436" y="352" text-anchor="middle">/ tries = min(tries + 9, 49)</text>
+</g>
+<g class="fa-edge" data-edge="7">
+<path class="fa-line" d="M330,266 L330,279 L339,288 L543,288 L552,297 L552,735 L543,744 L320,744 L311,753 L311,766" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M330,266 L330,279 L339,288 L543,288 L552,297 L552,735 L543,744 L320,744 L311,753 L311,766"/>
+<rect class="fa-lbg" x="510" y="504" width="83" height="34"/>
+<text class="fa-ev" x="551.5" y="518" text-anchor="middle">cable-out</text>
+<text class="fa-ac" x="551.5" y="532" text-anchor="middle">/ cable = 0</text>
+</g>
+<g class="fa-edge" data-edge="8">
+<path class="fa-line" d="M276,628 L276,766" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M276,628 L276,766"/>
+<rect class="fa-lbg" x="228" y="674" width="95" height="34"/>
+<text class="fa-ev" x="275.5" y="688" text-anchor="middle">cable-out</text>
+<text class="fa-ac" x="275.5" y="702" text-anchor="middle">/ cable = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="9">
+<path class="fa-line" d="M117,628.7 L117,643 L108,652 L85,652 L76,661 L76,735 L85,744 L231,744 L240,753 L240,766" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M117,628.7 L117,643 L108,652 L85,652 L76,661 L76,735 L85,744 L231,744 L240,753 L240,766"/>
+<rect class="fa-lbg" x="34" y="674" width="83" height="34"/>
+<text class="fa-ev" x="75.5" y="688" text-anchor="middle">cable-out</text>
+<text class="fa-ac" x="75.5" y="702" text-anchor="middle">/ cable = 0</text>
+</g>
+<g class="fa-edge" data-edge="11">
+<path class="fa-line" d="M293,766 L293,739 L302,730 L397,730 L406,721 L406,491 L397,482 L319,482 L310,473 L310,460" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M293,766 L293,739 L302,730 L397,730 L406,721 L406,491 L397,482 L319,482 L310,473 L310,460"/>
+<rect class="fa-lbg" x="358" y="582" width="95" height="48"/>
+<text class="fa-ev" x="405.5" y="596" text-anchor="middle">cable-in</text>
+<text class="fa-gd" x="405.5" y="610" text-anchor="middle">[dhcp]</text>
+<text class="fa-ac" x="405.5" y="624" text-anchor="middle">/ cable = 1 …</text>
+</g>
+<g class="fa-edge" data-edge="12">
+<path class="fa-line" d="M258,766 L258,739 L249,730 L182,730 L173,721 L173,660.5 L164.5,652 L164.5,652 L156,643.5 L156,628.7" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M258,766 L258,739 L249,730 L182,730 L173,721 L173,660.5 L164.5,652 L164.5,652 L156,643.5 L156,628.7"/>
+<rect class="fa-lbg" x="131" y="674" width="83" height="34"/>
+<text class="fa-ev" x="172.5" y="688" text-anchor="middle">cable-in</text>
+<text class="fa-ac" x="172.5" y="702" text-anchor="middle">/ cable = 1</text>
+</g>
+<rect class="fa-dot" x="34" y="119" width="10" height="10"/>
+<g class="fa-any"><path d="M97,24 H173 V54 H89 V32 Z"/><text x="131" y="43" text-anchor="middle">any state</text></g>
+<g class="fa-state fa-initial" data-state="off">
+<path d="M34,176 H185 V266 H24 V186 Z"/>
+<text x="104.5" y="203" text-anchor="middle">Off</text>
+</g>
+<line class="fa-split" x1="24" y1="220" x2="185" y2="220"/>
+<g class="fa-edge fa-stay" data-edge="10"><rect class="fa-hit" x="28" y="226" width="153" height="17"/><text x="38" y="238.5"><tspan class="fa-ev">cable-out</tspan><tspan class="fa-gd" dx="7">/ cable = 0</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="13"><rect class="fa-hit" x="28" y="243" width="153" height="17"/><text x="38" y="255.5"><tspan class="fa-ev">cable-in</tspan><tspan class="fa-gd" dx="7">/ cable = 1</tspan></text></g>
+<g class="fa-state fa-choice" data-state="check">
+<path d="M217,416 H344 V460 H207 V426 Z"/>
+<text x="275.5" y="443" text-anchor="middle">Check address</text>
+</g>
+<g class="fa-state" data-state="waiting">
+<path d="M257,222 H351 V266 H247 V232 Z"/>
+<text x="299" y="249" text-anchor="middle">Waiting</text>
+</g>
+<g class="fa-state" data-state="online">
+<path d="M234,584 H328 V628 H224 V594 Z"/>
+<text x="276" y="611" text-anchor="middle">Online</text>
+</g>
+<g class="fa-state" data-state="no-address">
+<path d="M89,584.7 H194 V628.7 H79 V594.7 Z"/>
+<text x="136.5" y="611.7" text-anchor="middle">No address</text>
+</g>
+<g class="fa-state" data-state="unplugged">
+<path d="M232,766 H329 V810 H222 V776 Z"/>
+<text x="275.5" y="793" text-anchor="middle">Unplugged</text>
+</g>
+</g></svg>

@@ -1,0 +1,78 @@
+{
+  "id": "rtmp-stream",
+  "title": "Live video stream",
+  "level": 3,
+  "parent": "camera-pipeline",
+  "subsystem": "network",
+  "kind": "fsm",
+  "summary": "For remote viewing the application encodes camera pictures as H.264 and pushes them to an RTMP server. One failed picture pauses the stream, and closing it takes about five seconds.",
+  "stateVar": "m_videoOpen, m_canSendFrame",
+  "sources": [
+    {"function": "MainWindow::actionVideoStream", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window.cpp", "va": "0x50424", "basis": "source"},
+    {"function": "MainWindow::slotFacadeOpenFinish", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x4fd50", "basis": "source"},
+    {"function": "InputCamera::sendFrame", "file": "lab/firmwareexe-rebrew/src/firmwareexe/camera_ui.cpp", "va": "0x21e8c8", "basis": "source"},
+    {"function": "MainWindow::doFacadeStopStreamer", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x515d0", "basis": "source"},
+    {"function": "MainWindow::doMainAppDisconnect", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x514b4", "basis": "source"},
+    {"function": "MainWindow::openVideoStream", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x4fc84", "basis": "source"},
+    {"function": "facadeOpenStreamer", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_controllers.cpp", "va": "0x502d4", "basis": "source"},
+    {"function": "MainWindow::closeVideoStream", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x502e0", "basis": "source"},
+    {"function": "facadeStopStreamer", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_controllers.cpp", "va": "0x51830", "basis": "source"},
+    {"function": "MainWindow::sendRtmpH264Frame", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window.cpp", "va": "0x45768", "basis": "source"},
+    {"function": "RTMPControl::sendVideoByRtmp", "file": "lab/firmwareexe-rebrew/src/firmwareexe/rtmp_control_w21.cpp", "va": "0x229194", "basis": "source"},
+    {"function": "RTMPControl::RTMPSendPacket", "file": "lab/firmwareexe-rebrew/src/firmwareexe/rtmp_control_w21.cpp", "va": "0x227c18", "basis": "source"},
+    {"function": "InputCamera::setRtmpStreamStatus", "file": "lab/firmwareexe-rebrew/src/firmwareexe/camera_ui.cpp", "va": "0x21e930", "basis": "source"},
+    {"function": "InputCamera::sendVideoStreamError", "file": "lab/firmwareexe-rebrew/src/firmwareexe/camera_ui.cpp", "va": "0x21e690", "basis": "source"},
+    {"function": "MainWindow::mainCloseAppClient", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_w8.cpp", "va": "0x50468", "basis": "source"}
+  ],
+  "variables": [
+    {"name": "connectOk", "role": "input", "type": "bool", "init": 1, "doc": "The stream server accepts the connection."},
+    {"name": "serverUp", "role": "input", "type": "bool", "init": 1, "doc": "The connection to the stream server still works."},
+    {"name": "network", "role": "input", "type": "bool", "init": 1, "doc": "The main window reports a network connection."},
+    {"name": "sending", "role": "internal", "type": "bool", "init": 0, "doc": "Camera pictures are passed to the encoder."},
+    {"name": "watchTimer", "role": "internal", "type": "bool", "init": 0, "doc": "The one-second stream timer runs."},
+    {"name": "frames", "role": "output", "type": "int", "init": 0, "min": 0, "doc": "Pictures sent to the stream server."},
+    {"name": "dropped", "role": "output", "type": "int", "init": 0, "min": 0, "doc": "Pictures not sent."}
+  ],
+  "events": [
+    {"id": "open", "label": "Open command", "doc": "The cloud asks for the live picture."},
+    {"id": "opened", "label": "Open finished", "doc": "The thread that connects to the stream server is done."},
+    {"id": "frame", "label": "Camera picture", "doc": "The capture thread has a new picture."},
+    {"id": "close", "label": "Close command", "doc": "The cloud closes the live picture."},
+    {"id": "cloud-gone", "label": "Cloud disconnected", "doc": "The printer leaves its cloud account."},
+    {"id": "three-seconds", "label": "3 s", "doc": "The wait for the last picture ends."},
+    {"id": "two-seconds", "label": "2 s", "doc": "The wait after closing ends."}
+  ],
+  "initial": "closed",
+  "states": [
+    {"id": "closed", "label": "Closed", "doc": "No stream exists."},
+    {"id": "opening", "label": "Opening", "doc": "A thread connects to the stream server."},
+    {"id": "streaming", "label": "Streaming", "doc": "Every camera picture is encoded and sent."},
+    {"id": "paused", "label": "Paused after error", "doc": "Sending failed. The stream still counts as open, but no picture is sent."},
+    {"id": "draining", "label": "Draining", "doc": "Sending is switched off and the last picture may finish."},
+    {"id": "settling", "label": "Settling", "doc": "The stream object is deleted and memory caches are dropped."}
+  ],
+  "transitions": [
+    {"from": "closed", "to": "opening", "event": "open", "doc": "A thread connects to the stream server.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window.cpp:1175"},
+    {"from": "streaming", "to": "streaming", "event": "open", "doc": "The stream is already open, so the command is ignored.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window.cpp:1174"},
+    {"from": "paused", "to": "paused", "event": "open", "doc": "The stream still counts as open, so the command does not revive it.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window.cpp:1174"},
+    {"from": "opening", "to": "closed", "event": "opened", "guard": "!connectOk", "actions": ["watchTimer = 0"], "doc": "The connection failed and the stream timer stays off.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1488"},
+    {"from": "opening", "to": "streaming", "event": "opened", "actions": ["watchTimer = 1", "sending = 1"], "doc": "The connection works and a one-second timer starts to watch the stream.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1491"},
+    {"from": "streaming", "to": "streaming", "event": "frame", "guard": "!network", "actions": ["dropped++"], "doc": "The printer has no network, so the picture is dropped.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/camera_ui.cpp:831"},
+    {"from": "streaming", "to": "paused", "event": "frame", "guard": "!serverUp", "actions": ["sending = 0", "dropped++"], "doc": "The picture could not be sent. The capture thread stops sending and pauses for three seconds.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/camera_ui.cpp:833"},
+    {"from": "streaming", "to": "streaming", "event": "frame", "actions": ["frames++"], "doc": "The picture is encoded and sent.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/camera_ui.cpp:832"},
+    {"from": "paused", "to": "paused", "event": "frame", "actions": ["dropped++"], "doc": "Sending is switched off, so the picture is dropped.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/camera_ui.cpp:831"},
+    {"from": "closed", "to": "closed", "event": "close", "doc": "No stream is open, so nothing is closed.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1544"},
+    {"from": "streaming", "to": "draining", "event": "close", "actions": ["sending = 0", "watchTimer = 0"], "doc": "The stream timer stops and no further picture is sent.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1551"},
+    {"from": "paused", "to": "draining", "event": "close", "actions": ["watchTimer = 0"], "doc": "The stream timer stops and the stream is taken down.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1551"},
+    {"from": "streaming", "to": "draining", "event": "cloud-gone", "actions": ["sending = 0", "watchTimer = 0"], "doc": "The stream closes together with the cloud account.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1521"},
+    {"from": "paused", "to": "draining", "event": "cloud-gone", "actions": ["watchTimer = 0"], "doc": "The stream closes together with the cloud account.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1521"},
+    {"from": "draining", "to": "settling", "event": "three-seconds", "doc": "The connection to the stream server and the encoder are released.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1555"},
+    {"from": "settling", "to": "closed", "event": "two-seconds", "doc": "The next stream can start.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1563"}
+  ],
+  "notes": [
+    "The function that opens the stream (doFacadeOpenStreamer) and the handler of the one-second timer are not matched. The timer may bring a paused stream back."
+  ],
+  "findings": [
+    "After one failed picture nothing in the matched code turns sending on again except a new start of the stream."
+  ]
+}

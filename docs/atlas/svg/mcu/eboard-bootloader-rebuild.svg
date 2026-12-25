@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1175 967" width="1175" height="967" role="img" aria-labelledby="t d" data-machine="eboard-bootloader-rebuild" data-body="0 82 1175 885">
+<title id="t">Extruder board bootloader (clean-room)</title><desc id="d">A drop-in replacement written from scratch for the same protocol. It adds time limits, checks block numbers and flash writes, and erases only the pages it needs.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#c98f52;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#c98f52;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#c98f52}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H1175 V967 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Extruder board bootloader (clean-room)</text>
+<text class="fa-sub" x="24" y="58">Protocol, level 2, mcu: 7 states, 23 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="1151" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M1048,40 L1048,84" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1048,40 L1048,84"/>
+</g>
+<g class="fa-edge" data-edge="0">
+<path class="fa-line" d="M1070,128 L1070,142.5 L1077.5,150 L1077.5,150 L1085,157.5 L1085,786 L1076,795 L963,795 L954,804 L954,817" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1070,128 L1070,142.5 L1077.5,150 L1077.5,150 L1085,157.5 L1085,786 L1076,795 L963,795 L954,804 L954,817"/>
+<rect class="fa-lbg" x="1019" y="412" width="132" height="48"/>
+<text class="fa-ev" x="1085" y="426" text-anchor="middle">power-up</text>
+<text class="fa-gd" x="1085" y="440" text-anchor="middle">[warm &amp;&amp; app_valid]</text>
+<text class="fa-ac" x="1085" y="454" text-anchor="middle">/ warm = 0</text>
+</g>
+<g class="fa-edge" data-edge="1">
+<path class="fa-line" d="M1025,128 L1025,247 L1016,256 L915,256 L906,265 L906,278" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1025,128 L1025,247 L1016,256 L915,256 L906,265 L906,278"/>
+<rect class="fa-lbg" x="987" y="186" width="76" height="34"/>
+<text class="fa-ev" x="1025" y="200" text-anchor="middle">power-up</text>
+<text class="fa-ac" x="1025" y="214" text-anchor="middle">/ warm = 0</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M899,368 L899,817" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M899,368 L899,817"/>
+<rect class="fa-lbg" x="857" y="589.5" width="83" height="48"/>
+<text class="fa-ev" x="898.5" y="603.5" text-anchor="middle">byte-a</text>
+<text class="fa-gd" x="898.5" y="617.5" text-anchor="middle">[app_valid]</text>
+<text class="fa-ac" x="898.5" y="631.5" text-anchor="middle">/ acks++</text>
+</g>
+<g class="fa-edge" data-edge="5">
+<path class="fa-line" d="M830,368 L830,381 L821,390 L788,390 L779,399 L779,487 L770,496 L679,496 L670,505 L670,560" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M830,368 L830,381 L821,390 L788,390 L779,399 L779,487 L770,496 L679,496 L670,505 L670,560"/>
+<rect class="fa-lbg" x="741" y="419" width="76" height="34"/>
+<text class="fa-ev" x="779" y="433" text-anchor="middle">byte-c</text>
+<text class="fa-ac" x="779" y="447" text-anchor="middle">/ acks++ …</text>
+</g>
+<g class="fa-edge" data-edge="8">
+<path class="fa-line" d="M605,667 L605,772 L614,781 L862,781 L871,790 L871,817" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M605,667 L605,772 L614,781 L862,781 L871,790 L871,817"/>
+<rect class="fa-lbg" x="514" y="711" width="182" height="48"/>
+<text class="fa-ev" x="605" y="725" text-anchor="middle">byte-a</text>
+<text class="fa-gd" x="605" y="739" text-anchor="middle">[written == 0 &amp;&amp; app_valid]</text>
+<text class="fa-ac" x="605" y="753" text-anchor="middle">/ acks++</text>
+</g>
+<g class="fa-edge" data-edge="10">
+<path class="fa-line" d="M519,560 L519,547 L510,538 L56,538 L47,529 L47,159 L56,150 L169,150 L178,141 L178,128" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M519,560 L519,547 L510,538 L56,538 L47,529 L47,159 L56,150 L169,150 L178,141 L178,128"/>
+<rect class="fa-lbg" x="24" y="313" width="46" height="20"/>
+<text class="fa-ev" x="47" y="327" text-anchor="middle">block</text>
+</g>
+<g class="fa-edge" data-edge="11">
+<path class="fa-line" d="M202,128 L202,155 L193,164 L135,164 L126,173 L126,515 L135,524 L531,524 L540,533 L540,560" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M202,128 L202,155 L193,164 L135,164 L126,173 L126,515 L135,524 L531,524 L540,533 L540,560"/>
+<rect class="fa-lbg" x="84" y="306" width="83" height="34"/>
+<text class="fa-gd" x="125.5" y="320" text-anchor="middle">[!complete]</text>
+<text class="fa-ac" x="125.5" y="334" text-anchor="middle">/ naks++</text>
+</g>
+<g class="fa-edge" data-edge="12">
+<path class="fa-line" d="M226,128 L226,501 L235,510 L553,510 L562,519 L562,560" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M226,128 L226,501 L235,510 L553,510 L562,519 L562,560"/>
+<rect class="fa-lbg" x="181" y="306" width="89" height="34"/>
+<text class="fa-gd" x="225.5" y="320" text-anchor="middle">[!header_ok]</text>
+<text class="fa-ac" x="225.5" y="334" text-anchor="middle">/ naks++</text>
+</g>
+<g class="fa-edge" data-edge="13">
+<path class="fa-line" d="M250,128 L250,155 L259,164 L310,164 L319,173 L319,381 L310,390 L305,390 L296,399 L296,487 L305,496 L574,496 L583,505 L583,560" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M250,128 L250,155 L259,164 L310,164 L319,173 L319,381 L310,390 L305,390 L296,399 L296,487 L305,496 L574,496 L583,505 L583,560"/>
+<rect class="fa-lbg" x="284" y="306" width="70" height="34"/>
+<text class="fa-gd" x="319" y="320" text-anchor="middle">[!crc_ok]</text>
+<text class="fa-ac" x="319" y="334" text-anchor="middle">/ naks++</text>
+</g>
+<g class="fa-edge" data-edge="14">
+<path class="fa-line" d="M274,128 L274,141 L283,150 L446,150 L455,159 L455,308.7" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M274,128 L274,141 L283,150 L446,150 L455,159 L455,308.7"/>
+<rect class="fa-lbg" x="342" y="193" width="225" height="20"/>
+<text class="fa-ac" x="454.5" y="207" text-anchor="middle">/ app_valid = written == 0 ? 0 … …</text>
+</g>
+<g class="fa-edge" data-edge="15">
+<path class="fa-line" d="M432,352.7 L432,473 L441,482 L596,482 L605,491 L605,560" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M432,352.7 L432,473 L441,482 L596,482 L605,491 L605,560"/>
+<rect class="fa-lbg" x="319" y="419" width="225" height="34"/>
+<text class="fa-gd" x="431.5" y="433" text-anchor="middle">[flash_ok]</text>
+<text class="fa-ac" x="431.5" y="447" text-anchor="middle">/ app_valid = written == 0 || a… …</text>
+</g>
+<g class="fa-edge" data-edge="16">
+<path class="fa-line" d="M477,352.7 L477,381 L486,390 L618,390 L627,399 L627,560" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M477,352.7 L477,381 L486,390 L618,390 L627,399 L627,560"/>
+<rect class="fa-lbg" x="558" y="426" width="138" height="20"/>
+<text class="fa-ac" x="627" y="440" text-anchor="middle">/ erased = written …</text>
+</g>
+<g class="fa-edge" data-edge="17">
+<path class="fa-line" d="M648,560 L648,491 L657,482 L709,482 L718,473 L718,159 L727,150 L791,150 L800,141 L800,128" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M648,560 L648,491 L657,482 L709,482 L718,473 L718,159 L727,150 L791,150 L800,141 L800,128"/>
+<rect class="fa-lbg" x="686" y="306" width="64" height="34"/>
+<text class="fa-ev" x="718" y="320" text-anchor="middle">eot</text>
+<text class="fa-ac" x="718" y="334" text-anchor="middle">/ acks++</text>
+</g>
+<g class="fa-edge" data-edge="18">
+<path class="fa-line" d="M691,560 L691,519 L700,510 L845,510 L854,501 L854,395.5 L859.5,390 L859.5,390 L865,384.5 L865,368" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M691,560 L691,519 L700,510 L845,510 L854,501 L854,395.5 L859.5,390 L859.5,390 L865,384.5 L865,368"/>
+<rect class="fa-lbg" x="831" y="426" width="46" height="20"/>
+<text class="fa-ev" x="854" y="440" text-anchor="middle">quiet</text>
+</g>
+<g class="fa-edge" data-edge="19">
+<path class="fa-line" d="M902,128 L902,141 L911,150 L955,150 L964,159 L964,772 L955,781 L935,781 L926,790 L926,817" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M902,128 L902,141 L911,150 L955,150 L964,159 L964,772 L955,781 L935,781 L926,790 L926,817"/>
+<rect class="fa-lbg" x="922" y="412" width="83" height="48"/>
+<text class="fa-ev" x="963.5" y="426" text-anchor="middle">byte-a</text>
+<text class="fa-gd" x="963.5" y="440" text-anchor="middle">[app_valid]</text>
+<text class="fa-ac" x="963.5" y="454" text-anchor="middle">/ acks++</text>
+</g>
+<g class="fa-edge" data-edge="20">
+<path class="fa-line" d="M826,128 L826,155 L817,164 L794,164 L785,173 L785,233 L794,242 L814,242 L823,251 L823,278" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M826,128 L826,155 L817,164 L794,164 L785,173 L785,233 L794,242 L814,242 L823,251 L823,278"/>
+<rect class="fa-lbg" x="759" y="193" width="52" height="20"/>
+<text class="fa-ev" x="785" y="207" text-anchor="middle">byte-a</text>
+</g>
+<g class="fa-edge" data-edge="21">
+<path class="fa-line" d="M851,128 L851,278" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M851,128 L851,278"/>
+<rect class="fa-lbg" x="825" y="193" width="52" height="20"/>
+<text class="fa-ev" x="851" y="207" text-anchor="middle">byte-c</text>
+</g>
+<g class="fa-edge" data-edge="22">
+<path class="fa-line" d="M876,128 L876,155 L885,164 L905,164 L914,173 L914,233 L905,242 L887,242 L878,251 L878,278" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M876,128 L876,155 L885,164 L905,164 L914,173 L914,233 L905,242 L887,242 L878,251 L878,278"/>
+<rect class="fa-lbg" x="891" y="193" width="46" height="20"/>
+<text class="fa-ev" x="914" y="207" text-anchor="middle">quiet</text>
+</g>
+<rect class="fa-dot" x="1043" y="27" width="10" height="10"/>
+<g class="fa-state fa-initial" data-state="reset">
+<path d="M989,84 H1116 V128 H979 V94 Z"/>
+<text x="1047.5" y="111" text-anchor="middle">Chip in reset</text>
+</g>
+<g class="fa-state" data-state="ready">
+<path d="M806,278 H933 V368 H796 V288 Z"/>
+<text x="864.5" y="305" text-anchor="middle">Sending Ready</text>
+</g>
+<line class="fa-split" x1="796" y1="322" x2="933" y2="322"/>
+<g class="fa-edge fa-stay" data-edge="2"><rect class="fa-hit" x="800" y="328" width="129" height="17"/><text x="810" y="340.5"><tspan class="fa-ev">quiet</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="4"><rect class="fa-hit" x="800" y="345" width="129" height="17"/><text x="810" y="357.5"><tspan class="fa-ev">byte-a</tspan></text></g>
+<g class="fa-state" data-state="download">
+<path d="M507,560 H713 V667 H497 V570 Z"/>
+<text x="605" y="587" text-anchor="middle">Waiting for block</text>
+</g>
+<line class="fa-split" x1="497" y1="604" x2="713" y2="604"/>
+<g class="fa-edge fa-stay" data-edge="6"><rect class="fa-hit" x="501" y="610" width="208" height="17"/><text x="511" y="622.5"><tspan class="fa-ev">byte-c</tspan><tspan class="fa-gd" dx="7">[written == 0] / acks++</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="7"><rect class="fa-hit" x="501" y="627" width="208" height="17"/><text x="511" y="639.5"><tspan class="fa-ev">byte-c</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="9"><rect class="fa-hit" x="501" y="644" width="208" height="17"/><text x="511" y="656.5"><tspan class="fa-ev">byte-a</tspan></text></g>
+<g class="fa-state fa-choice" data-state="checking">
+<path d="M164,84 H298 V128 H154 V94 Z"/>
+<text x="226" y="111" text-anchor="middle">Checking block</text>
+</g>
+<g class="fa-state fa-choice" data-state="writing">
+<path d="M396,308.7 H523 V352.7 H386 V318.7 Z"/>
+<text x="454.5" y="335.7" text-anchor="middle">Writing block</text>
+</g>
+<g class="fa-state" data-state="after-upload">
+<path d="M785,84 H927 V128 H775 V94 Z"/>
+<text x="851" y="111" text-anchor="middle">Upload finished</text>
+</g>
+<g class="fa-state fa-final" data-state="app">
+<path d="M854,817 H981 V861 H844 V827 Z"/>
+<path class="fa-inner" d="M856,820.5 H977.5 V857.5 H847.5 V829 Z"/>
+<text x="912.5" y="844" text-anchor="middle">Firmware runs</text>
+</g>
+</g></svg>

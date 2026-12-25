@@ -1,0 +1,312 @@
+{
+  "id": "mcu-shutdown",
+  "title": "Shutdown and restart",
+  "level": 2,
+  "parent": "mcu-overview",
+  "subsystem": "mcu",
+  "kind": "fsm",
+  "summary": "How a board stops everything after a fault, keeps the first reason, and gets back to work by a clear command or a chip restart.",
+  "stateVar": "SchedStatus.shutdown_status",
+  "sources": [
+    {
+      "function": "sched_shutdown",
+      "file": "lab/mcu-rebrew/src/mcu/sched.c",
+      "va": "0x08002c40",
+      "basis": "source"
+    },
+    {
+      "function": "sched_try_shutdown",
+      "file": "lab/mcu-rebrew/src/mcu/sched.c",
+      "va": "0x08002c98",
+      "basis": "source"
+    },
+    {
+      "function": "sched_clear_shutdown",
+      "file": "lab/mcu-rebrew/src/mcu/sched.c",
+      "va": "0x08002c68",
+      "basis": "source"
+    },
+    {
+      "function": "run_shutdown",
+      "file": "lab/mcu-rebrew/src/mcu/sched.c",
+      "basis": "source"
+    },
+    {
+      "function": "ctr_run_shutdownfuncs",
+      "file": "lab/mcu-rebrew/src/mcu/ff_lookup.c",
+      "va": "0x080048e0",
+      "basis": "source"
+    },
+    {
+      "function": "armcm_reset",
+      "file": "lab/mcu-rebrew/src/mcu/armcm_boot.c",
+      "va": "0x08006a6c",
+      "basis": "source"
+    },
+    {
+      "function": "gpio_out_write",
+      "file": "lab/mcu-rebrew/src/mcu/ff_gpio_write.c",
+      "va": "0x08005ce8",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "request",
+      "role": "input",
+      "type": "int",
+      "init": 24,
+      "values": {
+        "2": "Shutdown cleared when not shutdown",
+        "3": "Timer too close",
+        "4": "sentinel timer called",
+        "8": "Command request",
+        "15": "Move queue overflow",
+        "24": "Stepper too far in past",
+        "26": "ADC out of range"
+      },
+      "doc": "Message number of the check that fails next, from lookup_static_string_id."
+    },
+    {
+      "name": "reason",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "values": {
+        "0": "none yet",
+        "2": "Shutdown cleared when not shutdown",
+        "3": "Timer too close",
+        "4": "sentinel timer called",
+        "8": "Command request",
+        "15": "Move queue overflow",
+        "24": "Stepper too far in past",
+        "26": "ADC out of range"
+      },
+      "doc": "Stored shutdown reason that the host is told about."
+    },
+    {
+      "name": "reports",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "How many shutdown messages the board has sent."
+    },
+    {
+      "name": "warm",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "Backup register holds 0x1234, so the extruder board bootloader starts the application by itself."
+    }
+  ],
+  "events": [
+    {
+      "id": "fault",
+      "label": "Fatal check fails",
+      "doc": "Code calls sched_shutdown, for example when a step is more than 1 ms late."
+    },
+    {
+      "id": "soft-fault",
+      "label": "Guarded check fails",
+      "doc": "Code calls sched_try_shutdown, which is used for faults that can repeat, such as a bad temperature."
+    },
+    {
+      "id": "emergency-stop",
+      "label": "emergency_stop command",
+      "doc": "The host asks the board to stop at once."
+    },
+    {
+      "id": "hooks-finish",
+      "label": "Shutdown hooks finish",
+      "doc": "Every module has put its outputs into the safe position."
+    },
+    {
+      "id": "clear-shutdown",
+      "label": "clear_shutdown command",
+      "doc": "The host asks the board to accept commands again."
+    },
+    {
+      "id": "reset",
+      "label": "reset command",
+      "doc": "The host asks for a chip restart."
+    },
+    {
+      "id": "set-pg0",
+      "label": "Pin PG0 set high",
+      "doc": "The host drives PG0, which the firmware treats as a restart request instead of a pin."
+    }
+  ],
+  "initial": "running",
+  "states": [
+    {
+      "id": "running",
+      "label": "Running",
+      "doc": "Normal operation. All commands are accepted.",
+      "value": "0"
+    },
+    {
+      "id": "entering",
+      "label": "Stopping",
+      "doc": "Interrupts are off while heaters, motors and other outputs are put into their shutdown position.",
+      "value": "2"
+    },
+    {
+      "id": "shutdown",
+      "label": "Shut down",
+      "doc": "The board still answers, but refuses every command that is not marked as safe in shutdown.",
+      "value": "1"
+    },
+    {
+      "id": "restarted",
+      "label": "Chip restarted",
+      "doc": "The processor restarts. All settings and object ids are gone.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "running",
+      "to": "entering",
+      "event": "fault",
+      "actions": [
+        "reason = request"
+      ],
+      "calls": [
+        "longjmp"
+      ],
+      "doc": "The board drops whatever it was doing and jumps to the shutdown code.",
+      "src": "lab/mcu-rebrew/src/mcu/sched.c:194"
+    },
+    {
+      "from": "running",
+      "to": "entering",
+      "event": "soft-fault",
+      "actions": [
+        "reason = request"
+      ],
+      "calls": [
+        "sched_shutdown"
+      ],
+      "doc": "The first guarded fault stops the board like any other fault.",
+      "src": "lab/mcu-rebrew/src/mcu/sched.c:220"
+    },
+    {
+      "from": "running",
+      "to": "entering",
+      "event": "emergency-stop",
+      "actions": [
+        "reason = 8"
+      ],
+      "calls": [
+        "sched_shutdown"
+      ],
+      "doc": "The host stops the printer. The stored reason is \"Command request\".",
+      "src": "lab/mcu-rebrew/src/mcu/basecmd.c:300"
+    },
+    {
+      "from": "running",
+      "to": "entering",
+      "event": "clear-shutdown",
+      "actions": [
+        "reason = 2"
+      ],
+      "calls": [
+        "sched_shutdown"
+      ],
+      "doc": "Clearing a shutdown that is not there is itself a fault and stops the board.",
+      "src": "lab/mcu-rebrew/src/mcu/sched.c:209"
+    },
+    {
+      "from": "running",
+      "to": "restarted",
+      "event": "reset",
+      "actions": [
+        "warm = 1"
+      ],
+      "doc": "The board writes 0x1234 to a backup register and restarts. The extruder board then skips its bootloader wait.",
+      "src": "lab/mcu-rebrew/src/mcu/armcm_boot.c:98"
+    },
+    {
+      "from": "running",
+      "to": "restarted",
+      "event": "set-pg0",
+      "actions": [
+        "warm = 0"
+      ],
+      "calls": [
+        "ff_flash_write_boot_flag"
+      ],
+      "doc": "The board writes 1 to flash address 0x0807F800 and restarts without the backup register mark, so the extruder board stops in its bootloader.",
+      "src": "lab/mcu-rebrew/src/mcu/ff_gpio_write.c:49"
+    },
+    {
+      "from": "entering",
+      "to": "shutdown",
+      "event": "hooks-finish",
+      "actions": [
+        "reports++"
+      ],
+      "calls": [
+        "ctr_run_shutdownfuncs"
+      ],
+      "doc": "Motors, heaters and pins are now safe. The board sends the shutdown message with the time and the reason.",
+      "src": "lab/mcu-rebrew/src/mcu/sched.c:262"
+    },
+    {
+      "from": "entering",
+      "to": "entering",
+      "event": "fault",
+      "doc": "A module fails while it is being stopped. The hooks run again from the start and the first reason is kept.",
+      "src": "lab/mcu-rebrew/src/mcu/sched.c:257"
+    },
+    {
+      "from": "entering",
+      "to": "entering",
+      "event": "soft-fault",
+      "doc": "Guarded faults are ignored once stopping has begun.",
+      "src": "lab/mcu-rebrew/src/mcu/sched.c:219"
+    },
+    {
+      "from": "shutdown",
+      "to": "entering",
+      "event": "fault",
+      "doc": "Another fatal fault runs the hooks once more. The host is told the first reason again.",
+      "src": "lab/mcu-rebrew/src/mcu/sched.c:257"
+    },
+    {
+      "from": "shutdown",
+      "to": "shutdown",
+      "event": "soft-fault",
+      "doc": "Repeated guarded faults change nothing.",
+      "src": "lab/mcu-rebrew/src/mcu/sched.c:219"
+    },
+    {
+      "from": "shutdown",
+      "to": "entering",
+      "event": "emergency-stop",
+      "doc": "The command is allowed in shutdown and repeats the stop. The first reason stays.",
+      "src": "lab/mcu-rebrew/src/mcu/basecmd.c:300"
+    },
+    {
+      "from": "shutdown",
+      "to": "running",
+      "event": "clear-shutdown",
+      "doc": "The board accepts all commands again. Its configuration is still in place.",
+      "src": "lab/mcu-rebrew/src/mcu/sched.c:213"
+    },
+    {
+      "from": "shutdown",
+      "to": "restarted",
+      "event": "reset",
+      "actions": [
+        "warm = 1"
+      ],
+      "doc": "A restart is the only way to load a new configuration.",
+      "src": "lab/mcu-rebrew/src/mcu/armcm_boot.c:100"
+    }
+  ],
+  "notes": [
+    "sched_clear_shutdown also returns early while the state is 2 (sched.c:211). Commands do not run in that state, so the path is not drawn.",
+    "The mainboard handles PG0 the same way at ff_gpio_write.c:69. It has no bootloader wait, so the missing mark makes no difference there."
+  ]
+}

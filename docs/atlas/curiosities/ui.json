@@ -1,0 +1,261 @@
+[
+  {
+    "title": "One error on an idle printer mutes all later ones",
+    "category": "bug",
+    "machine": "ui-serial-error",
+    "machines": [
+      "ui-print-buttons"
+    ],
+    "text": "The first error sets a flag, and while the flag is set every later error is dropped without a dialog and without cancelling the print. Only the cleanup of a failed print clears it. If the first error arrives while nothing is printing, the flag stays set, and an error reported during the next print neither shows a message nor cancels it.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/mw_w30.cpp:185",
+      "lab/firmwareexe-rebrew/src/firmwareexe/mw_w30.cpp:194",
+      "lab/firmwareexe-rebrew/src/firmwareexe/main_window.cpp:808",
+      "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp:575"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "A Stop that is forgotten",
+    "category": "bug",
+    "machine": "ui-motion-soak",
+    "text": "The XY endurance test repeats itself by calling its own Start function from a timer, and that function first clears the stop flag. A tap on Stop between two rounds sets the flag and is erased 100 ms later. The Z test has the same flaw.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp:2150",
+      "lab/firmwareexe-rebrew/src/firmwareexe/flashforge_ui.cpp:623",
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp:844"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "The keyboard logs what it types",
+    "category": "security",
+    "machine": "ui-keyboard",
+    "machines": [
+      "ui-setup-guide"
+    ],
+    "text": "Enter writes the typed text to the log in clear before anything else happens. The same keyboard takes Wi-Fi passwords, so they end up in the log even when the screen shows stars. The setup guide logs the received password a second time.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/kb_enter_w52.cpp:63",
+      "lab/firmwareexe-rebrew/src/firmwareexe/guider_wifi_w4.cpp:453",
+      "lab/firmwareexe-rebrew/src/firmwareexe/guider_wifi_w4.cpp:314"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Ten seconds to the engineering console",
+    "category": "security",
+    "machine": "ui-info-page",
+    "text": "Holding the Back button of the information page for ten seconds opens a hidden console. It sends any typed G-code to the motion software and can copy the configuration to a USB drive. No password is asked.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/machine_info.cpp:478",
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_extra.cpp:926",
+      "lab/firmwareexe-rebrew/src/firmwareexe/more_info_w12.cpp:331",
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp:2106"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "The restore leaves out a file",
+    "category": "bug",
+    "machine": "ui-info-page",
+    "text": "The console saves three configuration files to USB but restores only two: levelPrint.cfg never comes back. During the restore the wait box says \"Copying logs,please wait...\".",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp:2106",
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp:2127",
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp:2135"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Numbers that nobody reads",
+    "category": "bug",
+    "machine": "ui-info-page",
+    "text": "The console has plus and minus keys for the PID temperature, but the command always asks for 280 degrees. The plus key of the heater test changes one field while the Start key reads another.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp:992",
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp:983",
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp:1049",
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp:1065"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Four dialogs without a caller",
+    "category": "dead",
+    "machine": "ui-dialogs",
+    "text": "DelayDialog, PrintCompleteDialog, SetFanDialog and SetParameter are complete with layout, text and buttons, but nothing in the stock binary creates them. SetFanDialog would let the chamber fan value run below zero, because its steps of 0.1 have no limits.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/dialog_ctors_b_w13.cpp:142",
+      "lab/firmwareexe-rebrew/src/firmwareexe/dialog_ctors_b_w13.cpp:107",
+      "lab/firmwareexe-rebrew/src/firmwareexe/setfan_ctor_w62.cpp:34",
+      "lab/firmwareexe-rebrew/src/firmwareexe/dialog_load_fil_w14.cpp:59",
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:2263"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "The end of the setup guide is missing",
+    "category": "dead",
+    "machine": "ui-setup-guide",
+    "text": "The guide once had a result page with Home and Again buttons, a test print from /opt/config/test.gx and a closing page. The code is still there, but nothing in the stock binary calls the first function of that chain. Today the guide ends with the ordinary print page.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_extra.cpp:341",
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:2070",
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui2.cpp:949",
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui2.cpp:965"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Back means: measure everything again",
+    "category": "odd",
+    "machine": "ui-setup-guide",
+    "text": "Back on the filament page of the guide creates a new self-test page, and that page starts by itself after 20 ms. One tap repeats homing, leveling and the vibration test.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_app.cpp:831",
+      "lab/firmwareexe-rebrew/src/firmwareexe/ctor_guider_level_print_w18.cpp:126"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "The Back button that does not return",
+    "category": "bug",
+    "machine": "ui-guide-filament",
+    "text": "Load hides the Back and Skip buttons of the guide page. After Cancel the page is set up again, but that code shows only Load and Skip. Back stays hidden.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:2068",
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:1982"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Waiting for an address without end",
+    "category": "odd",
+    "machine": "ui-setup-guide",
+    "text": "After a successful Wi-Fi connection the guide asks once per second whether the printer has an address. The number of tries has no limit and no message explains the wait. The network list is disabled during that time.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/guider_wifi_w4.cpp:799",
+      "lab/firmwareexe-rebrew/src/firmwareexe/guider_wifi_w4.cpp:306"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Leaving Settings cools the printer",
+    "category": "odd",
+    "machine": "ui-settings",
+    "text": "When the Settings page closes and no print is running, it sets nozzle and bed targets to 0. A preheated printer cools down because someone looked at the settings.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/settings_methods_w4.cpp:398",
+      "lab/firmwareexe-rebrew/src/firmwareexe/settings_methods_w4.cpp:399"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "A pulled USB drive closes local files too",
+    "category": "odd",
+    "machine": "ui-file-list",
+    "text": "The preview listens for the removal of the USB drive and closes itself 200 ms later. It does not check where the file is stored, so the preview of a file in the printer closes as well.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/ctor_prebuild_w19.cpp:105",
+      "lab/firmwareexe-rebrew/src/firmwareexe/pre_build_w6.cpp:52"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Limits that OK ignores",
+    "category": "bug",
+    "machine": "ui-set-temp",
+    "text": "The temperature dialog knows a lower limit, but only the minus key uses it. OK sends any smaller number that was typed. A digit that would exceed the upper limit replaces the whole number, so typing 1 after 28 gives 1 and not 281.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:1508",
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:1528"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "A screen saver at full brightness",
+    "category": "odd",
+    "machine": "ui-idle-screen",
+    "text": "After 15 minutes lowerLcdDisplay runs, but it only shows a full-screen picture with the logo. Its counterpart higherLcdDisplay writes a log line and does nothing else. Neither function touches the backlight.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1210",
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1235",
+      "lab/firmwareexe-rebrew/src/firmwareexe/lcd_protect.cpp:23"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Page 4 is empty",
+    "category": "odd",
+    "machine": "ui-page-switch",
+    "text": "The main window has a page number for calibration and a handler for its button. The case for that page contains no code, so the number changes and the old page stays visible. The button itself is hidden when the main window opens.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp:1974",
+      "lab/firmwareexe-rebrew/src/firmwareexe/main_window.cpp:1267",
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1965"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Three buttons that do nothing",
+    "category": "dead",
+    "machine": "ui-info-page",
+    "text": "The bed stop, nozzle stop and temperature start buttons of the engineering console have empty functions. The compiler left two bytes for each.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/flashforge_ui.cpp:609",
+      "lab/firmwareexe-rebrew/src/firmwareexe/flashforge_ui.cpp:615",
+      "lab/firmwareexe-rebrew/src/firmwareexe/flashforge_ui.cpp:642"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "A full USB drive has no RAM",
+    "category": "odd",
+    "machine": "ui-camera-gallery",
+    "text": "When the selected pictures do not fit on the USB drive, the gallery says \"Insufficient RAM.\". The check compares the free space of /media, not memory.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/show_camera_picture_w4.cpp:638",
+      "lab/firmwareexe-rebrew/src/firmwareexe/show_camera_picture_w4.cpp:639"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "More than 2 GiB always fits",
+    "category": "bug",
+    "machine": "ui-camera-gallery",
+    "text": "The total size of the selected files is counted in 64 bits and then stored in a 32-bit number. Between 2 and 4 GiB the result is negative, and the check for free space on the USB drive passes even on a full drive.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/show_camera_picture_w4.cpp:413",
+      "lab/firmwareexe-rebrew/src/firmwareexe/show_camera_picture_w4.cpp:637",
+      "lab/firmwareexe-rebrew/src/firmwareexe/show_camera_picture_w4.cpp:638"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Select all, but only every second time",
+    "category": "bug",
+    "machine": "ui-camera-gallery",
+    "text": "The All button flips a flag. Cancel, Copy and the No of the delete question empty the selection without resetting it, so the next tap on All selects nothing. The constructor does not set the flag either.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/show_camera_picture_w4.cpp:467",
+      "lab/firmwareexe-rebrew/src/firmwareexe/camera_ui.cpp:492",
+      "lab/firmwareexe-rebrew/src/firmwareexe/show_camera_picture_w4.cpp:703",
+      "lab/firmwareexe-rebrew/src/firmwareexe/show_camera_picture_w4.cpp:1154"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "17 seconds of fixed waiting",
+    "category": "odd",
+    "machine": "ui-startup",
+    "text": "The start-up box stays for at least 17 seconds: 10 before the printer connection opens, 1 before the services start and two blocking pauses of 3. None of them ends early when the motion software is ready.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_controllers.cpp:392",
+      "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1202",
+      "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w13.cpp:519",
+      "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:1160"
+    ],
+    "basis": "source"
+  }
+]

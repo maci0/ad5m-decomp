@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1114 634" width="1114" height="634" role="img" aria-labelledby="t d" data-machine="ui-dialogs" data-body="0 82 1114 552">
+<title id="t">Dialog family</title><desc id="d">Each dialog class keeps one global pointer. A second message replaces the text of the open box instead of adding another one. Notices and the calibration question close by themselves.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#f0689e;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#f0689e;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#f0689e}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H1114 V634 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Dialog family</text>
+<text class="fa-sub" x="24" y="58">Lifecycle, level 2, ui: 5 states, 14 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="1090" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M341,189 L341,216 L350,225 L511,225 L520,234 L520,289" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M341,189 L341,216 L350,225 L511,225 L520,234 L520,289"/>
+</g>
+<g class="fa-edge" data-edge="0">
+<path class="fa-line" d="M491,289 L491,276 L482,267 L63,267 L54,258 L54,128 L63,119 L83,119 L92,110 L92,97" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M491,289 L491,276 L482,267 L63,267 L54,258 L54,128 L63,119 L83,119 L92,110 L92,97"/>
+<rect class="fa-lbg" x="24" y="162" width="59" height="20"/>
+<text class="fa-ev" x="53.5" y="176" text-anchor="middle">message</text>
+</g>
+<g class="fa-edge" data-edge="2">
+<path class="fa-line" d="M142,97 L142,244 L151,253 L491,253 L500,262 L500,289" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M142,97 L142,244 L151,253 L491,253 L500,262 L500,289"/>
+<rect class="fa-lbg" x="97" y="155" width="89" height="34"/>
+<text class="fa-ev" x="141.5" y="169" text-anchor="middle">tap-yes</text>
+<text class="fa-ac" x="141.5" y="183" text-anchor="middle">/ answer = 1</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M510,289 L510,248 L501,239 L261,239 L252,230 L252,128 L261,119 L378,119 L387,110 L387,97" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M510,289 L510,248 L501,239 L261,239 L252,230 L252,128 L261,119 L378,119 L387,110 L387,97"/>
+<rect class="fa-lbg" x="200" y="162" width="103" height="20"/>
+<text class="fa-ev" x="251.5" y="176" text-anchor="middle">power-question</text>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M430,97 L430,202 L439,211 L521,211 L530,220 L530,289" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M430,97 L430,202 L439,211 L521,211 L530,220 L530,289"/>
+<rect class="fa-lbg" x="379" y="155" width="101" height="34"/>
+<text class="fa-ev" x="429.5" y="169" text-anchor="middle">tap-yes</text>
+<text class="fa-ac" x="429.5" y="183" text-anchor="middle">/ answer = 1 …</text>
+</g>
+<g class="fa-edge" data-edge="5">
+<path class="fa-line" d="M474,97 L474,110 L483,119 L530,119 L539,128 L539,289" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M474,97 L474,110 L483,119 L530,119 L539,128 L539,289"/>
+<rect class="fa-lbg" x="494" y="155" width="89" height="34"/>
+<text class="fa-ev" x="538.5" y="169" text-anchor="middle">tap-no</text>
+<text class="fa-ac" x="538.5" y="183" text-anchor="middle">/ answer = 2</text>
+</g>
+<g class="fa-edge" data-edge="6">
+<path class="fa-line" d="M552,333 L552,346 L561,355 L642,355 L651,364 L651,424 L642,433 L625,433 L616,442 L616,455" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M552,333 L552,346 L561,355 L642,355 L651,364 L651,424 L642,433 L625,433 L616,442 L616,455"/>
+<rect class="fa-lbg" x="591" y="377" width="120" height="34"/>
+<text class="fa-ev" x="651" y="391" text-anchor="middle">notice</text>
+<text class="fa-ac" x="651" y="405" text-anchor="middle">/ secondsLeft = 2</text>
+</g>
+<g class="fa-edge" data-edge="8">
+<path class="fa-line" d="M517,455 L517,333" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M517,455 L517,333"/>
+<rect class="fa-lbg" x="457" y="377" width="120" height="34"/>
+<text class="fa-ev" x="517" y="391" text-anchor="middle">second</text>
+<text class="fa-ac" x="517" y="405" text-anchor="middle">/ secondsLeft = 0</text>
+</g>
+<g class="fa-edge" data-edge="9">
+<path class="fa-line" d="M559,289 L559,234 L568,225 L762,225 L771,216 L771,97" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M559,289 L559,234 L568,225 L762,225 L771,216 L771,97"/>
+<rect class="fa-lbg" x="700" y="155" width="141" height="34"/>
+<text class="fa-ev" x="770.5" y="169" text-anchor="middle">calibration-question</text>
+<text class="fa-ac" x="770.5" y="183" text-anchor="middle">/ answer = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="11">
+<path class="fa-line" d="M830,97 L830,124 L839,133 L912,133 L921,142 L921,230 L912,239 L578,239 L569,248 L569,289" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M830,97 L830,124 L839,133 L912,133 L921,142 L921,230 L912,239 L578,239 L569,248 L569,289"/>
+<rect class="fa-lbg" x="855" y="155" width="132" height="34"/>
+<text class="fa-ev" x="921" y="169" text-anchor="middle">second</text>
+<text class="fa-ac" x="921" y="183" text-anchor="middle">/ secondsLeft = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="12">
+<path class="fa-line" d="M890,97 L890,110 L899,119 L1037,119 L1046,128 L1046,244 L1037,253 L587,253 L578,262 L578,289" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M890,97 L890,110 L899,119 L1037,119 L1046,128 L1046,244 L1037,253 L587,253 L578,262 L578,289"/>
+<rect class="fa-lbg" x="1001" y="155" width="89" height="34"/>
+<text class="fa-ev" x="1045.5" y="169" text-anchor="middle">tap-yes</text>
+<text class="fa-ac" x="1045.5" y="183" text-anchor="middle">/ answer = 1</text>
+</g>
+<g class="fa-edge" data-edge="13">
+<path class="fa-line" d="M711,97 L711,110 L702,119 L651,119 L642,128 L642,202 L633,211 L558,211 L549,220 L549,289" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M711,97 L711,110 L702,119 L651,119 L642,128 L642,202 L633,211 L558,211 L549,220 L549,289"/>
+<rect class="fa-lbg" x="597" y="155" width="89" height="34"/>
+<text class="fa-ev" x="641.5" y="169" text-anchor="middle">tap-no</text>
+<text class="fa-ac" x="641.5" y="183" text-anchor="middle">/ answer = 2</text>
+</g>
+<rect class="fa-dot" x="336" y="176" width="10" height="10"/>
+<g class="fa-state fa-initial" data-state="closed">
+<path d="M491,289 H588 V333 H481 V299 Z"/>
+<text x="534.5" y="316" text-anchor="middle">No dialog</text>
+</g>
+<g class="fa-state" data-state="message-box">
+<path d="M51,24 H193 V97 H41 V34 Z"/>
+<text x="117" y="51" text-anchor="middle">Message with OK</text>
+</g>
+<line class="fa-split" x1="41" y1="68" x2="193" y2="68"/>
+<g class="fa-edge fa-stay" data-edge="1"><rect class="fa-hit" x="45" y="74" width="144" height="17"/><text x="55" y="86.5"><tspan class="fa-ev">message</tspan></text></g>
+<g class="fa-state" data-state="question">
+<path d="M353,53 H517 V97 H343 V63 Z"/>
+<text x="430" y="80" text-anchor="middle">Yes or No question</text>
+</g>
+<g class="fa-state" data-state="notice-box">
+<path d="M428,455 H715 V528 H418 V465 Z"/>
+<text x="566.5" y="482" text-anchor="middle">Notice without buttons</text>
+</g>
+<line class="fa-split" x1="418" y1="499" x2="715" y2="499"/>
+<g class="fa-edge fa-stay" data-edge="7"><rect class="fa-hit" x="422" y="505" width="289" height="17"/><text x="432" y="517.5"><tspan class="fa-ev">second</tspan><tspan class="fa-gd" dx="7">[secondsLeft &gt; 1] / secondsLeft -= 1</tspan></text></g>
+<g class="fa-state" data-state="countdown">
+<path d="M662,24 H949 V97 H652 V34 Z"/>
+<text x="800.5" y="51" text-anchor="middle">Continue (n)</text>
+</g>
+<line class="fa-split" x1="652" y1="68" x2="949" y2="68"/>
+<g class="fa-edge fa-stay" data-edge="10"><rect class="fa-hit" x="656" y="74" width="289" height="17"/><text x="666" y="86.5"><tspan class="fa-ev">second</tspan><tspan class="fa-gd" dx="7">[secondsLeft &gt; 1] / secondsLeft -= 1</tspan></text></g>
+</g></svg>

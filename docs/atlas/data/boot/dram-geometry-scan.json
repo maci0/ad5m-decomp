@@ -1,0 +1,141 @@
+{
+  "id": "dram-geometry-scan",
+  "title": "Memory layout scan",
+  "level": 4,
+  "parent": "boot0-dram-init",
+  "subsystem": "boot",
+  "kind": "fsm",
+  "summary": "Finds the size of an unknown memory chip by looking for the address where it starts to repeat itself. The scan tries row counts, then banks, then columns. The stock header switches this scan off, so it only runs with other boot0 parameters.",
+  "sources": [
+    { "function": "auto_scan_dram_size", "file": "tools/build/patches/stock-boot0-reconstruction.patch", "basis": "source" },
+    { "function": "auto_scan_dram_config", "file": "tools/build/patches/stock-boot0-reconstruction.patch", "basis": "source" }
+  ],
+  "variables": [
+    { "name": "controller_ok", "role": "input", "type": "bool", "init": 1, "doc": "The memory controller comes up." },
+    { "name": "ranks", "role": "input", "type": "int", "init": 1, "min": 1, "max": 2, "doc": "Number of memory ranks, taken from the parameters." },
+    { "name": "chip_rows", "role": "input", "type": "int", "init": 13, "min": 11, "max": 17, "doc": "Row address bits of the fitted chip. An example value; try others." },
+    { "name": "chip_has_8_banks", "role": "input", "type": "bool", "init": 1, "doc": "The fitted chip has eight banks. Clear it for a chip with four." },
+    { "name": "chip_columns", "role": "input", "type": "int", "init": 10, "min": 9, "max": 14, "doc": "Column address bits of the fitted chip. An example value; try others." },
+    { "name": "rank", "role": "internal", "type": "int", "init": 0, "doc": "The rank being scanned, starting at 0." },
+    { "name": "rows", "role": "output", "type": "int", "init": 0, "doc": "Row address bits tried or found." },
+    { "name": "banks", "role": "output", "type": "int", "init": 0, "doc": "Number of banks found." },
+    { "name": "columns", "role": "internal", "type": "int", "init": 0, "doc": "Column address bits being tried." },
+    { "name": "page_kb", "role": "output", "type": "int", "init": 0, "doc": "Page size in KB that is stored. 0 stands for the smallest page." }
+  ],
+  "events": [{ "id": "probe", "label": "Compare pattern", "doc": "64 words are read from a higher address and compared with the pattern at the start." }],
+  "initial": "start-controller",
+  "states": [
+    { "id": "start-controller", "label": "Start controller", "doc": "The memory controller is started before the search." },
+    { "id": "try-rows", "label": "Try rows", "doc": "A match means that the address wrapped around, so the chip has no more rows." },
+    { "id": "try-banks", "label": "Try banks", "doc": "One comparison decides between four and eight banks." },
+    { "id": "try-columns", "label": "Try columns", "doc": "The same wrap test, now for column bits." },
+    { "id": "rank-done", "label": "More ranks?", "kind": "choice", "doc": "The result for one rank has been stored." },
+    { "id": "found", "label": "Layout stored", "kind": "final", "doc": "The layout is written into the memory parameters." },
+    { "id": "failed", "label": "Controller failed", "kind": "final", "doc": "The scan reports failure." }
+  ],
+  "transitions": [
+    {
+      "from": "start-controller",
+      "to": "failed",
+      "event": "probe",
+      "guard": "!controller_ok",
+      "doc": "Without a working controller there is nothing to scan.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:3095"
+    },
+    {
+      "from": "start-controller",
+      "to": "try-rows",
+      "event": "probe",
+      "actions": ["rows = 11"],
+      "doc": "A pattern is written at the start of the rank, and the search begins at 11 row bits.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:3144"
+    },
+    {
+      "from": "try-rows",
+      "to": "try-banks",
+      "event": "probe",
+      "guard": "rows >= chip_rows",
+      "doc": "The pattern shows up again at the higher address. The row count is known.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:3171"
+    },
+    {
+      "from": "try-rows",
+      "to": "try-banks",
+      "event": "probe",
+      "guard": "rows >= 16",
+      "actions": ["rows = 16"],
+      "doc": "No match up to the last candidate. The code settles for 16 row bits.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:3353"
+    },
+    {
+      "from": "try-rows",
+      "to": "try-rows",
+      "event": "probe",
+      "actions": ["rows++"],
+      "doc": "No repeat yet, so one more row bit is tried.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:3350"
+    },
+    {
+      "from": "try-banks",
+      "to": "try-columns",
+      "event": "probe",
+      "guard": "chip_has_8_banks",
+      "actions": ["banks = 8", "columns = 9"],
+      "doc": "The pattern does not repeat, so the chip has eight banks.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:3342"
+    },
+    {
+      "from": "try-banks",
+      "to": "try-columns",
+      "event": "probe",
+      "actions": ["banks = 4", "columns = 9"],
+      "doc": "The pattern repeats after four banks.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:3221"
+    },
+    {
+      "from": "try-columns",
+      "to": "rank-done",
+      "event": "probe",
+      "guard": "columns >= chip_columns && columns == 9",
+      "actions": ["page_kb = 0"],
+      "doc": "Nine column bits are stored as the smallest page size.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:3346"
+    },
+    {
+      "from": "try-columns",
+      "to": "rank-done",
+      "event": "probe",
+      "guard": "columns >= chip_columns",
+      "actions": ["page_kb = 1 << (columns - 10)"],
+      "doc": "The page size follows from the column count and is stored.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:3287"
+    },
+    {
+      "from": "try-columns",
+      "to": "rank-done",
+      "event": "probe",
+      "guard": "columns >= 13",
+      "actions": ["columns = 13", "page_kb = 8"],
+      "doc": "No match up to the last candidate. The code settles for 13 column bits.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:3360"
+    },
+    {
+      "from": "try-columns",
+      "to": "try-columns",
+      "event": "probe",
+      "actions": ["columns++"],
+      "doc": "No repeat yet, so one more column bit is tried.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:3357"
+    },
+    {
+      "from": "rank-done",
+      "to": "try-rows",
+      "guard": "rank + 1 < ranks",
+      "actions": ["rank++", "rows = 11"],
+      "doc": "The second rank is scanned in the same way.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:3339"
+    },
+    { "from": "rank-done", "to": "found", "doc": "All ranks are done and the layout is complete.", "src": "tools/build/patches/stock-boot0-reconstruction.patch:3321" }
+  ],
+  "notes": ["The stock option word has bit 0 set, and that bit skips this scan. The rank and width scan is skipped by bit 14."]
+}

@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 697 1016" width="697" height="1016" role="img" aria-labelledby="t d" data-machine="mcu-config" data-body="0 82 697 934">
+<title id="t">Configuration and move pool</title><desc id="d">The host names every motor, heater and sensor as a numbered object, then freezes the setup. Only a restart opens it again.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#c98f52;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#c98f52;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#c98f52}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H697 V1016 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Configuration and move pool</text>
+<text class="fa-sub" x="24" y="58">Lifecycle, level 2, mcu: 4 states, 16 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="673" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M657,613 L657,640 L648,649 L559,649 L550,658 L550,671" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M657,613 L657,640 L648,649 L559,649 L550,658 L550,671"/>
+</g>
+<g class="fa-edge" data-edge="1">
+<path class="fa-line" d="M519,83 L519,96 L528,105 L617,105 L626,114 L626,626 L617,635 L533,635 L524,644 L524,671" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M519,83 L519,96 L528,105 L617,105 L626,114 L626,626 L617,635 L533,635 L524,644 L524,671"/>
+<rect class="fa-lbg" x="578" y="336" width="95" height="34"/>
+<text class="fa-ev" x="625.5" y="350" text-anchor="middle">reset</text>
+<text class="fa-ac" x="625.5" y="364" text-anchor="middle">/ table = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="5">
+<path class="fa-line" d="M337,83 L337,96 L328,105 L82,105 L73,114 L73,411 L82,420 L364,420 L373,429 L373,442" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M337,83 L337,96 L328,105 L82,105 L73,114 L73,411 L82,420 L364,420 L373,429 L373,442"/>
+<rect class="fa-lbg" x="24" y="238.5" width="97" height="34"/>
+<text class="fa-ev" x="72.5" y="252.5" text-anchor="middle">allocate-oids</text>
+<text class="fa-gd" x="72.5" y="266.5" text-anchor="middle">[table]</text>
+</g>
+<g class="fa-edge" data-edge="6">
+<path class="fa-line" d="M524,715 L524,728 L515,737 L508,737 L499,746 L499,837" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M524,715 L524,728 L515,737 L508,737 L499,746 L499,837"/>
+<rect class="fa-lbg" x="450" y="759" width="97" height="34"/>
+<text class="fa-ev" x="498.5" y="773" text-anchor="middle">allocate-oids</text>
+<text class="fa-ac" x="498.5" y="787" text-anchor="middle">/ table = 1 …</text>
+</g>
+<g class="fa-edge" data-edge="9">
+<path class="fa-line" d="M428,83 L428,442" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M428,83 L428,442"/>
+<rect class="fa-lbg" x="379" y="245.5" width="97" height="20"/>
+<text class="fa-ev" x="427.5" y="259.5" text-anchor="middle">create-object</text>
+</g>
+<g class="fa-edge" data-edge="10">
+<path class="fa-line" d="M283,292 L283,305 L292,314 L312,314 L321,323 L321,383 L330,392 L401,392 L410,401 L410,442" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M283,292 L283,305 L292,314 L312,314 L321,323 L321,383 L330,392 L401,392 L410,401 L410,442"/>
+<rect class="fa-lbg" x="288" y="343" width="65" height="20"/>
+<text class="fa-ev" x="320.5" y="357" text-anchor="middle">finalize</text>
+</g>
+<g class="fa-edge" data-edge="11">
+<path class="fa-line" d="M473,83 L473,110 L482,119 L538,119 L547,128 L547,383 L538,392 L456,392 L447,401 L447,442" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M473,83 L473,110 L482,119 L538,119 L547,128 L547,383 L538,392 L456,392 L447,401 L447,442"/>
+<rect class="fa-lbg" x="490" y="238.5" width="114" height="34"/>
+<text class="fa-ev" x="547" y="252.5" text-anchor="middle">finalize</text>
+<text class="fa-gd" x="547" y="266.5" text-anchor="middle">[free_slots &lt; 1]</text>
+</g>
+<g class="fa-edge" data-edge="12">
+<path class="fa-line" d="M383,83 L383,110 L374,119 L259,119 L250,128 L250,219" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M383,83 L383,110 L374,119 L259,119 L250,128 L250,219"/>
+<rect class="fa-lbg" x="137" y="141" width="225" height="34"/>
+<text class="fa-ev" x="249.5" y="155" text-anchor="middle">finalize</text>
+<text class="fa-ac" x="249.5" y="169" text-anchor="middle">/ move_count = min(free_slots, … …</text>
+</g>
+<g class="fa-edge" data-edge="13">
+<path class="fa-line" d="M391,442 L391,415 L382,406 L226,406 L217,397 L217,292" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M391,442 L391,415 L382,406 L226,406 L217,397 L217,292"/>
+<rect class="fa-lbg" x="160" y="336" width="114" height="34"/>
+<text class="fa-ev" x="217" y="350" text-anchor="middle">clear-shutdown</text>
+<text class="fa-gd" x="217" y="364" text-anchor="middle">[move_count &gt; 0]</text>
+</g>
+<g class="fa-edge" data-edge="14">
+<path class="fa-line" d="M391,549 L391,837" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M391,549 L391,837"/>
+<rect class="fa-lbg" x="339" y="676" width="103" height="34"/>
+<text class="fa-ev" x="390.5" y="690" text-anchor="middle">clear-shutdown</text>
+<text class="fa-gd" x="390.5" y="704" text-anchor="middle">[table]</text>
+</g>
+<g class="fa-edge" data-edge="15">
+<path class="fa-line" d="M428,549 L428,562 L437,571 L489,571 L498,580 L498,671" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M428,549 L428,562 L437,571 L489,571 L498,580 L498,671"/>
+<rect class="fa-lbg" x="446" y="593" width="103" height="20"/>
+<text class="fa-ev" x="497.5" y="607" text-anchor="middle">clear-shutdown</text>
+</g>
+<rect class="fa-dot" x="652" y="600" width="10" height="10"/>
+<g class="fa-any"><path d="M300,24 H564 V83 H292 V32 Z"/><text x="428" y="43" text-anchor="middle">any state</text></g>
+<line class="fa-split" x1="292" y1="54" x2="564" y2="54"/>
+<g class="fa-edge fa-stay" data-edge="0"><rect class="fa-hit" x="296" y="60" width="264" height="17"/><text x="306" y="72.5"><tspan class="fa-ev">get-config</tspan><tspan class="fa-gd" dx="7">/ reported = move_count != 0</tspan></text></g>
+<g class="fa-state fa-initial" data-state="blank">
+<path d="M482,671 H576 V715 H472 V681 Z"/>
+<text x="524" y="698" text-anchor="middle">Blank</text>
+</g>
+<g class="fa-state" data-state="creating">
+<path d="M294,837 H606 V910 H284 V847 Z"/>
+<text x="445" y="864" text-anchor="middle">Creating objects</text>
+</g>
+<line class="fa-split" x1="284" y1="881" x2="606" y2="881"/>
+<g class="fa-edge fa-stay" data-edge="8"><rect class="fa-hit" x="288" y="887" width="314" height="17"/><text x="298" y="899.5"><tspan class="fa-ev">create-object</tspan><tspan class="fa-gd" dx="7">[objects &lt; oid_count] / objects++</tspan></text></g>
+<g class="fa-state" data-state="frozen">
+<path d="M161,219 H349 V292 H151 V229 Z"/>
+<text x="250" y="246" text-anchor="middle">Frozen</text>
+</g>
+<line class="fa-split" x1="151" y1="263" x2="349" y2="263"/>
+<g class="fa-edge fa-stay" data-edge="7"><rect class="fa-hit" x="155" y="269" width="190" height="17"/><text x="165" y="281.5"><tspan class="fa-ev">allocate-oids</tspan><tspan class="fa-gd" dx="7">/ table = 1 …</tspan></text></g>
+<g class="fa-state" data-state="stopped">
+<path d="M364,442 H465 V549 H354 V452 Z"/>
+<text x="409.5" y="469" text-anchor="middle">Shut down</text>
+</g>
+<line class="fa-split" x1="354" y1="486" x2="465" y2="486"/>
+<g class="fa-edge fa-stay" data-edge="2"><rect class="fa-hit" x="358" y="492" width="103" height="17"/><text x="368" y="504.5"><tspan class="fa-ev">allocate-oids</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="3"><rect class="fa-hit" x="358" y="509" width="103" height="17"/><text x="368" y="521.5"><tspan class="fa-ev">create-object</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="4"><rect class="fa-hit" x="358" y="526" width="103" height="17"/><text x="368" y="538.5"><tspan class="fa-ev">finalize</tspan></text></g>
+</g></svg>

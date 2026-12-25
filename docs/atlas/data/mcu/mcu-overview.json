@@ -1,0 +1,428 @@
+{
+  "id": "mcu-overview",
+  "title": "Motion boards",
+  "level": 1,
+  "parent": "ad5m",
+  "subsystem": "mcu",
+  "kind": "lifecycle",
+  "summary": "Two N32G455 processors run Klipper v0.11: the mainboard moves the axes and the bed heater, the extruder board feeds filament and heats the nozzle. This page follows one of them from power on to printing, shutdown and update.",
+  "sources": [
+    {
+      "function": "main",
+      "file": "lab/mcu-rebrew/src/mcu/armcm_boot.c",
+      "va": "0x08006790",
+      "basis": "source"
+    },
+    {
+      "function": "sched_main",
+      "file": "lab/mcu-rebrew/src/mcu/sched.c",
+      "va": "0x08002d28",
+      "basis": "source"
+    },
+    {
+      "function": "main",
+      "file": "lab/eboard-iap-rebrew/src/main.c",
+      "va": "0x080020ac",
+      "basis": "source"
+    },
+    {
+      "function": "ctr_run_taskfuncs",
+      "file": "lab/mcu-rebrew/src/mcu/ff_lookup.c",
+      "va": "0x0800491c",
+      "basis": "source"
+    },
+    {
+      "function": "connected_to_N32G45x",
+      "file": "lab/tools-rebrew/nationscommand/N32Isp.cpp",
+      "basis": "source"
+    },
+    {
+      "function": "stm32Sync",
+      "file": "lab/tools-rebrew/iapcommand/stm32.c",
+      "basis": "source"
+    },
+    {
+      "function": "Motion board firmware and pins",
+      "file": "docs/reverse-engineering/ad5m-mcu-firmware-and-config.md",
+      "basis": "doc"
+    }
+  ],
+  "variables": [
+    {
+      "name": "extruder_board",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "1 for the extruder board, 0 for the mainboard."
+    },
+    {
+      "name": "warm",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "The firmware marked this restart as its own, so the extruder board skips the bootloader wait."
+    },
+    {
+      "name": "configured",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "The host has set up and frozen the configuration."
+    }
+  ],
+  "events": [
+    {
+      "id": "power-up",
+      "label": "Power on or restart",
+      "doc": "The processor leaves reset."
+    },
+    {
+      "id": "byte-a",
+      "label": "Host sends 'A'",
+      "doc": "The main processor tells the extruder board to start its firmware."
+    },
+    {
+      "id": "byte-c",
+      "label": "Host sends 'C'",
+      "doc": "IAPCommand calls the extruder board for an update."
+    },
+    {
+      "id": "isp",
+      "label": "Boot pin and restart",
+      "doc": "NationsCommand restarts the mainboard processor into its ROM loader."
+    },
+    {
+      "id": "update-done",
+      "label": "Update ends",
+      "doc": "The tool ends the transfer and the chip restarts."
+    },
+    {
+      "id": "init-done",
+      "label": "Start-up ends",
+      "doc": "Clocks, timers and serial ports are set up."
+    },
+    {
+      "id": "configure",
+      "label": "finalize_config command",
+      "doc": "The host has named all motors, heaters and sensors."
+    },
+    {
+      "id": "home",
+      "label": "endstop_home command",
+      "doc": "The host starts to home an axis."
+    },
+    {
+      "id": "endstop",
+      "label": "Endstop confirmed",
+      "doc": "The endstop has been reached."
+    },
+    {
+      "id": "move",
+      "label": "queue_step command",
+      "doc": "The host sends the first move."
+    },
+    {
+      "id": "queue-empty",
+      "label": "Last step done",
+      "doc": "No moves are left."
+    },
+    {
+      "id": "fault",
+      "label": "Fault or emergency stop",
+      "doc": "A check fails or the host stops the printer."
+    },
+    {
+      "id": "clear",
+      "label": "clear_shutdown command",
+      "doc": "The host lets the board work again."
+    },
+    {
+      "id": "reset",
+      "label": "reset command",
+      "doc": "The host restarts the chip."
+    }
+  ],
+  "initial": "off",
+  "states": [
+    {
+      "id": "off",
+      "label": "Reset",
+      "doc": "The processor is off or in reset."
+    },
+    {
+      "id": "bootloader",
+      "label": "Bootloader",
+      "doc": "The extruder board waits for the main processor.",
+      "machine": "eboard-bootloader"
+    },
+    {
+      "id": "rom-update",
+      "label": "Mainboard update",
+      "doc": "The mainboard is loaded through its ROM loader.",
+      "machine": "nations-command"
+    },
+    {
+      "id": "iap-update",
+      "label": "Extruder board update",
+      "doc": "The extruder board receives new firmware.",
+      "machine": "iap-command"
+    },
+    {
+      "id": "starting",
+      "label": "Starting",
+      "doc": "The Klipper firmware sets up clocks, timers and serial ports.",
+      "machine": "mcu-task-loop"
+    },
+    {
+      "id": "unconfigured",
+      "label": "Waiting for configuration",
+      "doc": "The board answers commands but knows no motors or heaters.",
+      "machine": "mcu-config"
+    },
+    {
+      "id": "ready",
+      "label": "Ready",
+      "doc": "The board reads the sensors the host asked for. No motor moves.",
+      "machine": "mcu-adc-sampling"
+    },
+    {
+      "id": "homing",
+      "label": "Homing",
+      "doc": "An axis moves until its endstop is hit.",
+      "machine": "mcu-endstop-homing"
+    },
+    {
+      "id": "moving",
+      "label": "Moving",
+      "doc": "Motors play back queued steps.",
+      "machine": "mcu-stepper-queue"
+    },
+    {
+      "id": "shutdown",
+      "label": "Shut down",
+      "doc": "Outputs are safe and most commands are refused.",
+      "machine": "mcu-shutdown"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "off",
+      "to": "starting",
+      "event": "power-up",
+      "guard": "!extruder_board || warm",
+      "actions": [
+        "warm = 0",
+        "configured = 0"
+      ],
+      "doc": "The mainboard has no bootloader of its own. The extruder board gets here directly only after a restart that its firmware asked for.",
+      "src": "lab/mcu-rebrew/src/mcu/armcm_boot.c:27"
+    },
+    {
+      "from": "off",
+      "to": "bootloader",
+      "event": "power-up",
+      "actions": [
+        "configured = 0"
+      ],
+      "doc": "After power on the extruder board stays in its bootloader and sends \"Ready.\"",
+      "src": "lab/eboard-iap-rebrew/src/main.c:62"
+    },
+    {
+      "from": "off",
+      "to": "rom-update",
+      "event": "isp",
+      "guard": "!extruder_board",
+      "calls": [
+        "chip_enter_isp_status"
+      ],
+      "doc": "The update tool restarts the mainboard processor with the boot pin held high.",
+      "src": "lab/tools-rebrew/nationscommand/N32Isp.cpp:26"
+    },
+    {
+      "from": "bootloader",
+      "to": "starting",
+      "event": "byte-a",
+      "calls": [
+        "iap_load_app"
+      ],
+      "doc": "The bootloader jumps to the firmware at 0x08010000.",
+      "src": "lab/eboard-iap-rebrew/src/main.c:130"
+    },
+    {
+      "from": "bootloader",
+      "to": "iap-update",
+      "event": "byte-c",
+      "doc": "The bootloader erases the old firmware and waits for blocks.",
+      "src": "lab/eboard-iap-rebrew/src/n32g45x_it.c:122"
+    },
+    {
+      "from": "iap-update",
+      "to": "off",
+      "event": "update-done",
+      "actions": [
+        "warm = 0"
+      ],
+      "doc": "The bootloader restarts the chip. The new firmware does not start until 'A' comes.",
+      "src": "lab/eboard-iap-rebrew/src/main.c:122"
+    },
+    {
+      "from": "rom-update",
+      "to": "off",
+      "event": "update-done",
+      "doc": "The ROM loader is told to restart the chip and the new firmware starts.",
+      "src": "lab/tools-rebrew/nationscommand/ISPCommand.cpp:182"
+    },
+    {
+      "from": "starting",
+      "to": "unconfigured",
+      "event": "init-done",
+      "calls": [
+        "command_sendf"
+      ],
+      "doc": "The board sends \"starting\" to the host.",
+      "src": "lab/mcu-rebrew/src/mcu/sched.c:309"
+    },
+    {
+      "from": "unconfigured",
+      "to": "ready",
+      "event": "configure",
+      "actions": [
+        "configured = 1"
+      ],
+      "calls": [
+        "command_finalize_config"
+      ],
+      "doc": "The setup is frozen and the move pool is created.",
+      "src": "lab/mcu-rebrew/src/mcu/basecmd.c:245"
+    },
+    {
+      "from": "ready",
+      "to": "homing",
+      "event": "home",
+      "calls": [
+        "command_endstop_home"
+      ],
+      "doc": "The board starts to watch the endstop.",
+      "src": "lab/mcu-rebrew/src/mcu/endstop.c:93"
+    },
+    {
+      "from": "homing",
+      "to": "ready",
+      "event": "endstop",
+      "calls": [
+        "trsync_do_trigger"
+      ],
+      "doc": "The motors stop at once, without a round trip to the host.",
+      "src": "lab/mcu-rebrew/src/mcu/endstop.c:51"
+    },
+    {
+      "from": "ready",
+      "to": "moving",
+      "event": "move",
+      "calls": [
+        "command_queue_step"
+      ],
+      "doc": "The step timer starts.",
+      "src": "lab/mcu-rebrew/src/mcu/stepper.c:252"
+    },
+    {
+      "from": "moving",
+      "to": "ready",
+      "event": "queue-empty",
+      "doc": "The last step is done and the timer stops.",
+      "src": "lab/mcu-rebrew/src/mcu/stepper.c:107"
+    },
+    {
+      "from": "unconfigured",
+      "to": "shutdown",
+      "event": "fault",
+      "calls": [
+        "sched_shutdown"
+      ],
+      "doc": "Even without a configuration a bad command stops the board.",
+      "src": "lab/mcu-rebrew/src/mcu/sched.c:194"
+    },
+    {
+      "from": "ready",
+      "to": "shutdown",
+      "event": "fault",
+      "calls": [
+        "sched_shutdown"
+      ],
+      "doc": "Heaters go off and the board tells the host why.",
+      "src": "lab/mcu-rebrew/src/mcu/sched.c:194"
+    },
+    {
+      "from": "homing",
+      "to": "shutdown",
+      "event": "fault",
+      "calls": [
+        "sched_shutdown"
+      ],
+      "doc": "The axis stops where it is.",
+      "src": "lab/mcu-rebrew/src/mcu/sched.c:194"
+    },
+    {
+      "from": "moving",
+      "to": "shutdown",
+      "event": "fault",
+      "calls": [
+        "sched_shutdown"
+      ],
+      "doc": "All motors stop and the queue is emptied.",
+      "src": "lab/mcu-rebrew/src/mcu/sched.c:194"
+    },
+    {
+      "from": "shutdown",
+      "to": "ready",
+      "event": "clear",
+      "guard": "configured",
+      "calls": [
+        "sched_clear_shutdown"
+      ],
+      "doc": "The board works again with the same configuration.",
+      "src": "lab/mcu-rebrew/src/mcu/sched.c:213"
+    },
+    {
+      "from": "shutdown",
+      "to": "unconfigured",
+      "event": "clear",
+      "calls": [
+        "sched_clear_shutdown"
+      ],
+      "doc": "The board accepts setup commands again.",
+      "src": "lab/mcu-rebrew/src/mcu/sched.c:213"
+    },
+    {
+      "from": "shutdown",
+      "to": "off",
+      "event": "reset",
+      "actions": [
+        "warm = 1"
+      ],
+      "calls": [
+        "armcm_reset"
+      ],
+      "doc": "The chip restarts with the mark that skips the bootloader wait.",
+      "src": "lab/mcu-rebrew/src/mcu/armcm_boot.c:98"
+    },
+    {
+      "from": "ready",
+      "to": "off",
+      "event": "reset",
+      "actions": [
+        "warm = 1"
+      ],
+      "calls": [
+        "armcm_reset"
+      ],
+      "doc": "The host restarts the board to load another configuration.",
+      "src": "lab/mcu-rebrew/src/mcu/armcm_boot.c:98"
+    }
+  ],
+  "notes": [
+    "Homing and moving happen together on a real printer: the axis moves while the endstop is watched. The overview shows them one at a time.",
+    "Whether the factory software ends a shutdown with clear_shutdown or always restarts the board is not shown by these files.",
+    "Other pages below this one: timer dispatch, serial receive, command dispatch, trigger synchronization, I2C, SPI, the clean-room bootloader, serial-test, the start-up tune and ffstartup."
+  ]
+}

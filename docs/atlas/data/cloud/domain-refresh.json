@@ -1,0 +1,81 @@
+{
+  "id": "domain-refresh",
+  "title": "Service address lookup",
+  "level": 2,
+  "parent": "cloud-overview",
+  "subsystem": "cloud",
+  "kind": "fsm",
+  "summary": "A background thread keeps the cloud address of this region up to date. It asks every six hours, every 30 seconds while a sign-in code is on screen, and faster again after errors.",
+  "stateVar": "m_nextRefreshMs, m_forceRefresh",
+  "sources": [
+    {"function": "GlobalDomainManager::start", "file": "lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp", "va": "0x1e1c4c", "basis": "source"},
+    {"function": "GlobalDomainManager::isPullDue", "file": "lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager.cpp", "va": "0x1df064", "basis": "source"},
+    {"function": "GlobalDomainManager::requestRefreshNow", "file": "lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp", "va": "0x1dfe34", "basis": "source"},
+    {"function": "GlobalDomainManager::calcNextRefreshMs", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_net_cloud.cpp", "va": "0x1df2a8", "basis": "source"},
+    {"function": "GlobalDomainManager::onEmptyDomainsData", "file": "lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp", "va": "0x1e10bc", "basis": "source"},
+    {"function": "GlobalDomainManager::onPullFailed", "file": "lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp", "va": "0x1e0600", "basis": "source"},
+    {"function": "GlobalDomainManager::setAccelerate", "file": "lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp", "va": "0x1e0068", "basis": "source"},
+    {"function": "GlobalDomainManager::setKeepAlive", "file": "lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp", "va": "0x1e0334", "basis": "source"},
+    {"function": "GlobalDomainManager::stop", "file": "lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp", "va": "0x1df960", "basis": "source"},
+    {"function": "GlobalDomainManager::GlobalDomainManager", "file": "lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager.cpp", "va": "0x1dec3c", "basis": "source"},
+    {"function": "GlobalDomainManager::nextFailBackoffMs", "file": "lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager.cpp", "va": "0x1df3b8", "basis": "source"},
+    {"function": "GlobalDomainManager::sleepUntilDue", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_serial_app.cpp", "va": "0x1df15c", "basis": "source"},
+    {"function": "GlobalDomainManager::parseDomainResponse", "file": "lab/firmwareexe-rebrew/src/firmwareexe/cloud_net_w38.cpp", "va": "0x1df4a0", "basis": "source"},
+    {"function": "GlobalDomainManager::resetEmptyDataCount", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_serial_app.cpp", "va": "0x1df420", "basis": "source"},
+    {"function": "GlobalDomainManager::clearCachedAccountInfo", "file": "lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp", "va": "0x1e0b80", "basis": "source"},
+    {"function": "GlobalDomainManager::applyExternalDomain", "file": "lab/firmwareexe-rebrew/src/firmwareexe/tu_global_domain_w65.cpp", "va": "0x1e1334", "basis": "source"},
+    {"function": "GlobalDomainManager::threadLoop", "file": "lab/firmwareexe-rebrew/src/firmwareexe/gdm_thread_w38.cpp", "va": "0x1e4afc", "basis": "source"}
+  ],
+  "variables": [
+    {"name": "bootstrap", "role": "input", "type": "bool", "init": 1, "doc": "The configuration holds the address of the lookup service."},
+    {"name": "netError", "role": "input", "type": "bool", "init": 1, "doc": "The failed lookup was a network error, not a bad answer."},
+    {"name": "accelerate", "role": "internal", "type": "bool", "init": 0, "doc": "Registration needs an address soon."},
+    {"name": "keepAlive", "role": "internal", "type": "bool", "init": 0, "doc": "A sign-in code is on screen, so lookups run at the short interval."},
+    {"name": "forced", "role": "internal", "type": "bool", "init": 0, "doc": "Another part of the application asked for a lookup now."},
+    {"name": "failCount", "role": "internal", "type": "int", "init": 0, "min": 0, "max": 32, "doc": "Failed lookups in a row."},
+    {"name": "emptyCount", "role": "internal", "type": "int", "init": 0, "min": 0, "max": 2, "doc": "Answers without data in a row."},
+    {"name": "owner", "role": "internal", "type": "bool", "init": 1, "doc": "Name or picture of the account owner is stored on the printer."},
+    {"name": "nextSeconds", "role": "output", "type": "int", "init": 0, "min": 0, "max": 21600, "doc": "Seconds until the next lookup, without the random part."}
+  ],
+  "events": [
+    {"id": "start", "label": "Start", "doc": "The application starts the lookup thread."},
+    {"id": "due", "label": "Time is up", "doc": "The time for the next lookup is reached."},
+    {"id": "refresh-now", "label": "Refresh now", "doc": "Some part of the application wants a lookup at once."},
+    {"id": "answer", "label": "Address received", "doc": "The lookup returned a usable address."},
+    {"id": "no-data", "label": "Empty answer", "doc": "The lookup returned code 0 without data."},
+    {"id": "failure", "label": "Lookup failed", "doc": "The lookup failed or the answer was not usable."},
+    {"id": "accelerate-on", "label": "Fast retry on", "doc": "Registration found no address, or the account was cleared."},
+    {"id": "keep-alive", "label": "Sign-in code shown or closed", "doc": "The screen with the sign-in code opens or closes."},
+    {"id": "stop", "label": "Stop", "doc": "The application stops the thread."}
+  ],
+  "initial": "stopped",
+  "states": [
+    {"id": "stopped", "label": "Stopped", "doc": "No lookup thread runs."},
+    {"id": "waiting", "label": "Waiting", "doc": "The thread checks twice a second whether a lookup is due."},
+    {"id": "asking", "label": "Asking", "doc": "A lookup request is running."}
+  ],
+  "transitions": [
+    {"from": "stopped", "to": "stopped", "event": "start", "guard": "!bootstrap", "doc": "No lookup address is configured, so the thread is not started.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp:236"},
+    {"from": "stopped", "to": "waiting", "event": "start", "actions": ["forced = 0", "failCount = 0", "emptyCount = 0", "nextSeconds = 3"], "doc": "The first lookup is planned three seconds after the start.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp:232"},
+    {"from": "waiting", "to": "asking", "guard": "forced", "actions": ["forced = 0"], "doc": "The request is taken up within half a second.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager.cpp:321"},
+    {"from": "waiting", "to": "asking", "event": "due", "doc": "The planned time is reached and the lookup starts.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager.cpp:327"},
+    {"from": "waiting", "to": "waiting", "event": "refresh-now", "actions": ["forced = 1"], "doc": "A lookup is requested. The thread sees it on its next check.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp:137"},
+    {"from": "asking", "to": "asking", "event": "refresh-now", "actions": ["forced = 1"], "doc": "The request is kept for after the running lookup.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp:137"},
+    {"from": "asking", "to": "waiting", "event": "answer", "guard": "keepAlive", "actions": ["failCount = 0", "emptyCount = 0", "nextSeconds = 30"], "doc": "With a sign-in code on screen the next lookup follows after 30 to 37.5 seconds.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_net_cloud.cpp:943"},
+    {"from": "asking", "to": "waiting", "event": "answer", "actions": ["failCount = 0", "emptyCount = 0", "nextSeconds = 21600"], "doc": "The next lookup follows after 6 to 6.5 hours. The random part keeps printers from asking at the same time.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_net_cloud.cpp:945"},
+    {"from": "asking", "to": "waiting", "event": "no-data", "guard": "emptyCount >= 1 && owner", "actions": ["owner = 0", "emptyCount = 0"], "calls": ["app-registration"], "doc": "Two empty answers in a row mean the printer has no owner. The stored name and picture are deleted.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp:214"},
+    {"from": "asking", "to": "waiting", "event": "no-data", "guard": "emptyCount >= 1", "actions": ["emptyCount = 0"], "doc": "No owner was stored, so nothing is deleted.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp:212"},
+    {"from": "asking", "to": "waiting", "event": "no-data", "actions": ["emptyCount++"], "doc": "One empty answer is not enough to forget the owner.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp:205"},
+    {"from": "asking", "to": "waiting", "event": "failure", "guard": "netError || accelerate || keepAlive", "actions": ["nextSeconds = min(3 << min(failCount, 3), 15)", "failCount = min(failCount + 1, 32)"], "doc": "The next try follows after 3, 6, 12 and then always 15 seconds.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp:169"},
+    {"from": "asking", "to": "waiting", "event": "failure", "actions": ["nextSeconds = 300", "failCount = 0"], "doc": "The answer was bad but the network works. The next try follows after five minutes.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp:171"},
+    {"from": "*", "to": "*", "event": "accelerate-on", "actions": ["accelerate = 1"], "doc": "Failed lookups are now repeated within seconds.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp:148"},
+    {"from": "*", "to": "*", "event": "keep-alive", "actions": ["keepAlive = !keepAlive"], "doc": "The short interval is switched on or off. It counts from the next lookup.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp:159"},
+    {"from": "waiting", "to": "stopped", "event": "stop", "doc": "The caller waits for the thread to end.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp:126"},
+    {"from": "asking", "to": "stopped", "event": "stop", "doc": "The caller waits until the running lookup returns.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp:126"}
+  ],
+  "notes": [
+    "The function that sends the lookup (doPullOnce) is not matched. That a good answer uses calcNextRefreshMs and resets both counters is an assumption of this model.",
+    "What delay follows an empty answer is open, so the simulator leaves nextSeconds unchanged there.",
+    "The planned times use the wall clock although the helper is named monotonic. A clock correction moves the next lookup."
+  ]
+}

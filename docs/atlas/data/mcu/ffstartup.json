@@ -1,0 +1,340 @@
+{
+  "id": "ffstartup",
+  "title": "ffstartup",
+  "level": 2,
+  "parent": "mcu-overview",
+  "subsystem": "mcu",
+  "kind": "lifecycle",
+  "summary": "Starts the newest version of the printer software and falls back to one older version if it fails. A version that runs for 30 seconds makes the tool delete the other one.",
+  "sources": [
+    {
+      "function": "Startup",
+      "file": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go",
+      "basis": "source"
+    },
+    {
+      "function": "initVersion",
+      "file": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go",
+      "basis": "source"
+    },
+    {
+      "function": "runApplication",
+      "file": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go",
+      "basis": "source"
+    },
+    {
+      "function": "testApplication",
+      "file": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go",
+      "basis": "source"
+    },
+    {
+      "function": "removeVersions",
+      "file": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go",
+      "basis": "source"
+    },
+    {
+      "function": "removeOldVersions",
+      "file": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go",
+      "basis": "source"
+    },
+    {
+      "function": "startupCfg",
+      "file": "lab/tools-rebrew/ffstartup-arm/src/ffstartup.go",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "folders_ok",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Every configured folder exists and holds at least one version."
+    },
+    {
+      "name": "old_versions",
+      "role": "input",
+      "type": "int",
+      "init": 2,
+      "min": 0,
+      "max": 10,
+      "doc": "Version folders besides the newest one."
+    },
+    {
+      "name": "cleanup",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The tool may delete versions. This is the default."
+    },
+    {
+      "name": "exit_ok",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "The program ends with exit code 0."
+    },
+    {
+      "name": "seconds",
+      "role": "input",
+      "type": "int",
+      "init": 10,
+      "min": 1,
+      "max": 60,
+      "doc": "Seconds that pass at the next time step."
+    },
+    {
+      "name": "alive",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Seconds the program has been running."
+    },
+    {
+      "name": "fallback",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "An older version is there to fall back to."
+    },
+    {
+      "name": "watched",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "The 30 second watch is over."
+    },
+    {
+      "name": "deleted",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Version folders deleted."
+    }
+  ],
+  "events": [
+    {
+      "id": "scan",
+      "label": "Scan folders",
+      "doc": "The tool reads the kernel, control, library and software folders."
+    },
+    {
+      "id": "time",
+      "label": "Time passes",
+      "doc": "The program keeps running."
+    },
+    {
+      "id": "exit",
+      "label": "Program ends",
+      "doc": "The program ends by itself or crashes."
+    },
+    {
+      "id": "cannot-start",
+      "label": "Program cannot start",
+      "doc": "The file is missing or is not a program."
+    }
+  ],
+  "initial": "scanning",
+  "states": [
+    {
+      "id": "scanning",
+      "label": "Looking for versions",
+      "doc": "Folder names made of numbers and dots are sorted into newest, fallback and old."
+    },
+    {
+      "id": "newest",
+      "label": "Newest version runs",
+      "doc": "The printer runs the latest software."
+    },
+    {
+      "id": "older",
+      "label": "Fallback version runs",
+      "doc": "The printer runs the older software."
+    },
+    {
+      "id": "ended-ok",
+      "label": "Ended normally",
+      "doc": "The program ended with code 0 and the tool ends too. It does not start it again.",
+      "kind": "final"
+    },
+    {
+      "id": "failed",
+      "label": "Failed",
+      "doc": "No version could be kept running. The tool ends and the printer has no user interface.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "scanning",
+      "to": "failed",
+      "event": "scan",
+      "guard": "!folders_ok",
+      "returns": "false",
+      "doc": "A folder or a version is missing, so nothing is started.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:20"
+    },
+    {
+      "from": "scanning",
+      "to": "newest",
+      "event": "scan",
+      "guard": "cleanup",
+      "actions": [
+        "fallback = old_versions > 0",
+        "deleted = max(old_versions - 1, 0)"
+      ],
+      "calls": [
+        "removeTempFolder",
+        "removeOldVersions",
+        "tryVersion"
+      ],
+      "doc": "One older version is kept as fallback. The others and the temp folder are deleted before anything runs.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:39"
+    },
+    {
+      "from": "scanning",
+      "to": "newest",
+      "event": "scan",
+      "actions": [
+        "fallback = old_versions > 0"
+      ],
+      "calls": [
+        "tryVersion"
+      ],
+      "doc": "Nothing is deleted. The newest version starts.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:42"
+    },
+    {
+      "from": "newest",
+      "to": "newest",
+      "event": "time",
+      "guard": "!watched && alive + seconds > 30 && cleanup && fallback",
+      "actions": [
+        "alive += seconds",
+        "watched = 1",
+        "fallback = 0",
+        "deleted++"
+      ],
+      "calls": [
+        "removeVersions"
+      ],
+      "doc": "The newest version has proved itself. The fallback is deleted, so a later crash has nothing to fall back to.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:325"
+    },
+    {
+      "from": "newest",
+      "to": "newest",
+      "event": "time",
+      "actions": [
+        "alive += seconds",
+        "watched = alive > 30"
+      ],
+      "doc": "The program runs on.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:329"
+    },
+    {
+      "from": "older",
+      "to": "older",
+      "event": "time",
+      "guard": "!watched && alive + seconds > 30 && cleanup",
+      "actions": [
+        "alive += seconds",
+        "watched = 1",
+        "deleted++"
+      ],
+      "calls": [
+        "removeVersions"
+      ],
+      "doc": "The fallback has proved itself. The newest version is deleted, so the update is undone for good.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:325"
+    },
+    {
+      "from": "older",
+      "to": "older",
+      "event": "time",
+      "actions": [
+        "alive += seconds",
+        "watched = alive > 30"
+      ],
+      "doc": "The program runs on.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:329"
+    },
+    {
+      "from": "newest",
+      "to": "ended-ok",
+      "event": "exit",
+      "guard": "exit_ok",
+      "returns": "true",
+      "doc": "The program ended on purpose.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:311"
+    },
+    {
+      "from": "newest",
+      "to": "older",
+      "event": "exit",
+      "guard": "fallback",
+      "actions": [
+        "alive = 0",
+        "watched = 0"
+      ],
+      "calls": [
+        "tryVersion"
+      ],
+      "doc": "The newest version crashed while the older one is still there, so the older one starts.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:49"
+    },
+    {
+      "from": "newest",
+      "to": "failed",
+      "event": "exit",
+      "returns": "false",
+      "doc": "The program crashed and there is no other version.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:46"
+    },
+    {
+      "from": "newest",
+      "to": "older",
+      "event": "cannot-start",
+      "guard": "alive == 0 && fallback",
+      "actions": [
+        "alive = 0",
+        "watched = 0"
+      ],
+      "calls": [
+        "tryVersion"
+      ],
+      "doc": "The newest version cannot be started, so the older one is tried.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:282"
+    },
+    {
+      "from": "newest",
+      "to": "failed",
+      "event": "cannot-start",
+      "guard": "alive == 0",
+      "returns": "false",
+      "doc": "The only version cannot be started.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:282"
+    },
+    {
+      "from": "older",
+      "to": "ended-ok",
+      "event": "exit",
+      "guard": "exit_ok",
+      "returns": "true",
+      "doc": "The older version ended on purpose.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:51"
+    },
+    {
+      "from": "older",
+      "to": "failed",
+      "event": "exit",
+      "returns": "false",
+      "doc": "Both versions crashed.",
+      "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:53"
+    }
+  ],
+  "notes": [
+    "The library and software folders have their own fallback versions. The model uses one count for both.",
+    "The page belongs to the tools of this slice. ffstartup runs on the Linux side and does not talk to the motion boards."
+  ]
+}

@@ -1,0 +1,467 @@
+{
+  "id": "mcu-trsync",
+  "title": "Trigger synchronization",
+  "level": 3,
+  "parent": "mcu-endstop-homing",
+  "subsystem": "mcu",
+  "kind": "fsm",
+  "summary": "One shared stop signal. An endstop, a timeout or the host can fire it, only the first one counts, and every registered motor stops in the same interrupt.",
+  "stateVar": "ts->flags",
+  "sources": [
+    {
+      "function": "command_trsync_start",
+      "file": "lab/mcu-rebrew/src/mcu/trsync.c",
+      "va": "0x080046d0",
+      "basis": "source"
+    },
+    {
+      "function": "trsync_do_trigger",
+      "file": "lab/mcu-rebrew/src/mcu/trsync.c",
+      "va": "0x08004630",
+      "basis": "source"
+    },
+    {
+      "function": "trsync_expire_event",
+      "file": "lab/mcu-rebrew/src/mcu/trsync.c",
+      "va": "0x08004678",
+      "basis": "source"
+    },
+    {
+      "function": "trsync_report_event",
+      "file": "lab/mcu-rebrew/src/mcu/trsync.c",
+      "va": "0x080045e4",
+      "basis": "source"
+    },
+    {
+      "function": "command_trsync_set_timeout",
+      "file": "lab/mcu-rebrew/src/mcu/trsync.c",
+      "va": "0x08004740",
+      "basis": "source"
+    },
+    {
+      "function": "command_trsync_trigger",
+      "file": "lab/mcu-rebrew/src/mcu/trsync.c",
+      "va": "0x08004788",
+      "basis": "source"
+    },
+    {
+      "function": "trsync_add_signal",
+      "file": "lab/mcu-rebrew/src/mcu/trsync.c",
+      "va": "0x08004694",
+      "basis": "source"
+    },
+    {
+      "function": "trsync_task",
+      "file": "lab/mcu-rebrew/src/mcu/trsync.c",
+      "va": "0x080047e4",
+      "basis": "source"
+    },
+    {
+      "function": "trsync_shutdown",
+      "file": "lab/mcu-rebrew/src/mcu/ff_lookup.c",
+      "va": "0x08004870",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "endstop_reason",
+      "role": "input",
+      "type": "int",
+      "init": 1,
+      "min": 0,
+      "max": 255,
+      "doc": "Reason code the host gave to the endstop. Its meaning is up to the host."
+    },
+    {
+      "name": "expire_reason",
+      "role": "input",
+      "type": "int",
+      "init": 2,
+      "min": 0,
+      "max": 255,
+      "doc": "Reason code the host gave for a timeout."
+    },
+    {
+      "name": "host_reason",
+      "role": "input",
+      "type": "int",
+      "init": 3,
+      "min": 0,
+      "max": 255,
+      "doc": "Reason code in the host's own trigger command."
+    },
+    {
+      "name": "listening",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "The motor to be added already listens to a stop signal."
+    },
+    {
+      "name": "timer_set",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "The timeout timer is running."
+    },
+    {
+      "name": "report",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "A state message is waiting to be sent."
+    },
+    {
+      "name": "motors",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Motors that will be stopped."
+    },
+    {
+      "name": "reason",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Reason code of the first trigger."
+    },
+    {
+      "name": "stopped",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Motors stopped by the trigger."
+    },
+    {
+      "name": "messages",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "State messages sent to the host."
+    }
+  ],
+  "events": [
+    {
+      "id": "start",
+      "label": "trsync_start command",
+      "doc": "The host arms the signal for a new move."
+    },
+    {
+      "id": "add-motor",
+      "label": "stepper_stop_on_trigger command",
+      "doc": "The host links a motor to the signal."
+    },
+    {
+      "id": "set-timeout",
+      "label": "trsync_set_timeout command",
+      "doc": "The host sets a new deadline."
+    },
+    {
+      "id": "endstop-hit",
+      "label": "Endstop confirmed",
+      "doc": "The endstop code fires the signal."
+    },
+    {
+      "id": "expire",
+      "label": "Deadline passes",
+      "doc": "The host did not extend the timeout in time."
+    },
+    {
+      "id": "report-timer",
+      "label": "Report timer fires",
+      "doc": "It is time for a regular state message."
+    },
+    {
+      "id": "task",
+      "label": "Task loop runs",
+      "doc": "The trsync task sends waiting messages."
+    },
+    {
+      "id": "host-trigger",
+      "label": "trsync_trigger command",
+      "doc": "The host fires the signal itself, or ends the use of it."
+    },
+    {
+      "id": "shutdown",
+      "label": "Board shuts down",
+      "doc": "The shutdown hooks reset the signal."
+    }
+  ],
+  "initial": "off",
+  "states": [
+    {
+      "id": "off",
+      "label": "Off",
+      "doc": "The signal does nothing and stops nobody.",
+      "value": "0"
+    },
+    {
+      "id": "armed",
+      "label": "Armed",
+      "doc": "The first trigger will stop all linked motors.",
+      "value": "TSF_CAN_TRIGGER"
+    },
+    {
+      "id": "fired",
+      "label": "Fired",
+      "doc": "The motors are stopped. Later triggers have no effect.",
+      "value": "0"
+    },
+    {
+      "id": "fault",
+      "label": "Shut down",
+      "doc": "The board stopped with \"Can't add signal that is already active\"."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "*",
+      "to": "off",
+      "event": "shutdown",
+      "actions": [
+        "motors = 0",
+        "report = 0",
+        "reason = 0",
+        "timer_set = 0"
+      ],
+      "doc": "Both timers and all links are removed.",
+      "src": "lab/mcu-rebrew/src/mcu/ff_lookup.c:99"
+    },
+    {
+      "from": "off",
+      "to": "armed",
+      "event": "start",
+      "actions": [
+        "motors = 0",
+        "report = 0",
+        "reason = 0",
+        "timer_set = 0"
+      ],
+      "doc": "Old links are removed and the signal is armed.",
+      "src": "lab/mcu-rebrew/src/mcu/trsync.c:125"
+    },
+    {
+      "from": "armed",
+      "to": "armed",
+      "event": "start",
+      "actions": [
+        "motors = 0",
+        "report = 0",
+        "reason = 0",
+        "timer_set = 0"
+      ],
+      "doc": "Arming again starts from zero. Motors must be linked again.",
+      "src": "lab/mcu-rebrew/src/mcu/trsync.c:125"
+    },
+    {
+      "from": "fired",
+      "to": "armed",
+      "event": "start",
+      "actions": [
+        "motors = 0",
+        "report = 0",
+        "reason = 0",
+        "timer_set = 0"
+      ],
+      "doc": "The signal is ready for the next homing move.",
+      "src": "lab/mcu-rebrew/src/mcu/trsync.c:125"
+    },
+    {
+      "from": "armed",
+      "to": "fault",
+      "event": "add-motor",
+      "guard": "listening",
+      "calls": [
+        "sched_shutdown"
+      ],
+      "doc": "A motor can listen to one signal only. The board stops.",
+      "src": "lab/mcu-rebrew/src/mcu/trsync.c:102"
+    },
+    {
+      "from": "armed",
+      "to": "armed",
+      "event": "add-motor",
+      "actions": [
+        "motors++"
+      ],
+      "doc": "The motor will stop when the signal fires.",
+      "src": "lab/mcu-rebrew/src/mcu/trsync.c:106"
+    },
+    {
+      "from": "armed",
+      "to": "armed",
+      "event": "set-timeout",
+      "actions": [
+        "timer_set = 1"
+      ],
+      "calls": [
+        "sched_add_timer"
+      ],
+      "doc": "The deadline moves to the time the host gave.",
+      "src": "lab/mcu-rebrew/src/mcu/trsync.c:144"
+    },
+    {
+      "from": "fired",
+      "to": "fired",
+      "event": "set-timeout",
+      "doc": "The signal has fired, so a new deadline is ignored.",
+      "src": "lab/mcu-rebrew/src/mcu/trsync.c:141"
+    },
+    {
+      "from": "armed",
+      "to": "fired",
+      "event": "endstop-hit",
+      "actions": [
+        "reason = endstop_reason",
+        "stopped = motors",
+        "motors = 0",
+        "report = 1"
+      ],
+      "calls": [
+        "stepper_stop"
+      ],
+      "doc": "All linked motors stop inside this interrupt and a message is prepared.",
+      "src": "lab/mcu-rebrew/src/mcu/trsync.c:68"
+    },
+    {
+      "from": "armed",
+      "to": "fired",
+      "event": "expire",
+      "guard": "timer_set",
+      "actions": [
+        "reason = expire_reason",
+        "stopped = motors",
+        "motors = 0",
+        "report = 1",
+        "timer_set = 0"
+      ],
+      "calls": [
+        "trsync_do_trigger",
+        "stepper_stop"
+      ],
+      "doc": "The host did not move the deadline in time. The board stops the motors by itself.",
+      "src": "lab/mcu-rebrew/src/mcu/trsync.c:85"
+    },
+    {
+      "from": "fired",
+      "to": "fired",
+      "event": "endstop-hit",
+      "doc": "A second trigger changes neither the motors nor the stored reason.",
+      "src": "lab/mcu-rebrew/src/mcu/trsync.c:66"
+    },
+    {
+      "from": "fired",
+      "to": "fired",
+      "event": "expire",
+      "guard": "timer_set",
+      "actions": [
+        "timer_set = 0"
+      ],
+      "doc": "The deadline passes after the endstop was hit and is ignored.",
+      "src": "lab/mcu-rebrew/src/mcu/trsync.c:66"
+    },
+    {
+      "from": "armed",
+      "to": "armed",
+      "event": "report-timer",
+      "actions": [
+        "report = 1"
+      ],
+      "calls": [
+        "sched_wake_task"
+      ],
+      "doc": "The board tells the host at fixed intervals that nothing has happened yet.",
+      "src": "lab/mcu-rebrew/src/mcu/trsync.c:47"
+    },
+    {
+      "from": "fired",
+      "to": "fired",
+      "event": "report-timer",
+      "actions": [
+        "report = 1"
+      ],
+      "calls": [
+        "sched_wake_task"
+      ],
+      "doc": "Regular messages go on after the trigger until the host ends the use of the signal.",
+      "src": "lab/mcu-rebrew/src/mcu/trsync.c:47"
+    },
+    {
+      "from": "armed",
+      "to": "armed",
+      "event": "task",
+      "guard": "report",
+      "actions": [
+        "report = 0",
+        "messages++"
+      ],
+      "calls": [
+        "command_sendf"
+      ],
+      "doc": "The state message goes out with can_trigger set.",
+      "src": "lab/mcu-rebrew/src/mcu/trsync.c:187"
+    },
+    {
+      "from": "fired",
+      "to": "fired",
+      "event": "task",
+      "guard": "report",
+      "actions": [
+        "report = 0",
+        "messages++"
+      ],
+      "calls": [
+        "command_sendf"
+      ],
+      "doc": "The host learns that the signal fired and why.",
+      "src": "lab/mcu-rebrew/src/mcu/trsync.c:187"
+    },
+    {
+      "from": "armed",
+      "to": "off",
+      "event": "host-trigger",
+      "actions": [
+        "reason = host_reason",
+        "stopped = motors",
+        "motors = 0",
+        "report = 0",
+        "timer_set = 0",
+        "messages++"
+      ],
+      "calls": [
+        "trsync_do_trigger"
+      ],
+      "doc": "The host stops the motors itself and gets the final state as reply.",
+      "src": "lab/mcu-rebrew/src/mcu/trsync.c:166"
+    },
+    {
+      "from": "fired",
+      "to": "off",
+      "event": "host-trigger",
+      "actions": [
+        "report = 0",
+        "timer_set = 0",
+        "messages++"
+      ],
+      "calls": [
+        "trsync_do_trigger"
+      ],
+      "doc": "The host closes the signal. The reply still carries the first reason, not the one in this command.",
+      "src": "lab/mcu-rebrew/src/mcu/trsync.c:168"
+    },
+    {
+      "from": "off",
+      "to": "off",
+      "event": "host-trigger",
+      "actions": [
+        "messages++"
+      ],
+      "doc": "Nothing is armed. The host gets the last stored reason.",
+      "src": "lab/mcu-rebrew/src/mcu/trsync.c:168"
+    }
+  ],
+  "notes": [
+    "How the host uses the timeout when the endstop and the motors sit on different boards is not shown by these files."
+  ]
+}

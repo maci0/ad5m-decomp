@@ -1,0 +1,242 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1028 1652" width="1028" height="1652" role="img" aria-labelledby="t d" data-machine="ad5m" data-body="0 82 1028 1570">
+<title id="t">Adventurer 5M firmware</title><desc id="d">The whole printer, from mains power to a running print and back. The boot chain starts Linux, init starts the touchscreen application, and that application drives the motion controllers, the cloud and the local network. The same path ends in an update, a shutdown or a repair.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#fbeef0;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#fbeef0;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#fbeef0}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H1028 V1652 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Adventurer 5M firmware</text>
+<text class="fa-sub" x="24" y="58">Lifecycle, level 0, root: 14 states, 26 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="1004" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M32,1444 L32,1471 L41,1480 L83,1480 L92,1489 L92,1502" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M32,1444 L32,1471 L41,1480 L83,1480 L92,1489 L92,1502"/>
+</g>
+<g class="fa-edge" data-edge="0">
+<path class="fa-line" d="M110,1502 L110,1475 L101,1466 L71,1466 L62,1457 L62,665 L71,656 L199,656 L208,647 L208,634" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M110,1502 L110,1475 L101,1466 L71,1466 L62,1457 L62,665 L71,656 L199,656 L208,647 L208,634"/>
+<rect class="fa-lbg" x="29" y="1088" width="65" height="20"/>
+<text class="fa-ev" x="61.5" y="1102" text-anchor="middle">power-on</text>
+</g>
+<g class="fa-edge" data-edge="1">
+<path class="fa-line" d="M258,634 L258,1278.5 L261.5,1282 L261.5,1282 L265,1285.5 L265,1304" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M258,634 L258,1278.5 L261.5,1282 L261.5,1282 L265,1285.5 L265,1304"/>
+<rect class="fa-lbg" x="219" y="996" width="78" height="34"/>
+<text class="fa-ev" x="258" y="1010" text-anchor="middle">phase-done</text>
+<text class="fa-gd" x="258" y="1024" text-anchor="middle">[!boot_ok]</text>
+</g>
+<g class="fa-edge" data-edge="2">
+<path class="fa-line" d="M195,572 L195,559 L186,550 L132,550 L123,541 L123,117 L132,108 L193,108 L202,99 L202,86" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M195,572 L195,559 L186,550 L132,550 L123,541 L123,117 L132,108 L193,108 L202,99 L202,86"/>
+<rect class="fa-lbg" x="84" y="335" width="78" height="20"/>
+<text class="fa-ev" x="123" y="349" text-anchor="middle">phase-done</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M233,86 L233,222" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M233,86 L233,222"/>
+<rect class="fa-lbg" x="185" y="144" width="95" height="34"/>
+<text class="fa-ev" x="232.5" y="158" text-anchor="middle">phase-done</text>
+<text class="fa-gd" x="232.5" y="172" text-anchor="middle">[usb_package]</text>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M263,86 L263,113 L272,122 L330,122 L339,131 L339,191 L348,200 L410,200 L419,209 L419,222" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M263,86 L263,113 L272,122 L330,122 L339,131 L339,191 L348,200 L410,200 L419,209 L419,222"/>
+<rect class="fa-lbg" x="294" y="144" width="89" height="34"/>
+<text class="fa-ev" x="338.5" y="158" text-anchor="middle">phase-done</text>
+<text class="fa-gd" x="338.5" y="172" text-anchor="middle">[mcu_update]</text>
+</g>
+<g class="fa-edge" data-edge="5">
+<path class="fa-line" d="M294,86 L294,99 L303,108 L628,108 L637,117 L637,222" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M294,86 L294,99 L303,108 L628,108 L637,117 L637,222"/>
+<rect class="fa-lbg" x="598" y="151" width="78" height="20"/>
+<text class="fa-ev" x="637" y="165" text-anchor="middle">phase-done</text>
+</g>
+<g class="fa-edge" data-edge="6">
+<path class="fa-line" d="M233,284 L233,406" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M233,284 L233,406"/>
+<rect class="fa-lbg" x="176" y="328" width="114" height="34"/>
+<text class="fa-ev" x="233" y="342" text-anchor="middle">phase-done</text>
+<text class="fa-ac" x="233" y="356" text-anchor="middle">/ mcu_update = 1</text>
+</g>
+<g class="fa-edge" data-edge="7">
+<path class="fa-line" d="M233,450 L233,572" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M233,450 L233,572"/>
+<rect class="fa-lbg" x="173" y="494" width="120" height="34"/>
+<text class="fa-ev" x="233" y="508" text-anchor="middle">restart</text>
+<text class="fa-ac" x="233" y="522" text-anchor="middle">/ usb_package = 0</text>
+</g>
+<g class="fa-edge" data-edge="8">
+<path class="fa-line" d="M419,284 L419,297 L410,306 L408,306 L399,315 L399,541 L390,550 L280,550 L271,559 L271,572" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M419,284 L419,297 L410,306 L408,306 L399,315 L399,541 L390,550 L280,550 L271,559 L271,572"/>
+<rect class="fa-lbg" x="342" y="411" width="114" height="34"/>
+<text class="fa-ev" x="399" y="425" text-anchor="middle">phase-done</text>
+<text class="fa-ac" x="399" y="439" text-anchor="middle">/ mcu_update = 0</text>
+</g>
+<g class="fa-edge" data-edge="9">
+<path class="fa-line" d="M608,284 L608,406" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M608,284 L608,406"/>
+<rect class="fa-lbg" x="569" y="328" width="78" height="34"/>
+<text class="fa-ev" x="608" y="342" text-anchor="middle">phase-done</text>
+<text class="fa-gd" x="608" y="356" text-anchor="middle">[app_ok]</text>
+</g>
+<g class="fa-edge" data-edge="10">
+<path class="fa-line" d="M666,284 L666,297 L675,306 L956,306 L965,315 L965,1121 L956,1130 L951,1130 L942,1139 L942,1152" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M666,284 L666,297 L675,306 L956,306 L965,315 L965,1121 L956,1130 L951,1130 L942,1139 L942,1152"/>
+<rect class="fa-lbg" x="926" y="734" width="78" height="20"/>
+<text class="fa-ev" x="965" y="748" text-anchor="middle">phase-done</text>
+</g>
+<g class="fa-edge" data-edge="11">
+<path class="fa-line" d="M608,450 L608,572" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M608,450 L608,572"/>
+<rect class="fa-lbg" x="569" y="501" width="78" height="20"/>
+<text class="fa-ev" x="608" y="515" text-anchor="middle">phase-done</text>
+</g>
+<g class="fa-edge" data-edge="12">
+<path class="fa-line" d="M566,634 L566,675 L557,684 L332,684 L323,693 L323,951 L332,960 L605,960 L614,969 L614,982" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M566,634 L566,675 L557,684 L332,684 L323,693 L323,951 L332,960 L605,960 L614,969 L614,982"/>
+<rect class="fa-lbg" x="281" y="819" width="84" height="20"/>
+<text class="fa-ev" x="323" y="833" text-anchor="middle">start-print</text>
+</g>
+<g class="fa-edge" data-edge="13">
+<path class="fa-line" d="M583,634 L583,689 L574,698 L436,698 L427,707 L427,767 L436,776 L437,776 L446,785 L446,798" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M583,634 L583,689 L574,698 L436,698 L427,707 L427,767 L436,776 L437,776 L446,785 L446,798"/>
+<rect class="fa-lbg" x="378" y="734" width="97" height="20"/>
+<text class="fa-ev" x="426.5" y="748" text-anchor="middle">cloud-connect</text>
+</g>
+<g class="fa-edge" data-edge="14">
+<path class="fa-line" d="M616,634 L616,767 L625,776 L633,776 L642,785 L642,798" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M616,634 L616,767 L625,776 L633,776 L642,785 L642,798"/>
+<rect class="fa-lbg" x="574" y="734" width="84" height="20"/>
+<text class="fa-ev" x="616" y="748" text-anchor="middle">lan-connect</text>
+</g>
+<g class="fa-edge" data-edge="15">
+<path class="fa-line" d="M549,634 L549,661 L540,670 L200,670 L191,679 L191,1457 L182,1466 L153,1466 L144,1475 L144,1502" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M549,634 L549,661 L540,670 L200,670 L191,679 L191,1457 L182,1466 L153,1466 L144,1475 L144,1502"/>
+<rect class="fa-lbg" x="146" y="1088" width="90" height="20"/>
+<text class="fa-ev" x="191" y="1102" text-anchor="middle">power-button</text>
+</g>
+<g class="fa-edge" data-edge="16">
+<path class="fa-line" d="M667,634 L667,647 L676,656 L894,656 L903,665 L903,1152" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M667,634 L667,647 L676,656 L894,656 L903,665 L903,1152"/>
+<rect class="fa-lbg" x="867" y="904" width="71" height="20"/>
+<text class="fa-ev" x="902.5" y="918" text-anchor="middle">app-crash</text>
+</g>
+<g class="fa-edge" data-edge="17">
+<path class="fa-line" d="M471,860 L471,937 L480,946 L636,946 L645,955 L645,982" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M471,860 L471,937 L480,946 L636,946 L645,955 L645,982"/>
+<rect class="fa-lbg" x="429" y="904" width="84" height="20"/>
+<text class="fa-ev" x="471" y="918" text-anchor="middle">start-print</text>
+</g>
+<g class="fa-edge" data-edge="18">
+<path class="fa-line" d="M496,798 L496,785 L505,776 L516,776 L525,767 L525,721 L534,712 L591,712 L600,703 L600,634" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M496,798 L496,785 L505,776 L516,776 L525,767 L525,721 L534,712 L591,712 L600,703 L600,634"/>
+<rect class="fa-lbg" x="489" y="734" width="71" height="20"/>
+<text class="fa-ev" x="524.5" y="748" text-anchor="middle">link-lost</text>
+</g>
+<g class="fa-edge" data-edge="19">
+<path class="fa-line" d="M675,860 L675,982" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M675,860 L675,982"/>
+<rect class="fa-lbg" x="633" y="904" width="84" height="20"/>
+<text class="fa-ev" x="675" y="918" text-anchor="middle">start-print</text>
+</g>
+<g class="fa-edge" data-edge="20">
+<path class="fa-line" d="M708,798 L708,693 L699,684 L642,684 L633,675 L633,634" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M708,798 L708,693 L699,684 L642,684 L633,675 L633,634"/>
+<rect class="fa-lbg" x="672" y="734" width="71" height="20"/>
+<text class="fa-ev" x="707.5" y="748" text-anchor="middle">link-lost</text>
+</g>
+<g class="fa-edge" data-edge="21">
+<path class="fa-line" d="M706,982 L706,955 L715,946 L833,946 L842,937 L842,679 L833,670 L659,670 L650,661 L650,634" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M706,982 L706,955 L715,946 L833,946 L842,937 L842,679 L833,670 L659,670 L650,661 L650,634"/>
+<rect class="fa-lbg" x="803" y="819" width="78" height="20"/>
+<text class="fa-ev" x="842" y="833" text-anchor="middle">print-done</text>
+</g>
+<g class="fa-edge" data-edge="22">
+<path class="fa-line" d="M660,1044 L660,1121 L669,1130 L854,1130 L863,1139 L863,1152" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M660,1044 L660,1121 L669,1130 L854,1130 L863,1139 L863,1152"/>
+<rect class="fa-lbg" x="624" y="1088" width="71" height="20"/>
+<text class="fa-ev" x="659.5" y="1102" text-anchor="middle">app-crash</text>
+</g>
+<g class="fa-edge" data-edge="23">
+<path class="fa-line" d="M903,1196 L903,1273 L894,1282 L324,1282 L315,1291 L315,1304" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M903,1196 L903,1273 L894,1282 L324,1282 L315,1291 L315,1304"/>
+<rect class="fa-lbg" x="864" y="1240" width="78" height="20"/>
+<text class="fa-ev" x="903" y="1254" text-anchor="middle">phase-done</text>
+</g>
+<g class="fa-edge" data-edge="24">
+<path class="fa-line" d="M290,1366 L290,1471 L281,1480 L171,1480 L162,1489 L162,1502" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M290,1366 L290,1471 L281,1480 L171,1480 L162,1489 L162,1502"/>
+<rect class="fa-lbg" x="236" y="1410" width="107" height="34"/>
+<text class="fa-ev" x="289.5" y="1424" text-anchor="middle">repair</text>
+<text class="fa-ac" x="289.5" y="1438" text-anchor="middle">/ boot_ok = 1 …</text>
+</g>
+<g class="fa-edge" data-edge="25">
+<path class="fa-line" d="M127,1366 L127,1502" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M127,1366 L127,1502"/>
+<rect class="fa-lbg" x="91" y="1417" width="71" height="20"/>
+<text class="fa-ev" x="126.5" y="1431" text-anchor="middle">power-cut</text>
+</g>
+<rect class="fa-dot" x="27" y="1431" width="10" height="10"/>
+<g class="fa-any"><path d="M93,1336 H169 V1366 H85 V1344 Z"/><text x="127" y="1355" text-anchor="middle">any state</text></g>
+<g class="fa-state fa-initial" data-state="off">
+<path d="M85,1502 H179 V1546 H75 V1512 Z"/>
+<text x="127" y="1529" text-anchor="middle">Off</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="boot-chain" data-child="boot-overview">
+<path d="M167,572 H309 V634 H157 V582 Z"/>
+<text x="233" y="599" text-anchor="middle">Boot chain</text>
+<text class="fa-child" x="233" y="618" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="linux-start" data-child="linux-init">
+<path d="M182,24 H324 V86 H172 V34 Z"/>
+<text x="248" y="51" text-anchor="middle">Linux starts</text>
+<text class="fa-child" x="248" y="70" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="usb-install" data-child="firmware-update-paths">
+<path d="M167,222 H309 V284 H157 V232 Z"/>
+<text x="233" y="249" text-anchor="middle">USB install</text>
+<text class="fa-child" x="233" y="268" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state" data-state="install-parked">
+<path d="M163,406 H312 V450 H153 V416 Z"/>
+<text x="232.5" y="433" text-anchor="middle">Install finished</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="controller-flash" data-child="mcu-overview">
+<path d="M349,222 H498 V284 H339 V232 Z"/>
+<text x="418.5" y="249" text-anchor="middle">Controller flash</text>
+<text class="fa-child" x="418.5" y="268" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="app-start" data-child="ui-supervisor">
+<path d="M560,222 H724 V284 H550 V232 Z"/>
+<text x="637" y="249" text-anchor="middle">Application starts</text>
+<text class="fa-child" x="637" y="268" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state" data-state="klipper-link">
+<path d="M527,406 H699 V450 H517 V416 Z"/>
+<text x="608" y="433" text-anchor="middle">Waiting for Klipper</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="ready" data-child="ui-overview">
+<path d="M542,572 H684 V634 H532 V582 Z"/>
+<text x="608" y="599" text-anchor="middle">Ready</text>
+<text class="fa-child" x="608" y="618" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="printing" data-child="printer-overview">
+<path d="M594,982 H736 V1044 H584 V992 Z"/>
+<text x="660" y="1009" text-anchor="middle">Printing</text>
+<text class="fa-child" x="660" y="1028" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="cloud-session" data-child="cloud-overview">
+<path d="M405,798 H547 V860 H395 V808 Z"/>
+<text x="471" y="825" text-anchor="middle">Cloud session</text>
+<text class="fa-child" x="471" y="844" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="lan-session" data-child="network-overview">
+<path d="M587,798 H773 V860 H577 V808 Z"/>
+<text x="675" y="825" text-anchor="middle">Local network session</text>
+<text class="fa-child" x="675" y="844" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state" data-state="app-down">
+<path d="M833,1152 H982 V1196 H823 V1162 Z"/>
+<text x="902.5" y="1179" text-anchor="middle">Application down</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="recovery" data-child="recovery-decision">
+<path d="M224,1304 H366 V1366 H214 V1314 Z"/>
+<text x="290" y="1331" text-anchor="middle">Recovery</text>
+<text class="fa-child" x="290" y="1350" text-anchor="middle">has its own machine</text>
+</g>
+</g></svg>

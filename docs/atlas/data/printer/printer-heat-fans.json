@@ -1,0 +1,389 @@
+{
+  "id": "printer-heat-fans",
+  "title": "Heater and air fan commands",
+  "level": 2,
+  "parent": "printer-overview",
+  "subsystem": "printer",
+  "kind": "dispatcher",
+  "summary": "Requests from the screen and the phone app become G-code. A heater whose sensor reads below -10 degrees is switched off instead of heated. Three commands switch the air filter fans.",
+  "sources": [
+    {
+      "function": "Home::getTempValue",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/home_ui.cpp",
+      "va": "0x6275c",
+      "basis": "source"
+    },
+    {
+      "function": "SerialObject::setRightNozzleTemp",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/tu_serial_obj_w67.cpp",
+      "va": "0xbd6d4",
+      "basis": "source"
+    },
+    {
+      "function": "SerialObject::setPlatformHeat",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ser_platheat_w63.cpp",
+      "va": "0xbdb28",
+      "basis": "source"
+    },
+    {
+      "function": "SerialObject::setLeftNozzleTemp",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w4.cpp",
+      "va": "0xbb4e8",
+      "basis": "source"
+    },
+    {
+      "function": "AppClient::doTemperatureControl",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp",
+      "va": "0x1bf9cc",
+      "basis": "source"
+    },
+    {
+      "function": "SerialObject::openExternalLoopFan",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object.cpp",
+      "va": "0xbbc28",
+      "basis": "source"
+    },
+    {
+      "function": "SerialObject::openInternalLoopFan",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object.cpp",
+      "va": "0xbbdd4",
+      "basis": "source"
+    },
+    {
+      "function": "SerialObject::closeLoopFan",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object.cpp",
+      "va": "0xbbf80",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "nozzle_real",
+      "role": "input",
+      "type": "int",
+      "init": 25,
+      "min": -50,
+      "max": 300,
+      "doc": "Measured nozzle temperature. Below -10 no heating starts."
+    },
+    {
+      "name": "bed_real",
+      "role": "input",
+      "type": "int",
+      "init": 25,
+      "min": -50,
+      "max": 120,
+      "doc": "Measured bed temperature."
+    },
+    {
+      "name": "wanted",
+      "role": "input",
+      "type": "int",
+      "init": 220,
+      "min": 0,
+      "max": 280,
+      "doc": "Temperature the owner types on the screen."
+    },
+    {
+      "name": "app_bed",
+      "role": "input",
+      "type": "int",
+      "init": 60,
+      "min": -1,
+      "max": 110,
+      "doc": "Bed temperature from the phone app. -1 leaves it unchanged."
+    },
+    {
+      "name": "app_right",
+      "role": "input",
+      "type": "int",
+      "init": -1,
+      "min": -1,
+      "max": 280,
+      "doc": "Nozzle temperature from the phone app. -1 leaves it unchanged."
+    },
+    {
+      "name": "request",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Temperature that is being checked."
+    },
+    {
+      "name": "nozzle_target",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Last nozzle target sent, M104 with T0."
+    },
+    {
+      "name": "bed_target",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Last bed target sent, M140."
+    },
+    {
+      "name": "t1_commands",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "doc": "M104 commands sent for a second nozzle, T1."
+    },
+    {
+      "name": "servo",
+      "role": "output",
+      "type": "int",
+      "init": 115,
+      "doc": "Angle of the servo named my_servo."
+    },
+    {
+      "name": "internal_fan",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "Command for the fan called internal_fan."
+    },
+    {
+      "name": "external_fan",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "Command for the fan called external_fan."
+    }
+  ],
+  "events": [
+    {
+      "id": "set-nozzle",
+      "label": "Set nozzle",
+      "doc": "The owner enters a nozzle temperature."
+    },
+    {
+      "id": "set-bed",
+      "label": "Set bed",
+      "doc": "The owner enters a bed temperature."
+    },
+    {
+      "id": "set-left",
+      "label": "Set left nozzle",
+      "doc": "The temperature dialog was opened for the left nozzle."
+    },
+    {
+      "id": "app-temperatures",
+      "label": "App temperatures",
+      "doc": "The phone app sends bed, right, left and chamber values."
+    },
+    {
+      "id": "filter-inside",
+      "label": "Internal filter on",
+      "doc": "The owner turns on the setting for the internal filter."
+    },
+    {
+      "id": "filter-outside",
+      "label": "External filter on",
+      "doc": "The owner turns on the setting for the external filter."
+    },
+    {
+      "id": "filter-off",
+      "label": "Filter off",
+      "doc": "The owner switches the air filter off."
+    }
+  ],
+  "initial": "ready",
+  "states": [
+    {
+      "id": "ready",
+      "label": "Ready",
+      "doc": "The object waits for the next request."
+    },
+    {
+      "id": "nozzle-sensor",
+      "label": "Nozzle sensor",
+      "kind": "choice",
+      "doc": "The measured nozzle temperature is compared with -10."
+    },
+    {
+      "id": "bed-sensor",
+      "label": "Bed sensor",
+      "kind": "choice",
+      "doc": "The measured bed temperature is compared with -10."
+    },
+    {
+      "id": "app-bed",
+      "label": "App bed value",
+      "kind": "choice",
+      "doc": "Negative values from the app mean no change."
+    },
+    {
+      "id": "app-nozzle",
+      "label": "App nozzle value",
+      "kind": "choice",
+      "doc": "Negative values from the app mean no change."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "ready",
+      "to": "nozzle-sensor",
+      "event": "set-nozzle",
+      "actions": [
+        "request = wanted"
+      ],
+      "calls": [
+        "SerialObject::setRightNozzleTemp"
+      ],
+      "doc": "The value goes to the right nozzle, the only one this printer has.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/home_ui.cpp:427"
+    },
+    {
+      "from": "nozzle-sensor",
+      "to": "ready",
+      "guard": "nozzle_real < -10",
+      "actions": [
+        "nozzle_target = 0"
+      ],
+      "returns": "M104 S0 T0",
+      "doc": "The sensor value is impossible. The heater is switched off and the request is dropped.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/tu_serial_obj_w67.cpp:616"
+    },
+    {
+      "from": "nozzle-sensor",
+      "to": "ready",
+      "actions": [
+        "nozzle_target = request"
+      ],
+      "returns": "M104 S<t> T0",
+      "doc": "The nozzle target is sent.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/tu_serial_obj_w67.cpp:625"
+    },
+    {
+      "from": "ready",
+      "to": "bed-sensor",
+      "event": "set-bed",
+      "actions": [
+        "request = wanted"
+      ],
+      "calls": [
+        "SerialObject::setPlatformHeat"
+      ],
+      "doc": "The value goes to the bed.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/home_ui.cpp:430"
+    },
+    {
+      "from": "bed-sensor",
+      "to": "ready",
+      "guard": "bed_real < -10",
+      "actions": [
+        "bed_target = 0"
+      ],
+      "returns": "M140 S0",
+      "doc": "The sensor value is impossible. The bed is switched off and the request is dropped.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ser_platheat_w63.cpp:34"
+    },
+    {
+      "from": "bed-sensor",
+      "to": "ready",
+      "actions": [
+        "bed_target = request"
+      ],
+      "returns": "M140 S<t>",
+      "doc": "The bed target is sent.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ser_platheat_w63.cpp:43"
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "event": "set-left",
+      "actions": [
+        "t1_commands += 1"
+      ],
+      "returns": "M104 S<t> T1",
+      "doc": "The command goes out for tool T1 without a sensor check.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w4.cpp:329"
+    },
+    {
+      "from": "ready",
+      "to": "app-bed",
+      "event": "app-temperatures",
+      "doc": "The four values are logged and checked one after the other.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:746"
+    },
+    {
+      "from": "app-bed",
+      "to": "app-nozzle",
+      "guard": "app_bed >= 0",
+      "actions": [
+        "bed_target = bed_real < -10 ? 0 : app_bed"
+      ],
+      "doc": "The bed command runs through the same sensor check.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:751"
+    },
+    {
+      "from": "app-bed",
+      "to": "app-nozzle",
+      "doc": "The app did not change the bed.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:750"
+    },
+    {
+      "from": "app-nozzle",
+      "to": "ready",
+      "guard": "app_right >= 0",
+      "actions": [
+        "nozzle_target = nozzle_real < -10 ? 0 : app_right"
+      ],
+      "doc": "The nozzle command runs through the same sensor check. The status is then sent back early.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:754"
+    },
+    {
+      "from": "app-nozzle",
+      "to": "ready",
+      "doc": "The app did not change the nozzle. The status is still sent back early.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:756"
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "event": "filter-inside",
+      "actions": [
+        "servo = 115",
+        "internal_fan = 0",
+        "external_fan = 1"
+      ],
+      "doc": "The servo turns to 115 and only external_fan runs. The config file remembers the choice.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object.cpp:770"
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "event": "filter-outside",
+      "actions": [
+        "servo = 165",
+        "internal_fan = 1",
+        "external_fan = 1"
+      ],
+      "doc": "The servo turns to 165 and both fans run. The config file remembers the choice.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object.cpp:757"
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "event": "filter-off",
+      "actions": [
+        "servo = 115",
+        "internal_fan = 0",
+        "external_fan = 0"
+      ],
+      "doc": "The servo turns to 115 and both fans stop. The config file remembers the choice.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object.cpp:783"
+    }
+  ],
+  "notes": [
+    "The fan names, speeds and angles are text inside commands, so the byte match does not confirm them.",
+    "One extra flag in both heater functions chooses between two branches that send the same command. Its meaning is unknown and it is left out."
+  ],
+  "findings": [
+    "The app sends four temperatures. The left nozzle and the chamber are written to the log and then ignored.",
+    "The bed check writes \"nozzle temp < -10\" to the log."
+  ]
+}

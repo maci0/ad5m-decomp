@@ -1,0 +1,81 @@
+{
+  "id": "camera-pipeline",
+  "title": "Camera on and off",
+  "level": 2,
+  "parent": "network-overview",
+  "subsystem": "network",
+  "kind": "fsm",
+  "summary": "Opening and closing the camera runs in a separate thread. Every five seconds the application takes a still picture, and ten failures in a row make it close and open the camera again.",
+  "stateVar": "m_cameraOpBusy, m_cameraRunning",
+  "sources": [
+    {"function": "Settings::on_camera_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/tu_settings_w66.cpp", "va": "0x78980", "basis": "source"},
+    {"function": "cameraOpThread", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_extra.cpp", "va": "0x524ac", "basis": "source"},
+    {"function": "cameraHappendError", "file": "lab/firmwareexe-rebrew/src/firmwareexe/rodata_dbg_free_w15.cpp", "va": "0x524fc", "basis": "source"},
+    {"function": "MainWindow::doOpenCameraSync", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_w20.cpp", "va": "0x51ef4", "basis": "source"},
+    {"function": "CameraFacade::openCamera", "file": "lab/firmwareexe-rebrew/src/firmwareexe/camera_ui.cpp", "va": "0x231324", "basis": "source"},
+    {"function": "CameraFacade::emitSigOpenCamera", "file": "lab/firmwareexe-rebrew/src/firmwareexe/camera_ui.cpp", "va": "0x23115c", "basis": "source"},
+    {"function": "MainWindow::closeCamera", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp", "va": "0x51d48", "basis": "source"},
+    {"function": "CameraFacade::closeCamera", "file": "lab/firmwareexe-rebrew/src/firmwareexe/camera_ui.cpp", "va": "0x231364", "basis": "source"},
+    {"function": "snapthreadShotPicture", "file": "lab/firmwareexe-rebrew/src/firmwareexe/camera_facade.cpp", "va": "0x23252c", "basis": "source"},
+    {"function": "MainWindow::slot_cameraNotifyEvent", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x55618", "basis": "source"},
+    {"function": "CameraFacade::emitSigOpenError", "file": "lab/firmwareexe-rebrew/src/firmwareexe/camera_ui.cpp", "va": "0x230f20", "basis": "source"},
+    {"function": "MainWindow::doCloseCameraSync", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x522d8", "basis": "source"},
+    {"function": "MainWindow::doSetCameraStatus", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x51974", "basis": "source"},
+    {"function": "MainWindow::doCameraErrorReopen", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x5183c", "basis": "source"},
+    {"function": "MainWindow::startCamera", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_singletons.cpp", "va": "0x55754", "basis": "source"},
+    {"function": "CameraFacade::startShotPictureThread", "file": "lab/firmwareexe-rebrew/src/firmwareexe/camera_facade.cpp", "va": "0x231a08", "basis": "source"},
+    {"function": "CameraFacade::emitSigCloseCamera", "file": "lab/firmwareexe-rebrew/src/firmwareexe/camera_ui.cpp", "va": "0x230fb4", "basis": "source"}
+  ],
+  "variables": [
+    {"name": "found", "role": "input", "type": "bool", "init": 1, "doc": "The camera check finds a video device."},
+    {"name": "opens", "role": "input", "type": "bool", "init": 1, "doc": "The camera can be opened and delivers pictures."},
+    {"name": "pictureOk", "role": "input", "type": "bool", "init": 1, "doc": "The next still picture succeeds."},
+    {"name": "threadStarts", "role": "input", "type": "bool", "init": 1, "doc": "The system can create the worker thread for closing."},
+    {"name": "failures", "role": "internal", "type": "int", "init": 0, "min": 0, "max": 10, "doc": "Failed still pictures in a row."},
+    {"name": "plugged", "role": "output", "type": "bool", "init": 1, "doc": "The last camera notification said that a camera is connected."},
+    {"name": "cameraOn", "role": "output", "type": "bool", "init": 0, "doc": "The rest of the application sees the camera as running."}
+  ],
+  "events": [
+    {"id": "switch", "label": "Camera switch", "doc": "The user presses the camera switch in the settings."},
+    {"id": "done", "label": "Worker done", "doc": "The worker thread finished opening or closing."},
+    {"id": "five-seconds", "label": "5 s", "doc": "The picture thread wakes up."},
+    {"id": "plugged-in", "label": "Camera plugged in", "doc": "The application is told that a camera was connected."},
+    {"id": "unplugged", "label": "Camera unplugged", "doc": "The application is told that the camera was removed."}
+  ],
+  "initial": "closed",
+  "states": [
+    {"id": "closed", "label": "Closed", "doc": "The camera is off."},
+    {"id": "opening", "label": "Opening", "doc": "A worker thread opens the camera."},
+    {"id": "result", "label": "Open result", "doc": "The worker checks for a device and opens it.", "kind": "choice"},
+    {"id": "running", "label": "Running", "doc": "The camera delivers pictures for the screen, the slicer and the cloud.", "machine": "camera-capture"},
+    {"id": "closing", "label": "Closing", "doc": "A worker thread closes the camera."},
+    {"id": "reopening", "label": "Reopening", "doc": "The camera is closed, and after one second it is opened again."}
+  ],
+  "transitions": [
+    {"from": "closed", "to": "opening", "event": "switch", "doc": "The switch is locked, a wait message appears and a worker thread starts.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/tu_settings_w66.cpp:1133"},
+    {"from": "opening", "to": "opening", "event": "switch", "doc": "The worker is still busy, so the press is ignored.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/tu_settings_w66.cpp:1110"},
+    {"from": "closing", "to": "closing", "event": "switch", "doc": "The worker is still busy, so the press is ignored.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/tu_settings_w66.cpp:1110"},
+    {"from": "opening", "to": "result", "event": "done", "doc": "The worker looks for the camera and opens it.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_extra.cpp:761"},
+    {"from": "reopening", "to": "result", "event": "done", "doc": "The camera was closed and is opened again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/rodata_dbg_free_w15.cpp:159"},
+    {"from": "result", "to": "closed", "guard": "!found", "doc": "No video device was found. The camera setting is turned off and an error appears.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_w20.cpp:158"},
+    {"from": "result", "to": "closed", "guard": "!opens", "doc": "The device could not be opened. Still pictures stop.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/camera_ui.cpp:1157"},
+    {"from": "result", "to": "running", "actions": ["cameraOn = 1", "failures = 0"], "calls": ["camera-capture"], "doc": "The camera runs, and the setting is stored for the next start.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/camera_ui.cpp:1183"},
+    {"from": "running", "to": "running", "event": "switch", "guard": "!threadStarts", "doc": "The worker thread could not be created. The camera keeps running.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:842"},
+    {"from": "running", "to": "closing", "event": "switch", "doc": "The switch is locked and a worker thread closes the camera.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/tu_settings_w66.cpp:1123"},
+    {"from": "closing", "to": "closed", "event": "done", "actions": ["cameraOn = 0"], "doc": "The camera is off. The video setting is turned off as well.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/camera_ui.cpp:1196"},
+    {"from": "running", "to": "reopening", "event": "five-seconds", "guard": "!pictureOk && failures >= 9", "actions": ["failures = 0", "cameraOn = 0"], "doc": "The tenth picture in a row failed. The camera is closed and opened again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/camera_facade.cpp:162"},
+    {"from": "running", "to": "running", "event": "five-seconds", "guard": "!pictureOk", "actions": ["failures++"], "doc": "The picture failed. The camera stays on for now.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/camera_facade.cpp:159"},
+    {"from": "running", "to": "running", "event": "five-seconds", "actions": ["failures = 0"], "doc": "The picture is stored and the count of failures starts over.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/camera_facade.cpp:165"},
+    {"from": "*", "to": "*", "event": "five-seconds", "doc": "The camera is not running, so no picture is taken.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/camera_facade.cpp:157"},
+    {"from": "reopening", "to": "opening", "event": "switch", "doc": "The reopening does not count as busy, so a second worker starts beside it.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/tu_settings_w66.cpp:1110"},
+    {"from": "*", "to": "*", "event": "plugged-in", "actions": ["plugged = 1"], "doc": "The settings page offers the camera. This handler does not open it.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1731"},
+    {"from": "*", "to": "*", "event": "unplugged", "actions": ["plugged = 0"], "doc": "The settings page hides the camera. A running camera is not closed here, so the failing pictures end it.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1734"}
+  ],
+  "notes": [
+    "MainWindow::openCamera is not matched. It is taken to work like closeCamera, which takes the busy flag and starts the worker thread.",
+    "That the picture error signal leads to doCameraErrorReopen is read from the names. The connection is not in the matched code."
+  ],
+  "findings": [
+    "If the camera cannot be opened again after an error, nothing tries a second time."
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "id": "toc1-load",
+  "title": "Boot package items",
+  "level": 3,
+  "parent": "boot0-main",
+  "subsystem": "boot",
+  "kind": "dispatcher",
+  "summary": "boot0 walks through the table of the boot package and copies each item to the address where it will run. The stock package holds three items: U-Boot, OP-TEE and a device tree. The code knows several more that this printer does not use.",
+  "sources": [
+    { "function": "load_image", "file": "tools/build/patches/stock-boot0-reconstruction.patch", "basis": "source" },
+    { "function": "toc1_get_image_addr", "file": "tools/build/patches/stock-boot0-reconstruction.patch", "basis": "source" },
+    { "function": "pack", "file": "tools/build/pack-stock-toc1.py", "basis": "source" }
+  ],
+  "variables": [
+    { "name": "items_left", "role": "internal", "type": "int", "init": 0, "doc": "Items of the table that have not been handled yet." },
+    { "name": "uboot_base", "role": "output", "type": "bool", "init": 0, "doc": "The address of U-Boot is known." },
+    { "name": "optee_base", "role": "output", "type": "bool", "init": 0, "doc": "The address of OP-TEE is known." },
+    { "name": "monitor_base", "role": "output", "type": "bool", "init": 0, "doc": "The address of a separate secure monitor is known. Never set with the stock package." },
+    { "name": "dtb_copied", "role": "output", "type": "bool", "init": 0, "doc": "The device tree for U-Boot has been copied." }
+  ],
+  "events": [
+    { "id": "read-table", "label": "Read table", "doc": "The program reads the item count from the package header." },
+    { "id": "item-u-boot", "label": "Item u-boot", "doc": "The next table entry is named u-boot." },
+    { "id": "item-optee", "label": "Item optee", "doc": "The next table entry is named optee." },
+    { "id": "item-dtb", "label": "Item dtb", "doc": "The next table entry is named dtb." },
+    { "id": "item-monitor", "label": "Item monitor", "doc": "The next table entry is a secure monitor. Not in the stock package." },
+    { "id": "item-logo", "label": "Item logo", "doc": "The next table entry is a boot picture. Not in the stock package." },
+    { "id": "item-unknown", "label": "Unknown item", "doc": "The next table entry has a name the code does not know." }
+  ],
+  "initial": "header",
+  "states": [
+    { "id": "header", "label": "Package in memory", "doc": "The whole package was read to a fixed address before this function runs." },
+    { "id": "next-item", "label": "Next item", "doc": "The name of the next entry goes to the serial console and decides what happens." },
+    { "id": "done", "label": "All items placed", "kind": "final", "doc": "boot0 returns to its main program with the addresses it found." }
+  ],
+  "transitions": [
+    {
+      "from": "header",
+      "to": "next-item",
+      "event": "read-table",
+      "actions": ["items_left = 3"],
+      "doc": "The stock package names three items.",
+      "src": "tools/build/pack-stock-toc1.py:60"
+    },
+    { "from": "next-item", "to": "done", "guard": "items_left == 0", "doc": "The table is finished.", "src": "tools/build/patches/stock-boot0-reconstruction.patch:2821" },
+    {
+      "from": "next-item",
+      "to": "next-item",
+      "event": "item-u-boot",
+      "actions": ["uboot_base = 1", "items_left--"],
+      "calls": ["toc1_get_image_addr", "toc1_flash_read"],
+      "doc": "U-Boot goes to the address written in its own header.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:2767"
+    },
+    {
+      "from": "next-item",
+      "to": "next-item",
+      "event": "item-optee",
+      "actions": ["optee_base = 1", "items_left--"],
+      "calls": ["toc1_flash_read"],
+      "doc": "OP-TEE is copied. The memory settings are stored in its header, because it needs them for standby.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:2774"
+    },
+    {
+      "from": "next-item",
+      "to": "next-item",
+      "event": "item-dtb",
+      "guard": "monitor_base",
+      "actions": ["dtb_copied = 1", "items_left--"],
+      "calls": ["toc1_flash_read"],
+      "doc": "The device tree is copied 2 MB above U-Boot, and the monitor is told where it is.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:2789"
+    },
+    {
+      "from": "next-item",
+      "to": "next-item",
+      "event": "item-dtb",
+      "actions": ["dtb_copied = 1", "items_left--"],
+      "calls": ["toc1_flash_read"],
+      "doc": "The device tree is copied 2 MB above U-Boot. The code still writes its address into a monitor header, although no monitor was loaded and the base is 0.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:2788"
+    },
+    {
+      "from": "next-item",
+      "to": "next-item",
+      "event": "item-monitor",
+      "actions": ["monitor_base = 1", "items_left--"],
+      "calls": ["toc1_flash_read"],
+      "doc": "A monitor would be copied and get the memory settings as well.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:2778"
+    },
+    {
+      "from": "next-item",
+      "to": "next-item",
+      "event": "item-logo",
+      "actions": ["items_left--"],
+      "calls": ["set_uboot_func_mask"],
+      "doc": "A picture would be placed 3 MB above U-Boot, with its length in front.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:2795"
+    },
+    {
+      "from": "next-item",
+      "to": "next-item",
+      "event": "item-unknown",
+      "actions": ["items_left--"],
+      "doc": "The entry is skipped without a message beyond its name.",
+      "src": "tools/build/patches/stock-boot0-reconstruction.patch:2816"
+    }
+  ],
+  "notes": [
+    "The order of the stock items is u-boot, optee, dtb. The device tree address depends on the U-Boot address, so u-boot has to come first.",
+    "The checks on the package itself, such as its magic number and checksum, happen in a function whose body is not in this repository."
+  ]
+}

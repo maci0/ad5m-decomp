@@ -1,0 +1,72 @@
+{
+  "id": "ui-set-temp",
+  "title": "Temperature entry dialog",
+  "level": 2,
+  "parent": "ui-overview",
+  "subsystem": "ui",
+  "kind": "fsm",
+  "summary": "The dialog behind the nozzle and bed fields. Its plus and minus keys respect both limits, the digit keys only the upper one, and OK checks nothing.",
+  "stateVar": "text field",
+  "sources": [
+    {"function": "SetTempDialog::SetTempDialog", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ctor_set_temp_dialog_w19.cpp", "va": "0x1178f8", "basis": "source"},
+    {"function": "SetTempDialog::on_decrease_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp", "va": "0x11662c", "basis": "source"},
+    {"function": "SetTempDialog::on_increase_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp", "va": "0x1166fc", "basis": "source"},
+    {"function": "SetTempDialog::on_number0_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp", "va": "0x116838", "basis": "source"},
+    {"function": "SetTempDialog::on_number1_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp", "va": "0x11697c", "basis": "source"},
+    {"function": "SetTempDialog::on_numberDelete_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp", "va": "0x1174e0", "basis": "source"},
+    {"function": "SetTempDialog::on_numberClear_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp", "va": "0x11755c", "basis": "source"},
+    {"function": "SetTempDialog::on_ok_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp", "va": "0x1167cc", "basis": "source"},
+    {"function": "SetTempDialog::on_stop_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/flashforge_app_extra.cpp", "va": "0x116824", "basis": "source"},
+    {"function": "SetTempDialog::on_cancel_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/flashforge_app_extra.cpp", "va": "0x116820", "basis": "source"},
+    {"function": "Home::on_extruderL_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_settings_ui.cpp", "va": "0x62180", "basis": "source"},
+    {"function": "Home::on_platform_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_settings_ui.cpp", "va": "0x62204", "basis": "source"},
+    {"function": "Print::getTempValue", "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp", "va": "0x13b130", "basis": "source"}
+  ],
+  "variables": [
+    {"name": "currentTarget", "role": "input", "type": "int", "init": 0, "min": 0, "max": 280, "doc": "Temperature handed over by the caller. Zero selects the default value."},
+    {"name": "minTemp", "role": "internal", "type": "int", "init": 0, "values": {"100": "nozzle", "0": "bed"}, "doc": "Lower limit of the opened dialog."},
+    {"name": "maxTemp", "role": "internal", "type": "int", "init": 0, "values": {"280": "nozzle", "110": "bed"}, "doc": "Upper limit of the opened dialog."},
+    {"name": "field", "role": "internal", "type": "int", "init": 0, "min": 0, "max": 280, "doc": "Number in the text field. An empty field counts as 0."},
+    {"name": "sent", "role": "output", "type": "int", "init": -1, "doc": "Temperature sent to the heater. -1 means nothing was sent yet."}
+  ],
+  "events": [
+    {"id": "open-nozzle", "label": "Tap nozzle temperature", "doc": "The home page opens the dialog for the extruder."},
+    {"id": "open-bed", "label": "Tap bed temperature", "doc": "The home page opens the dialog for the build plate."},
+    {"id": "plus", "label": "Plus", "doc": "Raises the number by one."},
+    {"id": "minus", "label": "Minus", "doc": "Lowers the number by one."},
+    {"id": "digit-zero", "label": "Digit 0", "doc": "Appends a zero."},
+    {"id": "digit-one", "label": "Digit 1", "doc": "Appends a one."},
+    {"id": "delete-digit", "label": "Delete", "doc": "Removes the last digit."},
+    {"id": "clear-field", "label": "Clear", "doc": "Empties the field."},
+    {"id": "ok", "label": "OK", "doc": "Sends the number."},
+    {"id": "heater-off", "label": "Stop", "doc": "Turns the heater off."},
+    {"id": "cancel", "label": "Cancel", "doc": "Leaves without a change."}
+  ],
+  "initial": "closed",
+  "states": [
+    {"id": "closed", "label": "Closed", "doc": "No temperature dialog is open."},
+    {"id": "editing", "label": "Editing", "doc": "The number field and the keypad are on the screen."}
+  ],
+  "transitions": [
+    {"from": "closed", "to": "editing", "event": "open-nozzle", "guard": "currentTarget == 0", "actions": ["minTemp = 100", "maxTemp = 280", "field = 200"], "doc": "The nozzle is off, so the field starts at 200.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ctor_set_temp_dialog_w19.cpp:66"},
+    {"from": "closed", "to": "editing", "event": "open-nozzle", "actions": ["minTemp = 100", "maxTemp = 280", "field = currentTarget"], "doc": "The field starts at the current target.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ctor_set_temp_dialog_w19.cpp:68"},
+    {"from": "closed", "to": "editing", "event": "open-bed", "guard": "currentTarget == 0", "actions": ["minTemp = 0", "maxTemp = 110", "field = 50"], "doc": "The bed is off, so the field starts at 50.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ctor_set_temp_dialog_w19.cpp:84"},
+    {"from": "closed", "to": "editing", "event": "open-bed", "actions": ["minTemp = 0", "maxTemp = 110", "field = currentTarget"], "doc": "The field starts at the current target.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ctor_set_temp_dialog_w19.cpp:86"},
+    {"from": "editing", "to": "editing", "event": "plus", "actions": ["field = min(field + 1, maxTemp)"], "doc": "The number goes up by one and stops at the upper limit.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:1496"},
+    {"from": "editing", "to": "editing", "event": "minus", "actions": ["field = max(field - 1, minTemp)"], "doc": "The number goes down by one and stops at the lower limit. A typed number below the limit jumps up to it.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:1484"},
+    {"from": "editing", "to": "editing", "event": "digit-zero", "guard": "field * 10 > maxTemp", "actions": ["field = 0"], "doc": "The new number would exceed the upper limit. The field restarts with the digit alone.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:1518"},
+    {"from": "editing", "to": "editing", "event": "digit-zero", "actions": ["field = field * 10"], "doc": "The digit is appended.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:1516"},
+    {"from": "editing", "to": "editing", "event": "digit-one", "guard": "field * 10 + 1 > maxTemp", "actions": ["field = 1"], "doc": "The new number would exceed the upper limit. The field restarts with the digit alone.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:1528"},
+    {"from": "editing", "to": "editing", "event": "digit-one", "actions": ["field = field * 10 + 1"], "doc": "The digit is appended.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:1526"},
+    {"from": "editing", "to": "editing", "event": "delete-digit", "actions": ["field = field / 10"], "doc": "The last digit is removed.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:1617"},
+    {"from": "editing", "to": "editing", "event": "clear-field", "actions": ["field = 0"], "doc": "The field is empty.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:1624"},
+    {"from": "editing", "to": "closed", "event": "ok", "actions": ["sent = field"], "calls": ["sig_sendValue", "close"], "doc": "The number is sent as it stands, even below the lower limit. An empty field sends 0.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:1508"},
+    {"from": "editing", "to": "closed", "event": "heater-off", "actions": ["sent = 0"], "calls": ["sig_sendValue", "close"], "doc": "Target 0 is sent and the dialog closes.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/flashforge_app_extra.cpp:847"},
+    {"from": "editing", "to": "closed", "event": "cancel", "calls": ["close"], "doc": "The dialog closes and the heater keeps its target.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/flashforge_app_extra.cpp:840"}
+  ],
+  "notes": [
+    "Digits 2 to 9 behave like digit 1. The class also knows a chamber type with limits 0 and 100.",
+    "The print page seeds the nozzle dialog with the measured temperature (print_ui.cpp:1072). The home page seeds it with the target (ff_batch8_settings_ui.cpp:429).",
+    "CustomTemp, the similar dialog of the filament page, clamps typed numbers to 180 to 280 when OK is tapped (ff_batch11_kb_temp.cpp:1846)."
+  ]
+}

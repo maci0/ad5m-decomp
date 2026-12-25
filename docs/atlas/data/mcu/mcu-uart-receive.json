@@ -1,0 +1,280 @@
+{
+  "id": "mcu-uart-receive",
+  "title": "Serial receive and frame sync",
+  "level": 2,
+  "parent": "mcu-overview",
+  "subsystem": "mcu",
+  "kind": "protocol",
+  "summary": "Bytes from the host fill a 192 byte buffer. The board cuts them into checked blocks and finds its place again after noise.",
+  "stateVar": "sync_state",
+  "sources": [
+    {
+      "function": "serial_rx_byte",
+      "file": "lab/mcu-rebrew/src/mcu/ff_uart_dma.c",
+      "va": "0x08006890",
+      "basis": "source"
+    },
+    {
+      "function": "command_find_block",
+      "file": "lab/mcu-rebrew/src/mcu/command.c",
+      "va": "0x08001530",
+      "basis": "source"
+    },
+    {
+      "function": "console_task",
+      "file": "lab/mcu-rebrew/src/mcu/ff_main.c",
+      "va": "0x080068f0",
+      "basis": "source"
+    },
+    {
+      "function": "USART1_IRQHandler",
+      "file": "lab/mcu-rebrew/src/mcu/ff_main.c",
+      "va": "0x080067e4",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "seq",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 15,
+      "doc": "Sequence number in the next block."
+    },
+    {
+      "name": "crc_ok",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "Length, header, checksum and end byte of the next block are right."
+    },
+    {
+      "name": "chunk",
+      "role": "input",
+      "type": "int",
+      "init": 40,
+      "min": 1,
+      "max": 255,
+      "doc": "Bytes that arrive before the task loop gets to look at the buffer."
+    },
+    {
+      "name": "expected",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Sequence number the board wants next."
+    },
+    {
+      "name": "fill",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Bytes waiting in the buffer. 192 is the limit."
+    },
+    {
+      "name": "quiet",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "A NAK was already sent for this run of bad data, so no more are sent until a good block arrives."
+    },
+    {
+      "name": "accepted",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Blocks passed on to command dispatch."
+    },
+    {
+      "name": "naks",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Replies that tell the host to send again."
+    },
+    {
+      "name": "lost",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Bytes thrown away because the buffer was full."
+    }
+  ],
+  "events": [
+    {
+      "id": "bytes",
+      "label": "Bytes arrive",
+      "doc": "The interrupt stores bytes while the tasks are busy."
+    },
+    {
+      "id": "block",
+      "label": "Block complete",
+      "doc": "The task loop sees a block that ends with 0x7E."
+    },
+    {
+      "id": "noise",
+      "label": "Noise without 0x7E",
+      "doc": "The buffer starts with bytes that cannot be a block and holds no end byte."
+    },
+    {
+      "id": "lone-sync",
+      "label": "Single 0x7E",
+      "doc": "The buffer starts with an extra end byte."
+    }
+  ],
+  "initial": "synced",
+  "states": [
+    {
+      "id": "synced",
+      "label": "In sync",
+      "doc": "The next byte in the buffer is expected to be the length of a block.",
+      "value": "0"
+    },
+    {
+      "id": "need-sync",
+      "label": "Looking for 0x7E",
+      "doc": "Everything up to the next end byte is thrown away.",
+      "value": "CF_NEED_SYNC"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "*",
+      "to": "*",
+      "event": "bytes",
+      "guard": "fill + chunk > 192",
+      "actions": [
+        "lost += fill + chunk - 192",
+        "fill = 192"
+      ],
+      "doc": "The buffer is full. The extra bytes are gone and the block they belong to will fail its check.",
+      "src": "lab/mcu-rebrew/src/mcu/ff_uart_dma.c:385"
+    },
+    {
+      "from": "*",
+      "to": "*",
+      "event": "bytes",
+      "actions": [
+        "fill += chunk"
+      ],
+      "doc": "The bytes wait in the buffer. A 0x7E among them wakes the task loop.",
+      "src": "lab/mcu-rebrew/src/mcu/ff_uart_dma.c:387"
+    },
+    {
+      "from": "synced",
+      "to": "synced",
+      "event": "block",
+      "guard": "crc_ok && seq == expected",
+      "actions": [
+        "expected = (expected + 1) & 15",
+        "quiet = 0",
+        "accepted++",
+        "fill = 0"
+      ],
+      "calls": [
+        "command_dispatch",
+        "command_send_ack"
+      ],
+      "returns": "1",
+      "doc": "The block is good. Its commands run and the host gets an ACK with the next number.",
+      "src": "lab/mcu-rebrew/src/mcu/command.c:242"
+    },
+    {
+      "from": "synced",
+      "to": "synced",
+      "event": "block",
+      "guard": "crc_ok",
+      "actions": [
+        "quiet = 0",
+        "naks++",
+        "fill = 0"
+      ],
+      "returns": "-1",
+      "doc": "The block is intact but out of order, for example a repeat. The board drops it and tells the host which number it wants.",
+      "src": "lab/mcu-rebrew/src/mcu/command.c:241"
+    },
+    {
+      "from": "synced",
+      "to": "synced",
+      "event": "block",
+      "actions": [
+        "naks += !quiet",
+        "quiet = 1",
+        "fill = 0"
+      ],
+      "returns": "-1",
+      "doc": "The block is damaged. The board skips to its end byte and asks once for a repeat.",
+      "src": "lab/mcu-rebrew/src/mcu/command.c:257"
+    },
+    {
+      "from": "synced",
+      "to": "need-sync",
+      "event": "noise",
+      "actions": [
+        "naks += !quiet",
+        "quiet = 1",
+        "fill = 0"
+      ],
+      "returns": "-1",
+      "doc": "Garbage arrives. The board discards it and starts to look for an end byte.",
+      "src": "lab/mcu-rebrew/src/mcu/command.c:253"
+    },
+    {
+      "from": "synced",
+      "to": "synced",
+      "event": "lone-sync",
+      "actions": [
+        "fill = 0"
+      ],
+      "returns": "-1",
+      "doc": "An extra end byte is dropped without a reply.",
+      "src": "lab/mcu-rebrew/src/mcu/command.c:250"
+    },
+    {
+      "from": "need-sync",
+      "to": "synced",
+      "event": "block",
+      "actions": [
+        "naks += !quiet",
+        "quiet = 1",
+        "fill = 0"
+      ],
+      "returns": "-1",
+      "doc": "The first block after noise is thrown away even if it is good. Only its end byte is used.",
+      "src": "lab/mcu-rebrew/src/mcu/command.c:258"
+    },
+    {
+      "from": "need-sync",
+      "to": "synced",
+      "event": "lone-sync",
+      "actions": [
+        "naks += !quiet",
+        "quiet = 1",
+        "fill = 0"
+      ],
+      "returns": "-1",
+      "doc": "The end byte marks the start of the next block. The next good block is accepted.",
+      "src": "lab/mcu-rebrew/src/mcu/command.c:257"
+    },
+    {
+      "from": "need-sync",
+      "to": "need-sync",
+      "event": "noise",
+      "actions": [
+        "naks += !quiet",
+        "quiet = 1",
+        "fill = 0"
+      ],
+      "returns": "-1",
+      "doc": "More garbage is discarded in silence.",
+      "src": "lab/mcu-rebrew/src/mcu/command.c:260"
+    }
+  ],
+  "notes": [
+    "After each block the model empties the buffer. The firmware removes only the bytes of that block (ff_main.c:109).",
+    "The block event assumes that the block holds no other 0x7E. If a damaged block does, the board resumes after the first one.",
+    "A NAK is not a separate message: it is the normal ACK frame with the number the board expects (command.c:266)."
+  ]
+}

@@ -1,0 +1,334 @@
+{
+  "id": "mcu-spi-transfer",
+  "title": "SPI device",
+  "level": 2,
+  "parent": "mcu-overview",
+  "subsystem": "mcu",
+  "kind": "lifecycle",
+  "summary": "A sensor or driver on the SPI bus: choose the bus once, select the chip, swap bytes, release it. On shutdown the chip gets a last message if the host set one.",
+  "stateVar": "spi->flags",
+  "sources": [
+    {
+      "function": "command_spi_set_bus",
+      "file": "lab/mcu-rebrew/src/mcu/spicmds.c",
+      "va": "0x0800386c",
+      "basis": "source"
+    },
+    {
+      "function": "spidev_transfer",
+      "file": "lab/mcu-rebrew/src/mcu/spicmds.c",
+      "va": "0x0800390c",
+      "basis": "source"
+    },
+    {
+      "function": "command_spi_transfer",
+      "file": "lab/mcu-rebrew/src/mcu/spicmds.c",
+      "va": "0x080039bc",
+      "basis": "source"
+    },
+    {
+      "function": "spidev_shutdown",
+      "file": "lab/mcu-rebrew/src/mcu/spicmds.c",
+      "va": "0x08003a38",
+      "basis": "source"
+    },
+    {
+      "function": "spi_transfer",
+      "file": "lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c",
+      "va": "0x08006450",
+      "basis": "source"
+    },
+    {
+      "function": "spi_setup",
+      "file": "lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c",
+      "va": "0x08006388",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "bus",
+      "role": "input",
+      "type": "int",
+      "init": 1,
+      "min": 0,
+      "max": 7,
+      "doc": "Bus number in the command. The board knows 0 to 4."
+    },
+    {
+      "name": "mode",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 7,
+      "doc": "SPI mode, 0 to 3."
+    },
+    {
+      "name": "len",
+      "role": "input",
+      "type": "int",
+      "init": 3,
+      "min": 1,
+      "max": 64,
+      "doc": "Bytes in the transfer."
+    },
+    {
+      "name": "stop_msg",
+      "role": "input",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "max": 64,
+      "doc": "Length of the shutdown message set with config_spi_shutdown. 0 means none."
+    },
+    {
+      "name": "left",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "doc": "Bytes left to swap."
+    },
+    {
+      "name": "answering",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "The host waits for the received bytes."
+    },
+    {
+      "name": "selected",
+      "role": "output",
+      "type": "bool",
+      "init": 0,
+      "doc": "The chip select pin is active."
+    },
+    {
+      "name": "replies",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "doc": "Replies sent to the host."
+    }
+  ],
+  "events": [
+    {
+      "id": "set-bus",
+      "label": "spi_set_bus command",
+      "doc": "The host picks the bus, the mode and the speed."
+    },
+    {
+      "id": "transfer",
+      "label": "spi_transfer command",
+      "doc": "The host sends bytes and wants the received ones back."
+    },
+    {
+      "id": "byte-done",
+      "label": "Byte swapped",
+      "doc": "The hardware has sent one byte and received one."
+    },
+    {
+      "id": "no-flag",
+      "label": "Status flag never comes",
+      "doc": "The SPI hardware does not finish the byte."
+    },
+    {
+      "id": "shutdown",
+      "label": "Board shuts down",
+      "doc": "The shutdown hooks handle every SPI device."
+    }
+  ],
+  "initial": "no-bus",
+  "states": [
+    {
+      "id": "no-bus",
+      "label": "No bus chosen",
+      "doc": "The chip select pin is set up, but the device has no bus yet."
+    },
+    {
+      "id": "ready",
+      "label": "Ready",
+      "doc": "The bus is chosen and the chip is not selected."
+    },
+    {
+      "id": "shifting",
+      "label": "Swapping bytes",
+      "doc": "The chip is selected and the processor waits for each byte."
+    },
+    {
+      "id": "stuck",
+      "label": "Stuck",
+      "doc": "The wait loop has no time limit, so the task loop stands still.",
+      "kind": "final"
+    },
+    {
+      "id": "fault",
+      "label": "Shut down",
+      "doc": "The board stopped because of a wrong setup command.",
+      "kind": "final"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "no-bus",
+      "to": "fault",
+      "event": "set-bus",
+      "guard": "mode > 3",
+      "calls": [
+        "sched_shutdown"
+      ],
+      "doc": "There is no such mode. The board stops with \"Invalid spi config\".",
+      "src": "lab/mcu-rebrew/src/mcu/spicmds.c:89"
+    },
+    {
+      "from": "no-bus",
+      "to": "fault",
+      "event": "set-bus",
+      "guard": "bus >= 5",
+      "calls": [
+        "sched_shutdown"
+      ],
+      "doc": "There is no such bus. The board stops with \"Invalid spi bus\".",
+      "src": "lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c:339"
+    },
+    {
+      "from": "no-bus",
+      "to": "ready",
+      "event": "set-bus",
+      "calls": [
+        "spi_setup"
+      ],
+      "doc": "The bus pins are switched on and the clock divider is set to the fastest speed that is not above the requested one, or to the slowest.",
+      "src": "lab/mcu-rebrew/src/mcu/spicmds.c:92"
+    },
+    {
+      "from": "ready",
+      "to": "fault",
+      "event": "set-bus",
+      "calls": [
+        "sched_shutdown"
+      ],
+      "doc": "The bus can be chosen only once. The board stops with \"Invalid spi config\".",
+      "src": "lab/mcu-rebrew/src/mcu/spicmds.c:87"
+    },
+    {
+      "from": "no-bus",
+      "to": "no-bus",
+      "event": "transfer",
+      "actions": [
+        "replies++"
+      ],
+      "calls": [
+        "command_sendf"
+      ],
+      "doc": "Nothing is sent on any bus, yet the host gets a reply. It holds the host's own bytes.",
+      "src": "lab/mcu-rebrew/src/mcu/spicmds.c:124"
+    },
+    {
+      "from": "ready",
+      "to": "shifting",
+      "event": "transfer",
+      "actions": [
+        "left = len",
+        "answering = 1",
+        "selected = 1"
+      ],
+      "calls": [
+        "spi_prepare",
+        "gpio_out_write"
+      ],
+      "doc": "The chip is selected and the first byte goes out.",
+      "src": "lab/mcu-rebrew/src/mcu/spicmds.c:132"
+    },
+    {
+      "from": "shifting",
+      "to": "shifting",
+      "event": "byte-done",
+      "guard": "left > 1",
+      "actions": [
+        "left--"
+      ],
+      "doc": "One byte went out and one came in. The next follows.",
+      "src": "lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c:378"
+    },
+    {
+      "from": "shifting",
+      "to": "ready",
+      "event": "byte-done",
+      "actions": [
+        "left = 0",
+        "selected = 0",
+        "replies += answering",
+        "answering = 0"
+      ],
+      "calls": [
+        "gpio_out_write",
+        "command_sendf"
+      ],
+      "doc": "The last byte is done and the chip is released. The host gets the received bytes.",
+      "src": "lab/mcu-rebrew/src/mcu/spicmds.c:140"
+    },
+    {
+      "from": "shifting",
+      "to": "stuck",
+      "event": "no-flag",
+      "doc": "The processor waits forever. On the extruder board the watchdog ends this; the mainboard hangs.",
+      "src": "lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c:376"
+    },
+    {
+      "from": "ready",
+      "to": "shifting",
+      "event": "shutdown",
+      "guard": "stop_msg > 0",
+      "actions": [
+        "left = stop_msg",
+        "answering = 0",
+        "selected = 1"
+      ],
+      "calls": [
+        "spidev_transfer"
+      ],
+      "doc": "The chip gets the message the host stored for this case.",
+      "src": "lab/mcu-rebrew/src/mcu/spicmds.c:178"
+    },
+    {
+      "from": "ready",
+      "to": "ready",
+      "event": "shutdown",
+      "doc": "The chip select pin is set to inactive once more. There is no message to send.",
+      "src": "lab/mcu-rebrew/src/mcu/spicmds.c:173"
+    },
+    {
+      "from": "shifting",
+      "to": "shifting",
+      "event": "shutdown",
+      "guard": "stop_msg > 0",
+      "actions": [
+        "left = stop_msg",
+        "answering = 0",
+        "selected = 1"
+      ],
+      "calls": [
+        "spidev_transfer"
+      ],
+      "doc": "The running transfer is cut off, the chip is released and then selected again for its shutdown message.",
+      "src": "lab/mcu-rebrew/src/mcu/spicmds.c:178"
+    },
+    {
+      "from": "shifting",
+      "to": "ready",
+      "event": "shutdown",
+      "actions": [
+        "left = 0",
+        "answering = 0",
+        "selected = 0"
+      ],
+      "doc": "The running transfer is cut off and the chip is released. The host gets no reply.",
+      "src": "lab/mcu-rebrew/src/mcu/spicmds.c:173"
+    }
+  ],
+  "notes": [
+    "Software buses (spicmds.c:97) follow the same steps with pins driven by the processor and are not drawn.",
+    "The load cell and the air sensor of the mainboard are set up as SPI temperature chips, but their values come from two serial ports (thermocouple.c:103, thermocouple.c:118)."
+  ]
+}

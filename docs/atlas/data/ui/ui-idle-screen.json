@@ -1,0 +1,57 @@
+{
+  "id": "ui-idle-screen",
+  "title": "Idle screen protection",
+  "level": 2,
+  "parent": "ui-overview",
+  "subsystem": "ui",
+  "kind": "fsm",
+  "summary": "After 15 minutes without a touch a full-screen picture covers the interface. Any dialog or a tap removes it. The code that shows it does not change the backlight.",
+  "sources": [
+    {"function": "GlobalApplication::GlobalApplication", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch9_final_o2.cpp", "va": "0x1a9c20", "basis": "source"},
+    {"function": "GlobalApplication::notify", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp", "va": "0x1a9cf4", "basis": "source"},
+    {"function": "GlobalApplication::onTimeOut", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui.cpp", "va": "0x1a9ce4", "basis": "source"},
+    {"function": "MainWindow::lowerLcdDisplay", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x49840", "basis": "source"},
+    {"function": "MainWindow::emitShowLcdProtect", "file": "lab/firmwareexe-rebrew/src/firmwareexe/moc_main_window.cpp", "va": "0x2666b4", "basis": "source"},
+    {"function": "MainWindow::showLcdProtect", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x49910", "basis": "source"},
+    {"function": "MainWindow::higherLcdDisplay", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x49a4c", "basis": "source"},
+    {"function": "LcdProtect::LcdProtect", "file": "lab/firmwareexe-rebrew/src/firmwareexe/lcd_protect.cpp", "va": "0x1aa0d4", "basis": "source"},
+    {"function": "LcdProtect::on_btnClose_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_utils.cpp", "va": "0x1a9d58", "basis": "source"},
+    {"function": "AutoCloseDialog::AutoCloseDialog", "file": "lab/firmwareexe-rebrew/src/firmwareexe/auto_close_dialog.cpp", "va": "0x198c54", "basis": "source"},
+    {"function": "MachineInfo::on_btnLcd_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp", "va": "0x19fc54", "basis": "source"}
+  ],
+  "variables": [
+    {"name": "protectOn", "role": "internal", "type": "bool", "init": 1, "doc": "The LCD protection setting in the configuration file. The value on a new printer was not checked."},
+    {"name": "minutes", "role": "output", "type": "int", "init": 0, "min": 0, "max": 15, "doc": "Minutes on the idle timer."}
+  ],
+  "events": [
+    {"id": "minutes-pass", "label": "15 min pass", "doc": "The idle timer reaches 900000 ms. It repeats until a touch stops it."},
+    {"id": "press", "label": "Finger down", "doc": "Any mouse button press event anywhere in the application."},
+    {"id": "release", "label": "Finger up", "doc": "Any mouse button release event."},
+    {"id": "dialog", "label": "Dialog opens", "doc": "A notice, question or error needs the screen."},
+    {"id": "toggle-setting", "label": "LCD protection switch", "doc": "The switch on the machine information page."}
+  ],
+  "initial": "counting",
+  "states": [
+    {"id": "counting", "label": "Timer running", "doc": "Nobody touches the screen. The 15 minute timer counts.", "entry": ["minutes = 0"]},
+    {"id": "touched", "label": "Finger down", "doc": "The timer is stopped while a finger rests on the screen.", "entry": ["minutes = 0"]},
+    {"id": "covered", "label": "Screen covered", "doc": "A borderless 800 by 480 picture button lies over everything. The timer keeps repeating."},
+    {"id": "covered-touched", "label": "Finger on the cover", "machine": "ui-qt-dispatch", "doc": "The press reached the application, and the cover waits for the click to finish."}
+  ],
+  "transitions": [
+    {"from": "counting", "to": "covered", "event": "minutes-pass", "guard": "protectOn", "actions": ["minutes = 15"], "calls": ["lowerLcdDisplay", "emitShowLcdProtect", "LcdProtect::show"], "doc": "The setting is on, so the cover opens on top of the current page.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1223"},
+    {"from": "counting", "to": "counting", "event": "minutes-pass", "actions": ["minutes = 0"], "doc": "The setting is off. The timeout only writes a log line.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1227"},
+    {"from": "covered", "to": "covered", "event": "minutes-pass", "doc": "The cover is already open, so the repeated timeout does nothing.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1219"},
+    {"from": "counting", "to": "touched", "event": "press", "calls": ["QTimer::stop"], "doc": "The press stops the idle timer.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp:866"},
+    {"from": "touched", "to": "counting", "event": "release", "calls": ["QTimer::start"], "doc": "The release restarts the idle timer from zero.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp:872"},
+    {"from": "covered", "to": "covered-touched", "event": "press", "calls": ["QTimer::stop"], "doc": "The press stops the repeating timer. The cover takes the touch, so the page below does not react.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp:866"},
+    {"from": "covered-touched", "to": "counting", "event": "release", "calls": ["QTimer::start", "LcdProtect::close"], "doc": "The release restarts the timer and completes a click on the cover, which closes.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_utils.cpp:316"},
+    {"from": "covered", "to": "counting", "event": "dialog", "calls": ["LcdProtect::close"], "doc": "A new dialog closes the cover before it shows itself.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/auto_close_dialog.cpp:94"},
+    {"from": "counting", "to": "counting", "event": "toggle-setting", "guard": "protectOn", "actions": ["protectOn = 0"], "doc": "The owner turns screen protection off.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp:1534"},
+    {"from": "counting", "to": "counting", "event": "toggle-setting", "actions": ["protectOn = 1"], "doc": "The owner turns screen protection on.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp:1537"}
+  ],
+  "notes": [
+    "lowerLcdDisplay only emits a signal and higherLcdDisplay only logs. The function that writes the backlight level, LcdDisplay::setLcdDisplayLevel, is not called by either.",
+    "Select, confirm, error, resume, wait and notice dialogs close the cover in the same way. DelayDialog does not.",
+    "A dialog does not restart the timer: only a touch does. After a dialog the next timeout can come sooner than 15 minutes, which this model leaves out."
+  ]
+}

@@ -1,0 +1,256 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1683 1138" width="1683" height="1138" role="img" aria-labelledby="t d" data-machine="ui-overview" data-body="0 82 1683 1056">
+<title id="t">Touchscreen application</title><desc id="d">The Qt program behind the touchscreen, from its start-up box to the power-off question. A row of buttons switches between pages; dialogs, errors and the idle picture appear on top of them.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#f0689e;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#f0689e;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#f0689e}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H1683 V1138 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Touchscreen application</text>
+<text class="fa-sub" x="24" y="58">Lifecycle, level 1, ui: 13 states, 29 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="1659" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M1098,40 L1098,84" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1098,40 L1098,84"/>
+</g>
+<g class="fa-edge" data-edge="0">
+<path class="fa-line" d="M1123,146 L1123,324" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1123,146 L1123,324"/>
+<rect class="fa-lbg" x="1081" y="239" width="83" height="34"/>
+<text class="fa-ev" x="1122.5" y="253" text-anchor="middle">started</text>
+<text class="fa-gd" x="1122.5" y="267" text-anchor="middle">[guideFlag]</text>
+</g>
+<g class="fa-edge" data-edge="1">
+<path class="fa-line" d="M1073,146 L1073,187 L1064,196 L997,196 L988,205 L988,477 L979,486 L875,486 L866,495 L866,522" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1073,146 L1073,187 L1064,196 L997,196 L988,205 L988,477 L979,486 L875,486 L866,495 L866,522"/>
+<rect class="fa-lbg" x="958" y="345" width="59" height="20"/>
+<text class="fa-ev" x="987.5" y="359" text-anchor="middle">started</text>
+</g>
+<g class="fa-edge" data-edge="2">
+<path class="fa-line" d="M1123,386 L1123,491 L1114,500 L901,500 L892,509 L892,522" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1123,386 L1123,491 L1114,500 L901,500 L892,509 L892,522"/>
+<rect class="fa-lbg" x="1069" y="430" width="107" height="34"/>
+<text class="fa-ev" x="1122.5" y="444" text-anchor="middle">guide-done</text>
+<text class="fa-ac" x="1122.5" y="458" text-anchor="middle">/ guideFlag = 0</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M816,522 L816,495 L807,486 L768,486 L759,477 L759,417 L768,408 L782,408 L791,399 L791,386" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M816,522 L816,495 L807,486 L768,486 L759,477 L759,417 L768,408 L782,408 L791,399 L791,386"/>
+<rect class="fa-lbg" x="723" y="437" width="71" height="20"/>
+<text class="fa-ev" x="758.5" y="451" text-anchor="middle">tap-files</text>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M777,584 L777,597 L768,606 L247,606 L238,615 L238,818" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M777,584 L777,597 L768,606 L247,606 L238,615 L238,818"/>
+<rect class="fa-lbg" x="193" y="719" width="90" height="20"/>
+<text class="fa-ev" x="238" y="733" text-anchor="middle">tap-settings</text>
+</g>
+<g class="fa-edge" data-edge="5">
+<path class="fa-line" d="M894,584 L894,611 L903,620 L1220,620 L1229,629 L1229,773 L1238,782 L1335,782 L1344,791 L1344,818" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M894,584 L894,611 L903,620 L1220,620 L1229,629 L1229,773 L1238,782 L1335,782 L1344,791 L1344,818"/>
+<rect class="fa-lbg" x="1196" y="719" width="65" height="20"/>
+<text class="fa-ev" x="1228.5" y="733" text-anchor="middle">tap-info</text>
+</g>
+<g class="fa-edge" data-edge="6">
+<path class="fa-line" d="M854,324 L854,311 L863,302 L916,302 L925,293 L925,205 L916,196 L752,196 L743,187 L743,146" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M854,324 L854,311 L863,302 L916,302 L925,293 L925,205 L916,196 L752,196 L743,187 L743,146"/>
+<rect class="fa-lbg" x="883" y="239" width="83" height="34"/>
+<text class="fa-ev" x="924.5" y="253" text-anchor="middle">tap-home</text>
+<text class="fa-gd" x="924.5" y="267" text-anchor="middle">[printOpen]</text>
+</g>
+<g class="fa-edge" data-edge="7">
+<path class="fa-line" d="M208,818 L208,777 L199,768 L179,768 L170,759 L170,191 L179,182 L658,182 L667,173 L667,146" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M208,818 L208,777 L199,768 L179,768 L170,759 L170,191 L179,182 L658,182 L667,173 L667,146"/>
+<rect class="fa-lbg" x="128" y="430" width="83" height="34"/>
+<text class="fa-ev" x="169.5" y="444" text-anchor="middle">tap-home</text>
+<text class="fa-gd" x="169.5" y="458" text-anchor="middle">[printOpen]</text>
+</g>
+<g class="fa-edge" data-edge="8">
+<path class="fa-line" d="M1448,818 L1448,791 L1457,782 L1530,782 L1539,773 L1539,191 L1530,182 L768,182 L759,173 L759,146" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1448,818 L1448,791 L1457,782 L1530,782 L1539,773 L1539,191 L1530,182 L768,182 L759,173 L759,146"/>
+<rect class="fa-lbg" x="1497" y="430" width="83" height="34"/>
+<text class="fa-ev" x="1538.5" y="444" text-anchor="middle">tap-home</text>
+<text class="fa-gd" x="1538.5" y="458" text-anchor="middle">[printOpen]</text>
+</g>
+<g class="fa-edge" data-edge="9">
+<path class="fa-line" d="M841,386 L841,522" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M841,386 L841,522"/>
+<rect class="fa-lbg" x="808" y="437" width="65" height="20"/>
+<text class="fa-ev" x="840.5" y="451" text-anchor="middle">tap-home</text>
+</g>
+<g class="fa-edge" data-edge="10">
+<path class="fa-line" d="M269,818 L269,777 L278,768 L321,768 L330,759 L330,629 L339,620 L779,620 L788,611 L788,584" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M269,818 L269,777 L278,768 L321,768 L330,759 L330,629 L339,620 L779,620 L788,611 L788,584"/>
+<rect class="fa-lbg" x="297" y="719" width="65" height="20"/>
+<text class="fa-ev" x="329.5" y="733" text-anchor="middle">tap-home</text>
+</g>
+<g class="fa-edge" data-edge="11">
+<path class="fa-line" d="M1370,818 L1370,777 L1361,768 L1317,768 L1308,759 L1308,615 L1299,606 L914,606 L905,597 L905,584" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1370,818 L1370,777 L1361,768 L1317,768 L1308,759 L1308,615 L1299,606 L914,606 L905,597 L905,584"/>
+<rect class="fa-lbg" x="1275" y="719" width="65" height="20"/>
+<text class="fa-ev" x="1307.5" y="733" text-anchor="middle">tap-home</text>
+</g>
+<g class="fa-edge" data-edge="12">
+<path class="fa-line" d="M816,324 L816,219 L807,210 L737,210 L728,201 L728,146" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M816,324 L816,219 L807,210 L737,210 L728,201 L728,146"/>
+<rect class="fa-lbg" x="762" y="232" width="107" height="48"/>
+<text class="fa-ev" x="815.5" y="246" text-anchor="middle">start-print</text>
+<text class="fa-gd" x="815.5" y="260" text-anchor="middle">[!printOpen]</text>
+<text class="fa-ac" x="815.5" y="274" text-anchor="middle">/ printOpen = 1</text>
+</g>
+<g class="fa-edge" data-edge="13">
+<path class="fa-line" d="M713,146 L713,293 L722,302 L769,302 L778,311 L778,324" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M713,146 L713,293 L722,302 L769,302 L778,311 L778,324"/>
+<rect class="fa-lbg" x="677" y="246" width="71" height="20"/>
+<text class="fa-ev" x="712.5" y="260" text-anchor="middle">tap-files</text>
+</g>
+<g class="fa-edge" data-edge="14">
+<path class="fa-line" d="M652,146 L652,159 L643,168 L78,168 L69,177 L69,773 L78,782 L168,782 L177,791 L177,818" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M652,146 L652,159 L643,168 L78,168 L69,177 L69,773 L78,782 L168,782 L177,791 L177,818"/>
+<rect class="fa-lbg" x="24" y="437" width="90" height="20"/>
+<text class="fa-ev" x="69" y="451" text-anchor="middle">tap-settings</text>
+</g>
+<g class="fa-edge" data-edge="15">
+<path class="fa-line" d="M774,146 L774,159 L783,168 L1618,168 L1627,177 L1627,787 L1618,796 L1483,796 L1474,805 L1474,818" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M774,146 L774,159 L783,168 L1618,168 L1627,177 L1627,787 L1618,796 L1483,796 L1474,805 L1474,818"/>
+<rect class="fa-lbg" x="1594" y="437" width="65" height="20"/>
+<text class="fa-ev" x="1626.5" y="451" text-anchor="middle">tap-info</text>
+</g>
+<g class="fa-edge" data-edge="16">
+<path class="fa-line" d="M698,146 L698,201 L689,210 L663,210 L654,219 L654,300.5 L655.5,302 L655.5,302 L657,303.5 L657,491 L666,500 L781,500 L790,509 L790,522" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M698,146 L698,201 L689,210 L663,210 L654,219 L654,300.5 L655.5,302 L655.5,302 L657,303.5 L657,491 L666,500 L781,500 L790,509 L790,522"/>
+<rect class="fa-lbg" x="603" y="338" width="107" height="34"/>
+<text class="fa-ev" x="656.5" y="352" text-anchor="middle">print-closed</text>
+<text class="fa-ac" x="656.5" y="366" text-anchor="middle">/ printOpen = 0</text>
+</g>
+<g class="fa-edge" data-edge="17">
+<path class="fa-line" d="M882,584 L882,625 L891,634 L1119,634 L1128,643 L1128,759 L1119,768 L1087,768 L1078,777 L1078,818" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M882,584 L882,625 L891,634 L1119,634 L1128,643 L1128,759 L1119,768 L1087,768 L1078,777 L1078,818"/>
+<rect class="fa-lbg" x="1073" y="719" width="109" height="20"/>
+<text class="fa-ev" x="1127.5" y="733" text-anchor="middle">tap-temperature</text>
+</g>
+<g class="fa-edge" data-edge="18">
+<path class="fa-line" d="M1020,818 L1020,769.5 L1018.5,768 L1018.5,768 L1017,766.5 L1017,657 L1008,648 L879,648 L870,639 L870,584" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1020,818 L1020,769.5 L1018.5,768 L1018.5,768 L1017,766.5 L1017,657 L1008,648 L879,648 L870,639 L870,584"/>
+<rect class="fa-lbg" x="975" y="719" width="84" height="20"/>
+<text class="fa-ev" x="1017" y="733" text-anchor="middle">dialog-done</text>
+</g>
+<g class="fa-edge" data-edge="19">
+<path class="fa-line" d="M1422,818 L1422,777 L1431,768 L1476,768 L1485,759 L1485,615 L1476,606 L1455,606 L1446,597 L1446,584" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1422,818 L1422,777 L1431,768 L1476,768 L1485,759 L1485,615 L1476,606 L1455,606 L1446,597 L1446,584"/>
+<rect class="fa-lbg" x="1452" y="719" width="65" height="20"/>
+<text class="fa-ev" x="1484.5" y="733" text-anchor="middle">tap-name</text>
+</g>
+<g class="fa-edge" data-edge="20">
+<path class="fa-line" d="M1396,584 L1396,818" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1396,584 L1396,818"/>
+<rect class="fa-lbg" x="1354" y="719" width="84" height="20"/>
+<text class="fa-ev" x="1396" y="733" text-anchor="middle">dialog-done</text>
+</g>
+<g class="fa-edge" data-edge="21">
+<path class="fa-line" d="M812,584 L812,639 L803,648 L522,648 L513,657 L513,759 L504,768 L474,768 L465,777 L465,818" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M812,584 L812,639 L803,648 L522,648 L513,657 L513,759 L504,768 L474,768 L465,777 L465,818"/>
+<rect class="fa-lbg" x="468" y="712" width="90" height="34"/>
+<text class="fa-ev" x="513" y="726" text-anchor="middle">minutes-pass</text>
+<text class="fa-gd" x="513" y="740" text-anchor="middle">[protectOn]</text>
+</g>
+<g class="fa-edge" data-edge="22">
+<path class="fa-line" d="M415,818 L415,643 L424,634 L791,634 L800,625 L800,584" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M415,818 L415,643 L424,634 L791,634 L800,625 L800,584"/>
+<rect class="fa-lbg" x="376" y="719" width="78" height="20"/>
+<text class="fa-ev" x="415" y="733" text-anchor="middle">tap-screen</text>
+</g>
+<g class="fa-edge" data-edge="23">
+<path class="fa-line" d="M835,584 L835,667 L826,676 L755,676 L746,685 L746,759 L737,768 L692,768 L683,777 L683,818" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M835,584 L835,667 L826,676 L755,676 L746,685 L746,759 L737,768 L692,768 L683,777 L683,818"/>
+<rect class="fa-lbg" x="701" y="719" width="90" height="20"/>
+<text class="fa-ev" x="746" y="733" text-anchor="middle">error-report</text>
+</g>
+<g class="fa-edge" data-edge="24">
+<path class="fa-line" d="M683,146 L683,187 L674,196 L589,196 L580,205 L580,759 L589,768 L598,768 L607,777 L607,818" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M683,146 L683,187 L674,196 L589,196 L580,205 L580,759 L589,768 L598,768 L607,777 L607,818"/>
+<rect class="fa-lbg" x="526" y="430" width="107" height="34"/>
+<text class="fa-ev" x="579.5" y="444" text-anchor="middle">error-report</text>
+<text class="fa-ac" x="579.5" y="458" text-anchor="middle">/ printOpen = 0</text>
+</g>
+<g class="fa-edge" data-edge="25">
+<path class="fa-line" d="M645,818 L645,671 L654,662 L814,662 L823,653 L823,584" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M645,818 L645,671 L654,662 L814,662 L823,653 L823,584"/>
+<rect class="fa-lbg" x="603" y="719" width="84" height="20"/>
+<text class="fa-ev" x="645" y="733" text-anchor="middle">dialog-done</text>
+</g>
+<g class="fa-edge" data-edge="26">
+<path class="fa-line" d="M859,584 L859,653 L868,662 L907,662 L916,671 L916,759 L907,768 L890,768 L881,777 L881,818" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M859,584 L859,653 L868,662 L907,662 L916,671 L916,759 L907,768 L890,768 L881,777 L881,818"/>
+<rect class="fa-lbg" x="871" y="719" width="90" height="20"/>
+<text class="fa-ev" x="916" y="733" text-anchor="middle">power-button</text>
+</g>
+<g class="fa-edge" data-edge="27">
+<path class="fa-line" d="M856,880 L856,988" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M856,880 L856,988"/>
+<rect class="fa-lbg" x="826" y="924" width="59" height="20"/>
+<text class="fa-ev" x="855.5" y="938" text-anchor="middle">tap-yes</text>
+</g>
+<g class="fa-edge" data-edge="28">
+<path class="fa-line" d="M831,818 L831,698 L839,690 L839,690 L847,682 L847,584" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M831,818 L831,698 L839,690 L839,690 L847,682 L847,584"/>
+<rect class="fa-lbg" x="805" y="719" width="52" height="20"/>
+<text class="fa-ev" x="831" y="733" text-anchor="middle">tap-no</text>
+</g>
+<rect class="fa-dot" x="1093" y="27" width="10" height="10"/>
+<g class="fa-state fa-initial fa-sub-machine" data-state="starting" data-child="ui-startup">
+<path d="M1032,84 H1174 V146 H1022 V94 Z"/>
+<text x="1098" y="111" text-anchor="middle">Starting</text>
+<text class="fa-child" x="1098" y="130" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="setup-guide" data-child="ui-setup-guide">
+<path d="M1057,324 H1199 V386 H1047 V334 Z"/>
+<text x="1123" y="351" text-anchor="middle">Setup guide</text>
+<text class="fa-child" x="1123" y="370" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="home" data-child="ui-page-switch">
+<path d="M775,522 H917 V584 H765 V532 Z"/>
+<text x="841" y="549" text-anchor="middle">Home page</text>
+<text class="fa-child" x="841" y="568" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="files" data-child="ui-file-list">
+<path d="M750,324 H892 V386 H740 V334 Z"/>
+<text x="816" y="351" text-anchor="middle">File list</text>
+<text class="fa-child" x="816" y="370" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="settings" data-child="ui-settings">
+<path d="M157,818 H299 V880 H147 V828 Z"/>
+<text x="223" y="845" text-anchor="middle">Settings</text>
+<text class="fa-child" x="223" y="864" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="info" data-child="ui-info-page">
+<path d="M1328,818 H1500 V880 H1318 V828 Z"/>
+<text x="1409" y="845" text-anchor="middle">Machine information</text>
+<text class="fa-child" x="1409" y="864" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="print-page" data-child="ui-print-buttons">
+<path d="M647,84 H789 V146 H637 V94 Z"/>
+<text x="713" y="111" text-anchor="middle">Print page</text>
+<text class="fa-child" x="713" y="130" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="temperature" data-child="ui-set-temp">
+<path d="M972,818 H1136 V880 H962 V828 Z"/>
+<text x="1049" y="845" text-anchor="middle">Temperature dialog</text>
+<text class="fa-child" x="1049" y="864" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="typing" data-child="ui-keyboard">
+<path d="M1355,522 H1497 V584 H1345 V532 Z"/>
+<text x="1421" y="549" text-anchor="middle">Keyboard</text>
+<text class="fa-child" x="1421" y="568" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="covered" data-child="ui-idle-screen">
+<path d="M374,818 H516 V880 H364 V828 Z"/>
+<text x="440" y="845" text-anchor="middle">Idle picture</text>
+<text class="fa-child" x="440" y="864" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="error" data-child="ui-serial-error">
+<path d="M579,818 H721 V880 H569 V828 Z"/>
+<text x="645" y="845" text-anchor="middle">Error dialog</text>
+<text class="fa-child" x="645" y="864" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="power-question" data-child="ui-dialogs">
+<path d="M790,818 H932 V880 H780 V828 Z"/>
+<text x="856" y="845" text-anchor="middle">Turn off?</text>
+<text class="fa-child" x="856" y="864" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state" data-state="off">
+<path d="M775,988 H947 V1032 H765 V998 Z"/>
+<text x="856" y="1015" text-anchor="middle">Power cut requested</text>
+</g>
+</g></svg>

@@ -1,0 +1,118 @@
+[
+  {
+    "term": "ACK",
+    "meaning": "Byte 0x06. The receiver took the last block or command and is ready for the next one."
+  },
+  {
+    "term": "Backup register",
+    "meaning": "A small memory cell of the processor that survives a chip restart. The firmware writes 0x1234 there to ask the extruder board bootloader for a direct start."
+  },
+  {
+    "term": "Block (Klipper)",
+    "meaning": "A message between host and board: length, sequence number, one or more commands, checksum and the end byte 0x7E. 64 bytes at most."
+  },
+  {
+    "term": "BOOT0",
+    "meaning": "Processor pin that selects the ROM loader at the next restart. NationsCommand drives it through GPIO 206."
+  },
+  {
+    "term": "CRC-16",
+    "meaning": "Checksum over a block. The bootloader uses the XMODEM variant with start value 0."
+  },
+  {
+    "term": "DMA",
+    "meaning": "Hardware that copies received bytes into memory without the processor."
+  },
+  {
+    "term": "eboard",
+    "meaning": "The extruder board: nozzle heater, filament motor, X and Y endstops and acceleration sensor. It has its own processor."
+  },
+  {
+    "term": "Endstop oversampling",
+    "meaning": "Reading the endstop pin several times in a row before it counts as triggered. It filters out electrical noise."
+  },
+  {
+    "term": "finalize_config",
+    "meaning": "Command that freezes the configuration of a board and turns the free memory into the move pool."
+  },
+  {
+    "term": "Host",
+    "meaning": "The Linux side of the printer. It plans all moves and sends them to the motion boards."
+  },
+  {
+    "term": "IAP",
+    "meaning": "In-application programming: new firmware is written by a bootloader that is itself stored in flash. Used for the extruder board."
+  },
+  {
+    "term": "Idle line interrupt",
+    "meaning": "Signal from the serial port that the line has gone quiet. The factory bootloader uses it to find the end of a block."
+  },
+  {
+    "term": "ISP",
+    "meaning": "In-system programming: new firmware is written by the loader in the processor's ROM. Used for the mainboard."
+  },
+  {
+    "term": "IWDG",
+    "meaning": "Independent watchdog of the processor. It restarts the chip if the firmware does not reset its counter in time. Used on the extruder board only."
+  },
+  {
+    "term": "Move pool",
+    "meaning": "Fixed number of memory entries for queued moves, shared by all motors of a board."
+  },
+  {
+    "term": "N32G455",
+    "meaning": "ARM Cortex-M4 processor from Nations Technologies on both motion boards."
+  },
+  {
+    "term": "NAK",
+    "meaning": "Byte 0x15 in the bootloader protocol: the last block was bad, send it again. In the Klipper protocol an ACK with an unexpected number has the same effect."
+  },
+  {
+    "term": "Need-reset flag",
+    "meaning": "Mark on a motor that was stopped from outside. New moves are dropped until the host sends reset_step_clock."
+  },
+  {
+    "term": "oid",
+    "meaning": "Object id. Number that the host gives to each motor, sensor or output during configuration."
+  },
+  {
+    "term": "Sentinel timer",
+    "meaning": "Last entry of the timer list. It should never run. If it does, the board shuts down."
+  },
+  {
+    "term": "Shutdown",
+    "meaning": "Safe state of a motion board: motors stopped, outputs in their safe position, most commands refused."
+  },
+  {
+    "term": "Static string id",
+    "meaning": "Number that stands for a fixed error text. The board sends the number, the host prints the text."
+  },
+  {
+    "term": "Step clock",
+    "meaning": "The point in time from which the interval to a motor's next step is counted."
+  },
+  {
+    "term": "SysTick",
+    "meaning": "Timer inside the processor core. Its interrupt runs all timed work of the firmware."
+  },
+  {
+    "term": "Tick",
+    "meaning": "One processor clock cycle. 144 ticks are 1 microsecond."
+  },
+  {
+    "term": "trsync",
+    "meaning": "Trigger synchronization: a shared stop signal that stops all linked motors when an endstop is hit, a timeout passes or the host asks for it."
+  },
+  {
+    "term": "TVOC",
+    "meaning": "Reading of the air sensor. The mainboard receives it over a serial line and reports it as a temperature."
+  },
+  {
+    "term": "Warm restart",
+    "meaning": "Restart asked for by the running firmware. The extruder board then starts its firmware without waiting for the host."
+  },
+  {
+    "term": "XMODEM-1K",
+    "meaning": "Old file transfer protocol with 1024 byte blocks. The extruder board bootloader uses a changed form with a length field in each block."
+  }
+]

@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 541 1752" width="541" height="1752" role="img" aria-labelledby="t d" data-machine="boot-overview" data-body="0 82 541 1670">
+<title id="t">Boot chain</title><desc id="d">Six programs hand the processor to each other before the home screen appears: the mask ROM, boot0, OP-TEE, U-Boot, the Linux kernel and init. Break one of the inputs to see where the chain stops and what is left to repair it with.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#c98f52;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#c98f52;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#c98f52}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H541 V1752 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Boot chain</text>
+<text class="fa-sub" x="24" y="58">Sequence, level 1, boot: 11 states, 15 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="517" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M133,1544 L133,1571 L142,1580 L257,1580 L266,1589 L266,1602" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M133,1544 L133,1571 L142,1580 L257,1580 L266,1589 L266,1602"/>
+</g>
+<g class="fa-edge" data-edge="0">
+<path class="fa-line" d="M307,1602 L307,1331 L298,1322 L268,1322 L259,1313 L259,1300" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M307,1602 L307,1331 L298,1322 L268,1322 L259,1313 L259,1300"/>
+<rect class="fa-lbg" x="274" y="1434" width="65" height="20"/>
+<text class="fa-ev" x="306.5" y="1448" text-anchor="middle">power-on</text>
+</g>
+<g class="fa-edge" data-edge="1">
+<path class="fa-line" d="M209,1300 L209,1422" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M209,1300 L209,1422"/>
+<rect class="fa-lbg" x="167" y="1344" width="83" height="34"/>
+<text class="fa-ev" x="208.5" y="1358" text-anchor="middle">next</text>
+<text class="fa-gd" x="208.5" y="1372" text-anchor="middle">[!boot0_ok]</text>
+</g>
+<g class="fa-edge" data-edge="2">
+<path class="fa-line" d="M209,1238 L209,1225 L200,1216 L150,1216 L141,1207 L141,86" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M209,1238 L209,1225 L200,1216 L150,1216 L141,1207 L141,86"/>
+<rect class="fa-lbg" x="121" y="629" width="40" height="20"/>
+<text class="fa-ev" x="141" y="643" text-anchor="middle">next</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M103,86 L103,99 L94,108 L81,108 L72,117 L72,1391 L81,1400 L166,1400 L175,1409 L175,1422" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M103,86 L103,99 L94,108 L81,108 L72,117 L72,1391 L81,1400 L166,1400 L175,1409 L175,1422"/>
+<rect class="fa-lbg" x="24" y="728" width="95" height="34"/>
+<text class="fa-ev" x="71.5" y="742" text-anchor="middle">next</text>
+<text class="fa-gd" x="71.5" y="756" text-anchor="middle">[!package_ok]</text>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M179,86 L179,99 L188,108 L297,108 L306,117 L306,194" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M179,86 L179,99 L188,108 L297,108 L306,117 L306,194"/>
+<rect class="fa-lbg" x="286" y="130" width="40" height="20"/>
+<text class="fa-ev" x="306" y="144" text-anchor="middle">next</text>
+</g>
+<g class="fa-edge" data-edge="5">
+<path class="fa-line" d="M306,256 L306,364" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M306,256 L306,364"/>
+<rect class="fa-lbg" x="286" y="300" width="40" height="20"/>
+<text class="fa-ev" x="306" y="314" text-anchor="middle">next</text>
+</g>
+<g class="fa-edge" data-edge="6">
+<path class="fa-line" d="M331,426 L331,439 L340,448 L412,448 L421,457 L421,669 L430,678 L457,678 L466,687 L466,714" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M331,426 L331,439 L340,448 L412,448 L421,457 L421,669 L430,678 L457,678 L466,687 L466,714"/>
+<rect class="fa-lbg" x="376" y="539" width="89" height="34"/>
+<text class="fa-ev" x="420.5" y="553" text-anchor="middle">next</text>
+<text class="fa-gd" x="420.5" y="567" text-anchor="middle">[!kernel_ok]</text>
+</g>
+<g class="fa-edge" data-edge="7">
+<path class="fa-line" d="M281,426 L281,534" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M281,426 L281,534"/>
+<rect class="fa-lbg" x="261" y="470" width="40" height="20"/>
+<text class="fa-ev" x="281" y="484" text-anchor="middle">next</text>
+</g>
+<g class="fa-edge" data-edge="8">
+<path class="fa-line" d="M303,578 L303,591 L312,600 L346,600 L355,609 L355,683 L364,692 L407,692 L416,701 L416,714" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M303,578 L303,591 L312,600 L346,600 L355,609 L355,683 L364,692 L407,692 L416,701 L416,714"/>
+<rect class="fa-lbg" x="310" y="622" width="89" height="34"/>
+<text class="fa-ev" x="354.5" y="636" text-anchor="middle">next</text>
+<text class="fa-gd" x="354.5" y="650" text-anchor="middle">[!rootfs_ok]</text>
+</g>
+<g class="fa-edge" data-edge="9">
+<path class="fa-line" d="M259,578 L259,714" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M259,578 L259,714"/>
+<rect class="fa-lbg" x="239" y="629" width="40" height="20"/>
+<text class="fa-ev" x="259" y="643" text-anchor="middle">next</text>
+</g>
+<g class="fa-edge" data-edge="10">
+<path class="fa-line" d="M259,776 L259,884" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M259,776 L259,884"/>
+<rect class="fa-lbg" x="239" y="820" width="40" height="20"/>
+<text class="fa-ev" x="259" y="834" text-anchor="middle">next</text>
+</g>
+<g class="fa-edge" data-edge="11">
+<path class="fa-line" d="M259,946 L259,1054" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M259,946 L259,1054"/>
+<rect class="fa-lbg" x="239" y="990" width="40" height="20"/>
+<text class="fa-ev" x="259" y="1004" text-anchor="middle">next</text>
+</g>
+<g class="fa-edge" data-edge="12">
+<path class="fa-line" d="M259,1116 L259,1238" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M259,1116 L259,1238"/>
+<rect class="fa-lbg" x="233" y="1167" width="52" height="20"/>
+<text class="fa-ev" x="259" y="1181" text-anchor="middle">reboot</text>
+</g>
+<g class="fa-edge" data-edge="13">
+<path class="fa-line" d="M192,1466 L192,1479 L201,1488 L219,1488 L228,1497 L228,1557 L237,1566 L278,1566 L287,1575 L287,1602" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M192,1466 L192,1479 L201,1488 L219,1488 L228,1497 L228,1557 L237,1566 L278,1566 L287,1575 L287,1602"/>
+<rect class="fa-lbg" x="171" y="1510" width="114" height="34"/>
+<text class="fa-ev" x="228" y="1524" text-anchor="middle">repair</text>
+<text class="fa-ac" x="228" y="1538" text-anchor="middle">/ boot0_ok = 1 …</text>
+</g>
+<g class="fa-edge" data-edge="14">
+<path class="fa-line" d="M441,776 L441,789 L432,798 L384,798 L375,807 L375,1557 L366,1566 L337,1566 L328,1575 L328,1602" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M441,776 L441,789 L432,798 L384,798 L375,807 L375,1557 L366,1566 L337,1566 L328,1575 L328,1602"/>
+<rect class="fa-lbg" x="315" y="1160" width="120" height="34"/>
+<text class="fa-ev" x="375" y="1174" text-anchor="middle">repair</text>
+<text class="fa-ac" x="375" y="1188" text-anchor="middle">/ kernel_ok = 1 …</text>
+</g>
+<rect class="fa-dot" x="128" y="1531" width="10" height="10"/>
+<g class="fa-state fa-initial" data-state="off">
+<path d="M255,1602 H349 V1646 H245 V1612 Z"/>
+<text x="297" y="1629" text-anchor="middle">Off</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="mask-rom" data-child="boot-rom-select">
+<path d="M168,1238 H310 V1300 H158 V1248 Z"/>
+<text x="234" y="1265" text-anchor="middle">Mask ROM</text>
+<text class="fa-child" x="234" y="1284" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="boot0" data-child="boot0-main">
+<path d="M75,24 H217 V86 H65 V34 Z"/>
+<text x="141" y="51" text-anchor="middle">boot0</text>
+<text class="fa-child" x="141" y="70" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="secure-os" data-child="optee-smc-dispatch">
+<path d="M240,194 H382 V256 H230 V204 Z"/>
+<text x="306" y="221" text-anchor="middle">OP-TEE</text>
+<text class="fa-child" x="306" y="240" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="u-boot" data-child="uboot-bootcmd">
+<path d="M240,364 H382 V426 H230 V374 Z"/>
+<text x="306" y="391" text-anchor="middle">U-Boot</text>
+<text class="fa-child" x="306" y="410" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state" data-state="kernel">
+<path d="M226,534 H346 V578 H216 V544 Z"/>
+<text x="281" y="561" text-anchor="middle">Linux kernel</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="init" data-child="linux-init">
+<path d="M193,714 H335 V776 H183 V724 Z"/>
+<text x="259" y="741" text-anchor="middle">init</text>
+<text class="fa-child" x="259" y="760" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="start-script" data-child="auto-run">
+<path d="M174,884 H353 V946 H164 V894 Z"/>
+<text x="258.5" y="911" text-anchor="middle">Printer start script</text>
+<text class="fa-child" x="258.5" y="930" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="application" data-child="ui-supervisor">
+<path d="M189,1054 H338 V1116 H179 V1064 Z"/>
+<text x="258.5" y="1081" text-anchor="middle">Printer software</text>
+<text class="fa-child" x="258.5" y="1100" text-anchor="middle">has its own machine</text>
+</g>
+<g class="fa-state" data-state="fel">
+<path d="M150,1422 H244 V1466 H140 V1432 Z"/>
+<text x="192" y="1449" text-anchor="middle">FEL mode</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="no-linux" data-child="recovery-decision">
+<path d="M375,714 H517 V776 H365 V724 Z"/>
+<text x="441" y="741" text-anchor="middle">No Linux</text>
+<text class="fa-child" x="441" y="760" text-anchor="middle">has its own machine</text>
+</g>
+</g></svg>

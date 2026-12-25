@@ -1,0 +1,132 @@
+{
+  "id": "usb-update-package",
+  "title": "USB package installer",
+  "level": 3,
+  "parent": "firmware-update-paths",
+  "subsystem": "boot",
+  "kind": "sequence",
+  "summary": "What the installer inside a stock USB package does. It checks the file list, unpacks four component archives and runs the script of each. The kernel script writes the FAT partition that U-Boot reads; bootloaders and settings are never touched.",
+  "sources": [
+    { "function": "Path #1 in detail", "file": "docs/board-notes/fw-upgrade-mechanisms.md", "basis": "doc" },
+    { "function": "Path #4 in detail", "file": "docs/board-notes/fw-upgrade-mechanisms.md", "basis": "doc" },
+    { "function": "Path #5 in detail", "file": "docs/board-notes/fw-upgrade-mechanisms.md", "basis": "doc" },
+    { "function": "USB OTA Flash", "file": "docs/FLASHING-AND-RECOVERY.md", "basis": "doc" }
+  ],
+  "variables": [
+    { "name": "copy_good", "role": "input", "type": "bool", "init": 1, "doc": "A copied file has the same checksum as its source." },
+    { "name": "has_kernel_file", "role": "input", "type": "bool", "init": 1, "doc": "The kernel component contains the file uImage." },
+    { "name": "has_controller", "role": "input", "type": "bool", "init": 1, "doc": "The package brings new firmware for the motion controllers." },
+    { "name": "script_ok", "role": "input", "type": "bool", "init": 1, "doc": "The installer ends with a success code." },
+    { "name": "copies", "role": "output", "type": "int", "init": 0, "doc": "Number of attempts to copy the start script." },
+    { "name": "update_flag", "role": "output", "type": "bool", "init": 0, "doc": "The next start will flash the motion controllers." }
+  ],
+  "events": [{ "id": "step", "label": "Step", "doc": "The current part of the installer finishes." }],
+  "initial": "verify",
+  "states": [
+    { "id": "verify", "label": "Check file list", "doc": "Each file in the package is compared with a list of MD5 sums from the same package." },
+    { "id": "unpack", "label": "Unpack components", "doc": "The component archives go to versioned folders on the root file system." },
+    { "id": "replace-scripts", "label": "Replace start scripts", "doc": "The software installer overwrites the script that is running it." },
+    { "id": "replace-application", "label": "Replace application", "doc": "A copy of the touchscreen application goes to the data partition, where it takes priority." },
+    { "id": "kernel-files", "label": "Kernel component", "doc": "The kernel installer looks for a kernel file." },
+    { "id": "write-boot-partition", "label": "Write FAT partition", "doc": "Kernel, device tree and splash pictures on the first partition are replaced." },
+    { "id": "library-files", "label": "Library component", "doc": "The encryption and helper libraries are replaced." },
+    { "id": "controller-files", "label": "Controller component", "doc": "The new controller firmware waits on the root file system." },
+    { "id": "finish", "label": "Finish", "doc": "All data is written to the eMMC before the installer ends." },
+    { "id": "parked", "label": "Printer parked", "kind": "final", "doc": "The start script sleeps until the next restart." },
+    { "id": "next-device", "label": "Next device", "kind": "final", "doc": "The start script unmounts the stick and tries the next device name." }
+  ],
+  "transitions": [
+    {
+      "from": "verify",
+      "to": "unpack",
+      "event": "step",
+      "doc": "The sums match. They protect against a bad copy and not against a changed package.",
+      "src": "docs/board-notes/fw-upgrade-mechanisms.md:57"
+    },
+    { "from": "unpack", "to": "replace-scripts", "event": "step", "doc": "The script of each component is started in turn.", "src": "docs/board-notes/fw-upgrade-mechanisms.md:59" },
+    {
+      "from": "replace-scripts",
+      "to": "replace-scripts",
+      "event": "step",
+      "guard": "!copy_good",
+      "actions": ["copies++"],
+      "doc": "The copy differs from its source, for example after a write error, so it is made again.",
+      "src": "docs/board-notes/fw-upgrade-mechanisms.md:150"
+    },
+    {
+      "from": "replace-scripts",
+      "to": "replace-application",
+      "event": "step",
+      "actions": ["copies++"],
+      "doc": "The start script and the system start script are replaced for the next start.",
+      "src": "docs/board-notes/fw-upgrade-mechanisms.md:139"
+    },
+    {
+      "from": "replace-application",
+      "to": "kernel-files",
+      "event": "step",
+      "doc": "The new application is stored outside the program folder.",
+      "src": "docs/board-notes/fw-upgrade-mechanisms.md:145"
+    },
+    {
+      "from": "kernel-files",
+      "to": "write-boot-partition",
+      "event": "step",
+      "guard": "has_kernel_file",
+      "doc": "The first partition is mounted for writing.",
+      "src": "docs/board-notes/fw-upgrade-mechanisms.md:165"
+    },
+    {
+      "from": "kernel-files",
+      "to": "library-files",
+      "event": "step",
+      "doc": "Without a kernel file the first partition is left alone.",
+      "src": "docs/board-notes/fw-upgrade-mechanisms.md:166"
+    },
+    {
+      "from": "write-boot-partition",
+      "to": "library-files",
+      "event": "step",
+      "doc": "Kernel and device tree are replaced in place. There is no second copy, so a power cut here can stop Linux from starting.",
+      "src": "docs/board-notes/fw-upgrade-mechanisms.md:170"
+    },
+    {
+      "from": "library-files",
+      "to": "controller-files",
+      "event": "step",
+      "doc": "Klipper finds the new libraries at its next start.",
+      "src": "docs/board-notes/fw-upgrade-mechanisms.md:185"
+    },
+    {
+      "from": "controller-files",
+      "to": "finish",
+      "event": "step",
+      "guard": "has_controller",
+      "actions": ["update_flag = 1"],
+      "doc": "The flag is set. The controllers themselves are flashed at the next start.",
+      "src": "docs/board-notes/fw-upgrade-mechanisms.md:60"
+    },
+    {
+      "from": "controller-files",
+      "to": "finish",
+      "event": "step",
+      "doc": "Without new controller firmware the flag is not set.",
+      "src": "docs/board-notes/fw-upgrade-mechanisms.md:128"
+    },
+    {
+      "from": "finish",
+      "to": "parked",
+      "event": "step",
+      "guard": "script_ok",
+      "returns": "0",
+      "doc": "The installer reports success.",
+      "src": "docs/board-notes/fw-upgrade-mechanisms.md:45"
+    },
+    { "from": "finish", "to": "next-device", "event": "step", "doc": "The installer reports an error.", "src": "docs/board-notes/fw-upgrade-mechanisms.md:51" }
+  ],
+  "notes": [
+    "The installer script itself is not in this repository. The steps come from a description of it and from excerpts.",
+    "The order in which the four component scripts run is not stated, and neither is the reaction to a wrong checksum.",
+    "Boot0, U-Boot, OP-TEE, the U-Boot settings, partition 4 and the signal processor firmware are never written by a stock USB package."
+  ]
+}

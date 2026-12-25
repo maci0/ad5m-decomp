@@ -1,0 +1,62 @@
+{
+  "id": "log-upload",
+  "title": "Log upload",
+  "level": 2,
+  "parent": "cloud-overview",
+  "subsystem": "cloud",
+  "kind": "sequence",
+  "summary": "On request the printer packs its log files, asks the cloud for a storage address with a signed request, uploads the archive and reports the result.",
+  "sources": [
+    {"function": "AppClient::createUploadLogPthread", "file": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp", "va": "0x1c4600", "basis": "source"},
+    {"function": "AppClient::logFileUpload", "file": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w10.cpp", "va": "0x1cffe8", "basis": "source"},
+    {"function": "OssLogUploader::uploadLogFile", "file": "lab/firmwareexe-rebrew/src/firmwareexe/oss_log_uploader.cpp", "va": "0x261b40", "basis": "source"},
+    {"function": "OssLogUploader::uploadFileToOss", "file": "lab/firmwareexe-rebrew/src/firmwareexe/oss_upload_file_w56.cpp", "va": "0x25e4dc", "basis": "source"},
+    {"function": "OssLogUploader::makeRequestData", "file": "lab/firmwareexe-rebrew/src/firmwareexe/oss_makereq_w58.cpp", "va": "0x25d77c", "basis": "source"}
+  ],
+  "variables": [
+    {"name": "haveToken", "role": "input", "type": "bool", "init": 1, "doc": "The printer holds a cloud token."},
+    {"name": "configOk", "role": "input", "type": "bool", "init": 1, "doc": "The cloud answered the signed request with a storage address."},
+    {"name": "archiveBytes", "role": "input", "type": "int", "init": 4096, "min": 0, "doc": "Size of the packed archive in bytes."},
+    {"name": "transferOk", "role": "input", "type": "bool", "init": 1, "doc": "The upload finished without a transfer error."},
+    {"name": "httpCode", "role": "input", "type": "int", "init": 200, "doc": "HTTP status returned by the storage service."},
+    {"name": "uploaded", "role": "output", "type": "bool", "init": 0, "doc": "The archive reached the storage service."}
+  ],
+  "events": [
+    {"id": "request", "label": "Log request", "doc": "The cloud asks for the log files."},
+    {"id": "packed", "label": "Packed", "doc": "The archive is written to the printer storage."},
+    {"id": "config-reply", "label": "Storage address reply", "doc": "The cloud answers the request for a storage address."},
+    {"id": "upload-ended", "label": "Upload ended", "doc": "The file transfer returned."},
+    {"id": "notify-ended", "label": "Report sent", "doc": "The report about the finished upload returned."}
+  ],
+  "initial": "idle",
+  "states": [
+    {"id": "idle", "label": "Idle", "doc": "No upload runs."},
+    {"id": "packing", "label": "Packing", "doc": "A thread collects and packs the log files."},
+    {"id": "asking", "label": "Asking for storage", "doc": "The printer sends an encrypted, signed request."},
+    {"id": "open-file", "label": "Open archive", "doc": "The printer opens the archive and checks its size.", "kind": "choice"},
+    {"id": "uploading", "label": "Uploading", "doc": "The archive is sent with a time limit of 60 seconds."},
+    {"id": "reporting", "label": "Reporting", "doc": "The printer tells the cloud that the archive is available."},
+    {"id": "failed", "label": "Failed", "doc": "The upload ended early. The user can only find this in the log."}
+  ],
+  "transitions": [
+    {"from": "idle", "to": "packing", "event": "request", "actions": ["uploaded = 0"], "doc": "A thread starts to pack the log files.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:819"},
+    {"from": "failed", "to": "packing", "event": "request", "actions": ["uploaded = 0"], "doc": "A new request starts from the beginning.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:819"},
+    {"from": "packing", "to": "asking", "event": "packed", "guard": "!haveToken", "doc": "The token is missing. That is logged, and the upload goes on without it.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w10.cpp:668"},
+    {"from": "packing", "to": "asking", "event": "packed", "doc": "The archive and the token go to the uploader.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w10.cpp:670"},
+    {"from": "asking", "to": "failed", "event": "config-reply", "guard": "!configOk", "returns": "false", "doc": "The cloud gave no storage address.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/oss_log_uploader.cpp:124"},
+    {"from": "asking", "to": "open-file", "event": "config-reply", "doc": "The printer has an address and prepares the file.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/oss_log_uploader.cpp:128"},
+    {"from": "open-file", "to": "failed", "guard": "archiveBytes <= 0", "returns": "false", "doc": "The archive is empty, so nothing is sent.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/oss_upload_file_w56.cpp:86"},
+    {"from": "open-file", "to": "uploading", "doc": "The transfer starts. The certificate of the server is not checked.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/oss_upload_file_w56.cpp:119"},
+    {"from": "uploading", "to": "reporting", "event": "upload-ended", "guard": "transferOk && (httpCode == 200 || httpCode == 204)", "actions": ["uploaded = 1"], "doc": "The storage service accepted the archive.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/oss_upload_file_w56.cpp:136"},
+    {"from": "uploading", "to": "failed", "event": "upload-ended", "doc": "The transfer failed or the storage service refused it. There is no second try here.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/oss_upload_file_w56.cpp:140"},
+    {"from": "reporting", "to": "idle", "event": "notify-ended", "doc": "The cloud knows where the archive is.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/oss_log_uploader.cpp:131"}
+  ],
+  "notes": [
+    "The handler starts a thread named pthreadCopyLogfiles. The matched function with that name belongs to the USB log export, so the packing step of the cloud version is not confirmed.",
+    "The two requests around the upload (requestEncryptConfig and notifyUploadSuccess) are not matched."
+  ],
+  "findings": [
+    "The request is signed with a fixed time stamp instead of the current time.",
+    "The signing secrets are compiled into the application."
+  ]
+}

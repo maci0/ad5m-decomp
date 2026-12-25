@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1135 305" width="1135" height="305" role="img" aria-labelledby="t d" data-machine="toc1-load" data-body="0 82 1135 223">
+<title id="t">Boot package items</title><desc id="d">boot0 walks through the table of the boot package and copies each item to the address where it will run. The stock package holds three items: U-Boot, OP-TEE and a device tree. The code knows several more that this printer does not use.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#c98f52;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#c98f52;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#c98f52}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H1135 V305 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Boot package items</text>
+<text class="fa-sub" x="24" y="58">Dispatcher, level 3, boot: 3 states, 9 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="1111" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M40,112 L84,112" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M40,112 L84,112"/>
+</g>
+<g class="fa-edge" data-edge="0">
+<path class="fa-line" d="M251,112 L453,112" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M251,112 L453,112"/>
+<rect class="fa-lbg" x="295" y="94" width="114" height="34"/>
+<text class="fa-ev" x="352" y="108" text-anchor="middle">read-table</text>
+<text class="fa-ac" x="352" y="122" text-anchor="middle">/ items_left = 3</text>
+</g>
+<g class="fa-edge" data-edge="1">
+<path class="fa-line" d="M744,112 L952,112" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M744,112 L952,112"/>
+<rect class="fa-lbg" x="788" y="101" width="120" height="20"/>
+<text class="fa-gd" x="848" y="115" text-anchor="middle">[items_left == 0]</text>
+</g>
+<rect class="fa-dot" x="27" y="107" width="10" height="10"/>
+<g class="fa-state fa-initial" data-state="header">
+<path d="M94,90 H251 V134 H84 V100 Z"/>
+<text x="167.5" y="117" text-anchor="middle">Package in memory</text>
+</g>
+<g class="fa-state" data-state="next-item">
+<path d="M463,24 H744 V199 H453 V34 Z"/>
+<text x="598.5" y="51" text-anchor="middle">Next item</text>
+</g>
+<line class="fa-split" x1="453" y1="68" x2="744" y2="68"/>
+<g class="fa-edge fa-stay" data-edge="2"><rect class="fa-hit" x="457" y="74" width="283" height="17"/><text x="467" y="86.5"><tspan class="fa-ev">item-u-boot</tspan><tspan class="fa-gd" dx="7">/ uboot_base = 1 …</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="3"><rect class="fa-hit" x="457" y="91" width="283" height="17"/><text x="467" y="103.5"><tspan class="fa-ev">item-optee</tspan><tspan class="fa-gd" dx="7">/ optee_base = 1 …</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="4"><rect class="fa-hit" x="457" y="108" width="283" height="17"/><text x="467" y="120.5"><tspan class="fa-ev">item-dtb</tspan><tspan class="fa-gd" dx="7">[monitor_base] / dtb_copied = 1 …</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="5"><rect class="fa-hit" x="457" y="125" width="283" height="17"/><text x="467" y="137.5"><tspan class="fa-ev">item-dtb</tspan><tspan class="fa-gd" dx="7">/ dtb_copied = 1 …</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="6"><rect class="fa-hit" x="457" y="142" width="283" height="17"/><text x="467" y="154.5"><tspan class="fa-ev">item-monitor</tspan><tspan class="fa-gd" dx="7">/ monitor_base = 1 …</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="7"><rect class="fa-hit" x="457" y="159" width="283" height="17"/><text x="467" y="171.5"><tspan class="fa-ev">item-logo</tspan><tspan class="fa-gd" dx="7">/ items_left--</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="8"><rect class="fa-hit" x="457" y="176" width="283" height="17"/><text x="467" y="188.5"><tspan class="fa-ev">item-unknown</tspan><tspan class="fa-gd" dx="7">/ items_left--</tspan></text></g>
+<g class="fa-state fa-final" data-state="done">
+<path d="M962,90 H1111 V134 H952 V100 Z"/>
+<path class="fa-inner" d="M964,93.5 H1107.5 V130.5 H955.5 V102 Z"/>
+<text x="1031.5" y="117" text-anchor="middle">All items placed</text>
+</g>
+</g></svg>

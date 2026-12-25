@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1014 863" width="1014" height="863" role="img" aria-labelledby="t d" data-machine="mcu-stepper-queue" data-body="0 82 1014 781">
+<title id="t">Stepper queue</title><desc id="d">The host sends moves as step count, interval and change per step. The board plays them back to one motor and refuses new ones after a stop until the step clock is set again.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#c98f52;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#c98f52;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#c98f52}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H1014 V863 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Stepper queue</text>
+<text class="fa-sub" x="24" y="58">State machine, level 2, mcu: 4 states, 18 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="990" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M897,237 L897,250 L888,259 L787,259 L778,268 L778,281" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M897,237 L897,250 L888,259 L787,259 L778,268 L778,281"/>
+</g>
+<g class="fa-edge" data-edge="0">
+<path class="fa-line" d="M699,354 L699,367 L690,376 L596,376 L587,385 L587,532" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M699,354 L699,367 L690,376 L596,376 L587,385 L587,532"/>
+<rect class="fa-lbg" x="542" y="412" width="89" height="34"/>
+<text class="fa-ev" x="586.5" y="426" text-anchor="middle">queue-step</text>
+<text class="fa-gd" x="586.5" y="440" text-anchor="middle">[pool_empty]</text>
+</g>
+<g class="fa-edge" data-edge="1">
+<path class="fa-line" d="M369,131 L369,144 L360,153 L84,153 L75,162 L75,501 L84,510 L517,510 L526,519 L526,532" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M369,131 L369,144 L360,153 L84,153 L75,162 L75,501 L84,510 L517,510 L526,519 L526,532"/>
+<rect class="fa-lbg" x="24" y="293.5" width="101" height="48"/>
+<text class="fa-ev" x="74.5" y="307.5" text-anchor="middle">queue-step</text>
+<text class="fa-gd" x="74.5" y="321.5" text-anchor="middle">[pool_empty]</text>
+<text class="fa-ac" x="74.5" y="335.5" text-anchor="middle">/ queued = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="2">
+<path class="fa-line" d="M728,354 L728,381 L719,390 L699,390 L690,399 L690,459 L681,468 L612,468 L603,477 L603,532" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M728,354 L728,381 L719,390 L699,390 L690,399 L690,459 L681,468 L612,468 L603,477 L603,532"/>
+<rect class="fa-lbg" x="645" y="412" width="89" height="34"/>
+<text class="fa-ev" x="689.5" y="426" text-anchor="middle">queue-step</text>
+<text class="fa-gd" x="689.5" y="440" text-anchor="middle">[steps == 0]</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M411,131 L411,158 L402,167 L199,167 L190,176 L190,487 L199,496 L533,496 L542,505 L542,532" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M411,131 L411,158 L402,167 L199,167 L190,176 L190,487 L199,496 L533,496 L542,505 L542,532"/>
+<rect class="fa-lbg" x="139" y="293.5" width="101" height="48"/>
+<text class="fa-ev" x="189.5" y="307.5" text-anchor="middle">queue-step</text>
+<text class="fa-gd" x="189.5" y="321.5" text-anchor="middle">[steps == 0]</text>
+<text class="fa-ac" x="189.5" y="335.5" text-anchor="middle">/ queued = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M706,281 L706,268 L697,259 L597,259 L588,250 L588,190 L579,181 L548,181 L539,172 L539,131" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M706,281 L706,268 L697,259 L597,259 L588,250 L588,190 L579,181 L548,181 L539,172 L539,131"/>
+<rect class="fa-lbg" x="519" y="203" width="138" height="34"/>
+<text class="fa-ev" x="588" y="217" text-anchor="middle">queue-step</text>
+<text class="fa-ac" x="588" y="231" text-anchor="middle">/ steps_left = steps</text>
+</g>
+<g class="fa-edge" data-edge="7">
+<path class="fa-line" d="M454,131 L454,172 L445,181 L363,181 L354,190 L354,473 L363,482 L548,482 L557,491 L557,532" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M454,131 L454,172 L445,181 L363,181 L354,190 L354,473 L363,482 L548,482 L557,491 L557,532"/>
+<rect class="fa-lbg" x="254" y="293.5" width="200" height="48"/>
+<text class="fa-ev" x="354" y="307.5" text-anchor="middle">step</text>
+<text class="fa-gd" x="354" y="321.5" text-anchor="middle">[queued &gt; 0 &amp;&amp; late_us &gt; 1000]</text>
+<text class="fa-ac" x="354" y="335.5" text-anchor="middle">/ position += dir ? 1 : -1 …</text>
+</g>
+<g class="fa-edge" data-edge="9">
+<path class="fa-line" d="M581,131 L581,158 L590,167 L756,167 L765,176 L765,250 L756,259 L751,259 L742,268 L742,281" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M581,131 L581,158 L590,167 L756,167 L765,176 L765,250 L756,259 L751,259 L742,268 L742,281"/>
+<rect class="fa-lbg" x="671" y="203" width="188" height="34"/>
+<text class="fa-ev" x="765" y="217" text-anchor="middle">step</text>
+<text class="fa-ac" x="765" y="231" text-anchor="middle">/ position += dir ? 1 : -1 …</text>
+</g>
+<g class="fa-edge" data-edge="10">
+<path class="fa-line" d="M624,131 L624,144 L633,153 L918,153 L927,162 L927,653 L918,662 L880,662 L871,671 L871,684" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M624,131 L624,144 L633,153 L918,153 L927,162 L927,653 L918,662 L880,662 L871,671 L871,684"/>
+<rect class="fa-lbg" x="864" y="412" width="126" height="34"/>
+<text class="fa-ev" x="927" y="426" text-anchor="middle">trigger</text>
+<text class="fa-ac" x="927" y="440" text-anchor="middle">/ steps_left = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="11">
+<path class="fa-line" d="M756,354 L756,684" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M756,354 L756,684"/>
+<rect class="fa-lbg" x="726" y="544" width="59" height="20"/>
+<text class="fa-ev" x="755.5" y="558" text-anchor="middle">trigger</text>
+</g>
+<g class="fa-edge" data-edge="13">
+<path class="fa-line" d="M640,684 L640,671 L631,662 L556,662 L547,653 L547,576" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M640,684 L640,671 L631,662 L556,662 L547,653 L547,576"/>
+<rect class="fa-lbg" x="508" y="620" width="78" height="20"/>
+<text class="fa-ev" x="547" y="634" text-anchor="middle">queue-step</text>
+</g>
+<g class="fa-edge" data-edge="14">
+<path class="fa-line" d="M813,684 L813,671 L822,662 L832,662 L841,653 L841,385 L832,376 L794,376 L785,367 L785,354" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M813,684 L813,671 L822,662 L832,662 L841,653 L841,385 L832,376 L794,376 L785,367 L785,354"/>
+<rect class="fa-lbg" x="799" y="544" width="84" height="20"/>
+<text class="fa-ev" x="841" y="558" text-anchor="middle">reset-clock</text>
+</g>
+<g class="fa-edge" data-edge="16">
+<path class="fa-line" d="M496,131 L496,250 L505,259 L510,259 L519,268 L519,459 L528,468 L563,468 L572,477 L572,532" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M496,131 L496,250 L505,259 L510,259 L519,268 L519,459 L528,468 L563,468 L572,477 L572,532"/>
+<rect class="fa-lbg" x="468" y="300.5" width="101" height="34"/>
+<text class="fa-ev" x="518.5" y="314.5" text-anchor="middle">reset-clock</text>
+<text class="fa-ac" x="518.5" y="328.5" text-anchor="middle">/ queued = 0 …</text>
+</g>
+<g class="fa-edge" data-edge="17">
+<path class="fa-line" d="M582,576 L582,589 L591,598 L674,598 L683,607 L683,654.5 L690.5,662 L690.5,662 L698,669.5 L698,684" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M582,576 L582,589 L591,598 L674,598 L683,607 L683,654.5 L690.5,662 L690.5,662 L698,669.5 L698,684"/>
+<rect class="fa-lbg" x="631" y="620" width="103" height="20"/>
+<text class="fa-ev" x="682.5" y="634" text-anchor="middle">clear-shutdown</text>
+</g>
+<rect class="fa-dot" x="892" y="224" width="10" height="10"/>
+<g class="fa-state fa-initial" data-state="idle">
+<path d="M680,281 H814 V354 H670 V291 Z"/>
+<text x="742" y="308" text-anchor="middle">Standing still</text>
+</g>
+<line class="fa-split" x1="670" y1="325" x2="814" y2="325"/>
+<g class="fa-edge fa-stay" data-edge="15"><rect class="fa-hit" x="674" y="331" width="136" height="17"/><text x="684" y="343.5"><tspan class="fa-ev">reset-clock</tspan></text></g>
+<g class="fa-state" data-state="stepping">
+<path d="M336,24 H666 V131 H326 V34 Z"/>
+<text x="496" y="51" text-anchor="middle">Stepping</text>
+</g>
+<line class="fa-split" x1="326" y1="68" x2="666" y2="68"/>
+<g class="fa-edge fa-stay" data-edge="5"><rect class="fa-hit" x="330" y="74" width="332" height="17"/><text x="340" y="86.5"><tspan class="fa-ev">queue-step</tspan><tspan class="fa-gd" dx="7">/ queued++</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="6"><rect class="fa-hit" x="330" y="91" width="332" height="17"/><text x="340" y="103.5"><tspan class="fa-ev">step</tspan><tspan class="fa-gd" dx="7">[steps_left &gt; 1] / position += dir ? 1 : -1 …</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="8"><rect class="fa-hit" x="330" y="108" width="332" height="17"/><text x="340" y="120.5"><tspan class="fa-ev">step</tspan><tspan class="fa-gd" dx="7">[queued &gt; 0] / position += dir ? 1 : -1 …</tspan></text></g>
+<g class="fa-state" data-state="need-reset">
+<path d="M592,684 H929 V757 H582 V694 Z"/>
+<text x="755.5" y="711" text-anchor="middle">Waiting for a new step clock</text>
+</g>
+<line class="fa-split" x1="582" y1="728" x2="929" y2="728"/>
+<g class="fa-edge fa-stay" data-edge="12"><rect class="fa-hit" x="586" y="734" width="339" height="17"/><text x="596" y="746.5"><tspan class="fa-ev">queue-step</tspan><tspan class="fa-gd" dx="7">[!pool_empty &amp;&amp; steps &gt; 0] / discarded++</tspan></text></g>
+<g class="fa-state" data-state="fault">
+<path d="M521,532 H618 V576 H511 V542 Z"/>
+<text x="564.5" y="559" text-anchor="middle">Shut down</text>
+</g>
+</g></svg>

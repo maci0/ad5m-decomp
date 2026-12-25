@@ -1,0 +1,488 @@
+{
+  "id": "printer-print-job",
+  "title": "Print job",
+  "level": 2,
+  "parent": "printer-overview",
+  "subsystem": "printer",
+  "kind": "fsm",
+  "summary": "The life of one job on the print page. The page keeps one state number and changes it when Klipper reports the start, the pause, the end or the cancel.",
+  "stateVar": "Print::m_printState (+0x110)",
+  "sources": [
+    {
+      "function": "Print::showPrintState",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_w20.cpp",
+      "va": "0x139204",
+      "basis": "source"
+    },
+    {
+      "function": "Print::homePrintStartSendGcode",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp",
+      "va": "0x130a68",
+      "basis": "source"
+    },
+    {
+      "function": "Print::homePrintPause",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_w25.cpp",
+      "va": "0x1384cc",
+      "basis": "source"
+    },
+    {
+      "function": "Print::homePrintPauseFinish",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_w10.cpp",
+      "va": "0x138804",
+      "basis": "source"
+    },
+    {
+      "function": "Print::on_resume_clicked",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_w22.cpp",
+      "va": "0x139b24",
+      "basis": "source"
+    },
+    {
+      "function": "Print::homePrintResumeFinish",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_w15.cpp",
+      "va": "0x138ca0",
+      "basis": "source"
+    },
+    {
+      "function": "Print::homePrintHappendError",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp",
+      "va": "0x14182c",
+      "basis": "source"
+    },
+    {
+      "function": "Print::resetSpeed",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp",
+      "va": "0x130ca4",
+      "basis": "source"
+    },
+    {
+      "function": "Print::on_speedInc_clicked",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp",
+      "va": "0x130fa0",
+      "basis": "source"
+    },
+    {
+      "function": "Print::on_speedDec_clicked",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp",
+      "va": "0x130f90",
+      "basis": "source"
+    },
+    {
+      "function": "Print::doPrintStateClear",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp",
+      "va": "0x12f108",
+      "basis": "source"
+    },
+    {
+      "function": "Print::cancelDialogClose",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp",
+      "va": "0x130b58",
+      "basis": "source"
+    },
+    {
+      "function": "Print::completeDialogClose",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp",
+      "va": "0x130b5c",
+      "basis": "source"
+    },
+    {
+      "function": "Print::printCompletedPowerOff",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp",
+      "va": "0x138fb0",
+      "basis": "source"
+    },
+    {
+      "function": "SerialObject::doApiResponse",
+      "file": "docs/reverse-engineering/stock-ui/firmwareexe-local-print-api.md",
+      "basis": "doc"
+    }
+  ],
+  "variables": [
+    {
+      "name": "filament",
+      "role": "input",
+      "type": "bool",
+      "init": 1,
+      "doc": "The runout sensor sees filament."
+    },
+    {
+      "name": "cancelled",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "The owner confirmed a cancel. Late pause and resume reports are then ignored."
+    },
+    {
+      "name": "speed",
+      "role": "output",
+      "type": "int",
+      "init": 100,
+      "min": 50,
+      "max": 150,
+      "doc": "Print speed in percent, sent as M220."
+    },
+    {
+      "name": "ignored",
+      "role": "output",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "doc": "Late reports that were dropped after a cancel."
+    }
+  ],
+  "events": [
+    {
+      "id": "first-line",
+      "label": "Print starts",
+      "doc": "The file thread begins to send the print."
+    },
+    {
+      "id": "pause-report",
+      "label": "Pause begins",
+      "doc": "The print page is told that a pause began."
+    },
+    {
+      "id": "pause-done",
+      "label": "Pause finished",
+      "doc": "The head is parked."
+    },
+    {
+      "id": "resume",
+      "label": "Tap Resume",
+      "doc": "The owner continues the print."
+    },
+    {
+      "id": "resume-done",
+      "label": "Resume finished",
+      "doc": "Klipper prints again."
+    },
+    {
+      "id": "cancel",
+      "label": "Confirm cancel",
+      "doc": "The owner confirms the question about cancelling."
+    },
+    {
+      "id": "file-done",
+      "label": "End of file",
+      "doc": "Klipper writes \"Done printing file\"."
+    },
+    {
+      "id": "error",
+      "label": "Printer error",
+      "doc": "The program is told that the print failed."
+    },
+    {
+      "id": "faster",
+      "label": "Tap faster",
+      "doc": "The owner taps the plus key for the speed."
+    },
+    {
+      "id": "slower",
+      "label": "Tap slower",
+      "doc": "The owner taps the minus key for the speed."
+    },
+    {
+      "id": "platform-clear",
+      "label": "Platform cleared",
+      "doc": "The phone app or a desktop program reports an empty plate."
+    },
+    {
+      "id": "close",
+      "label": "Tap Close",
+      "doc": "The owner closes the final dialog."
+    },
+    {
+      "id": "switch-off",
+      "label": "Automatic power off",
+      "doc": "The option to switch off after printing takes effect."
+    }
+  ],
+  "initial": "starting",
+  "states": [
+    {
+      "id": "starting",
+      "label": "Preparing",
+      "machine": "printer-print-start",
+      "doc": "Homing, leveling and heating happen before the first line of the file."
+    },
+    {
+      "id": "printing",
+      "label": "Printing",
+      "value": "2",
+      "doc": "Klipper runs the file."
+    },
+    {
+      "id": "pausing",
+      "label": "Pausing",
+      "value": "3",
+      "doc": "The dialog \"Pause...\" is open until the head is parked."
+    },
+    {
+      "id": "paused",
+      "label": "Paused",
+      "value": "4",
+      "doc": "The head is parked and the resume key is active."
+    },
+    {
+      "id": "filament-check",
+      "label": "Filament there?",
+      "kind": "choice",
+      "doc": "The runout sensor is read before the print goes on."
+    },
+    {
+      "id": "resuming",
+      "label": "Resuming",
+      "value": "5",
+      "doc": "The heaters return to their targets. A dialog asks the owner to wait."
+    },
+    {
+      "id": "stopped",
+      "label": "Cancelled",
+      "value": "6",
+      "doc": "Klipper dropped the job. The cancel dialog is open."
+    },
+    {
+      "id": "complete",
+      "label": "Complete",
+      "value": "7",
+      "doc": "The file is finished. The final dialog is open."
+    },
+    {
+      "id": "closed",
+      "label": "Page closed",
+      "kind": "final",
+      "doc": "The print page is gone."
+    },
+    {
+      "id": "off",
+      "label": "Power off",
+      "kind": "final",
+      "doc": "The command to cut the power was sent."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "starting",
+      "to": "printing",
+      "event": "first-line",
+      "doc": "The state becomes Play. With more than one object on the plate the key to skip objects appears.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp:1008"
+    },
+    {
+      "from": "printing",
+      "to": "printing",
+      "event": "faster",
+      "actions": [
+        "speed = min(150, speed + 10)"
+      ],
+      "returns": "M220 S<speed>",
+      "doc": "The speed rises by 10 percent, up to 150, and is saved for the case of a power cut.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp:1061"
+    },
+    {
+      "from": "printing",
+      "to": "printing",
+      "event": "slower",
+      "actions": [
+        "speed = max(50, speed - 10)"
+      ],
+      "returns": "M220 S<speed>",
+      "doc": "The speed drops by 10 percent, down to 50, and is saved for the case of a power cut.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp:1053"
+    },
+    {
+      "from": "printing",
+      "to": "pausing",
+      "event": "pause-report",
+      "doc": "The state becomes Pause and the clouds are told half a second later.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w25.cpp:213"
+    },
+    {
+      "from": "pausing",
+      "to": "paused",
+      "event": "pause-done",
+      "doc": "The state becomes Paused and the dialog closes.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w10.cpp:67"
+    },
+    {
+      "from": "paused",
+      "to": "filament-check",
+      "event": "resume",
+      "doc": "Only a paused print can be resumed.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w22.cpp:250"
+    },
+    {
+      "from": "filament-check",
+      "to": "paused",
+      "guard": "!filament",
+      "doc": "The message \"Not detected the filament.\" appears and the print stays paused.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w22.cpp:260"
+    },
+    {
+      "from": "filament-check",
+      "to": "resuming",
+      "doc": "The state becomes Resuming. If the pause came during preheating, nozzle and bed are heated again.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w22.cpp:262"
+    },
+    {
+      "from": "resuming",
+      "to": "printing",
+      "event": "resume-done",
+      "doc": "The state becomes Play again and the wait dialog closes.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w15.cpp:227"
+    },
+    {
+      "from": "printing",
+      "to": "complete",
+      "event": "file-done",
+      "doc": "Klipper finished the file.",
+      "src": "docs/reverse-engineering/stock-ui/firmwareexe-local-print-api.md:28"
+    },
+    {
+      "from": "printing",
+      "to": "stopped",
+      "event": "cancel",
+      "actions": [
+        "cancelled = 1",
+        "speed = 100"
+      ],
+      "doc": "CANCEL_PRINT is sent, the speed returns to 100 percent and the file is released.",
+      "src": "docs/reverse-engineering/stock-ui/firmwareexe-local-print-api.md:53"
+    },
+    {
+      "from": "pausing",
+      "to": "stopped",
+      "event": "cancel",
+      "actions": [
+        "cancelled = 1",
+        "speed = 100"
+      ],
+      "doc": "CANCEL_PRINT is sent, the speed returns to 100 percent and the file is released.",
+      "src": "docs/reverse-engineering/stock-ui/firmwareexe-local-print-api.md:53"
+    },
+    {
+      "from": "paused",
+      "to": "stopped",
+      "event": "cancel",
+      "actions": [
+        "cancelled = 1",
+        "speed = 100"
+      ],
+      "doc": "CANCEL_PRINT is sent, the speed returns to 100 percent and the file is released.",
+      "src": "docs/reverse-engineering/stock-ui/firmwareexe-local-print-api.md:53"
+    },
+    {
+      "from": "resuming",
+      "to": "stopped",
+      "event": "cancel",
+      "actions": [
+        "cancelled = 1",
+        "speed = 100"
+      ],
+      "doc": "CANCEL_PRINT is sent, the speed returns to 100 percent and the file is released.",
+      "src": "docs/reverse-engineering/stock-ui/firmwareexe-local-print-api.md:53"
+    },
+    {
+      "from": "stopped",
+      "to": "stopped",
+      "event": "pause-report",
+      "actions": [
+        "ignored += 1"
+      ],
+      "doc": "A pause report that arrives late changes nothing.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w25.cpp:211"
+    },
+    {
+      "from": "stopped",
+      "to": "stopped",
+      "event": "resume-done",
+      "actions": [
+        "ignored += 1"
+      ],
+      "doc": "A resume report that arrives late changes nothing.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w15.cpp:220"
+    },
+    {
+      "from": "stopped",
+      "to": "closed",
+      "event": "close",
+      "doc": "The cancel dialog closes and takes the page with it.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp:1025"
+    },
+    {
+      "from": "stopped",
+      "to": "closed",
+      "event": "platform-clear",
+      "doc": "The cancel dialog closes without a tap on the screen.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp:954"
+    },
+    {
+      "from": "complete",
+      "to": "closed",
+      "event": "close",
+      "doc": "The unpacked model folder is deleted and the page closes.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp:420"
+    },
+    {
+      "from": "complete",
+      "to": "closed",
+      "event": "platform-clear",
+      "doc": "The final dialog closes without a tap on the screen.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp:957"
+    },
+    {
+      "from": "complete",
+      "to": "off",
+      "event": "switch-off",
+      "returns": "SET_PIN PIN=power_off VALUE=0",
+      "doc": "The unpacked model folder is deleted and the power pin is set to 0.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp:517"
+    },
+    {
+      "from": "starting",
+      "to": "closed",
+      "event": "error",
+      "doc": "The state returns to None, the buzzer sounds if it is enabled, the clouds are told, and the page closes.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp:576"
+    },
+    {
+      "from": "printing",
+      "to": "closed",
+      "event": "error",
+      "doc": "The state returns to None, the buzzer sounds if it is enabled, the clouds are told, and the page closes.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp:576"
+    },
+    {
+      "from": "pausing",
+      "to": "closed",
+      "event": "error",
+      "doc": "The state returns to None, the buzzer sounds if it is enabled, the clouds are told, and the page closes.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp:576"
+    },
+    {
+      "from": "paused",
+      "to": "closed",
+      "event": "error",
+      "doc": "The state returns to None, the buzzer sounds if it is enabled, the clouds are told, and the page closes.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp:576"
+    },
+    {
+      "from": "resuming",
+      "to": "closed",
+      "event": "error",
+      "doc": "The state returns to None, the buzzer sounds if it is enabled, the clouds are told, and the page closes.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp:576"
+    }
+  ],
+  "notes": [
+    "The state number is stored at offset 0x110 of the print page. A log function names all eight values: None, Heating, Play, Pause, Paused, Resuming, Stop, Complete.",
+    "No matched function assigns Heating (1), Stop (6) or Complete (7). The cancel and the end of the file are taken from the local print API note.",
+    "The functions behind the pause and cancel keys and the wiring of the printer error signal are not matched.",
+    "Which setting triggers the automatic power off, and when, is not shown."
+  ],
+  "findings": [
+    "homePrintResumeFinish receives a success flag and tests it, but both branches write the same text, \"- Printing -\".",
+    "The speed keys and the app share one clamp, so a value from the app outside 50 to 150 percent is limited without a message."
+  ]
+}

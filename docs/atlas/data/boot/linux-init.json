@@ -1,0 +1,150 @@
+{
+  "id": "linux-init",
+  "title": "Linux init",
+  "level": 2,
+  "parent": "boot-overview",
+  "subsystem": "boot",
+  "kind": "sequence",
+  "summary": "The first Linux process mounts the file systems, runs the system start script once and then keeps a login on the serial port alive. On shutdown it stops the services in reverse order. This is the open replacement for the stock scripts, with the same order of steps.",
+  "sources": [
+    { "function": "sysinit", "file": "br-external/board/ad5m/stock/rootfs-overlay/etc/inittab", "basis": "source" },
+    { "function": "rcS", "file": "br-external/board/ad5m/stock/rootfs-overlay/etc/init.d/rcS", "basis": "source" },
+    { "function": "rcK", "file": "br-external/board/ad5m/stock/rootfs-overlay/etc/init.d/rcK", "basis": "source" },
+    { "function": "Brick-Safety Boundary", "file": "docs/board-notes/partition-map.md", "basis": "doc" }
+  ],
+  "variables": [
+    { "name": "has_preinit", "role": "input", "type": "bool", "init": 0, "doc": "The optional file /etc/preinit exists. Stock does not ship it, some add-ons do." },
+    { "name": "preinit_hangs", "role": "input", "type": "bool", "init": 0, "doc": "The optional script never returns." },
+    { "name": "has_mac", "role": "input", "type": "bool", "init": 1, "doc": "The file /etc/MAC holds an address for the network port." },
+    { "name": "services", "role": "input", "type": "int", "init": 3, "min": 0, "max": 20, "doc": "Number of service scripts in /etc/init.d. An example value." },
+    { "name": "has_printer_script", "role": "input", "type": "bool", "init": 1, "doc": "The file /opt/auto_run.sh exists and may be run." },
+    { "name": "running", "role": "internal", "type": "int", "init": 0, "doc": "Services started so far." }
+  ],
+  "events": [
+    { "id": "step", "label": "Step", "doc": "The current script line finishes." },
+    { "id": "login-exit", "label": "Serial login ends", "doc": "The login on the serial port exits." },
+    { "id": "reboot", "label": "Reboot or power off", "doc": "Someone runs reboot or presses the reboot keys." }
+  ],
+  "initial": "mount-system",
+  "states": [
+    { "id": "mount-system", "label": "Mount file systems", "doc": "The root file system becomes writable, and the standard folders and device links are created." },
+    { "id": "preinit", "label": "Optional early script", "doc": "A script that add-ons use to run before everything else. init waits for it." },
+    { "id": "network-port", "label": "Ethernet port", "doc": "The system start script sets the address of the wired port and switches it on." },
+    { "id": "start-services", "label": "Start services", "doc": "Each service script runs in the order of its number." },
+    { "id": "sound", "label": "Sound and links", "doc": "The sound output is routed, and links with old library names are created if they are missing." },
+    { "id": "printer-script", "label": "Printer script", "machine": "auto-run", "doc": "The printer's own start script takes over." },
+    { "id": "console-only", "label": "Console only", "doc": "Linux runs, but no printer software was started." },
+    { "id": "stop-services", "label": "Stop services", "doc": "Each service script is asked to stop, last one first." },
+    { "id": "unmount", "label": "Unmount", "doc": "Swap is switched off and the file systems are unmounted or made read-only." },
+    { "id": "halted", "label": "Halted", "kind": "final", "doc": "init has finished. The kernel restarts or powers off." }
+  ],
+  "transitions": [
+    {
+      "from": "mount-system",
+      "to": "preinit",
+      "event": "step",
+      "guard": "has_preinit",
+      "doc": "init finds the optional script and runs it.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/etc/inittab:13"
+    },
+    {
+      "from": "mount-system",
+      "to": "network-port",
+      "event": "step",
+      "doc": "The usual case: no early script, and the system start script begins.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/etc/inittab:16"
+    },
+    {
+      "from": "preinit",
+      "to": "preinit",
+      "event": "step",
+      "guard": "preinit_hangs",
+      "doc": "init waits without a limit. No network, no login and no USB recovery will come up.",
+      "src": "docs/board-notes/partition-map.md:38"
+    },
+    {
+      "from": "preinit",
+      "to": "network-port",
+      "event": "step",
+      "doc": "The early script is done. Its result does not matter.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/etc/inittab:13"
+    },
+    {
+      "from": "network-port",
+      "to": "start-services",
+      "event": "step",
+      "guard": "has_mac",
+      "doc": "The port gets the stored address and is switched on.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/etc/init.d/rcS:18"
+    },
+    {
+      "from": "network-port",
+      "to": "start-services",
+      "event": "step",
+      "doc": "Without a stored address the port is still switched on.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/etc/init.d/rcS:20"
+    },
+    {
+      "from": "start-services",
+      "to": "start-services",
+      "event": "step",
+      "guard": "running < services",
+      "actions": ["running++"],
+      "doc": "One more service is started.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/etc/init.d/rcS:37"
+    },
+    { "from": "start-services", "to": "sound", "event": "step", "doc": "All services have been started.", "src": "br-external/board/ad5m/stock/rootfs-overlay/etc/init.d/rcS:44" },
+    {
+      "from": "sound",
+      "to": "printer-script",
+      "event": "step",
+      "guard": "has_printer_script",
+      "doc": "The printer script starts in the background, so init can go on.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/etc/init.d/rcS:62"
+    },
+    {
+      "from": "sound",
+      "to": "console-only",
+      "event": "step",
+      "doc": "The printer script is missing. Only the login and the services remain.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/etc/init.d/rcS:61"
+    },
+    {
+      "from": "printer-script",
+      "to": "printer-script",
+      "event": "login-exit",
+      "doc": "init starts a new login on the serial port.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/etc/inittab:19"
+    },
+    {
+      "from": "console-only",
+      "to": "console-only",
+      "event": "login-exit",
+      "doc": "init starts a new login on the serial port.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/etc/inittab:19"
+    },
+    { "from": "printer-script", "to": "stop-services", "event": "reboot", "doc": "init runs the stop script.", "src": "br-external/board/ad5m/stock/rootfs-overlay/etc/inittab:25" },
+    { "from": "console-only", "to": "stop-services", "event": "reboot", "doc": "init runs the stop script.", "src": "br-external/board/ad5m/stock/rootfs-overlay/etc/inittab:25" },
+    {
+      "from": "stop-services",
+      "to": "stop-services",
+      "event": "step",
+      "guard": "running > 0",
+      "actions": ["running--"],
+      "doc": "One more service is stopped.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/etc/init.d/rcK:26"
+    },
+    { "from": "stop-services", "to": "unmount", "event": "step", "doc": "All services are down.", "src": "br-external/board/ad5m/stock/rootfs-overlay/etc/inittab:26" },
+    {
+      "from": "unmount",
+      "to": "halted",
+      "event": "step",
+      "doc": "The file systems are clean, and the restart is safe.",
+      "src": "br-external/board/ad5m/stock/rootfs-overlay/etc/inittab:27"
+    }
+  ],
+  "notes": [
+    "A forced reboot, as the stock updater uses after it flashes the controllers, skips the stop script.",
+    "The stock versions of these files are not in this repository. The rootfs manifest lists the known differences."
+  ]
+}

@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 999 1117" width="999" height="1117" role="img" aria-labelledby="t d" data-machine="nim-session" data-body="0 82 999 1035">
+<title id="t">NIM messaging session</title><desc id="d">A second message channel uses the NetEase IM service. NimManager starts the SDK once, logs in, watches whether an app or slicer is online, and sends status only when one of them is.</desc>
+<style>
+.fa-bg{fill:#1a0d14}
+.fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
+.fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-rule{stroke:#5fb4f0;stroke-width:1}
+.fa-state path{fill:#2a1620;stroke:#8d7a80;stroke-width:1}
+.fa-state text{font:500 13.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-state .fa-child{font:400 11px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-state.fa-initial path{stroke:#5fb4f0;stroke-width:1.6}
+.fa-state.fa-final .fa-inner{fill:none;stroke-width:1}
+.fa-state.fa-choice path{stroke-dasharray:5 3}
+.fa-state.fa-sub-machine path{fill:#3b2130}
+.fa-any path{fill:none;stroke:#8d7a80;stroke-dasharray:3 3}
+.fa-any text{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
+.fa-dot{fill:#5fb4f0}
+.fa-edge path{fill:none;stroke:#8d7a80;stroke-width:1.3}
+.fa-edge .fa-hit{stroke:transparent;stroke-width:12}
+.fa-stay .fa-hit{fill:transparent;stroke:none}
+.fa-split{stroke:#5c394b;stroke-width:1}
+.fa-edge .fa-lbg{fill:#1a0d14}
+.fa-edge .fa-ev{font:600 11.5px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#fbeef0}
+.fa-edge .fa-gd,.fa-edge .fa-ac{font:400 10px 'Martian Mono Variable','Martian Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-stretch:75%;fill:#cfb0ba}
+.fa-head{fill:#8d7a80}
+</style>
+<defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="fa-bg" d="M16,0 H999 V1117 H0 V16 Z"/>
+<g class="fa-header"><text class="fa-title" x="24" y="38">NIM messaging session</text>
+<text class="fa-sub" x="24" y="58">Lifecycle, level 2, cloud: 6 states, 22 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="975" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
+<g class="fa-edge" data-init="1">
+<path class="fa-line" d="M155,880 L155,907 L164,916 L593,916 L602,925 L602,938" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M155,880 L155,907 L164,916 L593,916 L602,925 L602,938"/>
+</g>
+<g class="fa-edge" data-edge="1">
+<path class="fa-line" d="M259,427 L259,308 L268,299 L408,299 L417,290 L417,263" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M259,427 L259,308 L268,299 L408,299 L417,290 L417,263"/>
+<rect class="fa-lbg" x="208" y="335" width="101" height="34"/>
+<text class="fa-ev" x="258.5" y="349" text-anchor="middle">connect</text>
+<text class="fa-ac" x="258.5" y="363" text-anchor="middle">/ awaitAck = 0</text>
+</g>
+<g class="fa-edge" data-edge="2">
+<path class="fa-line" d="M807,68 L807,81 L798,90 L463,90 L454,99 L454,190" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M807,68 L807,81 L798,90 L463,90 L454,99 L454,190"/>
+<rect class="fa-lbg" x="403" y="112" width="101" height="34"/>
+<text class="fa-ev" x="453.5" y="126" text-anchor="middle">connect</text>
+<text class="fa-ac" x="453.5" y="140" text-anchor="middle">/ awaitAck = 0</text>
+</g>
+<g class="fa-edge" data-edge="3">
+<path class="fa-line" d="M661,938 L661,911 L652,902 L194,902 L185,893 L185,294 L194,285 L372,285 L381,276 L381,263" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M661,938 L661,911 L652,902 L194,902 L185,893 L185,294 L194,285 L372,285 L381,276 L381,263"/>
+<rect class="fa-lbg" x="128" y="680" width="114" height="34"/>
+<text class="fa-ev" x="185" y="694" text-anchor="middle">connect</text>
+<text class="fa-ac" x="185" y="708" text-anchor="middle">/ sdkReady = 1 …</text>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M490,263 L490,382 L499,391 L629,391 L638,400 L638,427" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M490,263 L490,382 L499,391 L629,391 L638,400 L638,427"/>
+<rect class="fa-lbg" x="421" y="335" width="138" height="34"/>
+<text class="fa-ev" x="490" y="349" text-anchor="middle">login-reply</text>
+<text class="fa-gd" x="490" y="363" text-anchor="middle">[loginCode == 20002]</text>
+</g>
+<g class="fa-edge" data-edge="5">
+<path class="fa-line" d="M526,263 L526,276 L535,285 L683,285 L692,294 L692,427" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M526,263 L526,276 L535,285 L683,285 L692,294 L692,427"/>
+<rect class="fa-lbg" x="573" y="335" width="238" height="34"/>
+<text class="fa-ev" x="692" y="349" text-anchor="middle">login-reply</text>
+<text class="fa-gd" x="692" y="363" text-anchor="middle">[loginCode == 200 &amp;&amp; loginStep == 3]</text>
+</g>
+<g class="fa-edge" data-edge="7">
+<path class="fa-line" d="M454,263 L454,304 L445,313 L374,313 L365,322 L365,382 L356,391 L312,391 L303,400 L303,427" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M454,263 L454,304 L445,313 L374,313 L365,322 L365,382 L356,391 L312,391 L303,400 L303,427"/>
+<rect class="fa-lbg" x="323" y="342" width="84" height="20"/>
+<text class="fa-ev" x="365" y="356" text-anchor="middle">login-reply</text>
+</g>
+<g class="fa-edge" data-edge="17">
+<path class="fa-line" d="M833,68 L833,382 L824,391 L754,391 L745,400 L745,427" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M833,68 L833,382 L824,391 L754,391 L745,400 L745,427"/>
+<rect class="fa-lbg" x="782" y="209.5" width="101" height="34"/>
+<text class="fa-ev" x="832.5" y="223.5" text-anchor="middle">relogin</text>
+<text class="fa-ac" x="832.5" y="237.5" text-anchor="middle">/ awaitAck = 0</text>
+</g>
+<g class="fa-edge" data-edge="18">
+<path class="fa-line" d="M799,427 L799,414 L808,405 L927,405 L936,396 L936,99 L927,90 L868,90 L859,81 L859,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M799,427 L799,414 L808,405 L927,405 L936,396 L936,99 L927,90 L868,90 L859,81 L859,68"/>
+<rect class="fa-lbg" x="897" y="216.5" width="78" height="20"/>
+<text class="fa-ev" x="936" y="230.5" text-anchor="middle">disconnect</text>
+</g>
+<g class="fa-edge" data-edge="20">
+<path class="fa-line" d="M719,636 L719,758" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M719,636 L719,758"/>
+<rect class="fa-lbg" x="693" y="687" width="52" height="20"/>
+<text class="fa-ev" x="719" y="701" text-anchor="middle">logout</text>
+</g>
+<g class="fa-edge" data-edge="21">
+<path class="fa-line" d="M719,802 L719,938" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M719,802 L719,938"/>
+<rect class="fa-lbg" x="668" y="846" width="101" height="34"/>
+<text class="fa-ev" x="718.5" y="860" text-anchor="middle">logout-done</text>
+<text class="fa-ac" x="718.5" y="874" text-anchor="middle">/ awaitAck = 0</text>
+</g>
+<rect class="fa-dot" x="150" y="867" width="10" height="10"/>
+<g class="fa-any"><path d="M32,24 H108 V83 H24 V32 Z"/><text x="66" y="43" text-anchor="middle">any state</text></g>
+<line class="fa-split" x1="24" y1="54" x2="108" y2="54"/>
+<g class="fa-edge fa-stay" data-edge="14"><rect class="fa-hit" x="28" y="60" width="76" height="17"/><text x="38" y="72.5"><tspan class="fa-ev">status</tspan></text></g>
+<g class="fa-state fa-initial" data-state="idle">
+<path d="M553,938 H778 V1011 H543 V948 Z"/>
+<text x="660.5" y="965" text-anchor="middle">Idle</text>
+</g>
+<line class="fa-split" x1="543" y1="982" x2="778" y2="982"/>
+<g class="fa-edge fa-stay" data-edge="0"><rect class="fa-hit" x="547" y="988" width="227" height="17"/><text x="557" y="1000.5"><tspan class="fa-ev">connect</tspan><tspan class="fa-gd" dx="7">[!sdkReady &amp;&amp; !sdkStarts]</tspan></text></g>
+<g class="fa-state" data-state="logging-in">
+<path d="M355,190 H562 V263 H345 V200 Z"/>
+<text x="453.5" y="217" text-anchor="middle">Logging in</text>
+</g>
+<line class="fa-split" x1="345" y1="234" x2="562" y2="234"/>
+<g class="fa-edge fa-stay" data-edge="6"><rect class="fa-hit" x="349" y="240" width="209" height="17"/><text x="359" y="252.5"><tspan class="fa-ev">login-reply</tspan><tspan class="fa-gd" dx="7">[loginCode == 200]</tspan></text></g>
+<g class="fa-state" data-state="online">
+<path d="M595,427 H852 V636 H585 V437 Z"/>
+<text x="718.5" y="454" text-anchor="middle">Online</text>
+</g>
+<line class="fa-split" x1="585" y1="471" x2="852" y2="471"/>
+<g class="fa-edge fa-stay" data-edge="8"><rect class="fa-hit" x="589" y="477" width="259" height="17"/><text x="599" y="489.5"><tspan class="fa-ev">app-presence</tspan><tspan class="fa-gd" dx="7">[!app] / app = 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="9"><rect class="fa-hit" x="589" y="494" width="259" height="17"/><text x="599" y="506.5"><tspan class="fa-ev">app-presence</tspan><tspan class="fa-gd" dx="7">/ app = 0</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="10"><rect class="fa-hit" x="589" y="511" width="259" height="17"/><text x="599" y="523.5"><tspan class="fa-ev">slicer-presence</tspan><tspan class="fa-gd" dx="7">[!slicer] / slicer = 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="11"><rect class="fa-hit" x="589" y="528" width="259" height="17"/><text x="599" y="540.5"><tspan class="fa-ev">slicer-presence</tspan><tspan class="fa-gd" dx="7">/ slicer = 0</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="12"><rect class="fa-hit" x="589" y="545" width="259" height="17"/><text x="599" y="557.5"><tspan class="fa-ev">status</tspan><tspan class="fa-gd" dx="7">[!force &amp;&amp; !app &amp;&amp; !slicer]</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="13"><rect class="fa-hit" x="589" y="562" width="259" height="17"/><text x="599" y="574.5"><tspan class="fa-ev">status</tspan><tspan class="fa-gd" dx="7">/ sent++</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="15"><rect class="fa-hit" x="589" y="579" width="259" height="17"/><text x="599" y="591.5"><tspan class="fa-ev">direct-message</tspan><tspan class="fa-gd" dx="7">/ awaitAck = 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="16"><rect class="fa-hit" x="589" y="596" width="259" height="17"/><text x="599" y="608.5"><tspan class="fa-ev">receipt</tspan><tspan class="fa-gd" dx="7">[awaitAck] / awaitAck = 0</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="19"><rect class="fa-hit" x="589" y="613" width="259" height="17"/><text x="599" y="625.5"><tspan class="fa-ev">kicked</tspan></text></g>
+<g class="fa-state" data-state="failed">
+<path d="M226,427 H346 V471 H216 V437 Z"/>
+<text x="281" y="454" text-anchor="middle">Login failed</text>
+</g>
+<g class="fa-state" data-state="offline">
+<path d="M791,24 H885 V68 H781 V34 Z"/>
+<text x="833" y="51" text-anchor="middle">Offline</text>
+</g>
+<g class="fa-state" data-state="logging-out">
+<path d="M668,758 H780 V802 H658 V768 Z"/>
+<text x="719" y="785" text-anchor="middle">Logging out</text>
+</g>
+</g></svg>

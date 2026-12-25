@@ -1,0 +1,252 @@
+[
+  {
+    "title": "Erased before the file is opened",
+    "category": "bug",
+    "machine": "iap-command",
+    "machines": [
+      "eboard-bootloader"
+    ],
+    "text": "IAPCommand calls the extruder board with 'C' first and opens the firmware file afterwards. The bootloader confirms 'C' and erases 160 KiB at once. If the file is missing, the tool ends with \"Can not open file\" and the board has no firmware any more.",
+    "evidence": [
+      "lab/tools-rebrew/iapcommand/main.c:84",
+      "lab/tools-rebrew/iapcommand/main.c:87",
+      "lab/tools-rebrew/iapcommand/main.c:104",
+      "lab/eboard-iap-rebrew/src/main.c:80"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "A bad line counts as the end of the file",
+    "category": "bug",
+    "machine": "iap-command",
+    "text": "The hex reader stops at the first line with a wrong checksum and still reports success. The tool then writes the part it has read, sends the end byte and deletes the Update file, so the shortened firmware is not repaired at the next start.",
+    "evidence": [
+      "lab/tools-rebrew/iapcommand/hexfile.c:42",
+      "lab/tools-rebrew/iapcommand/hexfile.c:69",
+      "lab/tools-rebrew/iapcommand/hexfile.c:78",
+      "lab/tools-rebrew/iapcommand/main.c:99"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "One bad block, endless NAKs",
+    "category": "bug",
+    "machine": "eboard-bootloader",
+    "machines": [
+      "iap-command"
+    ],
+    "text": "After a checksum error the factory bootloader sends NAK but leaves the block marked as ready. It sends another NAK on every pass of its main loop until a good block arrives. It also ignores the block number. IAPCommand repeats a block for every answer that is not ACK, so the same block can be accepted twice and everything behind it moves up by 1 KiB.",
+    "evidence": [
+      "lab/eboard-iap-rebrew/src/main.c:87",
+      "lab/eboard-iap-rebrew/src/main.c:102",
+      "lab/eboard-iap-rebrew/src/main.c:98",
+      "lab/tools-rebrew/iapcommand/stm32.c:84"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Zeros with a valid checksum",
+    "category": "bug",
+    "machine": "eboard-bootloader",
+    "text": "A block that arrives before 'C' is remembered. The 'C' then overwrites the buffer with zeros, and the checksum of 1024 zeros is zero. After the erase the bootloader accepts this empty block and writes 1 KiB of zeros where the start of the firmware belongs.",
+    "evidence": [
+      "lab/eboard-iap-rebrew/src/n32g45x_it.c:131",
+      "lab/eboard-iap-rebrew/src/n32g45x_it.c:105",
+      "lab/eboard-iap-rebrew/src/main.c:87",
+      "lab/eboard-iap-rebrew/src/main.c:90",
+      "lab/eboard-iap-rebrew/src/crc16.c:13"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "A lost ACK stops the clean-room upload",
+    "category": "bug",
+    "machine": "eboard-bootloader-rebuild",
+    "machines": [
+      "iap-command",
+      "eboard-bootloader"
+    ],
+    "text": "If the ACK for a block is lost, IAPCommand sends the same block again without end. The clean-room bootloader already expects the next number and answers NAK each time. The factory bootloader would write the block twice. Neither pair recovers on its own.",
+    "evidence": [
+      "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:368",
+      "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:370",
+      "lab/tools-rebrew/iapcommand/stm32.c:82",
+      "lab/eboard-iap-rebrew/src/main.c:98"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Started, says the board that did not start",
+    "category": "bug",
+    "machine": "eboard-bootloader",
+    "text": "If 'A' arrives and there is no valid firmware, the factory bootloader stays in its start state and sends an ACK on every pass. The main processor sees the normal answer. A following 'C' is ignored, because only one command is accepted per restart.",
+    "evidence": [
+      "lab/eboard-iap-rebrew/src/main.c:127",
+      "lab/eboard-iap-rebrew/src/main.c:130",
+      "lab/eboard-iap-rebrew/src/main.c:18",
+      "lab/eboard-iap-rebrew/src/n32g45x_it.c:119"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Erase by file size erases everything",
+    "category": "bug",
+    "machine": "nations-command",
+    "text": "The tool is asked to erase only the pages the file needs. The page count subtracts the page number of the start address instead of the address itself, so the result is always above 256 and is cut to 256. Every update erases the whole mainboard processor.",
+    "evidence": [
+      "lab/tools-rebrew/nationscommand/ISPCommand.cpp:304",
+      "lab/tools-rebrew/nationscommand/ISPCommand.cpp:305",
+      "lab/tools-rebrew/nationscommand/ISPCommand.cpp:307"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Connected to nobody",
+    "category": "bug",
+    "machine": "nations-command",
+    "text": "The speed search ends as soon as the serial port opens, not when the chip answers. A read that times out returns 0, which the callers take for success. With a silent chip the tool prints a chip report made of zeros and fails only at the erase step. The other speeds in the list are never tried.",
+    "evidence": [
+      "lab/tools-rebrew/nationscommand/Serial.cpp:225",
+      "lab/tools-rebrew/nationscommand/ISPCommand.cpp:281",
+      "lab/tools-rebrew/nationscommand/N32Isp.cpp:87",
+      "lab/tools-rebrew/nationscommand/ISPCommand.cpp:270"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Pins that are not pins",
+    "category": "odd",
+    "machine": "mcu-shutdown",
+    "machines": [
+      "mcu-overview"
+    ],
+    "text": "Some pins of the motion boards are commands in disguise. On the mainboard, PG2, PG3 and PG4 send text such as \"H2 S500\" to the load cell board, PG1 clears a stored button press, and PG0 restarts the chip on both boards. The printer configuration lists several of them as ordinary output pins.",
+    "evidence": [
+      "lab/mcu-rebrew/src/mcu/ff_gpio_write.c:49",
+      "lab/mcu-rebrew/src/mcu/ff_gpio_write.c:69",
+      "lab/mcu-rebrew/src/mcu/ff_gpio_write.c:75",
+      "lab/mcu-rebrew/src/mcu/ff_gpio_write.c:84",
+      "lab/mcu-rebrew/src/mcu/ff_gpio_write.c:51",
+      "docs/reverse-engineering/ad5m-pro-klipper-hardware-config.md:43"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Weight and air quality, reported as temperatures",
+    "category": "odd",
+    "machine": "mcu-spi-transfer",
+    "machines": [
+      "mcu-adc-sampling"
+    ],
+    "text": "The host reads the load cell as a MAX31856 thermocouple chip and the air sensor as a MAX31865. Neither chip exists. The mainboard takes the values from two serial ports, converts them into the number the chip would have sent, and Klipper turns them back into \"degrees\".",
+    "evidence": [
+      "lab/mcu-rebrew/src/mcu/thermocouple.c:103",
+      "lab/mcu-rebrew/src/mcu/thermocouple.c:118",
+      "lab/mcu-rebrew/src/mcu/ff_uart_dma.c:208",
+      "lab/mcu-rebrew/src/mcu/ff_uart_dma.c:343",
+      "lab/mcu-rebrew/build-stock-mcu.py:132"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Request Serial Bootloader, nobody listens",
+    "category": "dead",
+    "machine": "mcu-uart-receive",
+    "machines": [
+      "eboard-bootloader"
+    ],
+    "text": "The extruder board firmware compares bad input with the text \"Request Serial Bootloader\" and calls a function on a match. In the factory build that function is empty, so the request does nothing.",
+    "evidence": [
+      "lab/mcu-rebrew/src/mcu/ff_main.c:105",
+      "lab/mcu-rebrew/src/mcu/ff_main.c:106",
+      "lab/mcu-rebrew/src/mcu_boot/compile_time_request.c:674",
+      "lab/mcu-rebrew/build-stock-mcu.py:152",
+      "lab/mcu-rebrew/src/mcu/n32g45x_it.c:43"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "An error text without its command",
+    "category": "dead",
+    "machine": "mcu-config",
+    "text": "The firmware knows the message \"config_reset only available when shutdown\", but the command table has no config_reset. The host must restart the chip to change the configuration.",
+    "evidence": [
+      "lab/mcu-rebrew/src/mcu/ff_lookup.c:193",
+      "lab/mcu-rebrew/src/mcu_boot/compile_time_request.c:647",
+      "lab/mcu-rebrew/src/mcu_boot/compile_time_request.c:651"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Only the extruder board has a watchdog",
+    "category": "odd",
+    "machine": "mcu-task-loop",
+    "text": "Both boards answer a processor fault with an endless loop. On the extruder board a watchdog then restarts the chip. The mainboard, which switches the bed heater, is built without the watchdog and stays stuck until the power is cut.",
+    "evidence": [
+      "lab/mcu-rebrew/src/mcu/ff_lookup.c:116",
+      "lab/mcu-rebrew/src/mcu/ff_lookup.c:159",
+      "lab/mcu-rebrew/src/mcu/n32g45x_it.c:11",
+      "docs/reverse-engineering/ad5m-pro-klipper-hardware-config.md:37"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Ten bytes of room, fifty bytes allowed",
+    "category": "security",
+    "machine": "mcu-overview",
+    "text": "The mainboard receives air sensor data by DMA into a 10 byte buffer. The first transfer is limited to 9 bytes, but after each message the limit is set to 50. A longer burst on that line would overwrite the memory behind the buffer.",
+    "evidence": [
+      "lab/mcu-rebrew/src/mcu/ff_uart_dma.c:271",
+      "lab/mcu-rebrew/src/mcu/ff_uart_dma.c:346",
+      "lab/mcu-rebrew/src/mcu_boot/compile_time_request.c:754"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Read and write any address, even in shutdown",
+    "category": "security",
+    "machine": "mcu-command-dispatch",
+    "text": "debug_read and debug_write accept any memory address and are allowed while the board is shut down. Whoever can write to the serial port can read all memory of the chip and change its memory and hardware registers.",
+    "evidence": [
+      "lab/mcu-rebrew/src/mcu/debugcmds.c:31",
+      "lab/mcu-rebrew/src/mcu/debugcmds.c:14",
+      "lab/mcu-rebrew/src/mcu_boot/compile_time_request.c:583",
+      "lab/mcu-rebrew/src/mcu_boot/compile_time_request.c:584"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "The fallback that gets older",
+    "category": "bug",
+    "machine": "ffstartup",
+    "text": "To pick the fallback version, ffstartup compares each old version with its current choice, but it acts only if the comparison reports an error. That never happens for valid names, so the first old folder in the list stays the choice and the newer ones are deleted.",
+    "evidence": [
+      "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:136",
+      "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:133",
+      "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:380"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Bed leveling moves in a bootloader",
+    "category": "dead",
+    "machine": "eboard-bootloader",
+    "text": "The extruder board bootloader carries G-code for a bed leveling routine, such as \"G1 X-41 Y-40 F3000\". The bootloader has no G-code reader and its main loop never touches the text.",
+    "evidence": [
+      "lab/eboard-iap-rebrew/src/globals.c:26",
+      "lab/eboard-iap-rebrew/src/globals.c:32",
+      "lab/eboard-iap-rebrew/src/globals.c:38"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "serial-test thinks it is a Dremel",
+    "category": "odd",
+    "machine": "serial-test",
+    "text": "The help text of FlashForge's serial test tool starts with \"Usage: Dremel3D\".",
+    "evidence": [
+      "lab/tools-rebrew/serial-test/Main.cpp:22"
+    ],
+    "basis": "source"
+  }
+]

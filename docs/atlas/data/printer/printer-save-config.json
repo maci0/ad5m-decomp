@@ -1,0 +1,248 @@
+{
+  "id": "printer-save-config",
+  "title": "Saving the Klipper config",
+  "level": 3,
+  "parent": "printer-leveling",
+  "subsystem": "printer",
+  "kind": "sequence",
+  "summary": "SAVE_CONFIG makes Klipper write its config file and restart. The program sets a flag, waits with fixed pauses, opens the socket again and listens anew.",
+  "sources": [
+    {
+      "function": "GuiderLevelPrint::saveCfg",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp",
+      "va": "0x190b18",
+      "basis": "source"
+    },
+    {
+      "function": "GuiderLevelPrint::doSaveCfg",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp",
+      "va": "0x19073c",
+      "basis": "source"
+    },
+    {
+      "function": "Settings::saveCfg",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp",
+      "va": "0x7acb0",
+      "basis": "source"
+    },
+    {
+      "function": "SerialObject::setSaveConfig",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object.cpp",
+      "va": "0xb5858",
+      "basis": "source"
+    },
+    {
+      "function": "SerialObject::apiClientOpen",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object.cpp",
+      "va": "0xb6750",
+      "basis": "source"
+    },
+    {
+      "function": "ClientAPI::clientOpen",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/net_1800_w40.cpp",
+      "va": "0x1525b4",
+      "basis": "source"
+    },
+    {
+      "function": "ClientAPI::startOpen",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_net.cpp",
+      "va": "0x150d58",
+      "basis": "source"
+    },
+    {
+      "function": "MoreInfo::on_saveconfig_clicked",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/more_info_w12.cpp",
+      "va": "0x8fd48",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "klipper_up",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "Klipper listens on its socket again."
+    },
+    {
+      "name": "fd_open",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "The old descriptor is still set in the client."
+    },
+    {
+      "name": "no_socket",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "The system refuses to create a socket."
+    },
+    {
+      "name": "saving",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "The flag that marks a running save."
+    },
+    {
+      "name": "attempts",
+      "role": "internal",
+      "type": "int",
+      "init": 0,
+      "min": 0,
+      "doc": "Seconds spent on opening the socket."
+    }
+  ],
+  "events": [
+    {
+      "id": "save",
+      "label": "Save",
+      "doc": "A calibration is finished."
+    },
+    {
+      "id": "two-seconds",
+      "label": "Two seconds",
+      "doc": "The first pause is over."
+    },
+    {
+      "id": "thirteen-seconds",
+      "label": "Thirteen seconds",
+      "doc": "The pause for the restart of Klipper is over."
+    },
+    {
+      "id": "second",
+      "label": "One second",
+      "doc": "The next attempt to connect."
+    }
+  ],
+  "initial": "idle",
+  "states": [
+    {
+      "id": "idle",
+      "label": "Nothing to save",
+      "doc": "No save is running."
+    },
+    {
+      "id": "flagged",
+      "label": "Save announced",
+      "doc": "The flag is set and the thread sleeps two seconds."
+    },
+    {
+      "id": "restarting",
+      "label": "Klipper restarts",
+      "doc": "SAVE_CONFIG was sent. The thread sleeps 13 seconds."
+    },
+    {
+      "id": "check",
+      "label": "Descriptor set?",
+      "kind": "choice",
+      "doc": "The client looks at its descriptor, not at Klipper."
+    },
+    {
+      "id": "connecting",
+      "label": "Connecting",
+      "doc": "The client tries to reach the socket once a second."
+    },
+    {
+      "id": "resubscribe",
+      "label": "Listen again",
+      "doc": "The empty command of type 1 is sent as after the program start."
+    },
+    {
+      "id": "saved",
+      "label": "Saved",
+      "kind": "final",
+      "doc": "The page restores the chamber light and goes on."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "idle",
+      "to": "flagged",
+      "event": "save",
+      "actions": [
+        "saving = 1"
+      ],
+      "doc": "The save flag is set.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:2184"
+    },
+    {
+      "from": "flagged",
+      "to": "restarting",
+      "event": "two-seconds",
+      "returns": "SAVE_CONFIG",
+      "doc": "Klipper gets the command and restarts.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:2186"
+    },
+    {
+      "from": "restarting",
+      "to": "check",
+      "event": "thirteen-seconds",
+      "calls": [
+        "SerialObject::apiClientOpen"
+      ],
+      "doc": "The program asks the client for a connection.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:2188"
+    },
+    {
+      "from": "check",
+      "to": "resubscribe",
+      "guard": "fd_open",
+      "doc": "The client reports success because its old descriptor is still set.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/net_1800_w40.cpp:86"
+    },
+    {
+      "from": "check",
+      "to": "connecting",
+      "doc": "A new socket is needed.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/net_1800_w40.cpp:88"
+    },
+    {
+      "from": "connecting",
+      "to": "connecting",
+      "event": "second",
+      "guard": "no_socket",
+      "actions": [
+        "attempts += 1"
+      ],
+      "doc": "No socket exists. This is the only case that makes the outer loop repeat.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:2189"
+    },
+    {
+      "from": "connecting",
+      "to": "connecting",
+      "event": "second",
+      "guard": "!klipper_up",
+      "actions": [
+        "attempts += 1"
+      ],
+      "doc": "Klipper is not ready. The inner loop sleeps one second and tries again.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_net.cpp:738"
+    },
+    {
+      "from": "connecting",
+      "to": "resubscribe",
+      "event": "second",
+      "doc": "Klipper accepts the connection.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/net_1800_w40.cpp:93"
+    },
+    {
+      "from": "resubscribe",
+      "to": "saved",
+      "actions": [
+        "saving = 0"
+      ],
+      "doc": "The flag is cleared, the files are flushed and the page is told.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:2192"
+    }
+  ],
+  "notes": [
+    "The calibration page and the PID key of the debug page use the same steps and the same pauses.",
+    "The function that reads the save flag has no matched body, and no matched function closes the socket after SAVE_CONFIG. Whether the old descriptor is still set at the check is therefore an input."
+  ],
+  "findings": [
+    "The outer loop \"while open fails, sleep one second\" looks like the wait for Klipper, but the inner function already waits without a limit. The outer loop only repeats if no socket can be created.",
+    "The save key of the debug page opens the connection once and ignores the result."
+  ]
+}

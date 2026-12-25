@@ -1,0 +1,393 @@
+{
+  "id": "printer-overview",
+  "title": "Printer control",
+  "level": 1,
+  "parent": "ad5m",
+  "subsystem": "printer",
+  "kind": "lifecycle",
+  "summary": "How the touchscreen program takes the printer from power on to a finished job. It talks to Klipper, the motion software, and hands each activity to one of the machines below.",
+  "sources": [
+    {
+      "function": "pthreadCheckKlipperStart",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_controllers.cpp",
+      "va": "0x49744",
+      "basis": "source"
+    },
+    {
+      "function": "MainWindow::doReadyKlipper",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp",
+      "va": "0x49764",
+      "basis": "source"
+    },
+    {
+      "function": "MainWindow::checkSendCmd",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp",
+      "va": "0x59218",
+      "basis": "source"
+    },
+    {
+      "function": "MainWindow::guiderCompleteGoMain",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp",
+      "va": "0x591c4",
+      "basis": "source"
+    },
+    {
+      "function": "MainWindow::changeMainwindow",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp",
+      "va": "0x58778",
+      "basis": "source"
+    },
+    {
+      "function": "MainWindow::on_home_clicked",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp",
+      "va": "0x593a0",
+      "basis": "source"
+    },
+    {
+      "function": "MainWindow::setOperationFilament",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window.cpp",
+      "va": "0x465a8",
+      "basis": "source"
+    },
+    {
+      "function": "PreBuild::on_print_clicked",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/pre_build.cpp",
+      "va": "0x99ad8",
+      "basis": "source"
+    },
+    {
+      "function": "Print::completeDialogClose",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp",
+      "va": "0x130b5c",
+      "basis": "source"
+    },
+    {
+      "function": "Settings::homeFirst",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/settings_methods_w4.cpp",
+      "va": "0x7d44c",
+      "basis": "source"
+    },
+    {
+      "function": "Settings::doSaveCfg",
+      "file": "lab/firmwareexe-rebrew/src/firmwareexe/settings_methods_w4.cpp",
+      "va": "0x7add0",
+      "basis": "source"
+    }
+  ],
+  "variables": [
+    {
+      "name": "guide_pending",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "The setup guide has not been completed yet (guideStatus in the config file)."
+    },
+    {
+      "name": "print_open",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "A print page exists. The main window keeps it until the job is closed."
+    },
+    {
+      "name": "filament_busy",
+      "role": "internal",
+      "type": "bool",
+      "init": 0,
+      "doc": "A filament load or change is running, so the home button is refused."
+    }
+  ],
+  "events": [
+    {
+      "id": "wait-over",
+      "label": "Ten seconds pass",
+      "doc": "The start thread finishes its fixed sleep."
+    },
+    {
+      "id": "klipper-ready",
+      "label": "Socket connected",
+      "doc": "The connection to Klipper is open and one more second has passed."
+    },
+    {
+      "id": "guide-done",
+      "label": "Guide finished",
+      "doc": "The owner completes or drops the setup guide."
+    },
+    {
+      "id": "choose-file",
+      "label": "Pick a file",
+      "doc": "The owner opens a print file from the file list."
+    },
+    {
+      "id": "confirm-print",
+      "label": "Press Print",
+      "doc": "The owner confirms the job on the file page."
+    },
+    {
+      "id": "leave-file",
+      "label": "Close the file page",
+      "doc": "The owner closes the file page without printing."
+    },
+    {
+      "id": "job-closed",
+      "label": "Job page closed",
+      "doc": "The owner closes the page of a finished job."
+    },
+    {
+      "id": "open-filament",
+      "label": "Open Filament",
+      "doc": "The owner opens the filament page."
+    },
+    {
+      "id": "filament-start",
+      "label": "Filament run starts",
+      "doc": "The owner presses Start on the load or change panel."
+    },
+    {
+      "id": "filament-end",
+      "label": "Filament run ends",
+      "doc": "The run finishes or is cancelled."
+    },
+    {
+      "id": "home",
+      "label": "Press Home",
+      "doc": "The owner presses the home button."
+    },
+    {
+      "id": "start-calibration",
+      "label": "Start calibration",
+      "doc": "The owner starts leveling, the vibration test or PID tuning."
+    },
+    {
+      "id": "calibration-saved",
+      "label": "Calibration saved",
+      "doc": "The results are stored and Klipper is connected again."
+    }
+  ],
+  "initial": "waiting",
+  "states": [
+    {
+      "id": "waiting",
+      "label": "Waiting for Klipper",
+      "doc": "A thread sleeps ten seconds before the program tries to connect. The screen shows \"Initialization...\"."
+    },
+    {
+      "id": "connecting",
+      "label": "Connecting",
+      "machine": "printer-connection",
+      "doc": "The program opens the Klipper socket and repeats once a second until that works."
+    },
+    {
+      "id": "first-page",
+      "label": "First page",
+      "kind": "choice",
+      "doc": "The heaters report, the clouds and timers are started, and the first page is chosen."
+    },
+    {
+      "id": "guide",
+      "label": "Setup guide",
+      "doc": "The first-run guide levels the printer and loads filament."
+    },
+    {
+      "id": "home-page",
+      "label": "Home button",
+      "kind": "choice",
+      "doc": "The home button returns to the print page while a job exists, otherwise to the idle page."
+    },
+    {
+      "id": "idle",
+      "label": "Idle",
+      "doc": "No job exists. The home page shows temperatures and waits for the owner."
+    },
+    {
+      "id": "file-page",
+      "label": "File page",
+      "machine": "printer-precheck",
+      "doc": "The chosen file is unpacked and checked before printing."
+    },
+    {
+      "id": "printing",
+      "label": "Print job",
+      "machine": "printer-print-job",
+      "doc": "One print job owns the printer."
+    },
+    {
+      "id": "filament-page",
+      "label": "Filament page",
+      "machine": "printer-filament-load",
+      "doc": "The owner loads or changes filament. A paused print can stay open behind this page."
+    },
+    {
+      "id": "calibrating",
+      "label": "Calibration",
+      "machine": "printer-leveling",
+      "doc": "The printer measures its bed or its vibration, or tunes a heater."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "waiting",
+      "to": "connecting",
+      "event": "wait-over",
+      "calls": [
+        "MainWindow::readyKlipper"
+      ],
+      "doc": "The thread reports Klipper as ready after a fixed ten second sleep. It does not ask Klipper.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_controllers.cpp:393"
+    },
+    {
+      "from": "connecting",
+      "to": "first-page",
+      "event": "klipper-ready",
+      "calls": [
+        "MainWindow::checkSendCmd"
+      ],
+      "doc": "The connection object exists. One second later the program sends its first commands.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1202"
+    },
+    {
+      "from": "first-page",
+      "to": "guide",
+      "guard": "guide_pending",
+      "doc": "A printer that has not finished its guide opens the guide first.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:1167"
+    },
+    {
+      "from": "first-page",
+      "to": "idle",
+      "calls": [
+        "MainWindow::checkRocoveryPrint"
+      ],
+      "doc": "The home page opens. One second later the program looks for a print that lost power.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:1169"
+    },
+    {
+      "from": "guide",
+      "to": "idle",
+      "event": "guide-done",
+      "actions": [
+        "guide_pending = 0"
+      ],
+      "doc": "The guide is marked as done in the config file and the home page opens.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1976"
+    },
+    {
+      "from": "idle",
+      "to": "file-page",
+      "event": "choose-file",
+      "doc": "The file list page opens and the owner picks a file.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp:1940"
+    },
+    {
+      "from": "file-page",
+      "to": "printing",
+      "event": "confirm-print",
+      "actions": [
+        "print_open = 1"
+      ],
+      "doc": "The file page sends the path, the leveling choice and the plate number to the file list, which starts the job.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/pre_build.cpp:198"
+    },
+    {
+      "from": "file-page",
+      "to": "idle",
+      "event": "leave-file",
+      "doc": "The page closes and nothing is printed.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/flashforge_app_extra.cpp:652"
+    },
+    {
+      "from": "printing",
+      "to": "idle",
+      "event": "job-closed",
+      "actions": [
+        "print_open = 0"
+      ],
+      "doc": "The unpacked model folder is deleted and the job page closes.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp:420"
+    },
+    {
+      "from": "idle",
+      "to": "filament-page",
+      "event": "open-filament",
+      "doc": "The filament page replaces the home page.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp:1968"
+    },
+    {
+      "from": "printing",
+      "to": "filament-page",
+      "event": "open-filament",
+      "doc": "The print page is hidden, not closed, and the filament page opens in front of it.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp:1961"
+    },
+    {
+      "from": "filament-page",
+      "to": "filament-page",
+      "event": "filament-start",
+      "actions": [
+        "filament_busy = 1"
+      ],
+      "doc": "The main window remembers that a filament run is active.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window.cpp:1124"
+    },
+    {
+      "from": "filament-page",
+      "to": "filament-page",
+      "event": "filament-end",
+      "actions": [
+        "filament_busy = 0"
+      ],
+      "doc": "The main window clears the mark.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window.cpp:1124"
+    },
+    {
+      "from": "filament-page",
+      "to": "filament-page",
+      "event": "home",
+      "guard": "filament_busy",
+      "doc": "A short notice says \"Operation filament.Please wait.\" and the page stays.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:1190"
+    },
+    {
+      "from": "filament-page",
+      "to": "home-page",
+      "event": "home",
+      "doc": "The home page is requested.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:1196"
+    },
+    {
+      "from": "home-page",
+      "to": "printing",
+      "guard": "print_open",
+      "doc": "A job exists, so the print page is shown again.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp:1921"
+    },
+    {
+      "from": "home-page",
+      "to": "idle",
+      "doc": "No job exists, so the idle home page is shown.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp:1927"
+    },
+    {
+      "from": "idle",
+      "to": "calibrating",
+      "event": "start-calibration",
+      "doc": "The old bed mesh is cleared and the axes are homed.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/settings_methods_w4.cpp:428"
+    },
+    {
+      "from": "calibrating",
+      "to": "idle",
+      "event": "calibration-saved",
+      "doc": "The page unlocks after the results are stored.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/settings_methods_w4.cpp:368"
+    }
+  ],
+  "notes": [
+    "Matched functions are cited with RELOC or EXACT status. RELOC compares the bytes after masking addresses, so control flow, numbers and field positions are checked against the stock program, but the text of a command and the name of a called function come from the reconstruction.",
+    "The screen cover and the error dialog belong to the interface machines.",
+    "checkRocoveryPrint, which offers to continue a print after a power cut, has no matched body."
+  ],
+  "findings": [
+    "The thread is named pthreadCheckKlipperStart, but it checks nothing: it sleeps ten seconds and reports success."
+  ]
+}

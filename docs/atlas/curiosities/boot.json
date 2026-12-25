@@ -1,0 +1,234 @@
+[
+  {
+    "title": "No settings before the picture",
+    "category": "bug",
+    "machine": "uboot-env-load",
+    "machines": ["uboot-bootcmd"],
+    "text": "In a normal boot U-Boot does not load its settings until the display driver has set a flag. The loop has no time limit. If the driver never sets the flag, the printer stops there, before the countdown and before any command.",
+    "evidence": ["tools/build/patches/stock-uboot-2025-backup.patch:2446", "tools/build/patches/stock-uboot-2025-backup.patch:2447", "tools/build/patches/stock-uboot-2025-backup.patch:2435"],
+    "basis": "source"
+  },
+  {
+    "title": "A pointer written through address zero",
+    "category": "bug",
+    "machine": "toc1-load",
+    "text": "When boot0 finds the device tree in the boot package, it stores the address in the header of a secure monitor. The stock package holds U-Boot, OP-TEE and a device tree, but no monitor, and boot0 does not check for that. The monitor address is still 0, so the write goes to a small address close to 0 instead of a monitor.",
+    "evidence": [
+      "tools/build/patches/stock-boot0-reconstruction.patch:2521",
+      "tools/build/patches/stock-boot0-reconstruction.patch:2788",
+      "tools/build/patches/stock-boot0-reconstruction.patch:2789",
+      "tools/build/pack-stock-toc1.py:60"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Implemented, but denied",
+    "category": "odd",
+    "machine": "psci-cpu-power",
+    "text": "OP-TEE can start and stop the second processor core. Asked whether it supports these calls, it answers \"not supported\": the list of known features holds only version, reset, the question itself and suspend.",
+    "evidence": ["vendor/optee/standby-host-src/psci-identification.c:18", "vendor/optee/standby-host-src/psci-identification.c:19", "vendor/optee/standby-host-src/cpu-control.S:10"],
+    "basis": "source"
+  },
+  {
+    "title": "A question with a side effect",
+    "category": "odd",
+    "machine": "psci-cpu-power",
+    "text": "The call that asks whether core 1 is off also acts. If a status bit of the core is set, the call clears its control bit, the same bit that CPU_ON sets to start it, and then answers \"off\".",
+    "evidence": ["vendor/optee/standby-host-src/cpu-control.S:97", "vendor/optee/standby-host-src/cpu-control.S:104", "vendor/optee/standby-host-src/cpu-control.S:105"],
+    "basis": "source"
+  },
+  {
+    "title": "Sleeping by counting",
+    "category": "odd",
+    "machine": "sram-standby",
+    "machines": ["psci-system-suspend"],
+    "text": "With a wake time set, the standby program does not sleep at all. It multiplies the number by 16 and runs an empty loop that often, with the memory in self refresh. No timer is read, so the real length depends on the processor clock.",
+    "evidence": ["vendor/optee/standby-src/entry.S:66", "vendor/optee/standby-src/entry.S:68", "vendor/optee/standby-src/entry.S:118", "vendor/optee/standby-src/entry.S:119"],
+    "basis": "source"
+  },
+  {
+    "title": "A sleep mode nobody selects",
+    "category": "dead",
+    "machine": "sram-standby",
+    "machines": ["boot0-dram-init"],
+    "text": "The standby program has a third way to sleep, for type 0. It leaves a flag and a restart address in two registers. The function that picks the type returns only 1 or 2. The flag would not help boot0 either: boot0 looks for it in a different register, and its published routine for this case is an empty placeholder.",
+    "evidence": [
+      "vendor/optee/standby-host-src/type.S:23",
+      "vendor/optee/standby-host-src/type.S:26",
+      "vendor/optee/standby-src/entry.S:65",
+      "vendor/optee/standby-src/entry.S:105",
+      "tools/build/patches/stock-boot0-reconstruction.patch:4879",
+      "tools/build/patches/stock-boot0-reconstruction.patch:491"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Two checksums, no comparison",
+    "category": "dead",
+    "machine": "sram-standby",
+    "text": "Before and after standby the program adds up a piece of main memory. Both sums are stored and nothing in the recovered source compares them. The preset piece is 256 bytes long.",
+    "evidence": ["vendor/optee/standby-src/entry.S:113", "vendor/optee/standby-src/entry.S:88", "vendor/optee/standby-host-src/standby-state.c:7"],
+    "basis": "source"
+  },
+  {
+    "title": "One zero too many",
+    "category": "bug",
+    "machine": "sram-standby",
+    "text": "The standby program clears its variables with the test \"lower or same\" where \"lower\" was meant, and so clears one more byte behind them. Today nothing else is stored there.",
+    "evidence": ["vendor/optee/standby-src/entry.S:19", "vendor/optee/standby-src/entry.S:20", "vendor/optee/standby-src/entry.S:21", "vendor/optee/standby-src/standby.lds:72"],
+    "basis": "source"
+  },
+  {
+    "title": "The guard that always says yes",
+    "category": "security",
+    "machine": "optee-smc-dispatch",
+    "text": "Two monitor calls let the Linux kernel read and write hardware registers through the secure world. A check decides which addresses are allowed, and it answers yes to every address. A third call copies a block between two addresses of the caller's choice and has no check. Whoever controls the kernel can therefore reach every register that OP-TEE has mapped.",
+    "evidence": [
+      "vendor/optee/stock-patches/0021-source-entry-fast-vendor-smcs.patch:23",
+      "vendor/optee/stock-patches/0021-source-entry-fast-vendor-smcs.patch:28",
+      "vendor/optee/stock-patches/0021-source-entry-fast-vendor-smcs.patch:55",
+      "vendor/optee/stock-patches/0021-source-entry-fast-vendor-smcs.patch:81"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Is 4 an error or the content?",
+    "category": "odd",
+    "machine": "optee-smc-dispatch",
+    "text": "The register read call returns the content in the same place where it reports errors. The error number is 4. A register that holds 4 looks like a refused address, and the log says so too.",
+    "evidence": [
+      "vendor/optee/stock-patches/0021-source-entry-fast-vendor-smcs.patch:38",
+      "vendor/optee/stock-patches/0021-source-entry-fast-vendor-smcs.patch:42",
+      "vendor/optee/stock-patches/0021-source-entry-fast-vendor-smcs.patch:44"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Debug port open on every start",
+    "category": "security",
+    "machine": "boot0-main",
+    "text": "The stock header of boot0 switches on five JTAG pins at each power on, before anything is loaded. With a probe on these pins the processor can be stopped and read. Whether the pads are reachable on the board was not checked.",
+    "evidence": [
+      "tools/build/patches/stock-boot0-reconstruction.patch:2442",
+      "tools/build/patches/stock-boot0-reconstruction.patch:2550",
+      "tools/build/patches/stock-boot0-reconstruction.patch:2551"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "A memory scan that stays off",
+    "category": "dead",
+    "machine": "dram-geometry-scan",
+    "machines": ["boot0-dram-init"],
+    "text": "boot0 can find out the size of an unknown memory chip by itself. The option word in the stock header has bit 0 set, and that bit skips the search. A board with another memory chip needs a changed header.",
+    "evidence": [
+      "tools/build/patches/stock-boot0-reconstruction.patch:2428",
+      "tools/build/patches/stock-boot0-reconstruction.patch:4935",
+      "tools/build/patches/stock-boot0-reconstruction.patch:4936"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "An error check without errors",
+    "category": "dead",
+    "machine": "boot0-main",
+    "text": "boot0 jumps to its error path when the board setup reports a problem. The board setup sets clocks and voltages, ignores their results and always returns 0.",
+    "evidence": [
+      "tools/build/patches/stock-boot0-reconstruction.patch:37",
+      "tools/build/patches/stock-boot0-reconstruction.patch:2534",
+      "tools/build/patches/stock-boot0-reconstruction.patch:2535"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Checksums instead of signatures",
+    "category": "security",
+    "machine": "firmware-update-paths",
+    "machines": ["usb-update-package"],
+    "text": "A USB package is checked against a list of MD5 sums that is part of the same package. That finds damaged files, not foreign ones. Any stick with a file of the right name runs its script with full rights.",
+    "evidence": ["docs/FLASHING-AND-RECOVERY.md:107", "docs/FLASHING-AND-RECOVERY.md:106"],
+    "basis": "doc"
+  },
+  {
+    "title": "Checked, and installed anyway",
+    "category": "bug",
+    "machine": "firmware-update-paths",
+    "machines": ["ui-supervisor"],
+    "text": "After a cloud download the application compares every unpacked file with its MD5 sum and returns -1 when one is wrong. The caller does not look at the answer: the next two lines rename the folder and install it.",
+    "evidence": [
+      "lab/firmwareexe-rebrew/src/firmwareexe/update_mgr_dmg_w54.cpp:46",
+      "lab/firmwareexe-rebrew/src/firmwareexe/mqtt_update_mgr.cpp:847",
+      "lab/firmwareexe-rebrew/src/firmwareexe/mqtt_update_mgr.cpp:849"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "The fallback is the oldest version",
+    "category": "bug",
+    "machine": "ui-supervisor",
+    "text": "The supervisor means to keep the second newest version as a fallback. The comparison only counts when it failed with an error, so the first old version in the list stays. With three versions installed, that is the oldest of them, and the better one is deleted.",
+    "evidence": ["lab/tools-rebrew/ffstartup-arm/src/core/startup.go:136", "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:138", "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:39"],
+    "basis": "source"
+  },
+  {
+    "title": "Thirty seconds to prove itself",
+    "category": "odd",
+    "machine": "ui-supervisor",
+    "text": "Thirty seconds after a new version starts, the previous one is deleted. If the new version crashes in the 31st second, nothing starts it again and nothing older is left.",
+    "evidence": [
+      "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:322",
+      "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:325",
+      "br-external/board/ad5m/stock/stock-program-configs/ffstartup.cfg:16"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Asking Klipper to pull the plug",
+    "category": "odd",
+    "machine": "ad5m",
+    "machines": ["linux-init"],
+    "text": "The power off button does not shut Linux down. After the question it sends one G-code command that lets the motion controller drop the power pin. The stop scripts and the unmounting of the file systems are not part of this function.",
+    "evidence": ["lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:758"],
+    "basis": "source"
+  },
+  {
+    "title": "Android leftovers",
+    "category": "dead",
+    "machine": "uboot-bootcmd",
+    "text": "Partition 4 holds a complete Android boot image with a kernel that the stock start command never loads. The settings also know a command for a recovery partition, which does not exist among the seven partitions, and a list of keys for copy protected video.",
+    "evidence": [
+      "br-external/board/ad5m/stock/environment.txt:26",
+      "br-external/board/ad5m/stock/environment.txt:21",
+      "br-external/board/ad5m/stock/environment.txt:22",
+      "br-external/board/ad5m/stock/environment.txt:15",
+      "docs/board-notes/partition-map.md:21"
+    ],
+    "basis": "source"
+  },
+  {
+    "title": "Started from the spare?",
+    "category": "odd",
+    "machine": "toc1-load",
+    "machines": ["boot0-main"],
+    "text": "The eMMC holds two boot packages with different U-Boot builds, the main one from 2023 and the backup from 2025. A running printer reported the version text of the backup. Why is not known, because no serial log of that start exists.",
+    "evidence": ["docs/board-notes/stock-bringup-rebuild.md:12"],
+    "basis": "doc"
+  },
+  {
+    "title": "The script that replaces itself",
+    "category": "odd",
+    "machine": "usb-update-package",
+    "machines": ["auto-run"],
+    "text": "The software update copies a new auto_run.sh over the one that is running the update, and a new rcS over the one that started it. The copy of auto_run.sh is repeated until its checksum fits.",
+    "evidence": ["docs/board-notes/fw-upgrade-mechanisms.md:139", "docs/board-notes/fw-upgrade-mechanisms.md:140", "docs/board-notes/fw-upgrade-mechanisms.md:149"],
+    "basis": "doc"
+  },
+  {
+    "title": "This is not your root filesystem",
+    "category": "odd",
+    "machine": "linux-init",
+    "text": "The stock root file system contains the file THIS_IS_NOT_YOUR_ROOT_FILESYSTEM. Buildroot puts it into its work folder to warn people not to ship that folder.",
+    "evidence": ["docs/board-notes/stock-rootfs-provenance.md:33"],
+    "basis": "doc"
+  }
+]
