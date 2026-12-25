@@ -107,14 +107,7 @@ class ELFImage:
                 name = sym.name
                 if not name:
                     continue
-                # .symtab carries "@@VERSION" suffixes (e.g.
-                # ``_ZTVN10__cxxabi...E@@CXXABI_1.3``) while .dynsym carries
-                # the bare name for the same storage. Indexing both verbatim
-                # duplicated 23 classes in classes-rtti.json (identical VA,
-                # slots, RTTI) and would do the same for any versioned
-                # vtable/typeinfo/global. Normalise to the bare symbol name;
-                # a defined entry always beats a reference (VA 0) from the
-                # other table regardless of iteration order.
+                # Normalize "@@VERSION" suffixes (.symtab) to bare names (.dynsym) to avoid duplicate classes; defined VA beats VA 0.
                 bare = name.split("@", 1)[0]
                 va = int(sym["st_value"])
                 sz = int(sym["st_size"])
@@ -441,15 +434,8 @@ def extract_tus(
 # 1c. First-party candidate queue (`next`): unmatched FUNCTIONs by owner
 # ---------------------------------------------------------------------------
 
-# Demangled owners that are third-party library code, never first-party
-# FlashForge FUNCTIONs (route to firmwareexe-library-attribution instead).
-# Matched against ``_demangled_owner`` output (defined below, resolved at
-# call time) plus the raw demangled prefix for free functions. ``Q[A-Z]``
-# covers Qt classes (QList/QMap/QString/...); templated std containers
-# (``std::vector<MainWindowBar>``) carry the first-party type in their
-# arguments, so a blanket ``std::`` owner must still be library — first-party
-# code reaches std templates only via explicit instantiation in a batch TU,
-# which ``tus`` already accounts for under its own TU.
+# Third-party library owners (route to library-attribution, never first-party FUNCTIONs).
+# Matched on _demangled_owner + free-function head; Q[A-Z] covers Qt, std:: stays library even with first-party type args.
 _LIBRARY_OWNER_PREFIXES = (
     "std::", "__gnu_cxx::", "boost::", "Json::", "tinyxml2::",
     "AlibabaCloud::", "mqtt::", "MQTT", "httplib::", "Poco::", "Aws::",
@@ -500,13 +486,7 @@ def _is_library_demangled(demangled: str, symbol: str = "") -> bool:
     if symbol.startswith("_Z") and dm == symbol:
         return True
     owner = _demangled_owner(dm) or ""
-    # Effective owner: _demangled_owner strips one leading return type at
-    # depth 0, but multi-word returns ("unsigned int const& std::max<...>")
-    # leave a prefix on the owner and free-function templates have no
-    # owner at all. Normalise both before the prefix/exact/Qt checks:
-    # strip leading return-type words from the owner, and for owner-less
-    # names take the function head (text before the depth-0 "(" that
-    # _demangled_owner already located) minus any return type.
+    # Strip multi-word return types from owner; for owner-less free functions, use the head before depth-0 "(".
     eff_owner = owner
     while " " in eff_owner:
         # Owner has no depth-0 space for a plain class (template args are
@@ -529,11 +509,7 @@ def _is_library_demangled(demangled: str, symbol: str = "") -> bool:
     if eff_owner:
         cands = (eff_owner,)
     else:
-        # Free function: function name is the last word of the head.
-        # Qt/stl free helpers (qMetaType*Helper, operator+, std::max) must
-        # not be inferred from *argument* types: taking the text after
-        # the last space of the whole demangled string misreads
-        # getMountPoint(QString const&, QString&) as a QString owner.
+        # Free function name is last word of head (never infer owner from argument types).
         depth = 0
         paren = len(dm)
         for i, ch in enumerate(dm):
@@ -564,12 +540,7 @@ def _is_library_demangled(demangled: str, symbol: str = "") -> bool:
             return True
         if cand in _LIBRARY_OWNER_EXACT:
             return True
-        # Qt class owner: Q + uppercase (QList, QMap, QString, QWidget...).
-        # First-party FlashForge classes never start with Q followed by
-        # uppercase except the Qt library itself (QrencodeApp is Q+r —
-        # lowercase second letter, correctly kept first-party).
-        # Only the owner (or a qualified free-function head) counts —
-        # never an argument type. Leaf is before "<"/"::" at depth 0.
+        # Qt class owner: Q + uppercase (keeps first-party QrencodeApp); check owner/head leaf only, never args.
         leaf = cand
         for sep in ("<", "::"):
             idx = leaf.find(sep)
@@ -1028,12 +999,7 @@ def build_consolidation_plans(
             conflicts=conflicts, entries=entries,
         ))
     plans.sort(key=lambda p: (-len(p.movable), -p.matched_count, p.original_tu))
-    # A batch file routinely hosts several original TUs (e.g.
-    # ff_batch9_free_funcs.cpp holds qrc_language + SerialObject +
-    # popen fragments). ``rehome --from`` retargets *every* row naming
-    # the file, so it is safe only when no other plan's matched rows
-    # live there. Record foreign rows on each plan; rehome_commands
-    # falls back to per-VA specs when any are present.
+    # Batch files often mix multiple TUs; record foreign rows so rehome_commands falls back from --from to per-VA specs.
     all_entries = [e for p in plans for e in p.entries]
     for p in plans:
         srcs = {e.current_file for e in p.movable if e.current_file}
@@ -1333,19 +1299,9 @@ def extract_classes(img: ELFImage, class_filter: str | None = None) -> list[CppC
         info.vtable_va = va
         info.vtable_size = sz
         n_words = sz // img.ptr_size
-        # Primary vtable entries start right after the primary
-        # (offset_to_top, RTTI) header pair. That pair is at words
-        # 0,1 only when the class has no virtual bases: with virtual
-        # bases, vcall offsets for the virtual-base functions precede
-        # it (mqtt::async_client _ZTV @0x69e7a8: 39 zero vcall words,
-        # header at 39,40, slots from 41 == _ZTT[0] 0x69e84c;
-        # boost clone_impl @0x6110a8: one 0x1c vcall word, header at
-        # 1,2). Assuming words 0,1 emitted 38 empty slots for
-        # async_client and stopped instantly (RTTI "slot") for
-        # clone_impl, shifting every virtual-call offset. Function
-        # slots never point at a _ZTI object, so the first word
-        # resolving to _ZTI* marks the primary header; unreadable
-        # (.bss COPY) vtables find none and keep zero slots.
+        # Locate primary (offset_to_top, RTTI) header via first _ZTI* word
+        # (virtual bases prepend vcall offsets, e.g. mqtt::async_client @39,40,
+        # boost clone_impl @1,2); unreadable .bss COPY vtables keep 0 slots.
         first = 2 * img.ptr_size
         for hdr_idx in range(1, n_words):
             hdr_va = va + hdr_idx * img.ptr_size
@@ -1372,12 +1328,7 @@ def extract_classes(img: ELFImage, class_filter: str | None = None) -> list[CppC
             if raw_word is not None and raw_word < 0 and t_sym is None:
                 break
             if t_va == 0 and t_sym is None:
-                # Mapped zero word: a real primary slot holding null (the
-                # D1/D2 pair of abstract classes such as AlibabaCloud OSS
-                # Client, whose vtable words 2-3 are 0x00000000 in
-                # .data.rel.ro while the destructor body exists). Emit it
-                # so later slot indexes stay aligned with the ABI slot
-                # numbers; skipping it shifted every following slot.
+                # Emit mapped null slot (e.g. abstract D1/D2 in .data.rel.ro) to preserve ABI slot indexes.
                 info.vtable_slots.append(
                     VtableSlot(index=idx - first // img.ptr_size, slot_va=slot_va, target_va=0, symbol="")
                 )
@@ -1413,11 +1364,7 @@ def extract_classes(img: ELFImage, class_filter: str | None = None) -> list[CppC
     return sorted(classes.values(), key=lambda c: c.name)
 
 
-# Qt 4.8.6 module per Qt class (no QtGui/QTimer.h, QtGui/QProcess.h,
-# QtGui/QThread.h, QtGui/QSettings.h exist; QTcpSocket/QAbstractSocket
-# are QtNetwork). Only classes an RTTI base can name need entries;
-# unknown Q* fall back to QtGui (widget classes) -- still a real
-# staged header for every QMainWindow/QDialog/QWidget-derived base.
+# Qt 4.8.6 module map for RTTI bases; unknown Q* defaults to QtGui (widget classes).
 _QT_MODULE: dict[str, str] = {
     **{n: "QtCore" for n in (
         "QObject", "QCoreApplication", "QTimer", "QProcess", "QThread",
@@ -1428,12 +1375,7 @@ _QT_MODULE: dict[str, str] = {
         "QPluginLoader", "QLibrary", "QSocketNotifier", "QTranslator",
         "QSignalMapper", "QFileSystemWatcher", "QRegExp", "QVariant",
         "QObjectList",
-        # Verified against build/upstream-libs/qt-4.8.6/include/QtCore:
-        # QPair/QReadWriteLock/QMap/QVector/QHash/QMetaObject etc. have
-        # no QtGui/<name> staged header, so the QtGui fallback emitted
-        # a nonexistent include for any first-party class deriving
-        # from (or naming) them (e.g. PrintList/QReadWriteLock,
-        # ShowCameraPicture/QPair in canonical headers).
+        # Verified in build/upstream-libs/qt-4.8.6/include/QtCore (no QtGui headers for these).
         "QPair", "QReadWriteLock", "QMap", "QVector", "QHash", "QSet",
         "QQueue", "QStack", "QLinkedList", "QMetaObject", "QMetaType",
         "QPointer", "QSharedPointer", "QWeakPointer", "QByteArrayMatcher",
@@ -1505,21 +1447,10 @@ def emit_class_headers(
     qt_metas = qt_metas or {}
     written = 0
     for cls in classes:
-        # Lambda closures demangle to e.g. ``Foo::bar()::{lambda(...)#1}``:
-        # not a declarable class name, and the Makefile header filter's
-        # ``[^<]+$`` (via re.search) still admits them. Skip emitting
-        # invalid C++; the RTTI/vtable evidence stays in the JSON catalog.
-        # ``(``/``{`` test alone misses closures reachable when the ctor
-        # demangles without parens in this splitter's view and names
-        # containing ``#`` (pre-split OrcaServer closures #6/#10 emitted
-        # ``class OrcaServer::doOrcaServer()::{lambda(...)#10} {``).
+        # Skip lambda closures (e.g. Foo::bar()::{lambda(...)#1}); RTTI/vtable evidence remains in JSON.
         if "{" in cls.name or "(" in cls.name or "#" in cls.name:
             continue
-        # A qualified-id class-head (``class WIFINAMESPACE::Wifi``) is
-        # ill-formed; template instantiations as class-heads
-        # (``class Foo<int>``) likewise need a primary-template
-        # declaration this scaffold cannot spell. Emit namespace form
-        # for plain qualified names; skip template instantiations.
+        # Emit namespace-wrapped class-heads for qualified names; skip template instantiations.
         if "<" in cls.name or ">" in cls.name:
             continue
         namespaces, _, leaf = cls.name.rpartition("::")
@@ -1542,26 +1473,9 @@ def emit_class_headers(
         if cls.bases:
             parts = []
             for b in cls.bases:
-                # Template-instantiation / lambda bases cannot be
-                # spelled without their (often undeclared) primary
-                # template + args; keep them as a comment so the
-                # header still parses (evidence stays in JSON).
-                # ``@@GLIBCXX_3.4`` symbol-version suffixes (and a leading
-                # ``::``) are not C++ spellings: strip to the bare
-                # qualified name, else ``std::runtime_error@@GLIBCXX_3.4``
-                # emitted as a base clause (or commented only by
-                # accident of the foreign test) and could not parse.
-                # A plain qualified base (AlibabaCloud::OSS::RetryStrategy,
-                # ffsdk::CommServer::CommListener, mqtt::callback) IS a
-                # valid spelling from any scope: emit it verbatim and
-                # forward-declare its enclosing namespaces. The prior
-                # foreign-qualified test dropped the ServerListener
-                # secondary base at +0x8 and DefaultRetryStrategy's sole
-                # base to a comment, losing the verified offsets.
-                # Sibling-qualified bases (ssio::message for
-                # ssio::object_message, mqtt::server_response) spell
-                # as the relative leaf inside the shared namespace;
-                # commenting them out dropped the inheritance.
+                # Comment out template/lambda bases (kept in JSON); strip @@VERSION suffixes;
+                # emit plain qualified bases verbatim (forward-declaring enclosing namespaces)
+                # and sibling bases as relative leaf names to preserve verified offsets.
                 b_clean = b.name.split("@", 1)[0].lstrip(":")
                 b_ns, _, b_leaf = b_clean.rpartition("::")
                 b_same_ns = bool(b_ns) and b_ns == namespaces
@@ -1573,11 +1487,7 @@ def emit_class_headers(
                 virt = "virtual " if b.is_virtual else ""
                 parts.append(f"{virt}{vis} {b_spell} /* {_offset_hex(b.offset)} */")
             base_clause = (" : " + ", ".join(parts)) if parts else ""
-        # Qualified bases need their leaf forward-declared (nested
-        # namespaces only: a sibling-nested leaf such as
-        # ``MqttManager::MqttCallback`` base ``mqtt::callback`` keeps
-        # the absolute spelling, so declare ``mqtt::callback``; a
-        # global or Qt/std leaf already complete via its header).
+        # Forward-declare nested-namespace base leaves (global/Qt/std bases come from headers).
         fwd_decls: list[str] = []
         if cls.bases:
             for b in cls.bases:
@@ -1607,12 +1517,7 @@ def emit_class_headers(
         # identical to the pre-fix scaffold for global classes).
         ns_parts = namespaces.split("::") if namespaces else []
         indent = "    " * len(ns_parts)
-        # Real Qt 4.8.6 headers (not hand-rolled stubs) for evidenced
-        # Qt bases / Q_OBJECT classes: <QtCore/QObject> for QObject
-        # ancestry + QMetaObject, module header per base class
-        # (QTimer/QProcess/QThread live in QtCore, QTcpSocket in
-        # QtNetwork -- hardcoding QtGui broke those includes).
-        # Verified against build/upstream-libs/qt-4.8.6/include.
+        # Include real Qt 4.8.6 module headers (QtCore/QtNetwork/QtGui) for Qt bases / Q_OBJECT.
         qt_includes: list[str] = []
         qm_pre = qt_metas.get(cls.name)
         # Strip ``@@VERSION`` / leading ``::`` so a Qt or std base still
@@ -1639,12 +1544,7 @@ def emit_class_headers(
         lines.append(
             f"// Auto-scaffolded from ELF RTTI (_ZTI @ 0x{cls.rtti_va:08x}) & vtable (_ZTV @ 0x{cls.vtable_va:08x})"
         )
-        # Base-only forward declarations (see above) so a qualified
-        # base clause names a declared type, not an undeclared
-        # namespace. Scaffolds stay declaration-only: ``class X;``
-        # inside a nested namespace is incomplete-base evidence,
-        # the includer supplies the complete definition (canonical
-        # headers such as ServerListener.h do exactly this).
+        # Declaration-only nested-namespace forward decls for qualified bases (includer supplies definitions).
         lines.extend(fwd_decls)
         if fwd_decls:
             lines.append("")
@@ -2097,11 +1997,7 @@ def emit_dwarf_header(dwarf_data: dict[str, Any], out_path: Path) -> None:
             type_name, fname = fld.type_name, fld.name
             if not _DWARF_IDENT_RX.match(fname):
                 fname = re.sub(r"[^A-Za-z0-9_]", "_", fname)
-            # Split trailing array declarators off the element type so
-            # the line spells ``elem name[N]`` (C declarator order),
-            # never ``elem[N] name``. Sized bounds come from DWARF;
-            # a boundless [] is sized from the next field offset /
-            # struct size when the element is single-byte.
+            # Emit C declarator order (`elem name[N]`); infer boundless single-byte [] from next offset/struct size.
             arr_m = re.match(r"^(.*?)\s*((?:\[\d*\])+)$", type_name)
             if arr_m:
                 elem, arr = arr_m.group(1).strip(), arr_m.group(2)

@@ -1,11 +1,8 @@
 #!/usr/bin/env python3
 """Stage a model-specific AD5M / AD5M Pro stock rootfs overlay copy.
 
-Copies the base stock rootfs overlay into a target staging directory, selects
-the model-appropriate Klipper `printer.cfg` and JSON descriptor (`Adventurer5M.json`
-or `Adventurer5MPro.json`), optionally stages splash assets, and verifies that
-every `[include ...]` directive reachable from `/opt/config/printer.cfg` resolves
-to an existing file with zero missing includes or cycles.
+Selects `printer.cfg` and `Adventurer5M[Pro].json`, optionally stages splash
+assets, and verifies all `[include ...]` directives resolve without cycles.
 
 License: MIT
 """
@@ -51,11 +48,9 @@ def resolve_klipper_includes(
     *,
     config_root: Path | None = None,
 ) -> list[Path]:
-    """Recursively resolve all `[include ...]` targets starting at `entry_cfg`.
+    """Recursively resolve `[include ...]` targets from `entry_cfg` within `config_root`.
 
-    Returns the ordered list of resolved config paths (starting with `entry_cfg`).
-    Raises FileNotFoundError if any `[include ...]` target is missing or matches
-    no files, and ValueError on include cycles or escapes outside `config_root`.
+    Raises FileNotFoundError on missing/unmatched targets and ValueError on cycles or root escapes.
     """
     entry_resolved = Path(entry_cfg).resolve()
     if not entry_resolved.is_file():
@@ -95,11 +90,8 @@ def resolve_klipper_includes(
                 pattern_path = spec_path if spec_path.is_absolute() else cfg_path.parent / spec_path
 
                 if glob.has_magic(spec):
-                    # Only the spec text is a pattern; escape the literal base dir
-                    # so dirs like cfg[1] are not parsed as glob character classes.
+                    # Escape literal base dir components so dirs like cfg[1] are not treated as globs.
                     if spec_path.is_absolute():
-                        # Walk existing literal components first: a dir named
-                        # cfg[1] exists literally even though it looks like a glob.
                         literal_root = Path(spec_path.anchor)
                         rest = []
                         for part in spec_path.parts[1:]:
@@ -118,8 +110,7 @@ def resolve_klipper_includes(
                         )
                     else:
                         glob_pattern = f"{glob.escape(str(cfg_path.parent))}/{spec}"
-                    # Klipper glob includes name files only; skip directories
-                    # (e.g. a "*.cfg" directory) instead of crashing on read.
+                    # Klipper glob includes match files only; ignore directories.
                     matches = sorted(
                         Path(p).resolve()
                         for p in glob.glob(glob_pattern)
@@ -169,9 +160,7 @@ def stage_model_overlay(
     if not src.is_dir():
         raise FileNotFoundError(f"Overlay source directory does not exist: {src}")
 
-    # Resolve the splashes source up front: the staging rmtree/copytree below
-    # must not delete it (splashes inside the output tree), and the output
-    # must not be staged inside it (stale entries would be re-staged).
+    # Resolve splashes_dir up front to forbid overlapping with out_dir before rmtree/copytree.
     sp_src_resolved: Path | None = None
     if splashes_dir is not None:
         sp_src_resolved = Path(splashes_dir).resolve()
@@ -179,8 +168,7 @@ def stage_model_overlay(
             raise FileNotFoundError(f"Splashes directory does not exist: {sp_src_resolved}")
 
     out_dir = Path(out_dir)
-    # Reject a symlink at the output path itself: resolve() would silently
-    # retarget the destructive rmtree/copytree onto the link's target.
+    # Reject symlinked out_dir so rmtree/copytree cannot target outside paths.
     if out_dir.is_symlink():
         raise ValueError(f"Output path must not be a symbolic link: {out_dir}")
     dst = out_dir.resolve()
@@ -206,12 +194,7 @@ def stage_model_overlay(
 
     spec = MODEL_SPECS[model]
     cfg_dir = dst / "opt" / "config"
-    # copytree(symlinks=True) preserves overlay symlinks. A symlinked
-    # opt/config (or opt) would make every path below resolve and
-    # mutate outside dst (template deletion, descriptor unlink, include
-    # validation) while the returned paths claim opt/config/... inside
-    # dst. Reject symlink components on the staged config path itself;
-    # links strictly inside a real config dir are materialized below.
+    # Reject symlinked opt/ or opt/config/ so staging mutations stay strictly inside dst.
     for _part in (dst / "opt", cfg_dir):
         if _part.is_symlink():
             raise ValueError(f"Staged config path must not be a symbolic link: {_part}")
@@ -219,15 +202,7 @@ def stage_model_overlay(
         raise FileNotFoundError(f"Missing opt/config directory in staged overlay: {cfg_dir}")
 
     def _materialize_file(path: Path) -> Path:
-        """Replace a staged symlink/dir with a regular file copy of its target.
-
-        copytree(symlinks=True) preserves overlay symlinks: copy2/unlink
-        through one would overwrite or delete the link target (possibly
-        outside dst, possibly the source printer template deleted below).
-        Reading the target bytes first, then replacing the link itself,
-        keeps staging inside dst. A missing/dangling target or a
-        directory is a hard error, never a silently dangling printer.cfg.
-        """
+        """Replace a staged symlink with a regular file copy; reject dirs and dangling links."""
         if path.is_dir() and not path.is_symlink():
             raise ValueError(f"Expected a file, found a directory: {path}")
         if path.is_symlink():
@@ -246,12 +221,7 @@ def stage_model_overlay(
     printer_dst = cfg_dir / "printer.cfg"
     if not printer_src.is_file():
         raise FileNotFoundError(f"Missing source printer config for {model}: {printer_src}")
-    # Materialize the source before any template deletion: printer.cfg
-    # may itself be a symlink to printer-pro.cfg (deleted below), and
-    # printer_src may be a symlink to a sibling that template cleanup
-    # would otherwise dangle. copy2 onto a regular printer_dst when
-    # src != dst; when src == dst the materialize above already left a
-    # regular file, so no copy is needed (and copy2 onto itself is UB).
+    # Materialize source before deleting templates so symlinks stay intact; skip self-copy when src == dst.
     _materialize_file(printer_src)
     if printer_src != printer_dst:
         if printer_dst.is_dir() and not printer_dst.is_symlink():
@@ -262,18 +232,14 @@ def stage_model_overlay(
             printer_dst.unlink()
         shutil.copy2(printer_src, printer_dst)
 
-    # Remove model-variant template file so staged /opt/config has only active printer.cfg + includes.
-    # unlink() on a symlink removes the link, not its target; a real
-    # directory here is an overlay error, not a file to silently drop.
+    # Remove unused pro template; reject if directory.
     pro_template = cfg_dir / "printer-pro.cfg"
     if pro_template.is_dir() and not pro_template.is_symlink():
         raise ValueError(f"Model template must not be a directory: {pro_template}")
     if pro_template.is_symlink() or pro_template.exists():
         pro_template.unlink()
 
-    # Keep only the selected model's JSON descriptor. Materialize a
-    # symlinked keep-file so the staged descriptor is a regular file
-    # whose bytes were validated, not a link out of dst.
+    # Keep and materialize only the selected model's JSON descriptor.
     json_keep = cfg_dir / spec["json_keep"]
     json_drop = cfg_dir / spec["json_drop"]
     if not json_keep.is_file():
@@ -308,17 +274,14 @@ def stage_model_overlay(
     if sp_src_resolved is not None:
         sp_src = sp_src_resolved
         sp_dst = dst / "opt" / "splashes"
-        # copytree preserved any overlay opt/splashes symlink: mkdir/copy2
-        # through it would write outside dst. Replace the link with a dir.
+        # Replace any overlay opt/splashes symlink so writes stay inside dst.
         if sp_dst.is_symlink():
             sp_dst.unlink()
         sp_dst.mkdir(parents=True, exist_ok=True)
         for item in sorted(sp_src.iterdir()):
             if item.is_file() and item.suffix.lower() in (".img", ".bmp"):
                 if item.is_symlink():
-                    # Stage the link target's bytes only when the target
-                    # stays inside the splashes source; never read through
-                    # a link out of the (possibly generated) splashes tree.
+                    # Allow symlinked splash assets only if target stays within sp_src.
                     target = item.resolve()
                     if target != sp_src and sp_src not in target.parents:
                         raise ValueError(
@@ -331,11 +294,7 @@ def stage_model_overlay(
     if ensure_mountpoints:
         for rel in ("dev", "proc", "sys", "tmp", "run", "mnt", "data", "lib/modules"):
             d = dst / rel
-            # copytree(symlinks=True) preserves overlay symlinks. Never
-            # mkdir/chmod through one: a symlinked mountpoint (or a
-            # symlinked parent, e.g. lib -> outside) would write outside
-            # dst. exist_ok=True also raises FileExistsError when the
-            # path is a symlink to a file; report that as ValueError.
+            # Refuse symlinked mountpoints or parents so mkdir/chmod never escapes dst.
             if d.is_symlink() or any(part.is_symlink() for part in d.parents if dst in part.parents or part == dst):
                 raise ValueError(f"Mountpoint must not be a symbolic link: {d}")
             try:

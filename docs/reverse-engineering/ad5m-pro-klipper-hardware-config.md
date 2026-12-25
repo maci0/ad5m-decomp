@@ -1,23 +1,8 @@
-# AD5M Pro — stock Klipper hardware config
+# AD5M Pro — Stock Klipper Hardware Config
 
-The complete printer.cfg / pin map for the AD5M Pro. **Cross-validated against three sources** (the
-pin map and fixed mechanical/electrical values are IDENTICAL across them — see "Config differences"
-below). **Caveat:** *calibration-derived* values (`[extruder] control` PID, `[input_shaper]`, bed
-mesh) are **per-unit `SAVE_CONFIG` values, not constants** — they differ between firmware versions
-and units (e.g. stock `printer.cfg` carries both `pid_Kp 32.79…` and `20.109…`), so any single PID /
-shaper figure quoted below is one observed sample, not "the" stock value. See
-[`ad5m-mcu-firmware-and-config.md`](ad5m-mcu-firmware-and-config.md) for the stock-vs-ZMod split.
-1. **Stock firmwareExe 5.1.4** — recovered verbatim from embedded config fragments in
-   `/opt/PROGRAM/software/5.1.4/firmwareExe` (not stripped).
-2. **Stock factory 3.1.3** — `printer.cfg`/`printer.base.cfg` from the ff5m 1.2.0 factory image
-   ([`reference/ad5m-factory-config/`](https://github.com/maci0/reforge/tree/main/reference/ad5m-factory-config)).
-3. **forge-x live** — the on-unit `/opt/config/printer.cfg` (forge-x restructures it; values same;
-   captured copies in [`reference/ad5m-forge-x-config/`](https://github.com/maci0/reforge/tree/main/reference/ad5m-forge-x-config)).
+Complete pin map / `printer.cfg` cross-validated across: (1) unstripped `firmwareExe` 5.1.4 (`/opt/PROGRAM/software/5.1.4/firmwareExe`), (2) factory 3.1.3 (`ff5m 1.2.0`, [`reference/ad5m-factory-config/`](https://github.com/maci0/reforge/tree/main/reference/ad5m-factory-config)), and (3) forge-x live (`/opt/config/printer.cfg`, [`reference/ad5m-forge-x-config/`](https://github.com/maci0/reforge/tree/main/reference/ad5m-forge-x-config)). Pin map and fixed electrical/mechanical values are identical across all three; calibration values (PID, `input_shaper`, `bed_mesh`) are per-unit `SAVE_CONFIG` samples, not constants.
 
-Live on-device paths: `/opt/config/printer.cfg`, `/opt/config/printer.base.cfg`
-(`[include printer.base.cfg]`), `/opt/config/levelPrint.cfg`. Needed to author a from-scratch
-ReForge `printer.cfg`. **MCU firmware versions (v11/v13, N32G455) + the stock-vs-mod config diff:**
-[`ad5m-mcu-firmware-and-config.md`](ad5m-mcu-firmware-and-config.md).
+On-device paths: `/opt/config/{printer.cfg,printer.base.cfg,levelPrint.cfg}`. MCU versions (v11/v13) & mod diff: [`ad5m-mcu-firmware-and-config.md`](ad5m-mcu-firmware-and-config.md).
 
 ## Dual-MCU topology
 Two MCUs, both **230400 baud**, `restart_method: command`:

@@ -18,11 +18,7 @@ def _find_cross() -> str:
     dir) so the test is not silently skipped in a worktree where
     vendor/toolchains/ was never fetched.
     """
-    # A bare CROSS_COMPILE (e.g. "arm-linux-gnueabi-") names tools on
-    # PATH, not a filesystem path: Path(prefix + 'gcc').is_file() is
-    # always False for it, so resolve via shutil.which(CROSS + 'gcc')
-    # like build-stock-optee-standby.sh does, instead of silently
-    # falling through to the vendored toolchain.
+    # Resolve bare PATH-relative CROSS_COMPILE via shutil.which (cf. build-stock-optee-standby.sh).
     env_cross = os.path.expandvars(os.path.expanduser(os.environ.get('CROSS_COMPILE', '')))
     if env_cross and '/' not in env_cross:
         found = shutil.which(env_cross + 'gcc')

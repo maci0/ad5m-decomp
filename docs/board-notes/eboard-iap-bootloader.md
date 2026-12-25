@@ -1,23 +1,20 @@
-# Eboard 64-KiB IAP Bootloader (`0x08000000`) & N32G455 Reference Dossier
+# Eboard 64-KiB IAP Bootloader (`0x08000000`) & N32G455 Reference
 
-Comprehensive research dossier for the **FlashForge Adventurer 5M / 5M Pro Extruder Board (Eboard)** resident 64-KiB In-Application Programming (IAP) bootloader (`0x08000000..0x0800FFFF`) on the **Nationstech N32G455** MCU, plus all official Nationstech / NSING datasheets, user manuals, application notes, and the step-by-step SWD dump guide.
+Research dossier for the AD5M / AD5M Pro Extruder Board (Eboard) resident 64-KiB IAP bootloader (`0x08000000..0x0800FFFF`) on **Nationstech N32G455**, official datasheets/manuals, and SWD dump guide.
 
 > [!IMPORTANT]
-> **Factory SWD dump captured, 100.00% byte-identically reconstructed (ARMCC 5.06u6), & clean-room GCC drop-in verified:**
-> - **Factory SWD dump (`ad5mpro_eboard_bootloader.bin`, 65,536 B, SHA-256 `f5bb9056624c2b3886a793887e70c34279a221d50d9c34b5192cfe18218014db`):** Captured from an AD5M Pro Eboard and staged via `ad5m-decomp-deps` into `original/mcu-rebrew/ad5mpro_eboard_bootloader.bin` (wrapped to ELF32 as `original/mcu-rebrew/ad5mpro_eboard_bootloader.elf`). Compiled with **Keil MDK 5.29 / ARMCC 5.06u6 (build 750)** (`--cpu=Cortex-M4.fp -O0 --c99 -D__MICROLIB`), active bootloader occupies **`0x08000000..0x0800248C` (`9,356 B`, SP `0x20002908`, Reset `0x080001ad`)**, followed by `0xFF` padding to `0x08002800` and a leftover Nationstech factory wafer-test image (`HELLO NZ3601 FT/CP COS V1.09`, `May 18 2020`) in `0x08002800..0x0800FFFF`.
-> - **100% Factory Reconstruction (`lab/eboard-iap-rebrew/`):** All **63/63 C functions** (`30/30` FlashForge + `9/9` N32G45x SDK v1.x overrides + `24/24` N32G45x SDK v2.2), **16/16 microlib runtime objects**, **64/64 B** `.constdata`, and **164/164 B** compressed `.data` (`ER_RW` `0x2e0` B, `SP = 0x20002908`, `Reset = 0x080001ad`) link **9,356/9,356 B (100.00%, 0 diffs, 1:1 SHA-256 `8b28b92a…`)** via `make test-eboard-iap` (with `src/factory_vec23.s` matching the factory dump's `vec[23] = 0x085C01C7`; pass `--clean-vectors` for `Default_Handler`).
-> - **Clean-room GCC drop-in replacement:** [`lab/mcu-rebrew/src/eboard_iap/eboard_iap.c`](../../lab/mcu-rebrew/src/eboard_iap/eboard_iap.c), built & verified via `python3 lab/mcu-rebrew/build-stock-mcu.py --target eboard_iap --verify` (`1,220 B` raw → `65,536 B` `0xFF`-padded `eboard_iap_64k.bin` + `eboard_iap.hex`).
+> - **Factory SWD dump (`ad5mpro_eboard_bootloader.bin`, 65,536 B, SHA-256 `f5bb9056624c2b3886a793887e70c34279a221d50d9c34b5192cfe18218014db`):** staged via `ad5m-decomp-deps` at `original/mcu-rebrew/ad5mpro_eboard_bootloader.{bin,elf}`. Built with **Keil MDK 5.29 / ARMCC 5.06u6 (build 750)** (`--cpu=Cortex-M4.fp -O0 --c99 -D__MICROLIB`): active bootloader `0x08000000..0x0800248C` (`9,356 B`, SP `0x20002908`, Reset `0x080001ad`), `0xFF` pad to `0x08002800`, and leftover wafer-test firmware (`HELLO NZ3601 FT/CP COS V1.09`, `May 18 2020`) in `0x08002800..0x0800FFFF`.
+> - **100% Factory Reconstruction (`lab/eboard-iap-rebrew/`):** 63/63 C funcs (30 FlashForge + 9 SDK v1.x overrides + 24 SDK v2.2), 16/16 microlib RT objects, 64/64 B `.constdata`, 164/164 B compressed `.data` (`ER_RW` `0x2e0` B) link **9,356/9,356 B (100.00%, 0 diffs, SHA-256 `8b28b92a…`)** via `make test-eboard-iap` (`src/factory_vec23.s` reproduces `vec[23] = 0x085C01C7`; `--clean-vectors` uses `Default_Handler`).
+> - **Clean-room GCC drop-in:** [`lab/mcu-rebrew/src/eboard_iap/eboard_iap.c`](../../lab/mcu-rebrew/src/eboard_iap/eboard_iap.c), built/verified via `python3 lab/mcu-rebrew/build-stock-mcu.py --target eboard_iap --verify` (`1,220 B` raw → `65,536 B` `0xFF`-padded `eboard_iap_64k.bin` + `eboard_iap.hex`).
 
----
+## 1. Binary Availability & Factory Dump
 
-## 1. Binary Availability & Factory Dump Analysis
-
-- **Captured reference dump (December 2026):** `original/mcu-rebrew/ad5mpro_eboard_bootloader.bin` (`65,536 B`, SHA-256 `f5bb9056624c2b3886a793887e70c34279a221d50d9c34b5192cfe18218014db`):
-  - `0x08000000..0x0800248B` (`9,356 B`): Active FlashForge Eboard IAP bootloader compiled with **Keil MDK / ARMCC 5** against Nationstech N32G45x StdPeriph (`USART1_IRQHandler` + DMA RX, `FLASH_EraseOnePage` × 80 pages = 160 KiB, `FLASH_ProgramWord`, `BKP_ReadBkpData(4) == 0x1234`).
-  - `0x0800248C..0x080027FF` (`884 B`): `0xFF` erased flash to the 2-KiB page boundary.
-  - `0x08002800..0x0800FFFF` (`55,296 B`): Un-erased Nationstech factory wafer-test firmware (`HELLO NZ3601 FT/CP COS V1.09`, `May 18 2020`).
-- **Why OTAs don't include it:** FlashForge never ships the 64-KiB boot stage in any USB `.tgz` or cloud OTA update package; updates only ship the application (`Eboard-20231012.hex` linked at `0x08010000`).
-- **Capturing from your own board:** Dump `0x08000000..0x0800FFFF` (64 KiB) or full 512 KiB flash via SWD (`PA13` SWDIO, `PA14` SWCLK, `NRST`, `GND`) — see [`FLASHING-AND-RECOVERY.md`](../FLASHING-AND-RECOVERY.md#dumping-flash-via-swd-capturing-the-missing-64-kib-eboard-iap).
+- `original/mcu-rebrew/ad5mpro_eboard_bootloader.bin` (`65,536 B`, SHA-256 `f5bb9056624c2b3886a793887e70c34279a221d50d9c34b5192cfe18218014db`):
+  - `0x08000000..0x0800248B` (`9,356 B`): active IAP (Keil MDK / ARMCC 5 + N32G45x StdPeriph: `USART1_IRQHandler` + DMA RX, `FLASH_EraseOnePage` × 80 = 160 KiB, `FLASH_ProgramWord`, `BKP_ReadBkpData(4) == 0x1234`).
+  - `0x0800248C..0x080027FF` (`884 B`): `0xFF` erased flash to 2-KiB boundary.
+  - `0x08002800..0x0800FFFF` (`55,296 B`): un-erased wafer-test image (`HELLO NZ3601 FT/CP COS V1.09`, `May 18 2020`).
+- **Absent from OTAs:** stock USB/cloud OTAs ship only the `0x08010000` app (`Eboard-20231012.hex`).
+- **SWD capture:** dump `0x08000000..0x0800FFFF` or 512 KiB via `PA13`/`PA14`/`NRST`/`GND` ([`FLASHING-AND-RECOVERY.md`](../FLASHING-AND-RECOVERY.md#dumping-flash-via-swd-capturing-the-missing-64-kib-eboard-iap)).
 
 ---
 
@@ -148,53 +145,37 @@ Proven directly from Ghidra decompilation of FlashForge's `IAPCommand` (`sterlin
 
 ---
 
-## 5. Clean-Room Drop-In Bootloader (Implemented)
+## 5. Clean-Room Drop-In Bootloader
 
-Because every detail of the wire protocol, `BKP_DR1 == 0x1234` warm-reset bypass, `USART1` (`PA9`/`PA10`, `115200 8E1` with `WL=1` 9-bit framing), and N32G455 Flash programming (`2 KiB` page erase / 32-bit word write) is verified, we ship a **clean-room, wire-compatible drop-in bootloader**:
+Wire-compatible clean-room drop-in (`USART1` `PA9`/`PA10` `115200 8E1` `WL=1`, `BKP_DR1 == 0x1234` bypass, 2-KiB page erase / 32-bit word write):
+- **Source:** [`lab/mcu-rebrew/src/eboard_iap/eboard_iap.c`](../../lab/mcu-rebrew/src/eboard_iap/eboard_iap.c) + [`eboard_iap.ld`](../../lab/mcu-rebrew/linker/eboard_iap.ld).
+- **Build:** `python3 lab/mcu-rebrew/build-stock-mcu.py --target eboard_iap --verify` → `build/mcu-rebrew/out/`:
+  - `eboard_iap.bin` (`1,156 B`, `SP = 0x20020000`, `Reset_Handler = 0x08000141`)
+  - `eboard_iap_64k.bin` (`65,536 B`, `0xFF`-padded for SWD @ `0x08000000`)
+  - `eboard_iap.hex` (`3,312 B` Intel HEX @ `0x08000000`)
+- Functional replacement compatible with `IAPCommand`, `boot_eboard_mcu`, `eboard-iap.py`, `flash_iap.py`, and `Eboard-20231012.hex` (**not** byte-identical to factory ARMCC binary).
 
-- **Source:** [`lab/mcu-rebrew/src/eboard_iap/eboard_iap.c`](../../lab/mcu-rebrew/src/eboard_iap/eboard_iap.c) + [`lab/mcu-rebrew/linker/eboard_iap.ld`](../../lab/mcu-rebrew/linker/eboard_iap.ld)
-- **Build & Verify:**
-  ```bash
-  python3 lab/mcu-rebrew/build-stock-mcu.py --target eboard_iap --verify
-  ```
-- **Outputs (`build/mcu-rebrew/out/`):**
-  - `eboard_iap.bin` — `1,156 B` raw binary (`SP = 0x20020000`, `Reset_Handler = 0x08000141`)
-  - `eboard_iap_64k.bin` — `65,536 B` (`0xFF`-padded 64-KiB slot ready for SWD flashing at `0x08000000`)
-  - `eboard_iap.hex` — `3,312 B` Intel HEX linked at `0x08000000`
-- **Important distinction:** This is a **functional clean-room replacement** compatible with stock `IAPCommand`, `boot_eboard_mcu`, `eboard-iap.py`, `flash_iap.py`, and stock `Eboard-20231012.hex` — it is **NOT** a 1:1 byte-identical copy of FlashForge's unreleased factory binary.
+## 6. SWD Dump Guide
 
----
+### 6.1 Target Files
 
-## 6. Step-by-Step SWD Dump Guide (Capturing What We Need for 1:1 Recovery)
-
-To reconstruct FlashForge's factory 64-KiB Eboard IAP bootloader **1:1 byte-identically** in [`lab/mcu-rebrew/`](../../lab/mcu-rebrew/README.md), we need an **SWD flash dump** from a physical Adventurer 5M / 5M Pro Extruder Board (toolhead PCB).
-
-### 6.1 Exact Files We Need
-
-| File | Flash / Memory Range | Size | Purpose |
+| File | Range | Size | Purpose |
 |---|---|---:|---|
-| **`eboard_iap_64k.bin`** *(required)* | `0x08000000 .. 0x0800FFFF` | `65,536 B` (64 KiB) | Factory Eboard IAP bootloader (the missing binary) |
-| **`eboard_full_512k.bin`** *(recommended)* | `0x08000000 .. 0x0807FFFF` | `524,288 B` (512 KiB) | Full flash backup — lets us cross-check `0x08010000` against stock `Eboard-20231012.bin` to confirm a clean, non-corrupted read |
-| **`eboard_optbytes.bin`** *(optional)* | `0x1FFFF800 .. 0x1FFFF80F` | `16 B` | Option bytes (RDP level, WRP flags, user config) |
-| **`eboard_sysmem.bin`** *(optional)* | `0x1FFFF000 .. 0x1FFFF7FF` | `2,048 B` | Nationstech factory info / system memory header |
+| **`eboard_iap_64k.bin`** *(required)* | `0x08000000..0x0800FFFF` | `65,536 B` | Factory 64-KiB IAP bootloader |
+| **`eboard_full_512k.bin`** *(recommended)* | `0x08000000..0x0807FFFF` | `524,288 B` | Full flash backup (cross-check `0x08010000` vs stock `Eboard-20231012.bin`) |
+| **`eboard_optbytes.bin`** *(optional)* | `0x1FFFF800..0x1FFFF80F` | `16 B` | Option bytes (RDP/WRP/user config) |
+| **`eboard_sysmem.bin`** *(optional)* | `0x1FFFF000..0x1FFFF7FF` | `2,048 B` | Factory info / system memory header |
 
-### 6.2 Required Hardware & Wiring
+### 6.2 Hardware & Wiring (3.3 V ONLY — NEVER 5 V)
 
-- **SWD Probe:** Any 3.3 V ARM Cortex-M SWD adapter:
-  - **ST-Link V2** (clone or genuine, `openocd -f interface/stlink.cfg`)
-  - **CMSIS-DAP / DAPLink / Raspberry Pi Pico Picoprobe** (`openocd -f interface/cmsis-dap.cfg` or `pyocd`)
-  - **SEGGER J-Link** (`JLinkExe` or `openocd -f interface/jlink.cfg`)
-- **Toolhead PCB SWD Connection (3.3 V ONLY — NEVER connect 5 V!):**
-  - Power off and unplug the printer, then open the extruder shroud to access the Eboard PCB.
-  - Locate the 4-pin SWD header / test pads wired directly to the **N32G455** chip:
-    - **`SWDIO`** → N32G455 **`PA13`** (pin 34 on LQFP48 / pin 46 on LQFP64 / pin 72 on LQFP100)
-    - **`SWCLK`** → N32G455 **`PA14`** (pin 37 on LQFP48 / pin 49 on LQFP64 / pin 76 on LQFP100)
-    - **`NRST`** → N32G455 **`NRST`** (pin 7 on LQFP48/LQFP64 / pin 14 on LQFP100) — recommended for `connect_assert_srst`
-    - **`GND`** → Board ground
-    - **`3.3V`** → Reference voltage sense only (if powering the Eboard externally, supply clean 3.3 V; if powered by the printer's toolhead cable, **do NOT** connect the probe's 3.3 V output pin—only connect `GND`, `SWDIO`, `SWCLK`, `NRST`!).
+Probe: ST-Link V2 (`interface/stlink.cfg`), CMSIS-DAP/Picoprobe (`interface/cmsis-dap.cfg` or `pyocd`), or J-Link (`JLinkExe` / `interface/jlink.cfg`). Power off printer, open extruder shroud, wire directly to N32G455:
+- `SWDIO` → `PA13` (LQFP48 pin 34 / LQFP64 pin 46 / LQFP100 pin 72)
+- `SWCLK` → `PA14` (LQFP48 pin 37 / LQFP64 pin 49 / LQFP100 pin 76)
+- `NRST` → `NRST` (LQFP48/64 pin 7 / LQFP100 pin 14; for `connect_assert_srst`)
+- `GND` → GND; `3.3V` → sense only (**do NOT** supply probe 3.3 V if toolhead cable powers the board).
 
 > [!CAUTION]
-> **Read Protection (RDP) Safety Rule:** If `dump_image` / `savemem` fails with an AHB-AP fault or outputs all `0x00` / `0xFF`, the chip may have **RDP Level 1** enabled. **NEVER** run `unlock`, `mass_erase`, or write Option Bytes to clear RDP — clearing RDP on Cortex-M4/N32G455 hardware **automatically mass-erases the entire 512 KiB flash**, permanently destroying the 64-KiB factory IAP bootloader!
+> **RDP Safety:** If reads fault or return all `0x00`/`0xFF` (RDP Level 1), **NEVER** `unlock`, `mass_erase`, or clear RDP in Option Bytes — clearing RDP automatically mass-erases all 512 KiB and destroys the 64-KiB factory IAP.
 
 ### 6.3 Option A — Dump with OpenOCD (ST-Link V2 / CMSIS-DAP)
 

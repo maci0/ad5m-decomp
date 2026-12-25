@@ -1,40 +1,33 @@
 # Full Stock AD5M OS Image Source-Rebuild Plan
 
-**Date:** 2026-12-11  
-**Scope:** End-to-end engineering plan to rebuild the entire FlashForge Adventurer 5M / 5M Pro eMMC OS image (`7,818,182,656` B / `15,269,888` sectors) from source inside `reforge`, **excluding only FlashForge's proprietary `firmwareExe` binary** (and explicitly accounting for every other proprietary or vendor-only binary/asset so nothing is hidden).
+**Date:** 2026-12-11
+**Scope:** End-to-end plan to rebuild the FlashForge Adventurer 5M / 5M Pro eMMC OS image (`7,818,182,656` B / `15,269,888` sectors) from source inside `reforge`, **excluding only proprietary `firmwareExe`** while explicitly accounting for every other proprietary binary/asset.
 
-**Evidence base:**
-- Direct inspection of stock OTA archives in `ff5adm-fw-archive/blobs/stock/` (specifically `Adventurer5M-5.2.0.tgz`, `Adventurer5MPro-5.2.0.tgz`, plus historical transitions `2.3.1`, `3.1.3`, `3.2.5`).
-- Verified bring-up artifacts and gap ledger: [`docs/board-notes/byte-identical-bringup-gaps.md`](../board-notes/byte-identical-bringup-gaps.md), [`docs/board-notes/stock-boot-artifacts.json`](../board-notes/stock-boot-artifacts.json), [`docs/board-notes/partition-map.md`](../board-notes/partition-map.md).
-- Stock rootfs & upgrade provenance: [`docs/board-notes/stock-rootfs-provenance.md`](../board-notes/stock-rootfs-provenance.md), [`docs/board-notes/fw-upgrade-mechanisms.md`](../board-notes/fw-upgrade-mechanisms.md), [`docs/research/2026-06-04-klipper-v0.11-fork-deltas.md`](https://github.com/maci0/reforge/blob/main/docs/research/2026-06-04-klipper-v0.11-fork-deltas.md), [`docs/reverse-engineering/stock-ui/firmwareexe-filesystem-and-system.md`](../reverse-engineering/stock-ui/firmwareexe-filesystem-and-system.md).
+**Evidence:** stock OTAs in `ff5adm-fw-archive/blobs/stock/` (`Adventurer5M{,Pro}-5.2.0.tgz`, `2.3.1`, `3.1.3`, `3.2.5`); [`byte-identical-bringup-gaps.md`](../board-notes/byte-identical-bringup-gaps.md); [`stock-boot-artifacts.json`](../board-notes/stock-boot-artifacts.json); [`partition-map.md`](../board-notes/partition-map.md); [`stock-rootfs-provenance.md`](../board-notes/stock-rootfs-provenance.md); [`fw-upgrade-mechanisms.md`](../board-notes/fw-upgrade-mechanisms.md); [`2026-06-04-klipper-v0.11-fork-deltas.md`](https://github.com/maci0/reforge/blob/main/docs/research/2026-06-04-klipper-v0.11-fork-deltas.md); [`firmwareexe-filesystem-and-system.md`](../reverse-engineering/stock-ui/firmwareexe-filesystem-and-system.md).
 
 ---
 
 ## 1. Executive Summary & Target Architecture
 
-Everything below the rootfs (`p6`) is already **99%+ source-rebuilt and verified** in `reforge`: `boot0`, 2023 primary & 2025 backup U-Boot, all 4 DTBs, OP-TEE (0-byte delta, 99.2% `.ARM.exidx` match in Wave 6), TOC1 packer, 36-MiB `reserved-gpt.bin`, `boot-resource.part` (FAT16), `env` / `env-redund`, BSP Linux 5.4.61 `uImage` + `8821cu.ko`, and `dsp0.part` (HiFi4 FreeRTOS).
+Everything below `p6` is **99%+ source-rebuilt and verified** in `reforge` (`boot0`, 2023/2025 U-Boot, all 4 DTBs, OP-TEE 0-B delta / 99.2% `.ARM.exidx` in Wave 6, TOC1 packer, 36-MiB `reserved-gpt.bin`, `boot-resource.part`, `env`/`env-redund`, BSP Linux 5.4.61 `uImage` + `8821cu.ko`, `dsp0.part`). Remaining work for LBA `0..15,269,887`:
+1. Close the final OP-TEE carrier delta (G02).
+2. Rebuild `p6` (`rootfs`, 1,280 MiB ext4) from pinned Buildroot + `/opt/`.
+3. Replace 6 small proprietary helpers (`ffstartup-arm`, `NationsCommand`, `IAPCommand`, `play`, `serial-test`; omit/stub `libnim*.so`).
+4. Populate `p7` (`UDISK`, 6,069 MiB ext4) factory `/data/` skeleton and assemble whole-disk + Backup GPT (`tools/build/build-stock-disk-image.py`).
 
-What remains to assemble a complete, bootable, source-built stock AD5M OS image from LBA `0` to LBA `15,269,887` is:
-1. **Closing the last OP-TEE carrier delta** (G02 — already in progress separately).
-2. **Rebuilding `p6` (`rootfs`, 1,280 MiB ext4)** from source using a pinned Buildroot configuration + `/opt/` stack.
-3. **Handling the 6 small non-`firmwareExe` proprietary userspace helpers** (clean-room open-source replacements for `ffstartup-arm`, `NationsCommand`, `IAPCommand`, `play`, `serial-test`; omitting or stubbing `libnim*.so` cloud SDK).
-4. **Populating `p7` (`UDISK`, 6,069 MiB ext4)** with the factory `/data/` directory skeleton and assembling the **whole-disk image + backup GPT** via a single deterministic pipeline (`tools/build/build-stock-disk-image.py`).
+### Two Rootfs Build Profiles
 
-### Critical Architectural Choice: Two Rootfs Build Profiles
+Stock 5.2.0 uses a **two-toolchain soft-float (`arm-linux-gnueabi`) ABI**:
+- **Tina SDK / Buildroot base** (`/bin`, `/sbin`, `/usr`, `/lib`, kernel, `8821cu.ko`, `iwlist`): `/lib/ld-linux.so.3`, **Linaro GCC 5.3-2016.05** (`5.3.1 20160412`, `vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi`).
+- **FlashForge `/opt/` layer** (`firmwareExe`, `mencoder`, `play`, `ntpclient`, `serial-test`, `zip`, `NationsCommand`, `IAPCommand`, `libnim*.so`, Qt 4.8.6, tslib 1.12, FFmpeg 4.0.2, x264, Boost 1.58.0, OpenSSL 1.0.2d, curl 7.55.1, Python 3.7.11, libffi 3.4.4): `/lib/ld-linux.so.3` (`GNU/Linux 2.6.31`), **Linaro GCC 4.9-2017.01** (`4.9.4`).
+- **ReForge `br-external/configs/reforge_defconfig`**: `arm-linux-gnueabihf` (VFPv4 + Thumb-2, GCC 15.2, glibc, Linux 5.4.61 headers).
 
-Direct ELF inspection of the stock 5.2.0 OTA binaries revealed a **two-toolchain soft-float (`arm-linux-gnueabi`) ABI** on stock:
-- **Tina SDK / Buildroot base** (`/bin`, `/sbin`, `/usr`, `/lib`, kernel, `8821cu.ko`, `iwlist`): `arm-linux-gnueabi` (`/lib/ld-linux.so.3`), **Linaro GCC 5.3-2016.05** (`5.3.1 20160412`, already vendored in `vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi`).
-- **FlashForge `/opt/` product layer** (`firmwareExe`, `mencoder`, `play`, `ntpclient`, `serial-test`, `zip`, `NationsCommand`, `IAPCommand`, `libnim*.so`, Qt 4.8.6, tslib 1.12, FFmpeg 4.0.2, x264, Boost 1.58.0, OpenSSL 1.0.2d, curl 7.55.1, Python 3.7.11, libffi 3.4.4): `arm-linux-gnueabi` (`/lib/ld-linux.so.3`, `for GNU/Linux 2.6.31`), **Linaro GCC 4.9-2017.01** (`4.9.4`).
-- **ReForge's existing `br-external/configs/reforge_defconfig`**: `arm-linux-gnueabihf` (hard-float VFPv4 + Thumb-2 + GCC 15.2 + glibc + Linux 5.4.61 headers).
-
-Because `firmwareExe` is dynamically linked against `/lib/ld-linux.so.3` (soft-float) and 29 specific legacy SONAMEs (see §2.2), this plan defines **two explicit profiles** sharing the exact same boot chain, kernel, DSP, and whole-disk packer:
-
-| Profile | ABI / Toolchain | Purpose | Can run dropped-in stock `firmwareExe`? |
+| Profile | ABI / Toolchain | Purpose | Drop-in stock `firmwareExe`? |
 |---|---|---|---|
-| **Profile A: Stock-ABI Parity Rootfs** | `arm-linux-gnueabi` (`/lib/ld-linux.so.3`), Buildroot + Linaro GCC 5.3.1 (base) & GCC 4.9.4 (legacy `/opt/` libs) | 1:1 behavioral & ABI reconstruction of the stock OS excluding `firmwareExe` | **Yes** (if user supplies `firmwareExe` + `libnim*.so` or `libnim` stubs) |
-| **Profile B: Modern Open-Source Stock-Layout OS** *(recommended default)* | `arm-linux-gnueabihf`, Buildroot 2026.02 (`reforge_defconfig`, GCC 15.2, glibc, 5.4.61 headers) | 100% source-built, modern, secure full-disk OS on the stock boot chain + GPT layout (Klipper + Moonraker + Mainsail + GuppyScreen + ustreamer + stock USB recovery hook) | No (replaces `firmwareExe` + Qt 4.8 + Python 3.7 with GuppyScreen/Mainsail + Python 3.14) |
+| **Profile A: Stock-ABI Parity Rootfs** | `arm-linux-gnueabi` (`/lib/ld-linux.so.3`), Buildroot + Linaro GCC 5.3.1 (base) & GCC 4.9.4 (`/opt/` libs) | 1:1 behavioral & ABI reconstruction excluding `firmwareExe` | **Yes** (with user-supplied `firmwareExe` + `libnim*.so` or stubs) |
+| **Profile B: Modern Open-Source Stock-Layout OS** *(recommended default)* | `arm-linux-gnueabihf`, Buildroot 2026.02 (`reforge_defconfig`, GCC 15.2, glibc, 5.4.61 headers) | 100% source-built modern full-disk OS on stock boot chain + GPT (Klipper + Moonraker + Mainsail + GuppyScreen + ustreamer + stock USB hook) | No (replaces `firmwareExe`/Qt 4.8/Python 3.7 with GuppyScreen/Mainsail + Python 3.14) |
 
-Both profiles use the exact same Phases 0, 1, 5, and 6 below; only Phases 2–4 differ in package selection and ABI.
+Phases 0, 1, 5, 6 are shared; only Phases 2–4 differ.
 
 ---
 
@@ -264,11 +257,10 @@ Implement a single declarative Python script (extending `build-stock-reserved-gp
 
 ---
 
-## 5. Summary of Remaining Non-Open-Source Gaps (Honest Ledger)
+## 5. Remaining Non-Open-Source Gaps
 
-Even after executing Phases 0–6 completely, the following boundaries remain explicit and honest:
-1. **`firmwareExe` (9.95 MB):** Excluded by design; replaced by GuppyScreen + Moonraker + Mainsail (Profile B) or supplied externally by the user (Profile A).
-2. **`libnim.so` / `libnim_chatroom.so` (10.39 MB):** Closed-source NetEase cloud SDK; omitted entirely (or stubbed in Profile A).
-3. **Factory N32G455 MCU blobs (G10):** `Mainboard-20230831.bin` and `Eboard-20231012.hex` + retained 64-KiB Eboard IAP remain closed-source; open-source replacement is ReForge's source-built Klipper 13 MCU firmware (`br-external/package/klipper13/`).
-4. **Historical toolchain bootstrap (G09):** Linaro GCC 5.3.1 (and 4.9.4 for Profile A) + Cadence XCC 14.04 (`dsp0` target archives) are pinned prebuilt compilers rather than stage-0 source-bootstrapped compilers.
-5. **Physical hardware validation (G12):** Required on an AD5M unit via eMMC reader before declaring production readiness.
+1. **`firmwareExe` (9.95 MB):** Excluded by design; replaced by GuppyScreen + Moonraker + Mainsail (Profile B) or user-supplied (Profile A).
+2. **`libnim.so` / `libnim_chatroom.so` (10.39 MB):** Closed-source NetEase cloud SDK; omitted (or stubbed in Profile A).
+3. **Factory N32G455 MCU blobs (G10):** `Mainboard-20230831.bin`, `Eboard-20231012.hex`, and retained 64-KiB Eboard IAP; open-source replacement is ReForge Klipper 13 (`br-external/package/klipper13/`).
+4. **Toolchain bootstrap (G09):** Linaro GCC 5.3.1 / 4.9.4 and Cadence XCC 14.04 are pinned prebuilts rather than stage-0 bootstrapped.
+5. **Hardware validation (G12):** Required on AD5M hardware via eMMC reader before declaring production readiness.

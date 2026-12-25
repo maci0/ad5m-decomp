@@ -1,22 +1,12 @@
 # Stock T113 OP-TEE reconstruction with Rebrew
 
-This Rebrew project targets the Allwinner T113 (`sun8iw20p1`) stock OP-TEE binary
-(`optee.bin`, 300,248 bytes, SHA-256
-`7ccd7a54ae2142f68d6bac60e3e2b36ccbfa2ec677aa6ce84342cc6f1b821c99`), wrapped at
-its runtime load address `0x41b00000` as an ARM32 Thumb-2 ELF
-(`arch = "arm32-thumb"`).
+Rebrew workspace for Allwinner T113 (`sun8iw20p1`) stock `optee.bin` (`300,248 B`, SHA-256 `7ccd7a54ae2142f68d6bac60e3e2b36ccbfa2ec677aa6ce84342cc6f1b821c99`), wrapped at `0x41b00000` as ARM32 Thumb-2 ELF (`arch = "arm32-thumb"`).
 
-It catalogs 54 reconstructed vendor functions across 10 translation units:
-- 49 functions from `vendor/optee/vendor-ce-sid/` (SID/efuse, CE/SS hardware
-  AES, keybox, hash, TA preprocess, SMC/DRM, CAN driver and SMC handler)
-- 5 functions from `vendor/optee/vendor-ta-core/sunxi_utils.c` (`sunxi_utils.ta`
-  pseudo-TA)
+Catalogs 54 vendor functions across 10 TUs via thin `#include` wrappers in `src/optee/` pointing directly at `../../vendor/optee/` (no code duplication):
+- 49 from `vendor/optee/vendor-ce-sid/` (SID/efuse, CE/SS hardware AES, keybox, hash, TA preprocess, SMC/DRM, CAN driver/SMC)
+- 5 from `vendor/optee/vendor-ta-core/sunxi_utils.c` (`sunxi_utils.ta` pseudo-TA)
 
-Each file under `src/optee/` is a thin `#include` wrapper pointing directly at
-the canonical source file under `../../vendor/optee/`, so function-level
-verification always tests the tracked upstream sources without duplicating code.
-
-> **Dependencies & Component Inventory:** See [`DEPENDENCIES.md`](DEPENDENCIES.md) for the complete breakdown of OP-TEE OS `3.7.0` core, `libmpa`, `libtomcrypt`, `libutils`/`ldelf`, Allwinner `sun8iw20p1` CE/SID/keybox/DRM/CAN/`sunxi_utils.ta` vendor services, and SRAM `standby.bin`.
+> **Dependencies:** [`DEPENDENCIES.md`](DEPENDENCIES.md) covers OP-TEE OS `3.7.0`, `libmpa`, `libtomcrypt`, `libutils`/`ldelf`, vendor services, and SRAM `standby.bin`.
 
 ## Reconstruction Metrics
 
@@ -32,91 +22,74 @@ verification always tests the tracked upstream sources without duplicating code.
 | **Dual-build determinism** | **Pass (`0` warnings under `WARNS=3`)** | Reference-free dual clean builds `cmp -s` exit 0 (`7ccd7a54…`) |
 | **Toolchain** | **Linaro GCC 5.3.1 (`2016.05`)** | `arm-linux-gnueabi`, Thumb-2 carrier / ARM standby |
 
-## Setup Instructions
+## Setup
 
-Follow these steps from the root of a fresh `ad5m-decomp` checkout:
+Run from repository root:
 
-### 1. Install Host Prerequisites & `rebrew` (`>= 6.147.0`)
-Requires `arch = "arm32-thumb"`, POSIX rooted `-I`, and `-isystem`/`-include` path rewriting (merged in `maci0/rebrew` PR #99), plus Python crypto/ELF helpers (`pyelftools`, `cryptography`, and `pycryptodome` for `Crypto.PublicKey.RSA`):
+### 1. Host Prerequisites & `rebrew` (`>= 6.147.0`)
+Requires `arch = "arm32-thumb"`, POSIX rooted `-I`, `-isystem`/`-include` rewriting (`maci0/rebrew` PR #99), and Python packages (`pyelftools`, `cryptography`, `pycryptodome`):
 
 ```bash
-# Ubuntu / Debian host packages
 sudo apt-get update && sudo apt-get install -y \
-  python3 python3-pyelftools python3-cryptography python3-pycryptodome \
-  make patch curl tar xz-utils git
-
-# Install Rebrew (>= 6.147.0)
+  python3 python3-pyelftools python3-cryptography python3-pycryptodome make patch curl tar xz-utils git
 pipx install "git+https://github.com/maci0/rebrew.git"
 rebrew --version   # expect >= 6.147.0
 ```
 
-### 2. Download & Unpack Linaro GCC 5.3.1 (`2016.05`)
-Both [`rebrew-project.toml`](rebrew-project.toml) and [`tools/build/build-stock-optee.sh`](../../tools/build/build-stock-optee.sh) default to `vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/` (gitignored — never commit toolchains):
+### 2. Linaro GCC 5.3.1 (`2016.05`)
+[`rebrew-project.toml`](rebrew-project.toml) and [`tools/build/build-stock-optee.sh`](../../tools/build/build-stock-optee.sh) default to gitignored `vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/`:
 
 ```bash
 mkdir -p vendor/toolchains
 curl -fSL -o vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi.tar.xz \
   https://releases.linaro.org/components/toolchain/binaries/5.3-2016.05/arm-linux-gnueabi/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi.tar.xz
-
-# Verify SHA-256 checksum
 echo "77cccd433d680251c8b9bfa01890cb6921548513a39fac35c1f4b9f0a47e5aa4  vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi.tar.xz" | sha256sum -c -
 tar -xf vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi.tar.xz -C vendor/toolchains/
 
-# Point toolchains/linaro-arm-5.3.1.toml host_path at your checkout (absolute path required by rebrew):
+# Absolute host_path required by rebrew
 TOOLCHAIN_BIN="$PWD/vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin"
 sed -i "s|^host_path = .*|host_path = \"$TOOLCHAIN_BIN\"|" lab/optee-rebrew/toolchains/linaro-arm-5.3.1.toml
 ```
 
-### 3. Download Upstream `optee_os` `3.7.0` & Build Carrier Headers
-[`tools/build/build-stock-optee.sh`](../../tools/build/build-stock-optee.sh) verifies the exact commit tarball for upstream OP-TEE OS tag `3.7.0` (commit `a2fa5018cb595a9cd9ab62e82c7485ca57a62084`; equivalent to <https://github.com/OP-TEE/optee_os/archive/refs/tags/3.7.0.tar.gz>, fetched via commit URL so the archive root is `optee_os-a2fa5018cb595a9cd9ab62e82c7485ca57a62084/` and matches the pinned SHA-256). Rebrew compiles vendor TUs against the generated headers under `build/optee-carrier/stage4-a/build/include/generated/conf.h`:
+### 3. Upstream `optee_os` `3.7.0` & Full Carrier Build
+[`build-stock-optee.sh`](../../tools/build/build-stock-optee.sh) verifies commit tarball `a2fa5018cb595a9cd9ab62e82c7485ca57a62084` (tag `3.7.0`, archive root `optee_os-a2fa5018cb595a9cd9ab62e82c7485ca57a62084/`), applies `vendor/optee/stock-patches/` + vendor sources (never flashing), and generates headers in `build/optee-carrier/stage4-a/build/include/generated/conf.h` needed by Rebrew:
 
 ```bash
 mkdir -p build/optee-carrier
 curl -fSL -o build/optee-carrier/optee_os-3.7.0.tar.gz \
   https://codeload.github.com/OP-TEE/optee_os/tar.gz/a2fa5018cb595a9cd9ab62e82c7485ca57a62084
-
-# Verify SHA-256 checksum
 echo "1662d74cd682ebfe1d52b3ced8a61c2d490a12a011b9c4255a73bd6b460e1b58  build/optee-carrier/optee_os-3.7.0.tar.gz" | sha256sum -c -
 
-# Build carrier (sets OPTEE_STOCK_METADATA=1 for 0-diff byte-identical stock output)
+# Set OPTEE_STOCK_METADATA=1 for 0-diff byte-identical stock output; append optional [/path/to/optee.bin] to compare
 OPTEE_STOCK_METADATA=1 ./tools/build/build-stock-optee.sh \
   build/optee-carrier/optee_os-3.7.0.tar.gz \
   build/optee-carrier/stage4-a
 ```
 
-### 4. Obtain & Wrap Stock Reference `optee.bin` (Verification Only)
-Stock `optee.bin` (`300,248 B`, SHA-256 `7ccd7a54ae2142f68d6bac60e3e2b36ccbfa2ec677aa6ce84342cc6f1b821c99`) and `standby.bin` (`8,400 B`, SHA-256 `4b3d43d353d9419e107d556a2e4ded905ad658a59816ae0c18097b8b67decdca`) are **never committed** and are used for post-build verification only. Obtain them from one of:
-
-- **Private inputs repository:** `maci0/reforge-dsp-inputs`
-- **Stock eMMC TOC1 / `golden.img.gz`:** extract boot artifacts with `python3 tools/recovery/extract-stock-boot.py tools/recovery/golden.img.gz build/stock-boot-reference` (unpacks `optee.bin` from the stock TOC1 `sunxi-package` partition)
-- **Stock FlashForge OTA archive:** [`maci0/ff5adm-fw-archive`](https://github.com/maci0/ff5adm-fw-archive)
-
-Verify `optee.bin` and wrap it into an untracked ELF32 ARM executable at `original/optee-rebrew/stock-optee.elf` (`.text` @ `0x41b00000`) using [`wrap-stock-optee.py`](wrap-stock-optee.py):
+### 4. Obtain & Wrap Stock `optee.bin` (Verification Only)
+Never commit stock `optee.bin` (`300,248 B`, SHA-256 `7ccd7a54ae2142f68d6bac60e3e2b36ccbfa2ec677aa6ce84342cc6f1b821c99`) or `standby.bin` (`8,400 B`, SHA-256 `4b3d43d353d9419e107d556a2e4ded905ad658a59816ae0c18097b8b67decdca`). Obtain from `maci0/reforge-dsp-inputs`, stock eMMC/`golden.img.gz` (`python3 tools/recovery/extract-stock-boot.py tools/recovery/golden.img.gz build/stock-boot-reference`), or [`maci0/ff5adm-fw-archive`](https://github.com/maci0/ff5adm-fw-archive), then verify and wrap into `original/optee-rebrew/stock-optee.elf` (`.text` @ `0x41b00000`):
 
 ```bash
 echo "7ccd7a54ae2142f68d6bac60e3e2b36ccbfa2ec677aa6ce84342cc6f1b821c99  /path/to/optee.bin" | sha256sum -c -
 python3 lab/optee-rebrew/wrap-stock-optee.py /path/to/optee.bin
 ```
 
-### 5. Verify with Rebrew & 0-Diff Byte-Identical Carrier Check
-
+### 5. Verify with Rebrew & 0-Diff Carrier Check
 From `lab/optee-rebrew/`:
 
 ```bash
 export REBREW_TOOLCHAIN_OVERLAY_DIR="$PWD/toolchains"
-
-# 1. Verify overlay toolchain, project health, and all 54 vendor functions
 rebrew toolchain status linaro-arm-5.3.1 --json
 rebrew doctor --json
 rebrew test --all --no-promote
 
-# 2. Disassemble / diff individual functions (bit 0 set selects Thumb mode)
+# Individual disassembly / diff (bit 0 selects Thumb)
 rebrew binary asm show 0x41b2d8c7 --size 20
 rebrew test src/optee/sunxi_can_drv.c --no-promote
 rebrew test src/optee/sunxi_utils.c --no-promote
 rebrew diff src/optee/sunxi_utils.c
 
-# 3. Clean 0-diff byte-identical full carrier check (never flashes)
+# 0-diff full carrier verification (never flashes)
 OPTEE_STOCK_METADATA=1 ../../tools/build/build-stock-optee.sh \
   ../../build/optee-carrier/optee_os-3.7.0.tar.gz \
   ../../build/optee-carrier/stage4-verify \
@@ -124,17 +97,4 @@ OPTEE_STOCK_METADATA=1 ../../tools/build/build-stock-optee.sh \
 cmp -s ../../build/optee-carrier/stage4-verify/artifacts/optee.bin /path/to/optee.bin && echo "0-diff byte-identical!"
 ```
 
-Omit `--no-promote` to record verified `EXACT`/`RELOC` status and digests back
-into `rebrew-functions.toml`.
-
-## Full carrier build
-
-To build the complete OP-TEE carrier from the pinned upstream `optee_os` 3.7.0
-tarball, `vendor/optee/stock-patches/`, and the vendor sources (never flashing):
-
-```bash
-OPTEE_STOCK_METADATA=1 tools/build/build-stock-optee.sh \
-  build/optee-carrier/optee_os-3.7.0.tar.gz \
-  build/optee-carrier/stage4-a \
-  [/path/to/optee.bin]
-```
+Omit `--no-promote` to write verified statuses and digests back to `rebrew-functions.toml`.

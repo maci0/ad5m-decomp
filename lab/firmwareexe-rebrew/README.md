@@ -1,9 +1,9 @@
 # `firmwareExe` Rebrew Lab (FlashForge Adventurer 5M Pro)
 
-Tracked [Rebrew](https://github.com/maci0/rebrew) workspace and forensic toolchain fingerprint for FlashForge's stock `firmwareExe` UI/controller binary (pinned to **Adventurer 5M Pro 5.2.0**).
+Tracked [Rebrew](https://github.com/maci0/rebrew) workspace and forensic toolchain fingerprint for stock `firmwareExe` (**Adventurer 5M Pro 5.2.0**).
 
-> **Important:** Stock binaries are never committed to this repository. Extract `firmwareExe` into the gitignored `../../build/firmwareexe-rebrew/` directory using `extract-firmwareexe.py`.
-> **Dependencies & Library Marking:** See [`DEPENDENCIES.md`](DEPENDENCIES.md) for the complete inventory of all 29 dynamic (`DT_NEEDED`) libraries, all 6 statically linked third-party libraries (with exact `.symtab` function/byte counts), and our Rebrew `LIBRARY` vs `FUNCTION` attribution rules.
+> **Important:** Never commit stock binaries. Extract `firmwareExe` into gitignored `../../build/firmwareexe-rebrew/` via [`extract-firmwareexe.py`](extract-firmwareexe.py).
+> **Dependencies & Attribution:** [`DEPENDENCIES.md`](DEPENDENCIES.md) lists all 29 dynamic (`DT_NEEDED`) libraries, 6 statically linked third-party libraries (with `.symtab` counts), upstream URLs, and Rebrew `LIBRARY` vs `FUNCTION` rules.
 
 ## Reconstruction Metrics
 
@@ -18,66 +18,52 @@ Tracked [Rebrew](https://github.com/maci0/rebrew) workspace and forensic toolcha
 | **Toolchain & ABI fingerprint** | **100% verified end-to-end** | Linaro GCC 4.9.4 (`4.9-2017.01`), `eglibc 2.19`, Qt 4.8.6 `qmake`, pure soft-float Thumb-2 (`0` VFP insns / 1,314,663) |
 | **Rebrew CLI verification** | **Pass (`rebrew 6.153.0`)** | `rebrew test --all --no-promote`: `4423 functions tested across 160 file(s)`, `EXACT 726 (16.4%)`, `RELOC 3697 (83.5%)`, `No status changes.` (+ 7,910 `match-lib` `LIBRARY` rows verified in `rebrew-functions.toml`) |
 
-## Setup Instructions
+## Setup
 
-Follow these steps from the root of a fresh `ad5m-decomp` checkout:
+Run from repository root:
 
-### 1. Install Host Prerequisites & `rebrew` (`>= 6.149.0`)
+### 1. Host Prerequisites & `rebrew` (`>= 6.149.0`)
 ```bash
-# Ubuntu / Debian host packages
-sudo apt-get update && sudo apt-get install -y \
-  python3 python3-pip curl tar xz-utils
-
-# Install Rebrew (>= 6.149.0; requires Python 3.11+ with pipx or uv/venv)
-pipx install "git+https://github.com/maci0/rebrew.git"
+sudo apt-get update && sudo apt-get install -y python3 python3-pip curl tar xz-utils
+pipx install "git+https://github.com/maci0/rebrew.git"   # Python 3.11+
 rebrew --version   # expect >= 6.149.0
 ```
 
-### 2. Download & Unpack Linaro GCC 4.9.4 (`4.9-2017.01`)
-Stock `firmwareExe` was compiled with `gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi` (untracked under `build/toolchains/` — never commit toolchains). Because `releases.linaro.org` redirects legacy 4.9 URLs, fetch the exact tarball from the Armbian mirror and verify its MD5 checksum (`7d409a976ac5bb68fe52b9c1dc503734`):
+### 2. Linaro GCC 4.9.4 (`4.9-2017.01`)
+Stock `firmwareExe` uses `gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi` (gitignored under `build/toolchains/`). Because `releases.linaro.org` redirects legacy 4.9 URLs, fetch from Armbian mirror and verify MD5 (`7d409a976ac5bb68fe52b9c1dc503734`):
 
 ```bash
 mkdir -p build/toolchains
 curl -fSL -o build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi.tar.xz \
   https://mirror.twds.com.tw/armbian-dl/_toolchain/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi.tar.xz
-
-# Verify MD5 checksum (expected: 7d409a976ac5bb68fe52b9c1dc503734)
 echo "7d409a976ac5bb68fe52b9c1dc503734  build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi.tar.xz" | md5sum -c -
 tar -xf build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi.tar.xz -C build/toolchains/
 
-# Point toolchains/linaro-arm-4.9.4.toml host_path at your checkout (absolute path required by rebrew 6.147.0):
+# Absolute host_path required by rebrew >= 6.147.0
 TOOLCHAIN_BIN="$PWD/build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi/bin"
 sed -i "s|^host_path = .*|host_path = \"$TOOLCHAIN_BIN\"|" lab/firmwareexe-rebrew/toolchains/linaro-arm-4.9.4.toml
 ```
 
-### 3. Obtain & Extract Stock `firmwareExe` (`5.2.0` Pro)
-Stock binaries are **never committed** to git. Obtain `Adventurer5MPro-5.2.0.tgz` from either:
-
-- **Firmware archive:** [`maci0/ff5adm-fw-archive`](https://github.com/maci0/ff5adm-fw-archive) (`blobs/stock/Adventurer5MPro-5.2.0.tgz`)
-- **Official FlashForge OTA download** (Adventurer 5M Pro firmware `5.2.0` / `3.2.5`+)
-
-Run [`extract-firmwareexe.py`](extract-firmwareexe.py) to stage `build/firmwareexe-rebrew/firmwareExe` and verify its SHA-256 (`7cb00b58d26910948049ce7535f0b9fc30f1f7206572a73a7c4796f964e0c100`):
+### 3. Extract Stock `firmwareExe` (`5.2.0` Pro)
+Obtain `Adventurer5MPro-5.2.0.tgz` from [`maci0/ff5adm-fw-archive`](https://github.com/maci0/ff5adm-fw-archive) (`blobs/stock/Adventurer5MPro-5.2.0.tgz`) or official FlashForge OTA (`5.2.0` / `3.2.5`+), then extract and verify SHA-256 (`7cb00b58d26910948049ce7535f0b9fc30f1f7206572a73a7c4796f964e0c100`):
 
 ```bash
 ./lab/firmwareexe-rebrew/extract-firmwareexe.py /path/to/Adventurer5MPro-5.2.0.tgz
 echo "7cb00b58d26910948049ce7535f0b9fc30f1f7206572a73a7c4796f964e0c100  build/firmwareexe-rebrew/firmwareExe" | sha256sum -c -
 ```
 
-### 4. Stage Upstream Qt 4.8.6 Headers (Required for Batch 11+ Qt TUs)
-Batch 11+ first-party C++ TUs compile against official upstream **Qt 4.8.6** headers (generated out-of-tree into untracked `build/upstream-libs/qt-4.8.6/include/` from the pinned `third_party/qt` `v4.8.6` submodule) so Linaro GCC 4.9.4 emits the exact stock ARMv7 `QBasicAtomicInt` (`ldrex`/`add.w`/`strex`/`teq` + `dmb sy` via `qatomic_armv7.h`/`qatomic_armv6.h`) and `QMutexLocker` sequences without any inline asm in our source:
+### 4. Stage Upstream Qt 4.8.6 Headers (Batch 11+ TUs)
+Generates out-of-tree **Qt 4.8.6** headers in `build/upstream-libs/qt-4.8.6/include/` from `third_party/qt` (`v4.8.6`) so Linaro GCC 4.9.4 emits exact stock ARMv7 `QBasicAtomicInt` (`ldrex`/`add.w`/`strex`/`teq` + `dmb sy` via `qatomic_armv7.h`/`qatomic_armv6.h`) and `QMutexLocker` sequences without inline asm:
 
 ```bash
-# From the repository root: initializes third_party/qt and runs syncqt + writes qconfig.h
-make setup
-# Or stage Qt headers only (after submodules are initialized):
-make setup-qt
+make setup      # initializes third_party/qt, runs syncqt, writes qconfig.h
+make setup-qt   # Qt headers only (after submodule init)
 ```
 
-### 5. Verify Setup & Run Rebrew
+### 5. Verify & Run Rebrew
 ```bash
 cd lab/firmwareexe-rebrew
 export REBREW_TOOLCHAIN_OVERLAY_DIR="$PWD/toolchains"
-
 rebrew toolchain status linaro-arm-4.9.4-gcc --json
 rebrew toolchain status linaro-arm-4.9.4-g++ --json
 rebrew binary fingerprints
@@ -85,20 +71,15 @@ rebrew test --all --no-promote
 rebrew binary asm show 0xb57dd --size 8   # SerialObject::stopBuild()
 ```
 
-See [`DEPENDENCIES.md`](DEPENDENCIES.md) for the complete inventory of all 29 dynamic (`DT_NEEDED`) libraries, all 6 statically linked third-party libraries (with upstream URLs), and Rebrew `FUNCTION` vs `LIBRARY` attribution rules.
-
 ### 6. Pre-Extracted C++ / Qt 4 / DWARF Metadata & Scaffolds
-Because `firmwareExe` is unstripped (`.symtab`, `STT_FILE`, ARM mapping symbols, Itanium ABI `_ZTI*`/`_ZTV*`, Qt 4 `staticMetaObject`, and `libqrencode` DWARF `.debug_info`), this lab ships pre-extracted reference artifacts generated by [`../../tools/cpp_elf_import.py`](../../tools/cpp_elf_import.py):
+Generated by [`../../tools/cpp_elf_import.py`](../../tools/cpp_elf_import.py) from `firmwareExe`'s unstripped `.symtab`, `STT_FILE`, ARM mapping symbols, Itanium ABI `_ZTI*`/`_ZTV*`, Qt 4 `staticMetaObject`, and `libqrencode` DWARF `.debug_info`:
 
-- `include/classes/*.h` — 130 first-party C++ class headers with exact RTTI base classes/offsets, Qt 4 `Q_OBJECT` signals/slots/properties/enums, vtable slot tables, and `.symtab` method inventories.
-- `include/dwarf_types.h` — Exact DWARF struct layouts with byte offsets.
-- `metadata/` — `summary.json`, `tu-coverage.txt` (all 431 `STT_FILE` TUs sorted by remaining bytes), `classes-rtti.json` (all 557 classes), and `qt4-metaobjects.{json,txt}` (all 94 Qt 4 `QMetaObject`s).
-- `skeletons/*.cpp` — Format-3 (`// ADDRESS:` / `// SYMBOL:`) per-TU unmatched function stubs (kept outside `src/firmwareexe/` so `rebrew test --all` only compiles verified TUs).
+- `include/classes/*.h` — 130 first-party class headers (RTTI bases/offsets, Qt 4 `Q_OBJECT` signals/slots/properties/enums, vtables, `.symtab` methods).
+- `include/dwarf_types.h` — DWARF struct layouts with byte offsets.
+- `metadata/` — `summary.json`, `tu-coverage.txt` (431 `STT_FILE` TUs sorted by remaining bytes), `classes-rtti.json` (557 classes), `qt4-metaobjects.{json,txt}` (94 `QMetaObject`s).
+- `skeletons/*.cpp` — Format-3 (`// ADDRESS:` / `// SYMBOL:`) unmatched stubs kept outside `src/firmwareexe/` so `rebrew test --all` compiles only verified TUs.
 
-Regenerate everything after new matches are promoted with:
-```bash
-make import-firmwareexe-meta
-```
+Regenerate after promoting new matches: `make import-firmwareexe-meta`.
 
 ## Target Binary (`Adventurer5MPro-5.2.0.tgz`)
 
@@ -154,7 +135,7 @@ Full machine-readable audit: [`toolchain-fingerprint.json`](toolchain-fingerprin
 
 ## Cross-Release Toolchain Comparison (`2.3.1` vs `3.1.3` vs `5.2.0`)
 
-**The compiler toolchain never changed across releases.** All three sampled releases (`2.3.1`, `3.1.3`, `5.2.0`) have identical `.comment` (`GCC: (Linaro GCC 4.9-2017.01) 4.9.4`), identical `.ARM.attributes`, identical `e_flags` (`0x5000202`), and identical `.note.ABI-tag` (`Linux 2.6.31`).
+Toolchain unchanged across all three releases: identical `.comment` (`GCC: (Linaro GCC 4.9-2017.01) 4.9.4`), `.ARM.attributes`, `e_flags` (`0x5000202`), and `.note.ABI-tag` (`Linux 2.6.31`).
 
 | Release | Size | Defined `FUNC` | Host Toolchain Path | Qt `RPATH` | Notable Library Changes |
 |---|---:|---:|---|---|---|
@@ -162,9 +143,9 @@ Full machine-readable audit: [`toolchain-fingerprint.json`](toolchain-fingerprin
 | `3.1.3` | 8.5 MiB | 21,375 | `/opt/AD4/tools/gcc-linaro-4.9.4-...` | `/opt/AD4/qt-gm-4.8.6-arm/lib` | Added NetEase NIM (`libnim*`), `libdl`, Aliyun OSS C++ SDK |
 | `5.2.0` | 9.5 MiB | 23,751 | `/opt/ad5dm-env/gcc-linaro-4.9.4-...` | `/opt/Guider3Plus/qt4.8.6/lib` | Added Paho MQTT C 1.3.13 + C++ 1.2 |
 
-## Verified Matched Functions (11,927 Matched: 3,102 EXACT + 8,825 RELOC, 869,434 bytes)
+## Verified Matched Functions (11,927 Pre-Batch-11 + Batch 11 Breakdown Below)
 
-All 4,049 source-backed functions (`250,826 B` across 152 TUs) are clean-room C/C++ reconstructions (zero inline assembly or raw opcode blobs), compiled with Linaro GCC 4.9-2017.01 (`arm-linux-gnueabi-gcc` / `arm-linux-gnueabi-g++` 4.9.4) and verified via `REBREW_TOOLCHAIN_OVERLAY_DIR=toolchains rebrew test --all --no-promote`, alongside 7,878 upstream static library functions (`618,608 B`) verified directly against upstream C/C++ sources via `rebrew 6.149.0 match-lib`. First-party FlashForge application code is marked `kind = "FUNCTION"`, while statically linked third-party libraries and weak STL templates are marked `kind = "LIBRARY"` with library/version notes in `rebrew-functions.toml`.
+All 4,049 pre-Batch-11 source-backed functions (`250,826 B`, 152 TUs) are clean-room C/C++ (zero inline asm / raw opcode blobs), compiled with Linaro GCC 4.9-2017.01 (`arm-linux-gnueabi-gcc`/`g++` 4.9.4) and verified via `REBREW_TOOLCHAIN_OVERLAY_DIR=toolchains rebrew test --all --no-promote`, alongside 7,878 upstream static library functions (`618,608 B`) verified via `rebrew 6.149.0 match-lib`. First-party code is `kind = "FUNCTION"`; static third-party libraries and weak STL templates are `kind = "LIBRARY"` with library/version notes in `rebrew-functions.toml`.
 
 ### First-Party FlashForge (`FUNCTION` — 2,142 / 5,209 funcs, 164,228 / 2,482,496 B, 178 EXACT + 1,964 RELOC)
 

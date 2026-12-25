@@ -745,15 +745,7 @@ class TestFormat3Hygiene(unittest.TestCase):
     def test_no_forbidden_format3_comments_in_lab_sources(self):
         import re
 
-        # The LIBRARY address anchor (LIBRARY + FIRMWAREEXE VA) above an
-        # explicit instantiation (ff_batch8_app_helpers.cpp
-        # qMetaType*Helper<T>) is an address anchor, not a stale status
-        # pin; other LIBRARY forms stay banned. Spelled without the
-        # literal token so this test file itself stays grep-clean.
-        # A pin is the keyword itself: any comment-position KEY:
-        # spelling is banned regardless of trailing prose, code
-        # before the comment, or block-comment continuation lines
-        # (" * KEY:"). Only the LIBRARY address anchor stays allowed.
+        # Allow only the LIBRARY address anchor (LIBRARY + FIRMWAREEXE VA); ban all other KEY: pins (spelled without literals to stay grep-clean).
         forbidden = re.compile(
             r"(?:(?://|/\*)\s*|^\s*\*\s*)(?:SIZE|STATUS|CFLAGS|ORIGIN|FUNCTION|STUB)\s*:"
             r"|(?:(?://|/\*)\s*|^\s*\*\s*)LIBRARY\s*:(?!.*\bFIRMWAREEXE\s+0x[0-9a-fA-F]+)"
@@ -807,33 +799,18 @@ class TestFormat3Hygiene(unittest.TestCase):
         blob_pat = r"\.(?:wo" + "rd|by" + "te|hwo" + "rd|sh" + r"ort)\s+(?:0x[0-9a-fA-F]+|\d+)"
         naked = re.compile(naked_attr)
         blob = re.compile(blob_pat)
-        # Top-level asm directives (column-0 asm with a bare directive
-        # string) are raw layout blobs, not instructions: reconstruct
-        # them as C (e.g. a TU-local used pad anchor, cf. print_ui.cpp
-        # print_cool_dec_pad4). Symbol-label asm and CMSIS instruction
-        # asm stay allowed; only column-0 statements are banned.
+        # Ban column-0 raw asm directives (reconstruct as C); allow symbol-label and CMSIS instruction asm.
         toplevel_asm = re.compile(r"^(?:__as" + r"m__|as" + r"m)\s*\(")
         # CMSIS boot handlers in armcm_boot.c are the sole legitimate
         # naked uses (Reset_Handler/Default_Handler/_init/_fini); the
         # spec permits standard CMSIS instructions there, and
         # make test-mcu pins them byte-identical.
         allowed_naked = {ROOT / "lab/mcu-rebrew/src/mcu/armcm_boot.c"}
-        # Inline asm gate (spelled without literals): firmwareexe
-        # statement asm is only (a) the Qt 4.8.6 qatomic_armv6
-        # ldrex/strex ref/deref loop in no-Qt stub fallbacks
-        # (verified: __atomic builtins change codegen, SIZE_MISMATCH
-        # in print_ui.cpp / ff_batch7_moc.cpp), and (b) the Paho
-        # TreeRemoveKey short tail branch in paho_mqtt_c.c
-        # (movs r2,#0; b.n TreeRemoveKeyIndex @0x3974ec, 4B stock;
-        # plain C emits 6B b.w/JUMP24, match-lib records no match).
-        # The documented jump-pin is movs r2,#0 plus a short branch
-        # to a named symbol (JUMP11 pinning the stock 4B encoding;
-        # plain C tail-call emits b.w). Any other statement asm in
-        # firmwareexe sources is a fake, volatile or not.
-        # Symbol-label/register asm (bare-identifier string:
-        # asm("_ZL..."), asm("r3")) is a naming pin, not an
-        # instruction template, and stays legal.
-        # MCU CMSIS instruction asm is permitted.
+        # Inline asm gate (spelled without literals): firmwareexe allows only
+        # (a) Qt 4.8.6 qatomic_armv6 ldrex/strex stubs (__atomic breaks size in
+        # print_ui.cpp / ff_batch7_moc.cpp), (b) Paho TreeRemoveKey 4B short
+        # tail branch (movs r2,#0 + b.n TreeRemoveKeyIndex @0x3974ec), and
+        # (c) symbol-label/register naming pins. MCU CMSIS asm is permitted.
         inline_asm = re.compile(r"\b(?:__as" + r"m__|as" + r"m)\s+(?:volatile\s*)?\(")
         label_str = re.compile(r'\s*"[A-Za-z0-9_.$]+"')
         for lab in ("firmwareexe-rebrew", "mcu-rebrew"):
@@ -908,16 +885,9 @@ class TestFormat3Hygiene(unittest.TestCase):
             )
 
     def test_firmwareexe_toml_symbols_are_mangled_not_demangled(self):
-        # `rebrew test --all` extracts by the toml `symbol=` verbatim; a
-        # demangled symbol (containing "::"/"~", or the unqualified
-        # "_on_coolRightFanDec_clicked") is emitted by no compiled .obj
-        # and yields EXTRACT_ERROR (gate exit 2) even though per-file
-        # tests resolve via ADDRESS+SYMBOL anchors and pass RELOC.
-        # Pin the exact known-stale set so any new demangled row fails
-        # here; shrinking the set is progress, growing it is a regression.
-        # Repair belongs to the toml-owning lane via rebrew CLI (hand-
-        # editing rebrew-functions.toml is banned); scoped sources
-        # already carry the correct mangled SYMBOL anchors.
+        # `rebrew test --all` extracts by verbatim toml `symbol=`; demangled
+        # symbols yield EXTRACT_ERROR. Pin known-stale set so new regressions
+        # fail; repair via rebrew CLI (never hand-edit rebrew-functions.toml).
         import tomllib
 
         known_stale = {

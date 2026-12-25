@@ -13,27 +13,13 @@ SOURCE = ROOT / 'vendor/optee/standby-src'
 
 
 def _has_binutils(prefix):
-    # This gate runs gcc/readelf/ld/nm/objcopy; gcc alone is not
-    # sufficient (a partial toolchain would fail mid-test instead
-    # of skipping/falling back, cf. test_stock_optee_standby_runtime).
-    # An empty prefix must not pass: shutil.which('gcc') would find
-    # the host x86 binutils instead of skipping.
+    # Require full toolchain (gcc/readelf/ld/nm/objcopy) and non-empty prefix (avoid matching host gcc).
     return bool(prefix) and all(shutil.which(prefix + t) for t in ('gcc', 'ld', 'objcopy', 'nm', 'readelf'))
 
 
 def _find_cross():
-    # Mirror test_stock_optee_standby_full._resolve_cross /
-    # test_stock_optee_standby_wrapper._find_cross: honour CROSS_COMPILE
-    # (a PATH-relative "arm-linux-gnueabi-" must survive verbatim for
-    # shutil.which), then vendor/ and build/ toolchain layouts, then the
-    # primary checkout in a git worktree. Previously env/build layouts
-    # were ignored, so a PATH-only or build/-only toolchain false-skipped
-    # even though the sibling gates and build scripts would find it.
-    # Honour $VAR/~ in CROSS_COMPILE like the build scripts and
-    # test_stock_optee_standby_regulator: an unexpanded literal never
-    # resolves to a compiler and the gate would silently skip (or fall
-    # through to the in-tree toolchain) instead of testing the
-    # requested prefix. Expansion is identity for PATH-relative prefixes.
+    # Honor CROSS_COMPILE (expanding $VAR/~; keep PATH-relative prefix verbatim),
+    # then vendor/toolchains/, build/toolchains/, and primary worktree checkout.
     env = os.path.expandvars(os.path.expanduser(os.environ.get('CROSS_COMPILE', '')))
     if env and _has_binutils(env):
         return env

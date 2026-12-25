@@ -66,8 +66,7 @@ def find_tool(name: str, env_var: str | None = None) -> str:
         candidate = shutil.which(override)
         if candidate:
             return candidate
-        # Explicit override must not silently fall back to a system tool:
-        # that would build with a different binary than requested.
+        # Explicit override must not silently fall back to a system tool.
         raise FileNotFoundError(
             f"{env_var}={override!r} does not resolve to an executable"
         )
@@ -96,9 +95,7 @@ def normalize_tree_timestamps(root: Path, timestamp: int) -> None:
                 os.utime(p, (timestamp, timestamp))
         for dname in dirnames:
             dpath = dp / dname
-            # os.walk(followlinks=False) still lists symlinked dirs in
-            # dirnames; utime() would touch the target outside the tree,
-            # and leave the symlink's own timestamps host-dependent.
+            # os.walk(followlinks=False) lists symlinked dirs; follow_symlinks=False avoids mutating outside targets.
             try:
                 os.utime(dpath, (timestamp, timestamp), follow_symlinks=False)
             except (NotImplementedError, OSError):
@@ -108,18 +105,7 @@ def normalize_tree_timestamps(root: Path, timestamp: int) -> None:
 
 
 def _escape_debugfs_path(path_str: str) -> str:
-    """Quote a path for a debugfs command script.
-
-    debugfs's command parser (lib/ss) is not C-style: inside double quotes
-    a literal quote is written doubled (``""``) and backslash is an
-    ordinary character, so backslash-escaping makes every such command
-    fail with ``Unbalanced quotes`` while debugfs still exits 0, silently
-    leaking host uid/gid/ctime into the image.
-    debugfs also reads commands line-by-line, so a filename containing a
-    newline or carriage return cannot be quoted safely on one command
-    line at all: reject such names instead of silently skipping
-    normalization.
-    """
+    """Quote a path for a debugfs script (lib/ss doubles `"` instead of backslash-escaping; reject CR/LF)."""
     if "\n" in path_str or "\r" in path_str:
         raise ValueError(f"debugfs cannot address paths containing newline: {path_str!r}")
     return '"' + path_str.replace('"', '""') + '"'
@@ -132,14 +118,7 @@ def normalize_ext4_ctimes(
     env: dict[str, str],
     debugfs_bin: str | None = None,
 ) -> None:
-    """Clamp inode ctime/ctime_extra and uid/gid to timestamp/0:0 via debugfs -w.
-
-    mke2fs -d copies host st_ctime even when E2FSPROGS_FAKE_TIME is set, and
-    calling os.utime() updates host st_ctime to wall-clock time. Clamping ctime
-    inside the image ensures byte-identical output across runs and machines.
-    mke2fs -d also copies host uid/gid (root_owner only fixes the root inode),
-    so clamp every inode to 0:0 for the same cross-machine determinism.
-    """
+    """Clamp all inode ctime/ctime_extra and uid/gid to timestamp/0:0 via debugfs -w (mke2fs -d copies host values)."""
     debugfs = debugfs_bin or find_tool("debugfs", "DEBUGFS")
     ts = int(timestamp)
     cmds: list[str] = [
@@ -173,10 +152,7 @@ def normalize_ext4_ctimes(
             check=False,
             timeout=120,
         )
-        # debugfs exits 0 even when a command line fails to parse
-        # ("Unbalanced quotes"), which would silently skip normalization
-        # for that inode and leak host uid/gid/ctime. Treat any such
-        # diagnostic on stderr as a hard failure.
+        # debugfs exits 0 on parse/lookup errors; treat stderr diagnostics as fatal.
         diag = res.stderr.strip()
         if res.returncode != 0 or "Unbalanced" in diag or "not found" in diag.lower():
             raise RuntimeError(
@@ -308,29 +284,19 @@ def build_ext4_image(
         raise FileNotFoundError(f"Source directory does not exist: {source_dir}")
     if isinstance(size_bytes, bool) or not isinstance(size_bytes, int) or size_bytes <= 0 or size_bytes % SECTOR_SIZE != 0:
         raise ValueError(f"size_bytes must be a positive multiple of {SECTOR_SIZE}: {size_bytes!r}")
-    # Strict int: 4096.0 passes `in (1024, 2048, 4096)` (4096.0 == 4096)
-    # then reaches mke2fs as "4096.0"; True/1.0 likewise. Reject non-int
-    # and bool up front with the same ValueError callers already handle.
+    # Reject bool/float (e.g. 4096.0 == 4096, True == 1) before passing to mke2fs.
     if isinstance(block_size, bool) or not isinstance(block_size, int) or block_size not in (1024, 2048, 4096):
         raise ValueError(f"Unsupported ext4 block size: {block_size!r}")
-    # ext4 volume labels are at most 16 bytes; mke2fs would silently
-    # truncate a longer label, so reject it instead of losing data.
-    # Strict str: bytes/None label would raise AttributeError on
-    # .encode() below, bypassing the ValueError callers handle.
+    # ext4 volume labels are <=16 UTF-8 bytes; reject non-str or oversized labels.
     if not isinstance(label, str):
         raise ValueError(f"ext4 label must be a string: {label!r}")
     if len(label.encode("utf-8")) > 16:
         raise ValueError(f"ext4 label exceeds 16 bytes: {label!r}")
-    # ext4 ctime is a 32-bit epoch; an out-of-range fake_time would wrap
-    # in debugfs/mke2fs and silently break byte-identical output.
-    # bool/float fake_time would pass int() coercion and silently become
-    # 1/"1700000000.0"; require a strict int, matching block_size above.
+    # ext4 ctime is a 32-bit unsigned epoch; require strict int in 0..0xFFFFFFFF.
     if isinstance(fake_time, bool) or not isinstance(fake_time, int) or not 0 <= fake_time <= 0xFFFFFFFF:
         raise ValueError(f"fake_time out of range (0..4294967295): {fake_time!r}")
 
-    # Validate UUID format before mutating the caller's source tree.
-    # Strict str: uuid.UUID(int/bytes/None) raises AttributeError/TypeError,
-    # bypassing the ValueError callers handle for a malformed UUID string.
+    # Validate UUID string before mutating source_dir timestamps.
     if not isinstance(fs_uuid, str):
         raise ValueError(f"UUID must be a string: {fs_uuid!r}")
     try:
@@ -350,10 +316,7 @@ def build_ext4_image(
     mke2fs = mke2fs_bin or find_tool("mke2fs", "MKE2FS")
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
-    # Pre-create sparse image at the exact partition size (including any
-    # sub-block trailing sectors, e.g. UDISK's 12,429,267 sectors = +1,536 B).
-    # Unique temp name in the output dir: a fixed ".tmp" suffix collides with
-    # concurrent builders and fails ungracefully if a directory sits there.
+    # Sparse unique temp file at exact partition size (preserves sub-block sectors, avoids collisions).
     fd, tmp_name = tempfile.mkstemp(
         prefix=output_path.name + ".", suffix=".tmp", dir=output_path.parent
     )
@@ -411,8 +374,7 @@ def build_ext4_image(
                 f"mke2fs grew {output_path.name} beyond target size: {actual_size} > {size_bytes}"
             )
 
-        # Verify the temp image before publishing: a failed e2fsck must
-        # not clobber a previous good output with an unverified image.
+        # Verify before atomic publish so failed e2fsck cannot clobber a prior image.
         if verify:
             info = verify_ext4_image(
                 tmp_path,

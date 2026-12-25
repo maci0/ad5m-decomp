@@ -9,12 +9,10 @@
 
 ## 1. Executive Summary
 
-Every executable instruction, `.rodata` constant, `kallsyms` entry, `.init.*` table, `.data` byte, and padding byte in the reconstructed 12,970,156-byte stock kernel `Image` matches the factory binary **100% byte-for-byte** (0 differing bytes outside the 20-byte `NT_GNU_BUILD_ID` descriptor).
+All 12,970,156 bytes of the reconstructed stock kernel `Image` match factory **100% byte-for-byte** outside the 20-byte `NT_GNU_BUILD_ID` (`0xacc154..0xacc167`).
 
-1. **Link-time GNU Build ID (`KERNEL_BUILD_ID_MODE=link`, default):**
-   `tools/build/build-bsp-kernel-stock.sh` now passes `--build-id=0x07002ca89d308edcf17b1bdca56d38bc46972263` directly to GNU `ld 2.25` via the extracted top-level `Makefile` (`LDFLAGS_vmlinux += --build-id=0x...`). This eliminates all post-build binary patching (`patch-stock-kernel-build-id.py` is retained only for legacy `KERNEL_BUILD_ID_MODE=patch`), preserves `arch/arm/Makefile` (`--no-undefined -X --pic-veneer`), `arch/arm/boot/compressed/Makefile` (decompressor `zImage` link), `sortextable`, and `KBUILD_LDFLAGS_MODULE` (`8821cu.ko`), and produces **0 differing bytes** directly from `make Image` -> `make zImage` -> `uImage`.
-2. **Natural SHA-1 Build ID (`KERNEL_BUILD_ID_MODE=natural`):**
-   GNU `ld 2.25`'s default `--build-id` computes a SHA-1 digest over **138,771,303 bytes** of pre-sort `vmlinux` ELF state — of which **128,172,763 bytes (92.36%)** are stripped DWARF `.debug_*` sections that do not exist in the delivered raw `Image` or `uImage`. Because patches `0001..0006` contain clean-room C reconstructions compiled under `CONFIG_DEBUG_INFO=y` (whose comments, blank lines, local variable spellings, and helper function names enter `.debug_info`/`.debug_line`/`.debug_str`), and because SHA-1 is preimage-resistant, an authentic natural SHA-1 match cannot be achieved without the original FlashForge / Allwinner `T113-Linux-Auto-v1.1` kernel source tree or original unstripped `vmlinux`.
+1. **Link-time GNU Build ID (`KERNEL_BUILD_ID_MODE=link`, default):** `tools/build/build-bsp-kernel-stock.sh` passes `--build-id=0x07002ca89d308edcf17b1bdca56d38bc46972263` via extracted top-level `Makefile` (`LDFLAGS_vmlinux += --build-id=0x...`), eliminating post-build patching (`patch-stock-kernel-build-id.py` kept only for `KERNEL_BUILD_ID_MODE=patch`), preserving `arch/arm/Makefile` (`--no-undefined -X --pic-veneer`), `arch/arm/boot/compressed/Makefile`, `sortextable`, and `KBUILD_LDFLAGS_MODULE` (`8821cu.ko`), and yielding **0 diffs** directly through `make Image` → `make zImage` → `uImage`.
+2. **Natural SHA-1 (`KERNEL_BUILD_ID_MODE=natural`):** GNU `ld 2.25` hashes **138,771,303 B** of pre-sort `vmlinux`, of which **128,172,763 B (92.36%)** are stripped DWARF `.debug_*` sections absent from `Image`/`uImage`. Because patches `0001..0006` contain clean-room C compiled with `CONFIG_DEBUG_INFO=y`, natural SHA-1 requires the original NDA-gated `T113-Linux-Auto-v1.1` kernel source or original unstripped `vmlinux`.
 
 ---
 

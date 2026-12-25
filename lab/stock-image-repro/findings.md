@@ -220,52 +220,11 @@ single source of the 7-partition layout (boot-resource 33.6M / env 1M / env-redu
 
 ---
 
-## 4. Reproduction assessment
+## 4. Reproduction Assessment (Historical Analysis)
 
-**Bit-identical: NO.** Blockers:
-- Vendor-signed **boot0 + U-Boot/TOC1** (two builds incl. Apr-2025 `-dirty`) — no exact
-  brandy rev / signing keys / build host.
-- **Complete HiFi4 DSP firmware** (p5, AW-SOUND-CORE Xtensa) — the kernel C
-  component is now source-reproduced exactly; remaining port/runtime, drivers,
-  configuration/layout and partition tail are still unresolved.
-- **FF proprietary app** — `firmwareExe` (Qt 4.8.6), `ffstartup-arm`, signing keys, closed
-  library/control MCU payloads.
-- Build timestamps/host paths baked into uImage/U-Boot (Aug 23 2023, `linux-virtual-machine`,
-  `/home/linux/work/hard_t113_s3/...`).
-
-**Reproducible from source (functionally equivalent):**
-- Kernel uImage/zImage from `vendor/kernels/tina-bsp-kernel` + `sun8iw20p1smp_t113_auto_defconfig`
-  + Linaro GCC 5.3 -> boot-compatible 5.4.61.
-- `sunxi.dtb` from the matching sys_config/DT.
-- ext4 **rootfs** (deterministic UUID achievable) — Buildroot 2019.02.1 base + FF `/opt`
-  grafted from the public community rootfs (`Adventurer5M-factory.tar.xz`, pinned).
-- The **GPT + layout** (write our own `sys_partition.fex` mirroring section 1).
-- p1 **boot-resource FAT** (rebuild with mtools).
-- U-Boot env (p2/p3) verbatim from section 2.
-
-**FF additions over stock Tina (the delta to graft):** the 7-partition GPT sizing/names;
-`/opt/PROGRAM` (firmwareExe + version tree); `/opt/klipper`; qt-4.8.6 / Python-3.7.11 /
-ffmpeg / mjpg-streamer / x264 / mencoder; `cloud/`; signing keys; `/Settings`; branded
-logos + battery-icon set; `postgresql` in init.
-
-**Step-by-step (functional stock-equivalent via Tina):**
-1. Get full Tina/longan SDK for `sun8iw20p1` (T113 "auto"); `lunch` the FF/T113 board.
-2. Build kernel with `sun8iw20p1smp_t113_auto_defconfig` (Linaro GCC 5.3) -> uImage + sunxi.dtb.
-3. Build/keep U-Boot 2018.05 brandy + boot0 (or **graft** factory boot0 + both TOC1 U-Boots
-   byte-for-byte, since vendor-signed).
-4. Assemble p1 boot-resource FAT (mtools): uImage, sunxi.dtb, logos, fonts, bat/, wavefile/,
-   magic.bin, lcd_compatible_index.txt.
-5. Build ext4 rootfs: Buildroot 2019.02.1 base + extract pinned `Adventurer5M-factory.tar.xz`
-   -> graft `/opt`, `/etc/init.d`, `/Settings`. mke2fs fixed UUID `57f8f4bc-...`.
-6. Write `sys_partition.fex` matching section 1 + `env.cfg` reproducing section 2 env.
-7. **Graft** `dsp0.fex` (HiFi4 blob) from the dump.
-8. `pack` -> sys.img; verify GPT via `sfdisk -d` vs section 1; boot in qemu harness.
-
-The grafting steps above describe the original stock-equivalent packaging
-proposal, not source-reproduction closure. Subsequent work reproduced primary
-U-Boot and the DSP kernel C component; complete boot0/DSP image and proprietary
-application closure still have separate gaps. Current results are maintained in
-the [bring-up ledger](../../docs/board-notes/byte-identical-bringup-gaps.md).
+- **Bit-identical blockers (at time of initial study):** vendor-signed `boot0` + dual TOC1 U-Boot (incl. Apr-2025 `-dirty`), HiFi4 DSP (`p5`), proprietary `firmwareExe`/`ffstartup-arm`/keys/MCU blobs, embedded timestamps/build paths.
+- **Functionally reproducible via Tina:** kernel (`sun8iw20p1smp_t113_auto_defconfig`, Linaro 5.3), `sunxi.dtb`, Buildroot 2019.02.1 ext4 rootfs (fixed UUID `57f8f4bc-abf4-655f-bf67-946fc0f9f25b`) + grafted `/opt` (`Adventurer5M-factory.tar.xz`), 7-part `sys_partition.fex` GPT, FAT16 `p1`, verbatim `p2`/`p3` env, grafted `boot0`/TOC1/`dsp0`.
+- **Update:** Subsequent work reproduced primary/backup U-Boot, `boot0`, OP-TEE, and the full DSP0 ELF/partition from source — see [`byte-identical-bringup-gaps.md`](../../docs/board-notes/byte-identical-bringup-gaps.md).
 
 ---
 

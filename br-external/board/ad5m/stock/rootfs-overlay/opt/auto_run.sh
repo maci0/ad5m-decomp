@@ -59,14 +59,7 @@ run_usb_recovery() {
             [ -f "$pkg" ] || continue
             rm -rf "$DATA_MNT/update"
             mkdir -p "$DATA_MNT/update"
-            # Reject absolute / parent-traversal entries before extracting a
-            # USB-supplied archive (busybox tar does not sandbox -C writes).
-            # Also reject symlink/hardlink entries: their targets are not
-            # shown by `tar -tzf`, and a later entry written through a
-            # symlink would escape "$DATA_MNT/update". Reject device/fifo
-            # entries too: this script runs as root, so tar would mknod
-            # them verbatim. Check the verbose link target as well as the
-            # type prefix, since busybox tar's hardlink prefix varies.
+            # Reject absolute/parent paths, symlinks/hardlinks, and device/fifo entries (busybox tar runs as root without sandboxing -C).
             if tar -tzf "$pkg" 2>/dev/null | grep -Eq '(^/|(^|/)\.\.(/|$))' || \
                tar -tvzf "$pkg" 2>/dev/null | grep -Eq '^[lhpbcs]' || \
                tar -tvzf "$pkg" 2>/dev/null | grep -Eq ' (link to |-> )'; then

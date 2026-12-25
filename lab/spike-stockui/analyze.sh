@@ -1,24 +1,8 @@
 #!/usr/bin/env bash
-# =============================================================================
-# ReForge P3 Task 8: lab/spike-stockui/analyze.sh
-#
-# Static analysis of firmwareExe — extracts:
-#   - ELF metadata (file type, NEEDED libs, interpreter)
-#   - klippy API socket path + protocol
-#   - klippy JSON-RPC method strings (objects/query, gcode/*, etc.)
-#   - FlashForge custom klippy objects/modules (the gap)
-#   - Qt embedded display backend + environment requirements
-#   - Launch arguments and environment variables
-#
-# Output: prints findings to stdout (pipe to REPORT.md or review interactively)
-#
-# Usage:
-#   lab/spike-stockui/analyze.sh
-#   lab/spike-stockui/analyze.sh 2>&1 | tee analyze-output.txt
-#
-# Requires: file, readelf, strings (binutils)
+# Static analysis of extracted firmwareExe: ELF metadata, Klipper socket/JSON-RPC/custom objects,
+# Qt4 display requirements, NIM/RTMP/OpenSSL deps, and C++ class summary.
+# Usage: lab/spike-stockui/analyze.sh  (requires file, readelf, strings, nm, c++filt, python3)
 # LIBRARY re-audit 2026-12-15: spike binds no LIBRARY rows; Qt/libstdc++ attribution via rebrew match-lib (toml lane) only.
-# =============================================================================
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -41,9 +25,7 @@ echo " Source: ${FW_EXE}"
 echo " Date  : $(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 echo "============================================================"
 
-# ---------------------------------------------------------------------------
 h1 "1. ELF METADATA"
-# ---------------------------------------------------------------------------
 h2 "File type"
 file "${FW_EXE}"
 
@@ -58,9 +40,7 @@ readelf -d "${FW_EXE}" 2>/dev/null | grep NEEDED | awk '{print $5}' | tr -d '[]'
     echo "  ${lib}"
 done || true
 
-# ---------------------------------------------------------------------------
 h1 "2. KLIPPY API SOCKET + PROTOCOL"
-# ---------------------------------------------------------------------------
 h2 "Socket path candidates (/tmp/* , uds)"
 strings "${FW_EXE}" | grep -E '(/tmp/[a-zA-Z0-9_]+|\.sock|uds)' | grep -vE '(Bash|curl|http|rtmp|pid|lock|wpa)' | sort -u || true
 
@@ -79,9 +59,7 @@ strings "${FW_EXE}" | grep '"gcode/script"' | head -10 || true
 h2 "Other API calls"
 strings "${FW_EXE}" | grep -iE '(gcode/subscribe_output|gcode/restart|gcode/firmware_restart)' | sort -u || true
 
-# ---------------------------------------------------------------------------
 h1 "3. KLIPPY OBJECTS REQUIRED (from objects/query payload)"
-# ---------------------------------------------------------------------------
 h2 "Objects in the canonical status query"
 strings "${FW_EXE}" | grep '"objects/query"' | python3 -c "
 import sys, json, re
@@ -100,9 +78,7 @@ for line in sys.stdin:
 h2 "Config sections referenced in gcode/startup patterns"
 strings "${FW_EXE}" | grep -E '^\[(temperature_sensor|fan_generic|filament_switch_sensor|gcode_button|heater_bed|extruder|toolhead|pause_resume|print_stats|virtual_sdcard|webhooks)([[:space:]]|\])' | sort -u || true
 
-# ---------------------------------------------------------------------------
 h1 "4. FLASHFORGE CUSTOM OBJECTS (the gap vs upstream klippy)"
-# ---------------------------------------------------------------------------
 h2 "weightValue references"
 strings "${FW_EXE}" | grep -iE '(weightValue|weight.?sensor|load.?cell)' | grep -vE '_ZN|_ZT' | sort -u || true
 
@@ -124,9 +100,7 @@ strings "${FW_EXE}" | grep -E '^SET_FAN_SPEED' | sort -u || true
 h2 "Serial port references (eboard)"
 strings "${FW_EXE}" | grep -E '(/dev/tty|bootserial|eboard)' | grep -vE '_ZN|_ZT' | sort -u || true
 
-# ---------------------------------------------------------------------------
 h1 "5. QT EMBEDDED DISPLAY REQUIREMENTS"
-# ---------------------------------------------------------------------------
 h2 "Qt display backend (from env.cfg)"
 grep -E '(QWS|QT|TSLIB|LD_PRELOAD|LD_LIBRARY)' "${SCRIPT_DIR}/extracted/env.cfg" 2>/dev/null | grep -v '^#' | head -30 || true
 
@@ -144,9 +118,7 @@ echo "  QWS_DISPLAY=transformed:rot0:LinuxFB:... suggests no rotation applied,"
 echo "  meaning the app was designed for a 480x800 physical screen."
 echo "  If qemu fb is 800x480 the UI may render upside-down / clipped."
 
-# ---------------------------------------------------------------------------
 h1 "6. ADDITIONAL DEPENDENCIES"
-# ---------------------------------------------------------------------------
 h2 "NIM SDK (Netease IM — cloud chat SDK)"
 strings "${FW_EXE}" | grep -iE '(nim_client|nim_subscribe|AppClient|appclient url)' | grep -vE '_ZN|_ZT' | sort -u | head -10 || true
 echo "  (libnim.so, libnim_chatroom.so = Netease IM cloud SDK for live camera/chat)"
@@ -158,18 +130,14 @@ h2 "SSL/Crypto (OpenSSL 1.0.x)"
 readelf -d "${FW_EXE}" 2>/dev/null | grep NEEDED | grep -E '(ssl|crypto)' | awk '{print $5}' | tr -d '[]' || true
 echo "  (requires OpenSSL 1.0.x — incompatible with modern 1.1/3.x default builds)"
 
-# ---------------------------------------------------------------------------
 h1 "7. KLIPPY SOCKET DISCOVERY MECHANISM"
-# ---------------------------------------------------------------------------
 h2 "Socket existence check"
 strings "${FW_EXE}" | grep -E '/bin/ls /tmp/' | sort -u || true
 echo "  firmwareExe does: /bin/ls /tmp/printer (probe) then connects to /tmp/uds"
 echo "  The socket at /tmp/uds is created by klippy.py -a /tmp/uds"
 echo "  (confirmed from stock start.sh: python3.7 klippy.py printer.cfg -l ... -a /tmp/uds)"
 
-# ---------------------------------------------------------------------------
 h1 "8. SYMBOL TABLE SUMMARY (key classes)"
-# ---------------------------------------------------------------------------
 h2 "Key C++ classes in symbol table"
 nm "${FW_EXE}" 2>/dev/null | grep -iE '(MainWindow|SerialObject|AppClient|KlipperThread|WeightAdjust|PrintObject|CloudClient|PolarClient|FlashClient)' | grep ' T \| t ' | awk '{print $3}' | c++filt 2>/dev/null | grep '::' | sed 's/::.*//' | sort -u | head -20 || true
 

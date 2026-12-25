@@ -2,14 +2,7 @@
 # Source-only SRAM reconstruction. Optional reference is read only after linking.
 set -euo pipefail
 command -v python3 >/dev/null 2>&1 || { echo "required host tool missing: python3" >&2; exit 2; }
-# Resolve absolute paths with python3 (already required below) instead of
-# external realpath -m (GNU-only; cf. build-stock-rootfs.sh abs_path).
-# realpath(strict=False) resolves existing symlink components of a fresh
-# OUTPUT_DIR (e.g. a link into standby-src/) so the source-tree guard
-# below catches it before anything is created. ROOT goes through the
-# same resolver: `pwd` is logical ($PWD may name a symlinked checkout
-# prefix) while abs_path is physical, and a prefix mismatch would let
-# the guard never match.
+# Portable physical realpath (handles nonexistent OUTPUT_DIR; matches ROOT so source-tree guard works across symlinks).
 abs_path() {
     python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$1"
 }
@@ -24,13 +17,7 @@ if [ -n "$REFERENCE" ]; then
     REFERENCE=$(abs_path "$REFERENCE")
 fi
 CROSS=${CROSS_COMPILE:-}
-# A bare prefix (e.g. "arm-linux-gnueabi-") names tools on PATH, not a
-# filesystem path: resolve it via the gcc companion so the -x checks and
-# later "${CROSS}gcc" invocations work, mirroring shutil.which in the
-# Python tests. A relative prefix containing "/" must be absolutised
-# now: the script cd's into "$OUT/objects" before invoking "${CROSS}gcc",
-# so a verbatim relative prefix would resolve against OUT, not the
-# caller's cwd, and fail after the -x check already passed.
+# Resolve bare PATH or relative CROSS_COMPILE before cd'ing into "$OUT/objects".
 if [ -n "$CROSS" ]; then
     case "$CROSS" in
         /*) ;;

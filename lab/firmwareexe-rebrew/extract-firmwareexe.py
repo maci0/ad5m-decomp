@@ -50,13 +50,8 @@ _SOFTWARE_MEMBER_RE = re.compile(
     re.IGNORECASE,
 )
 _INNER_ARCHIVE_SUFFIXES = (".tgz", ".tar", ".tar.gz", ".tar.xz", ".tar.bz2")
-# Stock OTAs nest at most a few levels (zip>tgz>software-tar>firmwareExe);
-# cap recursion so a crafted deeply-nested zip fails cleanly, not with
-# RecursionError traceback / stack exhaustion.
+# Bound archive nesting depth and decompressed member size against crafted bombs.
 _MAX_NESTING_DEPTH = 32
-# Bound any single decompressed member so a crafted zip/tar bomb fails
-# closed instead of exhausting memory (stock firmwareExe is ~9.5 MB and
-# software tars are far below this cap).
 _MAX_MEMBER_BYTES = 512 * 1024 * 1024
 
 
@@ -158,9 +153,7 @@ def _extract_from_tar_bytes(data: bytes, _depth: int = 0) -> bytes:
         try:
             return _extract_from_ota_tar(tf)
         except FileNotFoundError as exc:
-            # Remember the specific software-archive failure (e.g. corrupt
-            # software-*.tar) so a later generic "not found" does not hide it;
-            # the direct/nested retries below may still succeed via another shape.
+            # Preserve specific software-archive failure across fallback retries.
             ota_error = str(exc)
         # Software tar carried directly (zip>software-*.tar shape).
         for member in tf.getmembers():
@@ -182,9 +175,7 @@ def _extract_from_tar_bytes(data: bytes, _depth: int = 0) -> bytes:
             fh = tf.extractfile(member)
             if fh is None:
                 continue
-            # Read fully and close before recursing so no reader is held
-            # across the nested call. A cap/decompress failure on one
-            # candidate must not abort the search: record and try next.
+            # Close reader before recursing; record failures and try next candidate.
             try:
                 with fh:
                     nested = _read_capped(fh, member.name)
@@ -216,8 +207,7 @@ def extract_firmwareexe(archive_path: Path) -> bytes:
             tgz_names = sorted(
                 n for n in zf.namelist() if n.lower().endswith(_INNER_ARCHIVE_SUFFIXES)
             )
-            # Try each candidate in namelist order; skip non-tar entries
-            # instead of crashing on the first or returning a wrong payload.
+            # Try candidates in order, skipping non-tar entries on error.
             errors: list[str] = []
             for name in tgz_names:
                 try:
@@ -246,9 +236,7 @@ def extract_firmwareexe(archive_path: Path) -> bytes:
                 + "; ".join(errors)
             )
 
-    # Cap the outer archive too: nested members are capped via
-    # _read_capped, but an unbounded read_bytes() would load a crafted
-    # multi-GB .tgz/.tar into memory before any cap applies.
+    # Cap outer archive reads too before nested extraction.
     with archive_path.open("rb") as fh:
         return _extract_from_tar_bytes(_read_capped(fh, str(archive_path)))
 
@@ -288,9 +276,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: archive not found: {args.ota_archive}", file=sys.stderr)
         return 2
 
-    # Validate --expected-sha256 before extracting: a malformed digest is
-    # a usage error (even with --allow-any-sha256) and must not waste a
-    # full archive unpack or mask an extraction failure behind it.
+    # Validate digest syntax before extracting (even with --allow-any-sha256).
     expected = args.expected_sha256
     if expected is not None:
         expected = expected.strip().lower()
@@ -327,10 +313,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        # Atomic write via sibling temp + rename: a crash or disk-full
-        # mid-write must not truncate the previously extracted binary
-        # (rebrew bindings point at it). Same-directory temp keeps
-        # os.replace on one filesystem.
+        # Atomic sibling temp + replace preserves any existing binary on failure.
         tmp = args.output.with_suffix(args.output.suffix + ".tmp")
         try:
             tmp.write_bytes(data)

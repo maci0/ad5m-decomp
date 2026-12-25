@@ -1,38 +1,13 @@
-# `firmwareExe` — full reverse-engineering of the AD5M Pro stock UI app
+# `firmwareExe` — Reverse Engineering Overview (AD5M Pro Stock UI)
 
-Reverse-engineered from the on-device binary (pulled to `/tmp/firmwareExe`) with the
-`arm-linux-gnueabi` toolchain (`readelf -sW`, `c++filt`, `objdump -d`, `strings`). Every symbol,
-address, and string below was verified against the binary. This is the **overview**; deep-dive
-references:
-- [`gdb-firmwareexe-injection.md`](gdb-firmwareexe-injection.md) — gdb method-injection cookbook.
-- [`ad5m-pro-klipper-hardware-config.md`](../ad5m-pro-klipper-hardware-config.md) — full pin map / printer.cfg.
-- [`firmwareexe-orcaserver-lan-api.md`](firmwareexe-orcaserver-lan-api.md) — LAN HTTP API (:8898).
-- [`firmwareexe-ota-update.md`](firmwareexe-ota-update.md) — OTA path (**MD5-only, unsigned**).
-- [`firmwareexe-cloud-command-surface.md`](firmwareexe-cloud-command-surface.md) — remote-control surface.
-- [`firmwareexe-lan-protocol-and-crypto.md`](firmwareexe-lan-protocol-and-crypto.md) — TCP 8899, discovery, keys.
-- [`firmwareexe-local-print-api.md`](firmwareexe-local-print-api.md) — Klippy socket `/tmp/uds` (ETX-framed) + print g-code.
-- [`firmwareexe-cloud-rest-and-oss.md`](firmwareexe-cloud-rest-and-oss.md) — cloud REST catalog + OSS upload.
-- [`firmwareexe-filesystem-and-system.md`](firmwareexe-filesystem-and-system.md) — ffsdk, filesystem map, USB, PWM, display.
-- [`firmwareexe-network-wifi.md`](firmwareexe-network-wifi.md) — wifi/eth/AP/static via shell-outs.
-- [`firmwareexe-ui-classes.md`](firmwareexe-ui-classes.md) — Keyboard/Language/Guider/dialogs/QR.
+Verified against `/opt/PROGRAM/software/5.1.4/firmwareExe` (`readelf -sW`, `c++filt`, `objdump -d`, `strings`). Deep dives: [`gdb-firmwareexe-injection.md`](gdb-firmwareexe-injection.md) · [`ad5m-pro-klipper-hardware-config.md`](../ad5m-pro-klipper-hardware-config.md) · [`firmwareexe-orcaserver-lan-api.md`](firmwareexe-orcaserver-lan-api.md) · [`firmwareexe-ota-update.md`](firmwareexe-ota-update.md) · [`firmwareexe-cloud-command-surface.md`](firmwareexe-cloud-command-surface.md) · [`firmwareexe-lan-protocol-and-crypto.md`](firmwareexe-lan-protocol-and-crypto.md) · [`firmwareexe-local-print-api.md`](firmwareexe-local-print-api.md) · [`firmwareexe-cloud-rest-and-oss.md`](firmwareexe-cloud-rest-and-oss.md) · [`firmwareexe-filesystem-and-system.md`](firmwareexe-filesystem-and-system.md) · [`firmwareexe-network-wifi.md`](firmwareexe-network-wifi.md) · [`firmwareexe-ui-classes.md`](firmwareexe-ui-classes.md).
 
-## 0. What it is
+## 0. Binary Identity
 
-- **Path:** `/opt/PROGRAM/software/5.1.4/firmwareExe`. **Install root:** `/opt/Guider3Plus/`
-  (RPATH `/opt/Guider3Plus/qt4.8.6/lib`). Internal codenames **Guider3Plus / AD4 / Guider**.
-- **Type:** ELF 32-bit ARM EABI5, dynamically linked, **NOT stripped** (full Itanium-mangled C++
-  symbols + DWARF `debug_info`). 25,801 FUNC + 8,322 OBJECT symbols. Built Linaro GCC 4.9.4,
-  `-mtune=cortex-a9`, Qt **4.8.6**.
-- **Firmware version string:** `5.1.4 20260514`. **Model:** `Flashforge Adventurer 5M Pro`
-  (config `/opt/config/Adventurer5M.json`, device tag `(AD5MP;`).
-- **The whole UI is a single QT4 app.** Because it's not stripped and exposes static singleton
-  pointers, forge-x drives it from shell via **gdb method-injection** (see the gdb doc).
-
-**Linked libs (DT_NEEDED):** Qt4 (Core/Gui/Network), libcurl, OpenSSL 1.0.0, boost 1.58,
-FFmpeg 58 (avcodec/avformat/avutil/swscale/swresample/postproc/avfilter/avdevice) + **libx264.148**,
-`libssioclient_arm` (socket.io), **`libnim`/`libnim_chatroom`** (NetEase IM/Yunxin), `libts`
-(touchscreen). Statically compiled in: **Aliyun OSS C++ SDK**, Eclipse **Paho MQTT C 1.3.13**,
-**librtmp**, qrencode 4.0.2.
+- **Path:** `/opt/PROGRAM/software/5.1.4/firmwareExe` (RPATH `/opt/Guider3Plus/qt4.8.6/lib`; codenames `Guider3Plus`/`AD4`/`Guider`).
+- **Format:** ELF 32-bit ARM EABI5, dynamic, **unstripped** (Itanium C++ symbols + DWARF; 25,801 FUNC, 8,322 OBJECT). Linaro GCC 4.9.4 (`-mtune=cortex-a9`), Qt **4.8.6**.
+- **Version / Model:** `5.1.4 20260514`, `Flashforge Adventurer 5M Pro` (`/opt/config/Adventurer5M.json`, tag `(AD5MP;`). Single Qt 4 app; forge-x drives it via gdb singleton injection.
+- **DT_NEEDED:** Qt4 (Core/Gui/Network), libcurl, OpenSSL 1.0.0, Boost 1.58, FFmpeg 58 + **libx264.148**, `libssioclient_arm`, `libnim`/`libnim_chatroom`, `libts`. **Static:** Aliyun OSS C++ SDK, Paho MQTT C 1.3.13, `librtmp`, qrencode 4.0.2.
 
 ## 1. Architecture
 

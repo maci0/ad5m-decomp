@@ -6,15 +6,11 @@ if (( $# < 4 || $# > 5 )); then
     exit 2
 fi
 repo=$(cd "$(dirname "$0")/../.." && pwd)
-# realpath -m is GNU-only (absent on macOS/BusyBox); resolve via python3
-# like build-stock-optee.sh abs_path. os.path.realpath(strict=False)
-# handles the not-yet-created OUTPUT_DIR; existing inputs still must
-# exist (checked by the hash preflight below).
+# Portable realpath (GNU realpath -m absent on macOS/BusyBox); handles new OUTPUT_DIR.
 abs_path() {
     python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$1"
 }
-# Portable checksum (cf. build-stock-optee.sh sha256_files): GNU
-# sha256sum is absent on macOS, where shasum -a 256 emits same lines.
+# Portable SHA-256 (sha256sum on Linux, shasum -a 256 on macOS).
 sha256_files() {
     if command -v sha256sum >/dev/null 2>&1; then
         LC_ALL=C sha256sum "$@"
@@ -57,10 +53,7 @@ PYUREF
 command -v bwrap >/dev/null || die 'bubblewrap is required for the original virtual build paths'
 python3 -c 'import elftools' || die 'pyelftools is required for module verification'
 cross="${CROSS_COMPILE:-$repo/vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/bin/arm-linux-gnueabi-}"
-# Fall back to build/toolchains/ and to the primary checkout in a git
-# worktree (vendor/toolchains/ is untracked there, cf. tools/setup.sh
-# PRIMARY_ROOT and tests/release/test_* _find_cross helpers). A
-# PATH-relative CROSS_COMPILE is honoured via command -v, not only -x.
+# Fall back to build/toolchains/ and primary worktree checkout; honor PATH-relative CROSS_COMPILE.
 _cross_ok=0
 if [[ -n "${CROSS_COMPILE:-}" ]] && { [[ -x "${cross}gcc" ]] || command -v "${cross}gcc" >/dev/null 2>&1; }; then _cross_ok=1; fi
 if [[ "$_cross_ok" != "1" ]]; then
@@ -72,8 +65,7 @@ if [[ "$_cross_ok" != "1" ]]; then
     if [[ -z "$_found" ]]; then
         _common_dir="$(git -C "$repo" rev-parse --git-common-dir 2>/dev/null || true)"
         if [[ -n "$_common_dir" ]]; then
-            # _common_dir is <primary>/.git; its parent is the primary root
-            # (cf. tools/setup.sh PRIMARY_ROOT, tools/link-worktree-build.py).
+            # Primary root is parent of <primary>/.git.
             if [[ "$_common_dir" == /* ]]; then _primary_root="$(dirname "$_common_dir")"; else _primary_root="$(dirname "$(cd "$repo" && cd "$_common_dir" && pwd)")"; fi
             for _cand in "$_primary_root/vendor/toolchains/$_tc_suffix" "$_primary_root/build/toolchains/$_tc_suffix"; do
                 if [[ -x "${_cand}gcc" ]]; then _found="$_cand"; break; fi
@@ -85,10 +77,7 @@ if [[ "$_cross_ok" != "1" ]]; then
 fi
 unset _cross_ok
 [[ -x "${cross}gcc" || -n "$(command -v "${cross}gcc" 2>/dev/null)" ]] || die 'install the pinned Linaro 5.3.1 toolchain first'
-# Resolve a bare/PATH-relative CROSS_COMPILE (e.g. arm-linux-gnueabi-) to its
-# toolchain bin dir: the bwrap --ro-bind below needs a real source directory
-# (${cross%/bin/arm-linux-gnueabi-} is a no-op strip for a bare prefix), and
-# sha256sum "${cross}gcc" needs an absolute path, not a PATH lookup.
+# Resolve bare/relative CROSS_COMPILE to absolute path for bwrap --ro-bind and sha256sum.
 if [[ "$cross" != */* ]]; then
     _cross_gcc="$(command -v "${cross}gcc")"
     cross="$(dirname "$_cross_gcc")/$cross"
@@ -98,11 +87,7 @@ elif [[ "$cross" != /* ]]; then
 fi
 pins_lock="${PINS_LOCK:-$repo/pins.lock}"
 tina_bsp_kernel="${TINA_BSP_KERNEL:-$repo/vendor/kernels/tina-bsp-kernel}"
-# Original factory build paths exist only inside the private namespace below
-# (they are embedded in stock __FILE__ strings, so they must match the factory
-# layout for a byte-identical build). They are configured, not hardcoded:
-# set STOCK_SRC_DIR, STOCK_OUT_DIR, WIFI_SRC_DIR, WIFI_OUT_DIR and
-# STOCK_TOOLCHAIN_DIR to the factory paths on this host.
+# Factory paths exist only inside bwrap (embedded in stock __FILE__ strings); caller supplies via env.
 stock_src="${STOCK_SRC_DIR:?set STOCK_SRC_DIR to the factory kernel source path}"
 stock_out="${STOCK_OUT_DIR:?set STOCK_OUT_DIR to the factory kernel output path}"
 wifi_src="${WIFI_SRC_DIR:?set WIFI_SRC_DIR to the earlier-checkout kernel source path}"
@@ -149,16 +134,9 @@ def extract(archive, destination, expected_root):
         if any(m.isfile() and Path(m.name).suffix in {'.o', '.a', '.ko', '.bin', '.elf'}
                for m in members):
             raise ValueError('prebuilt target member in source archive')
-        # Reject link/device members outright so the no-filter fallback
-        # below cannot escape `destination` through a symlink/hardlink
-        # target. The pinned upstream tarballs have none; the 'data'
-        # filter would also reject them (cf. build-stock-optee.sh).
+        # Reject links/devices so older Python without tarfile filter='data' cannot escape destination.
         if any(m.issym() or m.islnk() or m.isdev() for m in members):
             raise ValueError('link/device member in source archive')
-        # tarfile data filter needs Python 3.12+ (or security backport,
-        # 3.11.4+); older interpreters reject the kwarg. Member names
-        # and link targets are validated above, so the unfiltered
-        # fallback cannot escape `destination`.
         try:
             source.extractall(destination, filter='data')
         except TypeError:
@@ -227,9 +205,7 @@ export KBUILD_BUILD_USER=root KBUILD_BUILD_HOST=linux-virtual-machine KBUILD_BUI
 cross="$stock_toolchain/bin/arm-linux-gnueabi-"
 common=(HOSTCXX=/bin/false ARCH=arm "CROSS_COMPILE=$cross")
 if [[ "$build_id_mode" == "link" ]]; then
-    # Override GNU ld's default --build-id (SHA-1) directly in the extracted top-level Makefile
-    # so arch/arm/Makefile (--no-undefined -X --pic-veneer) and arch/arm/boot/compressed/Makefile
-    # (zImage decompressor link) keep their own LDFLAGS_vmlinux untouched.
+    # Patch top-level Makefile only so arch/arm and decompressor LDFLAGS_vmlinux stay untouched.
     python3 - "$src/Makefile" "$kernel_build_id" <<'PYMK'
 from pathlib import Path
 import sys

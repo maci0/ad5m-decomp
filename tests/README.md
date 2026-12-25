@@ -1,10 +1,10 @@
 # Verification Test Suite (`tests/release/`)
 
-Automated `pytest` / `unittest` verification tests and freestanding ARM QEMU guest fixtures validating the reconstructed AD5M stock firmware components.
+`pytest` / `unittest` verification suites and freestanding ARM QEMU guest fixtures for reconstructed AD5M stock firmware components.
 
 ## Running Tests
 
-Run the core host-side release checks (no hardware or proprietary blobs required):
+Core host-side checks (no hardware or proprietary blobs):
 
 ```bash
 pytest -q tests/release/test_stock_boot_img.py \
@@ -17,13 +17,11 @@ pytest -q tests/release/test_stock_boot_img.py \
           tests/release/test_ad5m_tools.py
 ```
 
-Or run the entire release suite:
+Full release suite (auto-skips tests missing optional local toolchains, `qemu-arm`, or golden captures):
 
 ```bash
 pytest -q tests/release/
 ```
-
-*(Some tests skip automatically if optional local toolchains, QEMU user-mode binaries, or golden reference captures are not staged.)*
 
 ## Test Categories (`tests/release/`)
 

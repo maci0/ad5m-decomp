@@ -1,23 +1,8 @@
-# AD5M vs AD5M Pro — stock firmware delta
+# AD5M vs AD5M Pro — Stock Firmware Delta
 
-READ-ONLY research note. No repo source modified. Proprietary blobs referenced by
-path + sha256, never copied into tracked locations.
+Read-only analysis (no repo source modified; blobs referenced by path + SHA-256).
 
-**TL;DR:** The base Adventurer 5M and the 5M Pro run **the same firmware codebase on the
-same SoC (Allwinner T113-S3), the same dual-MCU board (mainboard + `eboard`), the same
-Klipper `printer.base.cfg`, and the same `firmwareExe` family**. The two models are *not*
-separated by distinct hardware-config files or a Pro-only MCU. They differ by:
-
-1. a **build-time model identity** baked into `firmwareExe` (the literal
-   `Machine Type: Flashforge Adventurer 5M` vs `… Adventurer 5M Pro`, plus a Pro/base UI skin),
-2. an **OTA channel gate** (`MACHINE` + USB `PID`) in `flashforge_init.sh`, and
-3. **runtime feature flags in the per-machine JSON** (`/opt/config/Adventurer5M.json`) that
-   enable/disable the camera, air filter, external fan, dual filament sensors, etc.
-
-All the "Pro-sounding" hardware objects (chamber fan, `adxl345` input-shaping accel,
-`weightValue` MAX31856 load cell, `tvocValue` MAX31865 air-quality sensor, dual filament
-sensors, chamber LED) are present in **both** models' configs and binaries; they are gated
-on/off at runtime, not by model. One ReForge image can serve both. → see §5.
+**Summary:** Base AD5M and AD5M Pro share the same SoC (Allwinner T113-S3), dual-MCU board (`mcu` + `eboard`), Klipper `printer.base.cfg`, and `firmwareExe` codebase. They differ only by: (1) build-time model string & UI skin in `firmwareExe`, (2) `MACHINE`+USB `PID` gate in `flashforge_init.sh`, and (3) runtime JSON flags in `/opt/config/Adventurer5M.json` (camera, filtration fans, dual filament sensors). All "Pro" Klipper objects (`chamber_fan`, `adxl345`, `weightValue` MAX31856, `tvocValue` MAX31865, dual filament sensors, `chamber_led`) exist in both; one ReForge image serves both.
 
 ---
 
@@ -191,38 +176,8 @@ machine-profile templates, all sharing the same schema.
 
 ## 5. Implication for ReForge
 
-**One ReForge image can serve both models.** The repo already does this: a single
-`br-external/board/reforge/rootfs-overlay/etc/reforge/printer.base.cfg` carries the full
-object set (`[mcu]` + `[mcu eboard]`, `chamber_fan`, `internal_fan`, `external_fan`,
-`adxl345` on eboard, `weightValue`/MAX31856 load cell, `tvoc`/MAX31865, `e0_sensor`/
-`e1_sensor`, `corexy`) — i.e. the same superset both stock models use.
-
-What ReForge must keep in mind:
-
-1. **No per-model klipper fork needed.** Pins, currents, kinematics, dual-MCU layout, and
-   sensor wiring are identical. ReForge's single `printer.base.cfg` is correct for both. (Its
-   tighter `position_max: 110.1` / `homing_speed: 25` / `second_homing_speed` values are a
-   ReForge tuning choice, not a model split.)
-
-2. **Feature presence is per-unit, not per-model.** Camera, filtration fans, and the second
-   (`e1`) filament sensor may be physically absent on a given base-5M unit. ReForge should
-   treat these as **soft/optional** (mirror the stock JSON-flag behaviour: don't hard-fail if
-   the camera or `e1_sensor` is unpopulated), rather than branching on "Pro vs base."
-
-3. **There is no actively-heated chamber on either model** — only a passive enclosure + the
-   `chamber_fan`/circulation fans. Don't expose a `[heater_chamber]`.
-
-4. **Installer / OTA identity.** If ReForge ever rides the stock OTA path or emits a
-   stock-compatible package, it must honour the `MACHINE`+`PID` gate
-   (`Adventurer5MPro`/`0024` for the Pro; the base 5M uses its own pair). ReForge's own
-   installer (`packaging/flashforge_init.sh`) replaces this flow, so for a ReForge-native
-   install the gate is moot — but cross-model artifacts must still target the right
-   `MACHINE`/`PID` if interacting with stock recovery.
-
-5. **Build-volume / hotend deltas: none.** Both are ~220×220×220, 300 °C-class single hotend,
-   CoreXY. No volume or thermal config change between models.
-
-**Bottom line for ReForge:** ship **one image + one `printer.base.cfg`** for both AD5M and
-AD5M Pro; make camera and the optional fans/second-runout-sensor runtime-optional; do not
-assume a heated chamber; only the OTA/recovery `MACHINE`/`PID` identity needs to be
-model-correct when touching the stock update path.
+**Ship one image + one `printer.base.cfg`** (`br-external/board/reforge/rootfs-overlay/etc/reforge/printer.base.cfg` already carries the full superset; its tighter `position_max: 110.1` / `homing_speed: 25` / `second_homing_speed` are ReForge tuning choices, not a model split):
+1. Treat camera, filtration fans, and `e1_sensor` as runtime-optional (do not hard-fail if unpopulated).
+2. Do not expose `[heater_chamber]` (neither model has active chamber heating).
+3. Match `MACHINE`+`PID` (`Adventurer5MPro`/`0024` for Pro) only when emitting stock-OTA-compatible packages.
+4. No build-volume (~220×220×220 CoreXY) or hotend (300 °C single extruder) split.

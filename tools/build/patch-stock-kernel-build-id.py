@@ -35,24 +35,16 @@ def main():
     original = None
     output_ref = None
     try:
-        # resolve() follows symlinks, so a symlinked output aliasing the
-        # input is rejected here; a hardlink alias (distinct paths, same
-        # inode) is caught by the stat check after reading the input.
+        # Reject symlinked output aliasing input; hardlinks are stat-checked after open.
         if args.input.resolve() == args.output.resolve():
             raise ValueError('input and output must be different files')
-        # Reject non-regular input before reading: a FIFO/device would
-        # block forever in read_bytes() and never reach validation.
-        # O_NONBLOCK+fstat on the open fd (not a path stat) also closes
-        # the stat->read swap race: a FIFO swapped in after a path stat
-        # cannot block the read, and input_stat names the inode read.
+        # O_NONBLOCK+fstat on open fd avoids blocking on FIFO/device and closes stat->read race.
         input_fd = os.open(args.input, os.O_RDONLY | os.O_NONBLOCK)
         try:
             input_stat = os.fstat(input_fd)
             if not stat.S_ISREG(input_stat.st_mode):
                 raise ValueError('input must be a regular file')
-            # Reject wrong-size regular files from the inode stat before
-            # reading: patch() would reject them anyway, but only after
-            # loading the whole file into memory.
+            # Reject wrong-size files before reading into memory.
             if input_stat.st_size != IMAGE_BYTES:
                 raise ValueError('wrong stock kernel image size')
             with os.fdopen(input_fd, 'rb') as input_file:
@@ -64,11 +56,7 @@ def main():
             if input_fd >= 0:
                 os.close(input_fd)
         output_ref = args.output
-        # Reject a symlinked output explicitly: open('xb') follows a
-        # symlink target's existence check only via failure, but a
-        # dangling symlink or a symlink to a non-existent path would
-        # create the target instead of failing cleanly. Hardlink
-        # aliasing (same inode, distinct paths) is stat-checked below.
+        # Reject symlinked outputs (including dangling symlinks); hardlinks checked below.
         if output_ref.is_symlink():
             raise ValueError('output must not be a symlink')
         if input_stat is not None and output_ref.is_file():
@@ -80,9 +68,7 @@ def main():
                     (input_stat.st_dev, input_stat.st_ino):
                 raise ValueError('input and output must be different files')
         result = patch(original)
-        # O_EXCL|O_NOFOLLOW closes the check-then-open symlink race:
-        # a symlink swapped in after is_symlink() fails here instead
-        # of writing through to its target.
+        # O_EXCL|O_NOFOLLOW closes the check-then-open symlink race.
         output_fd = os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL |
                             getattr(os, 'O_NOFOLLOW', 0))
         created = True
@@ -93,10 +79,7 @@ def main():
                 output.flush()
                 os.fsync(output.fileno())
         except OSError:
-            # Partial write: remove the file this run created so no
-            # truncated Image survives a failed patch. Keep created
-            # set until the unlink succeeds so the outer handler
-            # retries it if this attempt fails.
+            # Unlink partial output created by this run; keep created=True if unlink fails so outer handler retries.
             if output_fd >= 0:
                 os.close(output_fd)
             try:
@@ -106,8 +89,7 @@ def main():
                 pass
             raise
     except (OSError, ValueError) as error:
-        # Never leave a partial output behind a failed patch, and never
-        # delete a pre-existing file this run did not create.
+        # Unlink only files created by this run; never delete pre-existing outputs.
         if created:
             try:
                 args.output.unlink()

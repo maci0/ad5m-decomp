@@ -1,50 +1,12 @@
-# Byte-identical reproduction of the stock AD5M Pro kernel
+# Byte-Identical Reproduction of the Stock AD5M Pro Kernel (Historical 2026-06-04 Study)
 
-**Status (rechecked 2026-10-25):** historical source-rebuild experiment; the
-complete raw Image is **not byte-identical**. The closest cached build is 128
-bytes longer, with 5,915,891 differing bytes at shared offsets and the first
-difference at `0xf968c` (1,021,580 matching leading bytes). Banner and embedded
-IKCONFIG match. The earlier alignment explanation below is diagnostic history,
-not proof of whole-image or functional equivalence. A later build (2026-10-26)
-matches the stock raw `Image` except its 20-byte GNU build ID; with the authorized
-build-ID patch the delivery `Image`, zImage and uImage match stock byte for byte
-([accepted kernel result](../board-notes/stock-bringup-rebuild.md#accepted-kernel-result-and-remaining-bring-up-target)).
-The TL;DR and commands below describe the 2026-06-04 build and former runner.
-The current `build-bsp-kernel-stock.sh` takes source archives, reference artifacts
-and a fresh output directory; it does not use the historical cleanup/reset flow.
-Use the [current recipe](../board-notes/stock-bringup-rebuild.md#accepted-kernel-result-and-remaining-bring-up-target)
-for its arguments and validation boundaries.
+**Status (rechecked 2026-10-25):** Historical experiment (+128 B Image, 5,915,891 diffs from `0xf968c`, 1,021,580 leading matching bytes, exact banner & `IKCONFIG.gz`). Superseded by the 2026-10-26 reconstruction matching stock `Image`/`zImage`/`uImage` byte-for-byte with link-time/patched 20-B GNU build ID — use the [current recipe](../board-notes/stock-bringup-rebuild.md#accepted-kernel-result-and-remaining-bring-up-target) (`build-bsp-kernel-stock.sh` now takes source archives, references, and a fresh output dir).
 
-**See also:**
-[`stock-kernel-modules-packaging.md`](stock-kernel-modules-packaging.md)
-(how FF packages the resulting modules + flat `8821cu.ko` slot),
-[`../research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md`](https://github.com/maci0/reforge/blob/main/docs/research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md)
-(earlier Tier 1+2+3 functional-equivalence rebuild with GCC 9.5.0),
-[`../research/kernel/2026-06-04-brick-safe-kernel-test-paths.md`](https://github.com/maci0/reforge/blob/main/docs/research/kernel/2026-06-04-brick-safe-kernel-test-paths.md)
-(why we needed a reproducible build in the first place — Path A enablement
-for `CONFIG_KEXEC=y`).
+**See also:** [`stock-kernel-modules-packaging.md`](stock-kernel-modules-packaging.md) · [`2026-06-04-bsp-kernel-rebuild-findings.md`](https://github.com/maci0/reforge/blob/main/docs/research/kernel/2026-06-04-bsp-kernel-rebuild-findings.md) · [`2026-06-04-brick-safe-kernel-test-paths.md`](https://github.com/maci0/reforge/blob/main/docs/research/kernel/2026-06-04-brick-safe-kernel-test-paths.md).
 
----
-
-## TL;DR
-
-- **Reproducible from public source**: pinned BSP submodule
-  (`iLotusK9/linux_kernel_aw_t113@349a0b9`) + pinned Linaro 5.3.1
-  toolchain + captured stock `.config` + an apply-on-build patch.
-  No private FF/Allwinner assets needed; submodule stays pristine.
-- **+128 B** Image-size delta vs stock. All `vermagic`, Linux-version
-  banner (including toolchain version strings), build user / host /
-  `#52` / timestamp are **byte-identical**. Embedded **IKCONFIG.gz is
-  byte-identical** (the gzipped `.config` ELF blob). **First 1,021,580 bytes** of
-  the cached Image are byte-identical to stock. `cmp -l` mismatched-byte count
-  is dominated by post-kallsyms address-cascade noise, not real diffs.
-- The +128 B is a **256-byte alignment crossing in `.data`**: ours
-  size mod 128 = stock mod 128 = 44 (same cache-line offset), but
-  ours mod 256 = 44 vs stock mod 256 = 172 (Δ = 0x80). The linker
-  pads the next section to the 256-B align, costing exactly 128 B.
-- The ~15 net-extra symbols that tip ours over that alignment line
-  (~300 B of code) are **dead drivers on this printer** — see §6.
-  None of the residual differences can change runtime behaviour.
+## TL;DR (2026-06-04 Study)
+- Public-source build: `iLotusK9/linux_kernel_aw_t113@349a0b9` + Linaro 5.3.1 + captured `.config` + apply/revert patch (`0001-byte-identical-reproduction.patch`).
+- **+128 B** delta (`mod 128 = 44` both; `mod 256 = 44` vs `172`, 256-B `.data` alignment crossing); exact `vermagic`, Linux banner (`#52`), `IKCONFIG.gz`, and first 1,021,580 B; ~15 net-extra symbols are dead drivers (§6).
 
 ---
 
@@ -471,44 +433,9 @@ The SDK is still useful for: (a) the brandy-2.0 u-boot source
 original end-to-end build process, (c) the `prebuilt.zip` toolchain
 set (though we have Linaro 5.3.1 pinned independently).
 
-### 9.5 What Carlos Felicio's working AD5M Pro module-build proves
+### 9.5 Carlos Felicio's Module Build & 9.6 Conclusion
 
-[Carlos Felicio's blog post](https://carlosfelic.io/misc/enabling-serial-over-usb-on-the-flashforge-adventurer-5m-pro/)
-(October 2025) documents successfully cross-compiling USB-serial modules
-for the AD5M Pro using `cfelicio/tina-linux-5.4` + Linaro 7.4.1
-toolchain. The modules' `vermagic` matched stock (`5.4.61 SMP preempt
-mod_unload ARMv7 p2v8`) and `insmod` succeeded.
-
-This proves that **a slightly older / Tina-class snapshot is sufficient
-for module ABI compatibility** (vermagic match), but **does not solve
-the byte-identical reproduction problem** because the bootlogo handoff
-functions (which contribute to the +128 B alignment crossing) are
-still missing from cfelicio's source.
-
-### 9.6 Conclusion
-
-The `T113-Linux-Auto-v1.1` SDK is **not findable on the open public
-internet** as of this writing. The Ohmbed Kernel OneDrive download —
-the only viable-looking lead beyond `cfelicio/tina-linux-5.4` — is the
-**mangopi-sbc consumer Tina-Linux** distribution, byte-identical to our
-existing submodule, and is missing the same four closed-source files
-(§9.4.1).
-
-Closing the +128 B exactly therefore requires one of:
-
-1. An anonymous leak of the `T113-Linux-Auto-v1.1` SDK (unpredictable).
-2. A successful GPL enforcement action against FlashForge (slow, legal).
-3. A repaired Baidu pan link to the `T113-Linux-Auto-v1.1` tarball
-   specifically (manufacturer-distributed; link rot is the norm).
-4. NDA partner sharing the SDK (not in our position).
-5. **Reverse-engineering the 3 bootlogo functions from the on-device
-   stock kernel binary** (same method as our `sunxi_can_asm.h`
-   reconstruction in patch group 2 — medium effort, ~30 lines of C).
-
-Paths 1-4 are out of our control. Path 5 is the next concrete move if
-byte-identical exact reproduction is required; otherwise the current
-+128 B is a documented, well-understood ceiling and is treated as
-closed (Path C in §8).
+[Carlos Felicio's post](https://carlosfelic.io/misc/enabling-serial-over-usb-on-the-flashforge-adventurer-5m-pro/) (Oct 2025) proves `cfelicio/tina-linux-5.4` + Linaro 7.4.1 suffices for `vermagic`-matched USB-serial modules (`5.4.61 SMP preempt mod_unload ARMv7 p2v8`), though it lacks the bootlogo symbols. Because `T113-Linux-Auto-v1.1` is not publicly hosted (and the Ohmbed OneDrive archive is consumer `mangopi-sbc` Tina-Linux missing the same four files), closing the historical +128 B delta required reverse-engineering the missing functions from the binary (later completed in [`stock-bringup-rebuild.md`](../board-notes/stock-bringup-rebuild.md)).
 
 ## 10. Sources
 

@@ -12,13 +12,10 @@
 
 set -euo pipefail
 
-# Resolve a path's absolute form with python3 (already required below) instead
-# of external dirname/realpath, which are not in the documented host packages.
+# Portable path/checksum helpers (no GNU realpath/sha256sum required).
 abs_path() {
     python3 -c 'import os,sys,re; p=os.path.normpath(sys.argv[1] if os.path.isabs(sys.argv[1]) else os.path.join(os.getcwd(), sys.argv[1])); print(re.sub(r"^/{2,}", "/", p))' "$1"
 }
-# Portable checksum (cf. build-stock-optee.sh sha256_files): GNU
-# sha256sum is absent on macOS, where shasum -a 256 emits same lines.
 sha256_files() {
     if command -v sha256sum >/dev/null 2>&1; then
         LC_ALL=C sha256sum "$@"
@@ -35,8 +32,7 @@ if [[ "$SCRIPT_PATH" != */* ]]; then
     SCRIPT_PATH="$(command -v -- "$SCRIPT_PATH" || true)"
     [[ -n "$SCRIPT_PATH" ]] || { echo "ERROR: cannot locate script '$0' on PATH" >&2; exit 2; }
 fi
-# Resolve symlinks (installed/linked script) so REPO_ROOT points at the
-# real checkout, not the directory holding the link.
+# Resolve symlinks so REPO_ROOT points to the actual checkout.
 SCRIPT_PATH="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$SCRIPT_PATH")"
 REPO_ROOT="$(abs_path "${SCRIPT_PATH%/*}/../..")"
 TOOLS_DIR="$REPO_ROOT/tools/build"
@@ -208,11 +204,7 @@ if ! [[ "$FAKE_TIME" =~ ^[0-9]+$ ]]; then
     exit 2
 fi
 
-# Empty path options (--output-dir= etc.) would resolve via abs_path to the
-# cwd/repo root; a later rm -rf on a derived dir must never target it.
-# SPLASHES_DIR/ROOTFS_TAR default to empty (unset), so track explicit use:
-# passing either as '' (or '--opt=') must fail like the others, not silently
-# fall back to the defaults below / $BR_OUT_DIR/images/rootfs.tar.
+# Reject empty path options (abs_path would resolve them to cwd; explicit empty must fail).
 for _opt_name in OUT_DIR BR_OUT_DIR BUILDROOT_DIR TOOLCHAIN_PATH; do
     if [[ -z "${!_opt_name}" ]]; then
         echo "ERROR: empty value for ${_opt_name}" >&2
@@ -244,13 +236,7 @@ run_stage() {
 
 OUT_DIR="$(abs_path "$OUT_DIR")"
 BR_OUT_DIR="$(abs_path "$BR_OUT_DIR")"
-# '/' (or any spelling normalizing to it, e.g. '//', '/..', '/tmp/..') as
-# --output-dir/--br-out-dir would make STAGED_ROOTFS_DIR='/staged-...'
-# and rm -rf it; must reject after normalization, not the raw spelling.
-# Same guard for --buildroot-dir/--toolchain-path: '/' there is never a
-# valid tree root for make -C / BR2_TOOLCHAIN_EXTERNAL_PATH, and the
-# earlier empty-check only ran pre-normalization, so spellings like
-# '/tmp/..' slipped through to a nonsense '/' value.
+# Reject paths normalizing to '/' (e.g. '//', '/tmp/..') to protect rm -rf and make -C.
 for _opt_name in OUT_DIR BR_OUT_DIR BUILDROOT_DIR TOOLCHAIN_PATH; do
     if [[ "${!_opt_name}" == "/" ]]; then
         echo "ERROR: ${_opt_name} must not be '/'" >&2
@@ -271,8 +257,7 @@ fi
 if [[ -n "$ROOTFS_TAR" ]]; then
     ROOTFS_TAR="$(abs_path "$ROOTFS_TAR")"
 fi
-# Re-check after normalization: '/tmp/..' etc. normalize to '/' here too,
-# and a '/' tar/splashes path is a directory, not a file to pack/stage.
+# Re-check normalized paths against '/'.
 for _opt_name in BUILDROOT_DIR TOOLCHAIN_PATH SPLASHES_DIR ROOTFS_TAR; do
     if [[ "${!_opt_name}" == "/" ]]; then
         echo "ERROR: ${_opt_name} must not be '/'" >&2

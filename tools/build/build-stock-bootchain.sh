@@ -16,17 +16,14 @@
 
 set -euo pipefail
 
-# Resolve REPO_ROOT like build-stock-rootfs.sh: a bare PATH name has no
-# slash in $0 and a symlinked script points at the link's directory, so
-# dirname "$0" alone would root the build at // or the link's folder.
+# Resolve bare PATH or symlinked $0 so REPO_ROOT points at the real checkout.
 SCRIPT_PATH="$0"
 if [[ "$SCRIPT_PATH" != */* ]]; then
     SCRIPT_PATH="$(command -v -- "$SCRIPT_PATH" || true)"
     [[ -n "$SCRIPT_PATH" ]] || { echo "error: cannot locate script '$0' on PATH" >&2; exit 2; }
 fi
 SCRIPT_PATH="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$SCRIPT_PATH")"
-# Portable checksum (cf. build-stock-optee.sh sha256_files): GNU
-# sha256sum is absent on macOS, where shasum -a 256 emits same lines.
+# Portable SHA-256 (sha256sum on Linux, shasum -a 256 on macOS).
 sha256_files() {
     if command -v sha256sum >/dev/null 2>&1; then
         LC_ALL=C sha256sum "$@"
@@ -47,10 +44,7 @@ UBOOT_SRC="${UBOOT_SRC:-$REPO_ROOT/downloads/uboot-src.zip}"
 OPTEE_SRC="${OPTEE_SRC:-$REPO_ROOT/downloads/optee-src.tar.gz}"
 BOOT_RESOURCE_DIR="${BOOT_RESOURCE_DIR:-$REPO_ROOT/build/stock-os/boot-resource-input}"
 
-# Toolchain defaults mirror build-stock-optee.sh / build-stock-optee-standby.sh:
-# vendor/, then build/ (link-worktree-build layout), then primary checkout.
-# Previously vendor/-only, so a build/-only or primary-only staged toolchain
-# false-failed in worktrees despite the sub-builders resolving it.
+# Probe vendor/toolchains/, build/toolchains/, then primary worktree checkout.
 _default_toolchain_prefix() {
     local _name="$1" _cand
     for _cand in "$REPO_ROOT/vendor/toolchains/${_name}" \

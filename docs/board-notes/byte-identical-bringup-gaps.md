@@ -1,23 +1,10 @@
-# Byte-identical bring-up: remaining gaps
+# Byte-Identical Bring-Up: Remaining Gaps
 
-DSP status updated 2026-10-31; original baseline implementation was `2e5c7dd`.
-**The complete captured
-machine image and complete original boot chain are not yet reproducible byte
-for byte from source.** This is the current gap ledger; the longer
-[build/status record](stock-bringup-rebuild.md) contains recipes and history.
-Reference offsets and hashes are in [the artifact manifest](stock-boot-artifacts.json).
+DSP status updated 2026-10-31; baseline implementation `2e5c7dd`. **The complete captured machine image and original boot chain are not yet byte-for-byte reproducible from source.** History/recipes: [stock-bringup-rebuild.md](stock-bringup-rebuild.md); offsets/hashes: [stock-boot-artifacts.json](stock-boot-artifacts.json).
 
-“Identical” means complete-file byte equality, including metadata and padding.
-A zero size delta, matching function shapes, a valid checksum or successful boot
-does not establish that equality. Source reconstruction, source-build
-repeatability, stock equality and hardware validation are separate claims.
+“Identical” means complete-file byte equality (incl. metadata and padding). Size equality, matching function shapes, valid checksums, or successful boot do not establish equality; source reconstruction, repeatability, stock equality, and hardware validation are separate claims.
 
-The early-boot firmware gaps are G01–G05; G09 covers strict runtime source
-closure, G10 covers factory MCU firmware, and G12 covers physical validation.
-G06/G07/G11 additionally apply when claiming complete partitions, the captured
-disk or original userspace. Updated ReForge userspace is intentionally a separate
-target. G08 is the accepted kernel ELF/debug residual, not an open mismatch in
-the explicitly patched delivery images.
+Scope: G01–G05 early boot; G09 runtime source closure; G10 factory MCUs; G12 physical validation; G06/G07/G11 full partitions/disk/stock userspace (updated ReForge userspace is a separate target); G08 accepted kernel ELF/debug residual.
 
 ## Verified results that are not open binary gaps
 
@@ -468,139 +455,38 @@ source-only whole-disk equality.
 
 ## G08 — accepted kernel ELF/debug provenance residual
 
-Natural raw Image differs in exactly 20 build-ID bytes at `0xacc154..0xacc167`;
-all other raw bytes match. Its size delta is zero. The user-authorized patch
-closes the delivery Image/zImage/uImage comparison, and the script verifies the
-whole resulting Image hash before writing a new output.
-
-This does **not** recover the original unstripped/pre-sort ELF. Original debug
-sections, complete symbol/string tables, some compiler/assembler path/input
-provenance and original ELF ordering are unavailable. The GNU build-ID algorithm
-is understood and independently modelled; the unavailable original hash inputs
-remain the gap. Further input-matrix/header tests have not produced the natural
-stock ID.
-
-**To close natural ELF identity:** obtain the original full ELF or recover all
-original source/compiler/assembler/debug inputs and naturally reproduce it.
-This residual is accepted for delivered kernel bring-up, not silently waived for
-other components. See the detailed [kernel evidence record](stock-bringup-rebuild.md).
+Natural raw `Image` differs only in 20 build-ID bytes (`0xacc154..0xacc167`; 0-byte size delta). The user-authorized patch closes delivery `Image`/`zImage`/`uImage` after verifying whole-file SHA-256; `Image.source` and `vmlinux` remain untouched. Original unstripped ELF, debug sections, symbol/string tables, and build inputs remain unavailable. Closing natural ELF identity requires recovering those inputs; this residual is accepted only for delivered kernel bring-up ([stock-bringup-rebuild.md](stock-bringup-rebuild.md)).
 
 ## G09 — historical toolchain/runtime source closure
 
-Historical Linaro compiler binaries are pinned external build tools; their own
-clean source bootstraps and cross-host repeatability have not been demonstrated.
-
-**Boot0's concrete target-runtime dependency was closed on 2026-10-28.** The
-three routines previously linked from distributed `libgcc.a` (`_udivsi3`,
-`_divsi3`, `_dvmd_lnx`) now compile from retained, unmodified GNU ARM source.
-All 1,332 text bytes match, and relinking preserves every byte of the previous
-34,592-byte raw / 49,152-byte packed source candidate. The recipe links only the
-new three-object archive, not compiler-provided target code. The private opaque
-DRAM archive also remains excluded.
-After restoring and hash-checking GCC 4.6.3, a complete clean source-archive
-recipe run also reproduces the same candidate. Its link uses only the newly
-compiled runtime archive; the unchanged eleven G01 provenance bytes still fail
-the strict stock comparison.
-See [source provenance](../../vendor/runtime/gcc-7.2.0-arm/README.md) and
-[comparison evidence](stock-boot0-runtime-proof.json).
-
-**Additional selected-runtime checks on 2026-10-28:** primary U-Boot's link map
-selects only three members of its source-built `arch/arm/lib/lib.a`, with no
-compiler-distributed archive members. A fresh OP-TEE core selects 193 members
-from its own newly built archives; the compiler's `libgcc.a` is listed as an
-input but contributes no selected member. OP-TEE implements its AEABI helpers
-in source. [Audit evidence](stock-runtime-link-audit.json) records map hashes and
-scope. Two clean OP-TEE builds inside/outside Reforge also reproduce the previous
-candidate after bounding Git discovery; unrelated Reforge revisions can no
-longer contaminate the exported-source OS revision response.
-
-**Remaining audit:** a cross-stage audit confirmed 5/6 stages are target-runtime
-source-closed (`boot0`, `u-boot`, `kernel`, `rtl8821cu`, and `optee` core +
-`optee-standby`), while `dsp0` still links Cadence XCC 14.04 prebuilt target
-archives (`libc.a`, `libm.a`, `libxtutil.a`, `libhal.a`, `libgcc.a`, LSP crt/xtos)
-without retaining `dsp0.map`. A compiler executable bootstrap is a separate claim
-from application/runtime source closure; neither the boot0 result nor the newer
-Klipper13 compiler/newlib source builds certifies all historical tools. G01's
-source-label/checksum mismatch is unchanged.
+Historical Linaro compilers are pinned binary tools without demonstrated source bootstraps.
+- **`boot0` runtime (closed 2026-10-28):** `_udivsi3`, `_divsi3`, `_dvmd_lnx` (1,332 text bytes) compile from unmodified GNU ARM source ([README](../../vendor/runtime/gcc-7.2.0-arm/README.md), [proof](stock-boot0-runtime-proof.json)); compiler `libgcc.a` and opaque DRAM archive remain excluded.
+- **Link audit (2026-10-28, [proof](stock-runtime-link-audit.json)):** 5/6 stages are target-runtime source-closed (`boot0`, `u-boot` [3 members from own `arch/arm/lib/lib.a`], `kernel`, `rtl8821cu`, `optee` core [193 own archive members, 0 from `libgcc.a`] + `optee-standby`). Only `dsp0` links prebuilt Cadence XCC 14.04 target archives (`libc.a`, `libm.a`, `libxtutil.a`, `libhal.a`, `libgcc.a`, LSP crt/xtos) without `dsp0.map`. Git discovery in OP-TEE is bounded so parent repos cannot contaminate version strings.
 
 ## G10 — factory MCU applications and retained IAP
 
-The optional v13 source/repeatability result does not reproduce factory firmware:
+Optional Klipper v13 does not reproduce factory firmware:
 
-| Factory artifact | Size | SHA-256 |
+| Factory Artifact | Size | SHA-256 |
 |---|---:|---|
-| Mainboard-20230831.bin | 38,812 | `8b5d42a78de773c105bc037a49bf0fb5e4d30dcd378d1709b4e3ace7fac8dd3a` |
-| Eboard-20231012.hex (OTA reference) | 94,590 | `c8621a4279770d1c13e0e32c17d608979536bc4eb3f4516443d15c13dd65bcac` |
-| Decoded Eboard application | 33,608 | `fd56bf0baa636e254a5db4124b95f5416e9b6dbae54472a4d0a17b0d6979b3a8` |
+| `Mainboard-20230831.bin` | 38,812 | `8b5d42a78de773c105bc037a49bf0fb5e4d30dcd378d1709b4e3ace7fac8dd3a` |
+| `Eboard-20231012.hex` (OTA) | 94,590 | `c8621a4279770d1c13e0e32c17d608979536bc4eb3f4516443d15c13dd65bcac` |
+| Decoded Eboard app | 33,608 | `fd56bf0baa636e254a5db4124b95f5416e9b6dbae54472a4d0a17b0d6979b3a8` |
 
-Both identify strings give `?-20230317_182329-ubuntu20-virtual-machine`, with no
-recoverable Git commit, GCC 9.2.1 and binutils 2.34. Their 144-MHz clock and
-`0x20020000` initial stack pointer are N32-like despite the `stm32f103xe` label;
-the public unmodified v0.11 STM32 selections do not explain these inputs.
-The Eboard application starts at `0x08010000`; the retained first 64-KiB IAP is
-absent from that application HEX and its source/build identity is unresolved.
-The userspace `eboard_run` launcher is not that bootloader. A separate stock
-`mcu.img` asset is a pixel image, not MCU executable firmware.
-
-**To close:** recover the original N32-aware source/configuration/toolchain inputs
-and reproduce both factory applications; separately identify/capture and source
-rebuild the retained IAP. Forensic audit across all 27 stock OTA archives confirmed
-the target is **Nationstech N32G455** (Cortex-M4F, FPU enabled, 144 MHz) compiled
-outside Klipper's `Makefile` in an unpublished out-of-tree Nationstech N32G45x
-StdPeriph SDK project (`newlib-nano`, `-mfpu=fpv4-sp-d16 -mfloat-abi=softfp`,
-no `-flto`) reusing a single 2023-03-17 generated `compile_time_request.c`, with
-unpublished proprietary Mainboard UART/DMA/float loadcell+TVOC spoofing code and
-the Eboard 64-KiB IAP absent from all 27 OTAs (requiring SWD/JTAG dump or vendor
-source). Do not infer source identity from matching public Klipper host sources or
-substitute the intentionally different v13 firmware.
+Both identify `?-20230317_182329-ubuntu20-virtual-machine` (GCC 9.2.1, binutils 2.34, 144 MHz, SP `0x20020000`, `stm32f103xe` label). Audit across 27 OTAs confirms **Nationstech N32G455** (Cortex-M4F, FPU enabled, 144 MHz, `newlib-nano`, `-mfpu=fpv4-sp-d16 -mfloat-abi=softfp`, no `-flto`) built in an unpublished N32G45x StdPeriph project reusing one 2023-03-17 `compile_time_request.c`, with proprietary Mainboard UART/DMA/float loadcell+TVOC spoofing code; Eboard app starts at `0x08010000` and the 64-KiB IAP (`0x08000000`) is absent from all 27 OTAs (`eboard_run` is a host launcher; `mcu.img` is a splash). Closing requires N32-aware source/toolchain recovery and SWD/vendor capture of the IAP — never substitute v13 or infer identity from public Klipper host sources.
 
 ## G11 — remaining deployed components and updated userspace scope
 
-The source audit has not certified every external module, firmware variant,
-vendor userspace executable or data asset stored in the original rootfs.
-The flat RTL8821CU result must not be generalized to its differently packaged
-`/lib/modules/5.4.61` variant or unrelated components without comparison.
-Built-in code in the verified stock raw kernel is already covered by that
-whole-Image equality; no separate MCU UART Linux driver gap was found.
-
-Updated ReForge services and v13 firmware deliberately target new versions.
-Their successful builds and QEMU tests establish neither equality with original
-FlashForge/modified userspace nor complete two-build rootfs reproducibility.
-Stock proprietary userspace/state would require its own source/provenance audit
-if included in a whole-machine stock-equality target.
+Not every module, firmware variant, or vendor userspace asset in the original rootfs is audited. Flat `/lib/modules/8821cu.ko` equality does not generalize to `/lib/modules/5.4.61/8821cu.ko` without comparison; built-in kernel code (incl. MCU UART) is covered by raw `Image` equality. Updated ReForge services and v13 target newer versions and establish neither stock equality nor two-build rootfs reproducibility.
 
 ## G12 — physical validation and end-to-end acceptance
 
-No bootloader/environment write, flash operation, physical printer boot or new
-MCU flashing was performed. QEMU validates userspace integration, not the T113
-boot ROM, actual slot selection, SRAM suspend/resume, PMIC/DRAM timing, interrupt
-routing, real module loading, MCU UART communication or calibration.
-Matching zram vermagic/exports is useful static evidence, not a physical ABI test.
+No bootloader/env/flash write, physical printer boot, or MCU flash has run. QEMU does not validate T113 BROM, slot selection, SRAM suspend/resume, PMIC/DRAM timing, IRQ routing, real kmod loading, MCU UART, or calibration; matching zram vermagic/exports is static evidence only. Acceptance requires source-closed builds, strict hashes, exact containers/partitions, and a recorded hardware bring-up/recovery test (hardware success cannot waive byte mismatches; byte equality does not replace hardware testing).
 
-**Acceptance still required:** source-closed component builds, strict per-file
-hashes, exact containers/partitions for the agreed target and a separately
-recorded hardware bring-up/recovery test. Hardware success cannot waive a known
-byte mismatch, and byte equality does not itself record an observed hardware test.
+## Evidence and Maintenance
 
-## Evidence and maintenance
+Committed entry points: [`build-stock-boot0.sh`](../../tools/build/build-stock-boot0.sh) + [`pack-stock-boot0.py`](../../tools/build/pack-stock-boot0.py) · [`build-stock-optee.sh`](../../tools/build/build-stock-optee.sh) + [`vendor/optee/stock-patches/README.md`](../../vendor/optee/stock-patches/README.md) · [`build-stock-uboot.sh`](../../tools/build/build-stock-uboot.sh) · [`build-bsp-kernel-stock.sh`](../../tools/build/build-bsp-kernel-stock.sh) + [`patch-stock-kernel-build-id.py`](../../tools/build/patch-stock-kernel-build-id.py) + [`build-stock-board-data.py`](../../tools/build/build-stock-board-data.py).
 
-Committed source/build entry points:
+Local retained research state (not portable build inputs): `/tmp/reforge-boot0-source/closure-proof.json`, `build/stock-boot0-source-closure-check/manifest.json`, `/tmp/reforge-stock-optee/header-reconstruction/final-clean-proof.json`, `/tmp/reforge-optee-core-config/report.json`, `/tmp/reforge-stock-dsp/{reproduction-status.json,docker-host-network-probe-results.json}` (portable DSP recipe/proof: [`lab/dsp-rebrew/`](../../lab/dsp-rebrew/README.md)), `/tmp/reforge-factory-mcu-audit/report.json`, `/tmp/reforge-rootfs-clean-proof/{build-report.json,integration.log,full-stack-smoke.log,device-dtb-report.json}`.
 
-- [Boot0 source recipe](../../tools/build/build-stock-boot0.sh) and [packing source](../../tools/build/pack-stock-boot0.py).
-- [OP-TEE recipe](../../tools/build/build-stock-optee.sh) and [source patches](../../vendor/optee/stock-patches/README.md).
-- [Stock U-Boot recipe](../../tools/build/build-stock-uboot.sh).
-- [Stock kernel recipe](../../tools/build/build-bsp-kernel-stock.sh), [build-ID patcher](../../tools/build/patch-stock-kernel-build-id.py), and [board-data recipe](../../tools/build/build-stock-board-data.py).
-
-Local retained proof records (research state; not portable build inputs):
-
-- `/tmp/reforge-boot0-source/closure-proof.json` and `build/stock-boot0-source-closure-check/manifest.json`.
-- `/tmp/reforge-stock-optee/header-reconstruction/final-clean-proof.json` and `/tmp/reforge-optee-core-config/report.json`.
-- Historical DSP compiler probes: `/tmp/reforge-stock-dsp/reproduction-status.json`
-  and `docker-host-network-probe-results.json`. Current portable DSP recipe and
-  proof are tracked under [`lab/dsp-rebrew/`](../../lab/dsp-rebrew/README.md).
-- `/tmp/reforge-factory-mcu-audit/report.json`.
-- `/tmp/reforge-rootfs-clean-proof/build-report.json`, `integration.log`, `full-stack-smoke.log` and `device-dtb-report.json`.
-
-A gap closes only when its stated evidence is produced. Update this ledger when
-new clean builds change hashes or comparisons; do not turn exploratory `/tmp`
-results into a claimed verified recipe before sealing and rerunning that recipe.
+Close a gap only when stated evidence is produced; never promote `/tmp` experiments to verified recipes without sealing and rerunning.

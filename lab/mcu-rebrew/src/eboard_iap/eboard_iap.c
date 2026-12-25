@@ -1,38 +1,24 @@
 /*
  * eboard_iap.c - Clean-room drop-in 64-KiB IAP bootloader for AD5M Eboard (N32G455)
  *
- * Wire-compatible with FlashForge's stock IAPCommand, boot_eboard_mcu,
- * djvalic/kiln-os flash_iap.py, and stock Eboard-20231012.hex (@ 0x08010000).
+ * Wire-compatible with IAPCommand, boot_eboard_mcu, flash_iap.py, and Eboard-20231012.hex
+ * (@ 0x08010000). Verified against factory ARMCC 5 SWD dump (sha256 f5bb9056..., 9,356 B
+ * active; 0x08002800..0x0800FFFF wafer-test remnant). See docs/board-notes/eboard-iap-bootloader.md.
  *
- * NOTE: This is a CLEAN-ROOM GCC drop-in replacement built from the documented
- * wire protocol and N32G455 register manual. The factory 64-KiB SWD dump
- * (original/mcu-rebrew/ad5mpro_eboard_bootloader.bin, sha256 f5bb9056...) was
- * compiled with Keil MDK / ARMCC 5 (9,356 B active at 0x08000000..0x0800248C;
- * 0x08002800..0x0800FFFF is Nationstech NZ3601 FT/CP wafer-test remnant) and
- * confirms this exact protocol (BKP_DAT1 == 0x1234, Ready.\r\n, 'A', 'C', EOT,
- * 1,030-byte SOH + 1024 B + CRC-16-CCITT LE frames).
- *
- * Protocol summary (docs/board-notes/eboard-iap-bootloader.md):
- *   - Flash layout: 0x08000000..0x0800FFFF (64 KiB IAP) | 0x08010000..0x0807FFFF (app)
- *   - Warm-reset bypass: if BKP_DAT1 (0x40006C04) == 0x1234 and app is valid,
- *     clear BKP_DAT1 and jump directly to 0x08010000 (supports FIRMWARE_RESTART).
- *   - USART1 (PA9 TX / PA10 RX) @ 115200 8E1 (8 data bits + even parity = 9-bit WL=1).
- *   - Resident banner: loops emitting "Ready.\r\n" every ~500 ms.
- *   - 'A' (0x41): reply 0x06 (ACK) and jump to 0x08010000 if app header is valid.
- *   - 'C' (0x43): reply 0x06 (ACK) and accept 1,030-byte XMODEM-1K frames:
- *       [0]=0x01 (SOH) | [1]=seq | [2..3]=valid_len(LE) | [4..1027]=data(1024 B) |
- *       [1028..1029]=CRC-16-CCITT/XMODEM(LE, poly 0x1021, init 0x0000)
- *     Reply 0x06 (ACK) on successful flash write+verify, 0x15 (NAK) on error.
- *   - 0x04 (EOT): reply 0x06 (ACK), lock flash, then wait for 'A' -> 0x06 -> boot.
+ * Protocol (USART1 PA9/PA10 @ 115200 8E1, WL=9-bit):
+ *   - Warm-reset bypass: if BKP_DAT1 (0x40006C04) == 0x1234 and app valid, clear & boot 0x08010000.
+ *   - Resident loop: emits "Ready.\r\n" every ~500 ms.
+ *   - 'A' (0x41): ACK (0x06) + boot valid app @ 0x08010000.
+ *   - 'C' (0x43): ACK + receive 1,030-B XMODEM-1K frames ([0]=SOH 0x01, [1]=seq, [2..3]=len LE,
+ *     [4..1027]=data, [1028..1029]=CRC-16-CCITT LE poly 0x1021/init 0) -> ACK or NAK (0x15).
+ *   - EOT (0x04): lock flash, ACK, wait for 'A' -> ACK -> boot.
  *
  * License: MIT
  */
 
 #include <stdint.h>
 
-/* -------------------------------------------------------------------------
- * Memory Map & Application Bounds (Nationstech N32G455, 512 KiB Flash)
- * ------------------------------------------------------------------------- */
+/* Memory map (N32G455, 512 KiB Flash) */
 #define IAP_FLASH_BASE      0x08000000UL
 #define APP_FLASH_BASE      0x08010000UL
 #define APP_FLASH_END       0x08080000UL
@@ -43,9 +29,7 @@
 
 #define BKP_MAGIC_SKIP_IAP  0x1234U
 
-/* -------------------------------------------------------------------------
- * Wire Protocol Constants (115200 8E1)
- * ------------------------------------------------------------------------- */
+/* Wire protocol constants (115200 8E1) */
 #define PROTO_SOH           0x01U
 #define PROTO_EOT           0x04U
 #define PROTO_ACK           0x06U
@@ -56,9 +40,7 @@
 #define FRAME_DATA_SIZE     1024U
 #define FRAME_BODY_SIZE     (1U + 2U + FRAME_DATA_SIZE + 2U) /* 1029 B after SOH */
 
-/* -------------------------------------------------------------------------
- * Hardware Registers (verified against N32G45x User Manual & n32g45x_regs.h)
- * ------------------------------------------------------------------------- */
+/* Hardware registers (N32G45x User Manual / n32g45x_regs.h) */
 #define SCB_VTOR            (*(volatile uint32_t *)0xE000ED08UL)
 #define SYST_CSR            (*(volatile uint32_t *)0xE000E010UL)
 #define SYST_RVR            (*(volatile uint32_t *)0xE000E014UL)
@@ -109,9 +91,7 @@ extern uint32_t _sidata, _sdata, _edata, _sbss, _ebss;
 void Reset_Handler(void);
 static void Default_Handler(void);
 
-/* -------------------------------------------------------------------------
- * Minimal Cortex-M4F Vector Table (16 core exceptions)
- * ------------------------------------------------------------------------- */
+/* Minimal Cortex-M4F vector table (16 core exceptions) */
 __attribute__((section(".isr_vector"), used))
 const uint32_t g_pfnVectors[16] = {
     (uint32_t)&_estack,
@@ -135,9 +115,7 @@ static void Default_Handler(void) {
     }
 }
 
-/* -------------------------------------------------------------------------
- * Timing Helpers (SysTick @ 8 MHz HSI, polled 1 ms counter)
- * ------------------------------------------------------------------------- */
+/* SysTick @ 8 MHz HSI (polled 1 ms counter) */
 static void systick_init(void) {
     SYST_CSR = 0;
     SYST_RVR = TICKS_PER_MS - 1UL;
@@ -153,9 +131,7 @@ static void systick_poll(void) {
     }
 }
 
-/* -------------------------------------------------------------------------
- * USART1 Helpers (PA9 TX / PA10 RX @ 115200 8E1 on 8 MHz HSI)
- * ------------------------------------------------------------------------- */
+/* USART1 (PA9 TX / PA10 RX @ 115200 8E1 on 8 MHz HSI) */
 static void usart1_init(void) {
     /* Enable AFIO (bit 0), GPIOA (bit 2), USART1 (bit 14) on APB2 */
     RCC_APB2PCLKEN |= (1UL << 0) | (1UL << 2) | (1UL << 14);
@@ -209,9 +185,7 @@ static int usart1_rx_byte_timeout(uint8_t *out, uint32_t timeout_ms) {
     }
 }
 
-/* -------------------------------------------------------------------------
- * CRC-16-CCITT / XMODEM (poly 0x1021, init 0x0000)
- * ------------------------------------------------------------------------- */
+/* CRC-16-CCITT / XMODEM (poly 0x1021, init 0x0000) */
 static uint16_t crc16_ccitt(const uint8_t *data, uint32_t len) {
     uint16_t crc = 0x0000U;
     for (uint32_t i = 0; i < len; i++) {
@@ -227,9 +201,7 @@ static uint16_t crc16_ccitt(const uint8_t *data, uint32_t len) {
     return crc;
 }
 
-/* -------------------------------------------------------------------------
- * N32G455 Internal Flash Programming (App Region >= 0x08010000 Only)
- * ------------------------------------------------------------------------- */
+/* N32G455 internal flash programming (app region >= 0x08010000 only) */
 static void flash_unlock(void) {
     FLASH_KEY = 0x45670123UL;
     FLASH_KEY = 0xCDEF89ABUL;
@@ -280,9 +252,7 @@ static int flash_program_word(uint32_t addr, uint32_t word) {
     return ok && (*(volatile uint32_t *)addr == word);
 }
 
-/* -------------------------------------------------------------------------
- * Application Validation & Jump (0x08010000)
- * ------------------------------------------------------------------------- */
+/* Application validation & jump (0x08010000) */
 static int app_is_valid(void) {
     uint32_t sp = *(volatile uint32_t *)(APP_FLASH_BASE + 0UL);
     uint32_t rv = *(volatile uint32_t *)(APP_FLASH_BASE + 4UL);
@@ -316,9 +286,7 @@ static void jump_to_app(void) {
     }
 }
 
-/* -------------------------------------------------------------------------
- * Backup Domain Check (BKP_DAT1 == 0x1234 warm-reset bypass)
- * ------------------------------------------------------------------------- */
+/* Backup domain check (BKP_DAT1 == 0x1234 warm-reset bypass) */
 static int check_and_clear_bkp_bypass(void) {
     RCC_APB1PCLKEN |= (1UL << 28) | (1UL << 27); /* PWREN | BKPEN */
     PWR_CTRL |= (1UL << 8);                      /* DBKP write enable */
@@ -329,9 +297,7 @@ static int check_and_clear_bkp_bypass(void) {
     return 0;
 }
 
-/* -------------------------------------------------------------------------
- * IAP Download State Machine (1030-byte XMODEM-1K frames)
- * ------------------------------------------------------------------------- */
+/* IAP download state machine (1,030-B XMODEM-1K frames) */
 static uint8_t g_frame_buf[FRAME_BODY_SIZE];
 
 static void run_iap_download(void) {
@@ -421,9 +387,7 @@ static void run_iap_download(void) {
             erased_up_to += FLASH_PAGE_SIZE;
         }
         if (prog_ok) {
-            /* Program only valid_len bytes (final word 0xFF-padded):
-             * bytes beyond valid_len are wire padding a conforming host
-             * fills with 0xFF, but must not be trusted/programmed. */
+            /* Program only valid_len bytes (0xFF-pad final word); ignore untrusted wire padding. */
             for (uint32_t off = 0; off < valid_len; off += 4U) {
                 uint32_t word = 0xFFFFFFFFUL;
                 if (off < valid_len) {
@@ -440,10 +404,7 @@ static void run_iap_download(void) {
                 }
                 if (!flash_program_word(write_addr + off, word)) {
                     prog_ok = 0;
-                    /* Retry must re-erase this frame's pages: partially
-                     * programmed words cannot be restored by re-programming
-                     * (flash bits only go 1->0), so a plain retry would AND
-                     * the retry onto the partial data and ACK corrupt bytes. */
+                    /* Force page re-erase on retry (flash bits only clear 1->0). */
                     erased_up_to = write_addr;
                     break;
                 }
@@ -463,9 +424,7 @@ static void run_iap_download(void) {
     }
 }
 
-/* -------------------------------------------------------------------------
- * Entry Point
- * ------------------------------------------------------------------------- */
+/* Entry point */
 void Reset_Handler(void) {
     /* Copy .data and zero .bss */
     uint32_t *src = &_sidata;

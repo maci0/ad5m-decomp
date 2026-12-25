@@ -1,40 +1,20 @@
-# Stock rootfs provenance — what's Tina SDK vs what FlashForge added
+# Stock Rootfs Provenance — Tina SDK vs. FlashForge
 
-What's in the stock AD5M / AD5M Pro rootfs (`mmcblk0p6`, ~1.3 GB ext4), broken
-down by who put it there. The "Tina SDK" column is the
-[Allwinner Tina SDK](https://github.com/Allwinner-Homlet/T113-Linux-Auto-v1.1)
-(historical mirror; public URL returned HTTP 404 on 2026-11-13)
-base — a Buildroot-derived Linux distribution Allwinner brands as
-"Allwinner KunoOS Platform" (see `/etc/issue`). The "FlashForge added"
-column is everything FF layered on top to build a printer firmware.
+Breakdown of `mmcblk0p6` (~1.3 GB ext4) between **Allwinner Tina SDK** ([`T113-Linux-Auto-v1.1`](https://github.com/Allwinner-Homlet/T113-Linux-Auto-v1.1), HTTP 404 on 2026-11-13; Buildroot-derived "Allwinner KunoOS Platform") and **FlashForge** additions, for Mode 3 rootfs design. Kernel lineage: [`stock-kernel-genealogy.md`](../reverse-engineering/stock-kernel-genealogy.md).
 
-For the **kernel** lineage specifically — the mainline → sunxi BSP → Tina-Auto
-SDK fork, the exact Wi-Fi driver version, and the public-vs-NDA boundary — see
-[`reverse-engineering/stock-kernel-genealogy.md`](../reverse-engineering/stock-kernel-genealogy.md).
+**Source:** `tools/recovery/forge-x-20260531-152104.img.gz` (`p6`, via `debugfs`). This is a modded capture (forge-x adds/patches `/opt`, `/bin`, `/etc` — [install footprint](forge-x-boot-architecture.md#install-footprint--which-stock-files-it-touches)); use clean-stock hashes from [stock-bringup-rebuild.md](stock-bringup-rebuild.md) for strict provenance.
 
-This is mostly a reference for Mode 3 (full-replacement) work: when we build
-our own rootfs we want to know what's strictly required by the board, what
-we can drop entirely, and what FF added that we'd be replacing anyway.
+## Tina / Buildroot Indicators
 
-**Source of truth:** `tools/recovery/forge-x-20260531-152104.img.gz` (p6 slice)
-inspected via `debugfs`. This is a modded capture, not a pristine-stock
-identity proof: forge-x also adds or patches files under `/opt`, `/bin`,
-`/etc` and other paths. See its [install footprint](forge-x-boot-architecture.md#install-footprint--which-stock-files-it-touches).
-The classification below separates likely vendor/FlashForge origins; use
-clean-stock artifacts and hashes from the [rebuild audit](stock-bringup-rebuild.md)
-when exact provenance matters.
-
-## Smoking guns that this is a stock Tina/Buildroot rootfs
-
-| Signal | What it tells us |
+| Signal | Meaning |
 |---|---|
-| `/THIS_IS_NOT_YOUR_ROOT_FILESYSTEM` (1 336 bytes) | Buildroot's own warning file from the **`target/`** intermediate directory — included as a literal text file by FF when they `cp -a`'d the tree. The warning text explicitly says "do not use this directory as your rootfs", which is amusing because they did. |
-| `/init → /bin/busybox` symlink, `/linuxrc → /bin/busybox` | Classic BusyBox-init setup. Buildroot default. |
-| `/etc/issue`: `Welcome to Allwinner KunoOS Platform` | Allwinner's distro brand for Tina-based Linux builds. |
-| `/etc/inittab` Buildroot header (`Copyright (C) 2001 Erik Andersen`) | Vanilla Buildroot inittab template. |
-| `/system/`, `/Settings/`, `/data/` mountpoints at top level | Allwinner BSP supports both Android and Linux from the same source tree — these are Android-style mount slots Tina ships even on the Linux variant. Vestigial. |
-| `/lib/modules/5.4.61/` (only `8821cu.ko` inside) | One captured vendor Wi-Fi module; the BSP has a `drivers/staging/rtl8821cu/` tree. This inventory alone does not establish its exact build provenance. |
-| `/usr/bin` has 600+ entries including PostgreSQL, can-utils, BlueZ, GStreamer, csslint, alsamixer | Tina's "BR2_PACKAGE_ALL=y" default — they ship everything Buildroot can build, then customers strip. FF didn't strip. |
+| `/THIS_IS_NOT_YOUR_ROOT_FILESYSTEM` (1,336 B) | Buildroot `target/` warning file copied verbatim by FF |
+| `/init`, `/linuxrc` → `/bin/busybox` | Buildroot BusyBox PID 1 default |
+| `/etc/issue`: `Welcome to Allwinner KunoOS Platform` | Allwinner Tina distro banner |
+| `/etc/inittab` (`Copyright (C) 2001 Erik Andersen`) | Vanilla Buildroot template |
+| `/system/`, `/Settings/`, `/data/` | Vestigial Android-style Tina mountpoints |
+| `/lib/modules/5.4.61/8821cu.ko` | Single captured Wi-Fi module (inventory alone does not establish build provenance) |
+| `/usr/bin` (600+ entries: PostgreSQL, can-utils, BlueZ, GStreamer, csslint, alsamixer) | Unstripped Tina `BR2_PACKAGE_ALL=y` bloat |
 
 ## Top-level layout
 
@@ -123,74 +103,25 @@ comparison has not established every attribution.
 | `/opt/logFiles/` | empty dir; intended as a log destination, but actual klippy logs go to `/data/logFiles/` |
 | `/opt/home/`, `/opt/usr/`, `/opt/bin/`, `/opt/lib/`, `/opt/etc/`, `/opt/share/`, `/opt/var/`, `/opt/root/`, `/opt/tmp/`, `/opt/sbin/`, `/opt/libexec/` (dated 2024-01) | Captured `0755 uid=501 gid=20` directories. Installer and recovery scripts treat this set as Forge-X/Entware additions. Factory origin and current use are unverified; their presence in this modded capture is not evidence of a FlashForge secondary rootfs. |
 
-## `auto_run.sh` — the FF customisation that ties everything together
+## `/opt/auto_run.sh`
 
-`/opt/auto_run.sh` is the **single biggest FF customisation**, even though it's
-a 79-line shell script. It:
+79-line FF script backgrounded at the end of `/etc/init.d/rcS` (not in clean Tina; see [`boot.md`](https://github.com/maci0/reforge/blob/main/docs/boot.md) §4): (1) mounts `/data` (`mmcblk0p7`), (2) loads Wi-Fi module, (3) scans `/dev/sda*` for `Adventurer5MPro-*.tgz` or bare `flashforge_init.sh`, (4) runs MCU update if `/opt/PROGRAM/control/<latest>/Update` exists, (5) launches `ffstartup-arm`.
 
-1. Mounts `/data` (mmcblk0p7).
-2. Loads the WiFi module.
-3. Scans `/dev/sda*` for an update tarball (`Adventurer5MPro-*.tgz`) or a bare
-   `flashforge_init.sh` — the dual-entry-point USB update mechanism.
-4. Runs the MCU firmware update flow if `/opt/PROGRAM/control/<latest>/Update`
-   exists.
-5. Launches the stock UI (`ffstartup-arm`).
+## Implications for Mode 3 (Full-Replacement Rootfs)
 
-It is hooked into the boot chain as the **last line of `/etc/init.d/rcS`**
-(backgrounded). See [`boot.md`](https://github.com/maci0/reforge/blob/main/docs/boot.md) §4 for the full timeline.
-
-The Tina SDK does **not** ship this script — a clean Tina rootfs's `rcS` ends
-after the `S??` loop + Allwinner audio/adb setup. FF added the
-`/opt/auto_run.sh &` line + the supporting `/opt/PROGRAM/`, `/opt/klipper/`,
-`/opt/config/`, etc.
-
-## Implications for Mode 3 (full-replacement rootfs)
-
-When ReForge builds its own rootfs (per [`deployment-modes.md`](https://github.com/maci0/reforge/blob/main/docs/deployment-modes.md)
-Mode 3), we can drop everything in the "FlashForge added" column except the
-parts we replace with our own equivalents. Concretely:
-
-| FF artifact | ReForge equivalent | Mode 3 action |
+| FF Artifact | Mode 3 Equivalent | Action |
 |---|---|---|
-| `/opt/klipper/` v0.11 | `/opt/klipper/` v0.11.0 + our 6 patches (built from upstream) | Replace |
-| `/opt/Python-3.7.11/`, `/opt/openssl-1.0.2d/`, `/opt/libffi-3.4.4/` | system `/usr/bin/python3.14` + system `/usr/lib/libssl*` + system `/usr/lib/libffi*` (all Buildroot-built) | Replace (smaller, newer) |
-| `/opt/PROGRAM/` (firmwareExe) | GuppyScreen + Mainsail | **Drop firmwareExe entirely**; keep `/opt/PROGRAM/control/<ver>/` for MCU firmware update path |
+| `/opt/klipper/` v0.11 | `/opt/klipper/` v0.11.0 + 6 patches (upstream) | Replace |
+| `/opt/Python-3.7.11/`, `/opt/openssl-1.0.2d/`, `/opt/libffi-3.4.4/` | System `/usr/bin/python3.14`, `libssl`, `libffi` (Buildroot) | Replace |
+| `/opt/PROGRAM/` (`firmwareExe`) | GuppyScreen + Mainsail | Drop `firmwareExe`; keep `/opt/PROGRAM/control/<ver>/` for MCU updates |
 | `/opt/qt-4.8.6/`, `/opt/tslib-1.12/` | LVGL (GuppyScreen) | Drop |
-| `/opt/mjpg-streamer/`, `/opt/ffmpeg-4.0.2/`, `/opt/x264/`, `/opt/mencoder`, `/opt/AD4/` | mjpg-streamer or ustreamer (Buildroot package) | Replace with smaller equivalent |
-| `/opt/cloud/`, `/opt/cacert.pem`, `/opt/key.*`, `/opt/private.pem`, `/opt/ntpclient` | **none** (no cloud connection in ReForge) | **Drop — firm spec requirement** |
-| `/opt/auto_run.sh` | ReForge init chain | Replace (but **preserve the USB-`.tgz` recovery hook** so users can flash a stock `Adventurer5MPro-*.tgz` to get back to factory) |
-| `/opt/screwflag`, `/opt/boot.img`, `/opt/nim/`, `/opt/manualEnv.sh`, `/opt/pycmd.py` | n/a | Drop (dev leftovers, none used) |
-| Tina debugging fluff in `/usr/bin/` (postgresql, bluetooth, GStreamer, can-utils, csslint, etc.) | none | Drop via `reforge_t113_defconfig` package selection |
-| `/system/`, `/Settings/` mountpoints | n/a (we're not dual-targeting Android) | Drop |
-| `/THIS_IS_NOT_YOUR_ROOT_FILESYSTEM` | n/a | Don't ship it. |
+| `/opt/mjpg-streamer/`, `ffmpeg-4.0.2`, `x264`, `mencoder`, `AD4` | `mjpg-streamer` or `ustreamer` (Buildroot) | Replace |
+| `/opt/cloud/`, `cacert.pem`, `key.*`, `private.pem`, `ntpclient` | None | **Drop (spec requirement)** |
+| `/opt/auto_run.sh` | ReForge init chain | Replace, **preserving USB `Adventurer5MPro-*.tgz` recovery hook** |
+| `/opt/{screwflag,boot.img,nim,manualEnv.sh,pycmd.py}`, Tina bloat, `/system/`, `/Settings/`, `/THIS_IS_NOT_YOUR_ROOT_FILESYSTEM` | n/a | Drop |
 
-The **Tina-side** entries we KEEP for the Mode 3 base:
-- BusyBox `/bin`, `/sbin`, the standard `/etc/init.d/S??*` skeleton (minus
-  the ones we don't need: postgresql, dnsmasq, telnet)
-- `/lib/modules/<ver>/8821cu.ko` (the WiFi driver, but rebuilt against
-  our mainline kernel)
-- `/etc/wpa_supplicant.conf`, `/etc/wifi/` (handled via our `net-up.sh`
-  flow already)
-- `/etc/MAC` (per-unit MAC) and `rcS`'s `ifconfig eth0 hw ether $MAC` line
-- `/etc/fw_env.config` for U-Boot env access
+**Tina elements kept:** BusyBox `/bin`/`/sbin`, trimmed `/etc/init.d/S??*` (drop postgresql/dnsmasq/telnet), rebuilt `8821cu.ko`, Wi-Fi config (`net-up.sh`), `/etc/MAC` (`ifconfig eth0 hw ether $MAC`), `/etc/fw_env.config`, and the USB `.tgz` `/data/update/flashforge_init.sh` emergency recovery hook ([Mode 3 definition](https://github.com/maci0/reforge/blob/main/docs/deployment-modes.md#mode-3--full-replacement-own-kernel--rootfs)).
 
-The **stock-recovery-`.tgz` hook** — the USB scan loop + the
-`/data/update/flashforge_init.sh` path from `auto_run.sh` — we keep in our
-own init script. This is the user's emergency "flash stock to recover" path,
-per the [Mode 3 definition](https://github.com/maci0/reforge/blob/main/docs/deployment-modes.md#mode-3--full-replacement-own-kernel--rootfs):
-"the factory USB recovery hook is preserved".
+## See Also
 
-## See also
-
-- [`partition-map.md`](partition-map.md): where in the eMMC each
-  of these trees lives
-- [`README.md`](README.md): hardware inventory and kernel cmdline
-- [`stock-kernel-config-5.4.61.txt.gz`](stock-kernel-config-5.4.61.txt.gz):
-  the kernel `.config` (Tina-side)
-- [`../reverse-engineering/stock-kernel-modules-packaging.md`](../reverse-engineering/stock-kernel-modules-packaging.md):
-  the kernel module layout
-- [`../research/2026-06-04-klipper-v0.11-fork-deltas.md`](https://github.com/maci0/reforge/blob/main/docs/research/2026-06-04-klipper-v0.11-fork-deltas.md):
-  what FF changed in their Klipper fork
-- [`boot.md`](https://github.com/maci0/reforge/blob/main/docs/boot.md) §4 — the auto_run.sh timeline
-- [`deployment-modes.md`](https://github.com/maci0/reforge/blob/main/docs/deployment-modes.md) — Mode 3 plan that this provenance
-  doc informs
+[`partition-map.md`](partition-map.md) · [`README.md`](README.md) · `stock-kernel-config-5.4.61.txt.gz` · [`stock-kernel-modules-packaging.md`](../reverse-engineering/stock-kernel-modules-packaging.md) · [`2026-06-04-klipper-v0.11-fork-deltas.md`](https://github.com/maci0/reforge/blob/main/docs/research/2026-06-04-klipper-v0.11-fork-deltas.md) · [`boot.md`](https://github.com/maci0/reforge/blob/main/docs/boot.md) §4 · [`deployment-modes.md`](https://github.com/maci0/reforge/blob/main/docs/deployment-modes.md)

@@ -1,35 +1,8 @@
 #!/usr/bin/env bash
-# =============================================================================
-# ReForge P3 Task 8: lab/spike-stockui/extract.sh
-#
-# Extract firmwareExe + Qt libs from the stock environment into
-# lab/spike-stockui/extracted/  (GITIGNORED — proprietary blobs, never commit).
-#
-# Sources (in order of preference):
-#   1. stock-rootfs.ext4 — loop-mount and copy /opt/PROGRAM/software/5.1.4/
-#      + /opt/qt-4.8.6/lib/ + /opt/tslib-1.12/lib/ + other needed libs.
-#   2. ../fw-analysis/software-5.1.4/  — direct copy of firmwareExe.
-#   3. ../fw-analysis/library-5.1.4/   — env.cfg and ffstartup config.
-#
-# Usage:
-#   sudo lab/spike-stockui/extract.sh
+# Extract stock firmwareExe, configs, and Qt4/tslib libs into gitignored lab/spike-stockui/extracted/.
+# Sources: ../fw-analysis/{software,library}-5.1.4/ and (with sudo) loop-mounted stock-rootfs.ext4.
+# Usage: sudo [ROOTFS_IMG=...] [FW_ANALYSIS_DIR=...] [SKIP_LOOP_MOUNT=1] lab/spike-stockui/extract.sh
 # LIBRARY re-audit 2026-12-15: spike binds no LIBRARY rows; Qt/libstdc++ attribution via rebrew match-lib (toml lane) only.
-#   (sudo needed for loop mount of stock-rootfs.ext4)
-#
-# Output:
-#   lab/spike-stockui/extracted/
-#     firmwareExe          — the ARM ELF (unstripped, debug_info)
-#     env.cfg              — Qt + tslib + LD_LIBRARY_PATH env (from library pkg)
-#     ffstartup.cfg        — process startup config (AppArgs: -1;-D;-qws)
-#     qt-libs/             — libQtCore.so.4, libQtGui.so.4, libQtNetwork.so.4
-#     tslib-libs/          — libts.so.0
-#     manifest.txt         — md5 + source for each extracted file
-#
-# Environment:
-#   ROOTFS_IMG=<path>     override stock-rootfs.ext4 location
-#   FW_ANALYSIS_DIR=<path> override ../fw-analysis location
-#   SKIP_LOOP_MOUNT=1     skip loop mount (use fw-analysis only)
-# =============================================================================
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -49,19 +22,13 @@ for tool in md5sum du file readelf git; do
     command -v "${tool}" >/dev/null 2>&1 || die "required tool not found on PATH: ${tool}"
 done
 
-# ---------------------------------------------------------------------------
-# Safety: confirm extracted/ is gitignored. Use git check-ignore:
-# line-based grep missed that comments/blank lines precede the rule,
-# and a pattern match is weaker than git's own verdict.
-# ---------------------------------------------------------------------------
+# Confirm extracted/ is gitignored via git check-ignore.
 if ! git -C "${REPO_ROOT}" check-ignore -q "lab/spike-stockui/extracted/firmwareExe"; then
     die "lab/spike-stockui/extracted/ is NOT gitignored — add 'extracted/' to lab/spike-stockui/.gitignore before extracting!"
 fi
 log "Confirmed: lab/spike-stockui/extracted/ is gitignored."
 
-# ---------------------------------------------------------------------------
-# Create output dir
-# ---------------------------------------------------------------------------
+# Create output directories
 mkdir -p "${EXTRACTED}/qt-libs"
 mkdir -p "${EXTRACTED}/tslib-libs"
 : > "${EXTRACTED}/manifest.txt"
@@ -73,9 +40,7 @@ record() {
     echo "${md5}  $(basename "${file}")  [from: ${src}]" >> "${EXTRACTED}/manifest.txt"
 }
 
-# ---------------------------------------------------------------------------
-# STEP 1: firmwareExe from fw-analysis (direct — no loop mount needed)
-# ---------------------------------------------------------------------------
+# Step 1: firmwareExe from fw-analysis
 FW_EXE="${FW_ANALYSIS_DIR}/software-5.1.4/firmwareExe"
 if [ -f "${FW_EXE}" ]; then
     log "Copying firmwareExe from fw-analysis/software-5.1.4/ ..."
@@ -87,9 +52,7 @@ else
     warn "firmwareExe not found at ${FW_EXE} — will try loop mount"
 fi
 
-# ---------------------------------------------------------------------------
-# STEP 2: env.cfg + ffstartup.cfg from fw-analysis/library-5.1.4/
-# ---------------------------------------------------------------------------
+# Step 2: env.cfg + ffstartup.cfg from fw-analysis
 LIB_DIR="${FW_ANALYSIS_DIR}/library-5.1.4"
 for cfg in env.cfg ffstartup.cfg; do
     src="${LIB_DIR}/${cfg}"
@@ -102,9 +65,7 @@ for cfg in env.cfg ffstartup.cfg; do
     fi
 done
 
-# ---------------------------------------------------------------------------
-# STEP 3: Qt libs + tslib from stock-rootfs.ext4 (requires sudo loop mount)
-# ---------------------------------------------------------------------------
+# Step 3: Qt4 + tslib from stock-rootfs.ext4 (sudo loop mount)
 MNT_DIR=""
 LOOP_DEV=""
 cleanup_loop() {
@@ -202,12 +163,7 @@ else
     log "Loop unmounted."
 fi
 
-# ---------------------------------------------------------------------------
-# STEP 4: Verify + print summary
-# ---------------------------------------------------------------------------
-# Fail closed: firmwareExe is the primary artifact analyze.sh needs.
-# Exiting 0 with an empty manifest (no fw-analysis, no rootfs) made
-# callers think extraction succeeded.
+# Step 4: verify firmwareExe extracted (fail closed) and print summary
 if [ ! -f "${EXTRACTED}/firmwareExe" ]; then
     die "firmwareExe was not extracted from any source (fw-analysis or rootfs) — check FW_ANALYSIS_DIR / ROOTFS_IMG"
 fi

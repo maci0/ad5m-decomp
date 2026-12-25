@@ -84,13 +84,7 @@ def _elf(path):
                 raise AssertionError('invalid reference')
             raw.append(struct.unpack_from('<IIIIIIIIII', blob, o))
         for _nm, _t, _f, _addr, _off, size, _link, _i, _a, _e in raw:
-            # SHT_NOBITS (8) occupies no file bytes; every other
-            # section must lie wholly inside the blob, else slicing
-            # below silently truncates it and the audit compares
-            # short/garbled bodies instead of rejecting the reference.
-            # NOBITS is zero-filled below, so bound its size too: an
-            # unbounded sh_size (up to 4GiB-1) would allocate gigabytes
-            # of zeros instead of rejecting the reference.
+            # Non-NOBITS sections must fit inside blob; bound NOBITS sh_size against huge zero allocations.
             if _t == 8:
                 if size > len(blob) + 0x1000000:
                     raise AssertionError('invalid reference')
@@ -409,11 +403,7 @@ class EmbeddedAuditHelperTests(unittest.TestCase):
                     _elf(path)
 
     def test_elf_zero_fills_nobits_and_rejects_bad_names(self):
-        # SHT_NOBITS occupies no file bytes (sh_offset may point past
-        # EOF): its body is zeros of sh_size, not a slice of the blob.
-        # A section name offset past the shstrtab, or pointing at the
-        # final byte (no terminator), must reject instead of silently
-        # keying the section under ''.
+        # SHT_NOBITS is zero-filled (no file bytes); reject out-of-bounds or unterminated shstrtab names.
         def build(sections):
             shstr = b'\x00.text\x00.bss\x00.shstrtab\x00'
             shstr_off = 52 + 16
@@ -458,11 +448,7 @@ class EmbeddedAuditHelperTests(unittest.TestCase):
                     _elf(path)
 
     def test_elf_rejects_nobits_symtab_and_truncated_rel(self):
-        # A SHT_NOBITS section named .symtab is a zero-filled
-        # placeholder: accepting it manufactured an empty funcs
-        # map. A .rel body whose length is not a multiple of 8B
-        # (Elf32_Rel) is truncated: dropping the partial entry
-        # silently left that relocation unzeroed in comparisons.
+        # Reject SHT_NOBITS .symtab placeholders and non-8B-multiple (truncated) .rel sections.
         with self.assertRaises(AssertionError):
             _rel_offsets({'.rel.text': (b'\x00' * 9, 0)}, '.text')
         self.assertEqual(_rel_offsets({'.rel.text': (struct.pack('<II', 0x100, 2), 0)},

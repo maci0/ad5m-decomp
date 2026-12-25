@@ -30,28 +30,19 @@ REPO_ROOT = SCRIPT_DIR.parent.parent
 
 
 def _toolchain_bins() -> list[Path]:
-    # Pinned toolchain under build/toolchains/ (tools/setup.sh layout), with
-    # fallbacks for gauntlet worktrees where build/ is a real dir (not yet
-    # symlinked to the primary checkout by link-worktree-build.py) and for
-    # CROSS_COMPILE overrides (cf. release tests' _find_cross).
+    # Check local build/toolchains/, arm-none-eabi CROSS_COMPILE overrides, and primary worktree checkout.
     suffix = Path("toolchains") / "gcc-arm-none-eabi-10.3-2021.10" / "bin"
     bins = [REPO_ROOT / "build" / suffix]
     cross = os.path.expandvars(os.path.expanduser(os.environ.get("CROSS_COMPILE", "")))
-    # CROSS_COMPILE for arm-none-eabi is a prefix like "arm-none-eabi-";
-    # only honour it when it names that target (avoid picking up the
-    # arm-linux-gnueabi prefix used by the OP-TEE/kernel builds).
     if cross:
         prefix_dir = Path(cross).parent
-        # Bare prefix ("arm-none-eabi-") has parent "."; only append a real
-        # directory (find_tool falls back to shutil.which for bare prefixes).
+        # Ignore bare prefixes ("." parent) unless resolved via PATH for arm-none-eabi specifically.
         if prefix_dir != Path(".") and (
             "arm-none-eabi" in cross
             or (prefix_dir.is_dir() and (prefix_dir / "arm-none-eabi-gcc").is_file())
         ):
             bins.append(prefix_dir)
         elif shutil.which(cross + "gcc"):
-            # Bare prefix: only honour it for this target; a bare
-            # arm-linux-gnueabi- must not leak its bin dir in here.
             if "arm-none-eabi" in cross:
                 resolved = Path(shutil.which(cross + "gcc")).resolve().parent
                 if resolved.is_dir():
@@ -74,9 +65,7 @@ def _toolchain_bins() -> list[Path]:
 
 
 TOOLCHAIN_BINS = _toolchain_bins()
-# In a gauntlet worktree build/ is a symlink to the primary checkout and may
-# be read-only; MCU_OUT_DIR lets the caller redirect outputs to a writable
-# directory (build-stock-mcu.py --target eboard_iap uses /tmp in CI lanes).
+# MCU_OUT_DIR overrides build/ output dir (e.g. read-only worktree symlinks or CI /tmp).
 OUT_DIR = Path(os.path.expandvars(os.path.expanduser(os.environ["MCU_OUT_DIR"]))) if os.environ.get("MCU_OUT_DIR") else REPO_ROOT / "build" / "mcu-rebrew" / "out"
 REF_DIR = (
     REPO_ROOT / "original" / "mcu-rebrew"
@@ -97,10 +86,7 @@ COMMON_CFLAGS = [
     "-fno-common",
 ]
 
-# Symbol aliases mapping compile-time-request / scheduler hook names in
-# ff_lookup.c and sched.c to their reconstructed Klipper / FlashForge targets
-# (overriding weak fallbacks in cmsis_irq.c so --gc-sections retains 100% of
-# reconstructed .text functions).
+# Map ff_lookup.c/sched.c hooks to Klipper/FlashForge targets (override cmsis_irq.c weak stubs).
 COMMON_LINK_ALIASES = [
     "move_alloc_init=alloc_init",
     "gpiocmds_init=initial_pins_setup",

@@ -1,68 +1,16 @@
-# Stock AD5M Pro bringup: source builds and byte-identity status
+# Stock AD5M Pro Bringup: Source Builds and Byte-Identity Status
 
-DSP status updated 2026-10-31; other stage checks retain their recorded dates.
-**The complete original boot chain has not been rebuilt byte-identically.** No bootloader, environment, MCU or flash device was written.
-Reference bytes and source-build outputs are kept separately.
+DSP status updated 2026-10-31; other checks retain recorded dates. **The complete original boot chain is not yet byte-identically rebuilt.** No flash/device was written; reference bytes and build outputs stay separate. Gap ledger: [byte-identical-bringup-gaps.md](byte-identical-bringup-gaps.md); hashes/offsets: [stock-boot-artifacts.json](stock-boot-artifacts.json).
 
-The current [complete byte-identity gap ledger](byte-identical-bringup-gaps.md)
-records remaining code, provenance, compiler-runtime, packaging, filesystem,
-factory MCU and hardware-validation gaps with closure criteria.
+## Accepted Kernel Result & Bring-Up Target
 
-## Accepted kernel result and remaining bring-up target
+On 2026-10-26 the user accepted the raw kernel's 20-byte metadata-only difference (both `Image`s are 12,970,156 B; only GNU build ID `0xacc154..0xacc167` differs) and authorized an explicit 20-byte delivery patch (`Image.source` and `vmlinux` remain untouched). Repacking that patched delivery `Image` reproduces `zImage` and `uImage` byte-identically without claiming ELF/debug recovery. Boot stages and board configs remain strict whole-file targets with no reference executable code imported; updated userspace and optional Klipper 13 are verified separately.
 
-On 2026-10-26 the user accepted the raw kernel's metadata-only difference.
-Both Images are exactly 12,970,156 bytes; every instruction, embedded data byte,
-kallsyms byte and padding byte in the delivered raw Image matches, except the
-20-byte GNU build ID at `0xacc154..0xacc167`. The size delta is zero. Further
-recovery of stripped kernel debug metadata is not a prerequisite for this
-accepted bring-up result. This acceptance does not claim complete ELF identity.
+## Reference Identity & Boot Path
 
-The user subsequently authorized an explicit 20-byte build-ID patch. The
-source-built `Image.source` and `vmlinux` are retained unchanged; the delivery
-`Image` receives only that metadata patch. Its full SHA-256 then matches stock.
-Building the actual kernel zImage from that delivery Image and generating the
-legacy uImage metadata also reproduces both original wrappers byte-identically.
-This is an explicitly patched delivery artifact, not a claim that the original
-ELF/debug inputs have been recovered.
-
-Independent boot stages and board configuration remain strict whole-file
-byte-identity targets built from source. No target executable code is imported
-from reference binaries.
-
-The intentionally updated userspace packages and optional Klipper 13 firmware
-retain their selected version pins. Their source-build repeatability is checked
-separately from reproduction of immutable stock hardware bring-up artifacts.
-
-## Reference identity and configured boot path
-
-The reference is `tools/recovery/golden.img.gz`, compressed SHA-256
-`c09dfbf7aa0e049d2ad179ccd7632b156667b5b0ae92ff2c914517963e21702e`.
-The original Forge-X dump and independent AceOfBase stock dump corroborate the
-primary boot0, primary TOC1 payload and environment. Exact member offsets,
-lengths, checksums and hashes are in [stock-boot-artifacts.json](stock-boot-artifacts.json).
-
-The validated redundant environments select
-`run setargs_mmc boot_dsp0 boot_uImage`: U-Boot loads `uImage` and `sunxi.dtb`
-from FAT partition p1. The Android `boot.img` on p4 is not the configured path
-in these dumps. The saved [running-unit probe](running-unit-probe.txt) records
-`uboot_message=2018.05-g2a24076-dirty(04/18/2025-11:25:23)`. The SDK appends
-this argument from its compiled version/date/time in
-`board/sunxi/sunxi_bootargs.c`; the captured environment has no override.
-This identifies the 2025 build at that captured boot, consistent with the
-golden backup payload. A UART trace has not independently established slot
-selection. The 2023 primary remains the explicit byte-comparison target below;
-it must not be described as the build observed running in that probe.
-
-There are three distinct DTBs: the appended U-Boot control FDT (17,784 bytes),
-the TOC external FDT (55,093 bytes within a 59,392-byte allocation), and the FAT
-p1 kernel FDT (55,093 bytes). The TOC primary FDT names `lcd_pwm_ch6`; the p1
-kernel FDT names `lcd_pwm_ch7`. The independent stock p1 FDT matches the golden
-p1 FDT exactly, so the latter difference is not evidence of a local modification.
-
-The golden backup TOC at `0x1004000` contains a different
-`U-Boot 2018.05-g2a24076-dirty` build dated April 18, 2025. The independent stock
-backup instead matches the original 2023 primary. The golden image therefore
-must not be described as an unchanged factory boot chain throughout.
+Reference: `tools/recovery/golden.img.gz` (compressed SHA-256 `c09dfbf7aa0e049d2ad179ccd7632b156667b5b0ae92ff2c914517963e21702e`), corroborated for primary `boot0`, primary TOC1, and env by Forge-X and AceOfBase dumps ([stock-boot-artifacts.json](stock-boot-artifacts.json)).
+- Validated envs execute `run setargs_mmc boot_dsp0 boot_uImage` (loading `uImage` + `sunxi.dtb` from FAT `p1`, not `p4`). [running-unit-probe.txt](running-unit-probe.txt) shows `uboot_message=2018.05-g2a24076-dirty(04/18/2025-11:25:23)` (from `sunxi_bootargs.c`, matching golden backup TOC @ `0x1004000`, whereas AceOfBase backup matches 2023 primary). Without a UART trace confirming slot selection, the 2023 primary target must not be described as the build observed running in that probe.
+- Three distinct DTBs: U-Boot control FDT (17,784 B), TOC external FDT (`lcd_pwm_ch6`, 55,093 B in 59,392 B slot), and FAT `p1` kernel FDT (`lcd_pwm_ch7`, 55,093 B; matches AceOfBase).
 
 ## Source-build status
 
@@ -858,26 +806,6 @@ Artifacts, logs and both comparison reports survive under the new output directo
 No hardware execution was observed. Original SPI/IR cleanup quirks are retained
 for source fidelity; the reconstruction does not silently repair stock behavior.
 
-## Earlier kernel comparison and limits
+## Earlier Kernel Comparison & Limits
 
-The closest cached source reconstruction is
-`build/bsp-kernel-rebuild-stock/artifacts/Image.ours-linaro`, SHA-256
-`8fa9bb8ddc316b28fc83d107727ea11c25f64fd0fa85f349c8e464ad72831b18`,
-12,970,284 bytes. It is 128 bytes larger than stock, with 5,915,891 differing
-bytes at shared offsets. The first difference is `0xf968c`: exactly 1,021,580
-leading bytes match, less than 1 MiB. Matching banner and IKCONFIG are useful
-diagnostics, not whole-image identity or hardware-equivalence proof.
-
-The historical comparison used a Wi-Fi Kconfig stub, not a working source build
-of the original RTL8821CU module. Kernel and Wi-Fi reconstruction checks above
-supersede that source-gap classification; full new artifact equality remains a
-separate check.
-
-The remaining boot-chain gaps are tracked in
-[byte-identical-bringup-gaps.md](byte-identical-bringup-gaps.md). Boot0 and OP-TEE
-now have source-built candidates, but their strict byte-equality and hardware
-validation gaps remain open. The primary U-Boot reproduction and kernel execution-payload
-reconstruction are verified above; historical lexical source identity remains
-unproved where explicitly noted.
-Source builds, strict byte comparisons, and recoverable hardware boot validation
-are separate milestones; only observed results are marked above.
+Historical cached reconstruction `build/bsp-kernel-rebuild-stock/artifacts/Image.ours-linaro` (`8fa9bb8ddc316b28fc83d107727ea11c25f64fd0fa85f349c8e464ad72831b18`, 12,970,284 B, +128 B, 5,915,891 diffs from `0xf968c`, Wi-Fi Kconfig stub) is superseded by the kernel/Wi-Fi reconstructions above. Remaining gaps (strict boot0/OP-TEE equality, unproved historical lexical source identity where noted, and hardware validation) live in [byte-identical-bringup-gaps.md](byte-identical-bringup-gaps.md).

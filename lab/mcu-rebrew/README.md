@@ -1,13 +1,13 @@
 # Factory N32G455 Stock Klipper MCU Rebrew Lab (FlashForge AD5M / AD5M Pro)
 
-Tracked [Rebrew](https://github.com/maci0/rebrew) workspace and forensic toolchain fingerprint for FlashForge's factory **Nationstech N32G455 (ARM Cortex-M4F, Thumb-2)** stock Klipper v0.11.0 MCU firmwares (`Mainboard-20230831.bin` and `Eboard-20231012.hex`, pinned to **Adventurer 5M Pro 5.2.0** `control-2.2.3.tar.xz`).
+Tracked [Rebrew](https://github.com/maci0/rebrew) workspace and toolchain fingerprint for factory **Nationstech N32G455 (ARM Cortex-M4F, Thumb-2)** Klipper v0.11.0 MCU firmwares (`Mainboard-20230831.bin`, `Eboard-20231012.hex`; **Adventurer 5M Pro 5.2.0** `control-2.2.3.tar.xz`).
 
-> **Important:** Stock binaries are never committed to this repository. Extract and wrap both MCU images into the gitignored `../../build/mcu-rebrew/` directory using [`extract-mcu.py`](extract-mcu.py).
-> **Dependencies & Library Marking:** See [`DEPENDENCIES.md`](DEPENDENCIES.md) for the complete memory map, component provenance, and 3-way Rebrew `FUNCTION` vs `LIBRARY` attribution rules.
+> **Important:** Never commit stock binaries. Extract and wrap both images into gitignored `../../build/mcu-rebrew/` via [`extract-mcu.py`](extract-mcu.py).
+> **Dependencies & Attribution:** [`DEPENDENCIES.md`](DEPENDENCIES.md) lists the memory map, provenance, and 3-way Rebrew `FUNCTION` vs `LIBRARY` rules.
 
 ## Reconstruction Metrics
 
-Both targets build from a **single unified Rebrew shared-source tree** ([`src/mcu/`](src/mcu/), `shared_dir = "src/mcu"`) with per-target compile-time defines (`BOARD_MAINBOARD=1` / `BOARD_EBOARD=1`) and dual `// ADDRESS: MCU 0x<va>` + `// ADDRESS: EBOARD 0x<va>` anchors on shared twin functions. All reconstructed C TUs are clean-room C (zero raw opcode / `.word` blobs; standard CMSIS ARM instructions in `armcm_boot.c` / `ff_gpio_write.c` only) compiled with GNU Arm Embedded GCC `10.3-2021.10` (`10.3.1 20210824`, `-O2 -fno-shrink-wrap -ffixed-r10`, `-mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb`).
+Both targets build from one unified Rebrew tree ([`src/mcu/`](src/mcu/), `shared_dir = "src/mcu"`) with `BOARD_MAINBOARD=1` / `BOARD_EBOARD=1` defines and dual `// ADDRESS: MCU` + `// ADDRESS: EBOARD` anchors on shared twins. Clean-room C (zero raw opcode / `.word` blobs; standard CMSIS ARM instructions in `armcm_boot.c` / `ff_gpio_write.c` only), compiled with GNU Arm Embedded GCC `10.3-2021.10` (`10.3.1 20210824`, `-O2 -fno-shrink-wrap -ffixed-r10 -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=softfp -mthumb`).
 
 ### Target 1: `mainboard` (`Mainboard-20230831.bin`, `module = "MCU"`)
 
@@ -42,78 +42,57 @@ Both targets build from a **single unified Rebrew shared-source tree** ([`src/mc
 > ```
 > To capture the factory 64-KiB binary for 1:1 Rebrew decompilation, see the **Step-by-Step SWD Dump Guide** in [`docs/board-notes/eboard-iap-bootloader.md`](../../docs/board-notes/eboard-iap-bootloader.md#6-step-by-step-swd-dump-guide-capturing-what-we-need-for-11-recovery).
 
-## Setup Instructions
+## Setup
 
-Follow these steps from the root of a fresh `ad5m-decomp` checkout:
+Run from repository root:
 
-### 1. Install Host Prerequisites & `rebrew` (`>= 6.149.0`)
+### 1. Host Prerequisites & `rebrew` (`>= 6.149.0`)
 ```bash
-# Ubuntu / Debian host packages
-sudo apt-get update && sudo apt-get install -y \
-  python3 python3-pip curl tar bzip2 xz-utils
-
-# Install Rebrew (>= 6.149.0; requires Python 3.11+ with pipx or uv/venv)
-pipx install "git+https://github.com/maci0/rebrew.git"
+sudo apt-get update && sudo apt-get install -y python3 python3-pip curl tar bzip2 xz-utils
+pipx install "git+https://github.com/maci0/rebrew.git"   # Python 3.11+
 rebrew --version   # expect >= 6.149.0
 ```
 
-### 2. Download & Unpack GNU Arm Embedded Toolchain `10.3-2021.10` (GCC 10.3.1)
-Stock `Mainboard-20230831.bin` and `Eboard-20231012.hex` were compiled with `arm-none-eabi-gcc` `10.3.1 20210824` (`10.3-2021.10`, untracked under `build/toolchains/` — never commit toolchains):
+### 2. GNU Arm Embedded `10.3-2021.10` (GCC 10.3.1)
+Install into gitignored `build/toolchains/`:
 
 ```bash
 mkdir -p build/toolchains
 curl -fSL -o build/toolchains/gcc-arm-none-eabi-10.3-2021.10-x86_64-linux.tar.bz2 \
   https://developer.arm.com/-/media/Files/downloads/gnu-rm/10.3-2021.10/gcc-arm-none-eabi-10.3-2021.10-x86_64-linux.tar.bz2
-
-# Verify SHA-256 checksum
 echo "97dbb4f019ad1650b732faffcc881689cedc14e2b7ee863d390e0a41ef16c9a3  build/toolchains/gcc-arm-none-eabi-10.3-2021.10-x86_64-linux.tar.bz2" | sha256sum -c -
 tar -xjf build/toolchains/gcc-arm-none-eabi-10.3-2021.10-x86_64-linux.tar.bz2 -C build/toolchains/
 
-# Point toolchains/arm-none-eabi-10.3.1.toml host_path at your checkout (absolute path required by rebrew):
+# Absolute host_path required by rebrew
 TOOLCHAIN_BIN="$PWD/build/toolchains/gcc-arm-none-eabi-10.3-2021.10/bin"
 sed -i "s|^host_path = .*|host_path = \"$TOOLCHAIN_BIN\"|" lab/mcu-rebrew/toolchains/arm-none-eabi-10.3.1.toml
 ```
 
-### 3. Obtain, Extract & Wrap Stock MCU Firmwares (`Mainboard-20230831.bin` & `Eboard-20231012.hex`)
-Stock binaries are **never committed** to git. Obtain `Adventurer5MPro-5.2.0.tgz` from either:
-
-- **Firmware archive:** [`maci0/ff5adm-fw-archive`](https://github.com/maci0/ff5adm-fw-archive) (`blobs/stock/Adventurer5MPro-5.2.0.tgz`)
-- **Official FlashForge OTA download** (Adventurer 5M / 5M Pro firmware `5.2.0`, containing `control-2.2.3.tar.xz`)
-
-Run [`extract-mcu.py`](extract-mcu.py) to stage both raw images, decode the Intel HEX Eboard firmware, verify pinned SHA-256 digests (`8b5d42a7…` and `c8621a42…` / `fd56bf0b…`), and wrap both into minimal ELF32 ARM Thumb-2 executables under `build/mcu-rebrew/`:
+### 3. Extract & Wrap Stock MCU Firmwares
+Obtain `Adventurer5MPro-5.2.0.tgz` from [`maci0/ff5adm-fw-archive`](https://github.com/maci0/ff5adm-fw-archive) (`blobs/stock/Adventurer5MPro-5.2.0.tgz`) or official FlashForge OTA (`5.2.0`, containing `control-2.2.3.tar.xz`). [`extract-mcu.py`](extract-mcu.py) stages both images, decodes the Eboard Intel HEX, verifies pinned SHA-256 digests (`8b5d42a7…`, `c8621a42…` / `fd56bf0b…`), and wraps both as ELF32 ARM Thumb-2 executables in `build/mcu-rebrew/`:
 
 ```bash
 ./lab/mcu-rebrew/extract-mcu.py /path/to/Adventurer5MPro-5.2.0.tgz
 ```
 
-### 4. Upstream Reference Sources (Optional, for Decompilation Reference)
-Not required to run `rebrew test`, since all reconstructed C TUs live self-contained under [`src/mcu/`](src/mcu/). When extending coverage, consult the upstream sources cataloged in [`DEPENDENCIES.md`](DEPENDENCIES.md):
+### 4. Upstream Reference Sources (Optional)
+Not required for `rebrew test` (all TUs under [`src/mcu/`](src/mcu/) are self-contained). For extending coverage, see [`DEPENDENCIES.md`](DEPENDENCIES.md):
+- **Klipper `v0.11.0`:** <https://github.com/Klipper3d/klipper/tree/v0.11.0> (`src/*.c`)
+- **Nationstech N32G45x StdPeriph SDK:** `n32g45x_*.c`, `system_n32g45x.c`, `startup_n32g45x.s`
+- **`newlib-nano` & `libgcc`:** bundled in `gcc-arm-none-eabi-10.3-2021.10`
 
-- **Klipper `v0.11.0` MCU core:** <https://github.com/Klipper3d/klipper/tree/v0.11.0> (`src/*.c`)
-- **Nationstech N32G45x StdPeriph SDK:** Nationstech N32G45x Firmware Library (`n32g45x_*.c`, `system_n32g45x.c`, `startup_n32g45x.s`)
-- **`newlib-nano` & `libgcc`:** bundled inside `gcc-arm-none-eabi-10.3-2021.10`
-
-### 5. Verify Setup & Run Rebrew (Both Targets)
+### 5. Verify & Run Rebrew
 ```bash
 cd lab/mcu-rebrew
 export REBREW_TOOLCHAIN_OVERLAY_DIR="$PWD/toolchains"
-
 rebrew toolchain status arm-none-eabi-10.3.1 --json
-
-# Verify Mainboard (319/319: 92 EXACT + 227 RELOC)
-rebrew test --target mainboard --all --no-promote
-
-# Verify Extruder Board (294/294: 81 EXACT + 213 RELOC)
-rebrew test --target eboard --all --no-promote
-
-# Full-image build & post-build verification (all 3 targets)
-python3 build-stock-mcu.py --target all --verify
-
-# Optional: inspect whole-binary Mainboard <-> Eboard twin overlap
-./map-mcu-twins.py --no-stock-scan
+rebrew test --target mainboard --all --no-promote   # 319/319: 92 EXACT + 227 RELOC
+rebrew test --target eboard --all --no-promote      # 294/294: 81 EXACT + 213 RELOC
+python3 build-stock-mcu.py --target all --verify    # full-image build & verify (all 3 targets)
+./map-mcu-twins.py --no-stock-scan                  # optional twin-overlap inspection
 ```
 
-Omit `--no-promote` to record verified `EXACT`/`RELOC` status and digests back into `rebrew-functions.toml`.
+Omit `--no-promote` to write verified statuses and digests back to `rebrew-functions.toml`.
 
 ## Target Binaries & Mainboard ↔ Eboard Shared Source Analysis
 

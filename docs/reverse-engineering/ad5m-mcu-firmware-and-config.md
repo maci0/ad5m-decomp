@@ -1,149 +1,34 @@
-# AD5M MCU firmware (v11 / v13) & config baselines
+# AD5M MCU Firmware (v11 / v13) & Config Baselines
 
-**Date:** 2026-06-02 (revised 2026-06-04: stock-config source corrected to the
-3.1.3 OTA tar root; verified against 5.0.3 / 5.1.2 / 5.1.4 OTAs which dropped it)
-**Status:** reference — informs ReForge's printer config + the v11↔v13 switch design.
-**See also:** [`ad5m-pro-klipper-hardware-config.md`](ad5m-pro-klipper-hardware-config.md)
-— the complete MCU pin map / printer.cfg section values (cross-validated 3 sources).
+**Date:** 2026-06-02 (rev. 2026-06-04: stock config sourced from 3.1.3 OTA tar root; 5.0.3/5.1.2/5.1.4 OTAs omit it).
+**See also:** [`ad5m-pro-klipper-hardware-config.md`](ad5m-pro-klipper-hardware-config.md) (complete 3-source pin map).
 
-This documents (1) what the "v11" / "v13" MCU firmware versions are and how the two
-reference mods (xblax, ZMod) handle them, (2) the authoritative **stock** AD5M Klipper
-config — pulled directly from the stock **3.1.3 OTA tarball** and cross-validated
-against the eMMC dump — and (3) a parameter-level diff of stock vs xblax (v13) vs
-ZMod (v11) vs ReForge — so ReForge's config can be put on a correct, deliberate
-footing instead of the hybrid it inherited.
-
-Sources (in order of authority for the stock config):
-1. **The stock 3.1.3 OTA tarball** (`pro-3.1.3.tgz`, FlashForge production image) —
-   ships `printer.cfg` + `printer.base.cfg` at the **tarball root**, alongside
-   `software-3.1.3.tar.xz` / `control-2.2.3.tar.xz` / `kernel-2.1.6.tar.xz` /
-   `library-2.3.0.tar.xz`. This is the **authoritative stock AD5M MCU config** —
-   no eMMC dump required. (See §2 below for how to pull it.)
-2. The full factory rootfs `tools/recovery/archive/Adventurer5M-factory.tar.xz`
-   (`opt/config/printer.cfg` + `printer.cfg.tmp` + `printer.base.cfg`) — agrees
-   byte-for-byte with (1).
-3. The golden eMMC dump `tools/recovery/golden.img.gz` (`p6:/opt/config/`) —
-   agrees with (1) and (2).
-4. The local pristine snapshot at `reference/ad5m-factory-config/` (extracted
-   from (2)) — also byte-identical to (1).
-5. On-device forge-x config at `192.168.0.158:/opt/config` (the same stock config,
-   restructured + recalibrated — see §5).
-6. Upstream repos `xblax/flashforge_ad5m_klipper_mod` + `ghzserg/zmod`
-   (cloned 2026-06-02) + Klipper `docs/Config_Changes.md` @ `v0.13.0`.
-
-The **later** stock OTAs **dropped** the root-level `printer.cfg`/`printer.base.cfg` —
-they only ship the executable + library + control bundles, expecting the config
-already on the device's eMMC. Verified by `tar -tf` across every Pro OTA we hold
-(2026-06-04):
-
-| OTA | Ships `printer.cfg` at tar root? | Inside `software-*`/`library-*`/`control-*`? |
-|---|---|---|
-| `pro-3.1.3.tgz` | **yes** (`./printer.cfg` + `./printer.base.cfg`) | n/a (already at root) |
-| `pro-5.0.3.tgz` | no | no |
-| `pro-5.1.2.tgz` / `ff-pro-5.1.2-factory.tgz` | no | no |
-| `pro-5.1.4.tgz` | no | no |
-
-So 3.1.3 is the **only** OTA that carries the config standalone — the
-canonical pull-from-tarball source. From 5.0.3 onward the Klipper config has
-to come from the eMMC dump or from this 3.1.3 baseline.
+**Sources (in order of authority):**
+1. **`pro-3.1.3.tgz` tar root** (`./printer.cfg` + `./printer.base.cfg`, alongside `software-3.1.3`/`control-2.2.3`/`kernel-2.1.6`/`library-2.3.0`) — **only** self-contained stock OTA carrying the config (`pro-5.0.3`, `pro-5.1.2`, `ff-pro-5.1.2-factory`, `pro-5.1.4` omit it).
+2. `tools/recovery/archive/Adventurer5M-factory.tar.xz` (`opt/config/{printer.cfg,printer.cfg.tmp,printer.base.cfg}`), `tools/recovery/golden.img.gz` (`p6:/opt/config/`), and `reference/ad5m-factory-config/` — all byte-identical to (1).
+3. Live forge-x (`192.168.0.158:/opt/config`), `xblax/flashforge_ad5m_klipper_mod`, `ghzserg/zmod`, Klipper `docs/Config_Changes.md` @ `v0.13.0`.
 
 ---
 
-## 1. MCU firmware versions: v11 vs v13
+## 1. MCU Firmware Versions: v11 vs v13
 
-- The AD5M has **two STM32-class MCUs**, both **Nationstech N32G455** (a GD32/STM32-F4
-  work-alike — not a stock Klipper target, which is why the mods reverse-engineered the
-  port): `mcu` = mainboard (`/dev/ttyS5`), `eboard` = toolhead (`/dev/ttyS1`), both 230400.
-- "**v11 / v12 / v13**" are upstream **Klipper MCU protocol/firmware versions** (`0.11`,
-  `0.12`, `0.13`). Native (stock FlashForge) firmware:
-  - **FF5M / FF5M Pro → Klipper 11**
-  - **AD5X → Klipper 12**
-  - **Klipper 13** is what the mods can flash.
-- The stock MCU firmware reports build `?-20230317_182329-ubuntu20-virtual-machine` — that
-  string **identifies native v11/v12**. Our device reports exactly this ⇒ **the AD5M Pro is
-  on native v11.**
-- **The protocol skew that bit us:** `query_adxl345` parameter list changed between
-  Klipper v0.10 and v0.11 — a `clock=%u` parameter was inserted before `rest_ticks=%u`:
-  - v0.10 MCU: `query_adxl345 oid=%c rest_ticks=%u`
-  - v0.11+ host/MCU: `query_adxl345 oid=%c clock=%u rest_ticks=%u`
-  - **Corrected 2026-06-04** (see `docs/research/2026-06-04-klipper-v0.11-fork-deltas.md`
-    §3 for the source-level verification): an earlier version of this note had v0.11 and
-    v0.13 on opposite sides of the change. They are not — the `clock=%u rest_ticks=%u`
-    format has been the protocol since v0.11.0 (verified in both upstream Klipper3d/klipper
-    v0.11.0 `klippy/extras/adxl345.py` and `src/sensor_adxl345.c`, and identical in the
-    FlashForge AD5M fork). A v0.13 host against a v0.11 MCU does **not** mismatch on
-    `query_adxl345`.
-  - Whatever "Command format mismatch" was historically observed against the AD5M
-    MCU likely came from running a v0.10-era host (or a fork carrying an old
-    sensor_adxl345 cmd registration). Everything else (steppers, heaters, thermocouples,
-    both MCUs' 105 commands) matches fine across the v0.11→v0.13 boundary.
+- Dual **Nationstech N32G455** MCUs @ 230400: `mcu` (`/dev/ttyS5`), `eboard` (`/dev/ttyS1`).
+- Native Klipper versions: **FF5M/Pro → v0.11** (`?-20230317_182329-ubuntu20-virtual-machine`), **AD5X → v0.12**; mods offer **v0.13**.
+- **`query_adxl345` protocol note (corrected 2026-06-04, `2026-06-04-klipper-v0.11-fork-deltas.md` §3):** `clock=%u` was inserted between v0.10 and **v0.11.0** (`query_adxl345 oid=%c clock=%u rest_ticks=%u`), so a v0.13 host and v0.11 MCU do **not** mismatch on `query_adxl345` (historical mismatch came from a v0.10-era host); all 105 MCU commands match across v0.11→v0.13.
+- **Held stock MCU bundle (`control-2.2.3.tar.xz`):** `Mainboard-20230831.bin`, `Eboard-20231012.hex` (packaging dates; embedded build is `20230317`), `NationsCommand`, `IAPCommand`, `mcu.img`.
 
-### Where the stock MCU firmware lives (we hold it)
-The stock OTA `control-2.2.3.tar.xz` ships the **MCU firmware binaries + the N32G455
-flasher**:
-- `Mainboard-20230831.bin`, `Eboard-20231012.hex` (the v11 MCU firmware; the `2023083x`/
-  `2023101x` filename dates are OTA *packaging* dates — the Klipper build string baked into
-  the running firmware is `20230317`, which is what identifies it as native v11)
-- `NationsCommand`, `IAPCommand`, `mcu.img` (the N32G455 IAP flash tooling)
-
-So we have the v11 binaries and the flash mechanism in-hand. v13 binaries come from
-xblax/ZMod and flash via the same IAP path.
-
-### How the two mods handle the version
 | | **xblax** (`flashforge_ad5m_klipper_mod`) | **ZMod** (`ghzserg/zmod`) |
 |---|---|---|
-| MCU firmware | **Auto-flashed to v0.13** at install (auto-downgraded to stock on uninstall / dual-boot) | **Native v11** (FF5M/Pro) / v12 (AD5X) by default |
-| Host Klipper | v0.13 (`v0.13.0-285`) | matched to native v11 by default; v13 **opt-in** |
-| Switch mechanism | none — transparent, always v13 | `UPDATE_MCU [FORCE=11/12/13]`; runtime flag `klipper13=1` in `mod_data/variables.cfg` |
-| Per-version printer.cfg | single v13 config | **single config for both** — only the MCU firmware + host Klipper binary swap; revert = delete `klipper13=1` + power-cycle |
-| Risk posture | "fully removable", auto MCU downgrade | explicit warnings; `FIX_UPDATE_MCU`, `FIX_KLIPPER`, USB native re-flash |
+| MCU / Host | Auto-flashes v0.13 (auto-downgrades on uninstall/dual-boot); host `v0.13.0-285` | Native v11/v12 default; v13 opt-in (`UPDATE_MCU [FORCE=11/12/13]`, `klipper13=1` in `mod_data/variables.cfg`) |
+| Config / Risk | Single v13 config; auto MCU downgrade | Single config for both; revert = delete `klipper13=1` + power-cycle; `FIX_UPDATE_MCU`/`FIX_KLIPPER` |
 
-**Coupling rule (ZMod):** if on Klipper 13 you must run `UPDATE_MCU` before updating stock
-firmware or removing the mod, else the MCU is left on 13 while the host expects native →
-mismatch.
+**Coupling rule:** Run `UPDATE_MCU` before flashing stock or removing a v13 mod so MCU and host versions stay aligned.
 
 ---
 
-## 2. Where the stock printer config actually is
+## 2. Stock Config Location
 
-**The authoritative source is the stock 3.1.3 OTA tarball.** `pro-3.1.3.tgz`
-ships `printer.cfg` + `printer.base.cfg` at the **root** of the outer tar
-(alongside `boot.img`, `flashforge_init.sh`, `software-3.1.3.tar.xz`,
-`control-2.2.3.tar.xz`, `kernel-2.1.6.tar.xz`, `library-2.3.0.tar.xz`). Pull it
-standalone with no eMMC reader / no `dd`:
-
-```sh
-tar -xf pro-3.1.3.tgz ./printer.cfg ./printer.base.cfg
-```
-
-Verified byte-identical against (a) the eMMC dump at `p6:/opt/config/` and
-(b) the full rootfs at `tools/recovery/archive/Adventurer5M-factory.tar.xz`
-`opt/config/{printer,printer.base}.cfg`. The committed pristine snapshot at
-`reference/ad5m-factory-config/` is also byte-identical to the 3.1.3 OTA copy
-(verified `2026-06-04`).
-
-**Why 3.1.3 specifically:** FlashForge **dropped** the root-level `printer.cfg`
-in every later OTA — verified by `tar -tf` on `pro-5.0.3.tgz`, `pro-5.1.2.tgz`,
-`ff-pro-5.1.2-factory.tgz`, and `pro-5.1.4.tgz`: **none of them** contain a
-`printer.cfg` or `printer.base.cfg`, at the tar root or inside any of the inner
-`software-*` / `library-*` / `control-*.tar.xz` bundles. Those packages ship
-only `firmwareExe` + libs + control (MCU binaries) and expect the config already
-on the eMMC. 3.1.3 is therefore the **only** self-contained tarball that carries
-the printer config standalone, and the canonical recoverable-without-an-eMMC-reader
-stock baseline.
-
-`ff-pro-unbrick.tgz:img/factory-config.raw` is a **proprietary per-unit
-calibration blob** (not Klipper) — not what we want here.
-
-**Config structure on device:** `printer.cfg` = `[include printer.base.cfg]` +
-`[include ./mod/config/stock.cfg]` + `[heater_bed]`/`[extruder]` overrides +
-`[include ./mod_data/user.cfg]` + a `SAVE_CONFIG` block (calibrated PID / bed_mesh /
-input_shaper). The big hardware definition lives in `printer.base.cfg`.
-
-Note: on-disk `printer.cfg` is the v11 native variant; the 3.1.3 tar root also
-carries `printer.cfg.tmp` (intermediate SAVE_CONFIG temp file). The tarball does
-not include the USB-serial variant `printer111.cfg` — that lives only in the
-factory rootfs (`reference/ad5m-factory-config/printer111.cfg`).
+Extract standalone without an eMMC reader: `tar -xf pro-3.1.3.tgz ./printer.cfg ./printer.base.cfg` (byte-identical to `p6:/opt/config/`, `Adventurer5M-factory.tar.xz`, and `reference/ad5m-factory-config/`). `ff-pro-unbrick.tgz:img/factory-config.raw` is a proprietary per-unit calibration blob, not Klipper. The tarball also has `printer.cfg.tmp`; USB-serial `printer111.cfg` exists only in the factory rootfs (`reference/ad5m-factory-config/printer111.cfg`). On-device `printer.cfg` includes `printer.base.cfg`, `./mod/config/stock.cfg`, bed/extruder overrides, `./mod_data/user.cfg`, and `SAVE_CONFIG`.
 
 ---
 
@@ -288,27 +173,6 @@ both v11 and v13; only the MCU firmware + host Klipper binary swap.)
 
 ## 7. Recommendations for ReForge
 
-ReForge currently ships a Klipper **newer** than the native v11 MCU and a config wrongly
-based on xblax's v13 custom-module form. Two coherent targets:
-
-**A. v11 path (no MCU reflash — lowest risk, matches the shipped hardware).**
-- **Rebase `printer.base.cfg` on the stock/golden config** (MAX31856 + MAX31865 +
-  `[adxl345]` + `[probe] pin:!PB4 z_offset:-0.25` + `level_h*`) — re-enabling everything we
-  stripped, all vanilla-supported.
-- **Pin ReForge's host Klipper to a v0.11-matched build** so the `query_adxl345` (and any
-  other v11) protocol matches the native MCU → input shaping / resonance work (forge-x
-  proves this on this exact unit: SAVE_CONFIG `shaper_freq_x 52.2 / y 48.2`).
-- Use `max_accel_to_decel: 5000` (v0.11 spelling).
-
-**B. v13 path (flash the MCU — parity with upstream, xblax-style).**
-- Flash both N32G455 MCUs to v0.13 via the IAP path (we hold the stock binaries + flasher;
-  xblax/ZMod provide v13 binaries), ship a v0.13 host, and use `minimum_cruise_ratio: 0.5`.
-- Keep an **auto-downgrade-to-stock on uninstall/dual-boot** (xblax pattern) so brick-safety
-  + dual-boot with stock/forge-x survive.
-
-**To support switching v11↔v13** (the stated goal), mirror ZMod's model: a single config +
-a flag (e.g. a ReForge equivalent of `klipper13=1`) that selects {MCU firmware image, host
-Klipper build, and the one cruise-param spelling}. Everything else in the config is
-version-independent. The switch must (1) flash the matching MCU firmware and (2) swap the
-host Klipper build together — never one without the other, or it's the `query_adxl345`
-mismatch again.
+- **A. v11 path (lowest risk, no MCU flash):** rebase `printer.base.cfg` on stock (`MAX31856`, `MAX31865`, `[adxl345]`, `[probe] pin:!PB4 z_offset:-0.25`, `level_h*`), pin host Klipper to v0.11 (proven on-unit: `shaper_freq_x 52.2 / y 48.2`), use `max_accel_to_decel: 5000`.
+- **B. v13 path (upstream parity):** flash both MCUs to v0.13 via IAP, run v0.13 host with `minimum_cruise_ratio: 0.5`, and keep xblax-style auto-downgrade-to-stock on uninstall/dual-boot.
+- **v11↔v13 switching:** mirror ZMod — single config + flag (like `klipper13=1`) that swaps MCU firmware, host Klipper, and the cruise parameter atomically.

@@ -1,20 +1,8 @@
 #!/usr/bin/env python3
-"""
-unpack-android-bootimg.py — minimal Android boot-image v0 unpacker.
+"""unpack-android-bootimg.py — stdlib-only Android boot-image v0 unpacker.
 
-The FlashForge AD5M Pro's mmcblk0p4 carries kernel + dtb + ramdisk + cmdline in
-the standard Android boot-image format (the boot.md §1 cmdline confirms
-"ANDROID! image format"). This is a no-dep Python replacement for `abootimg`
-that handles the v0 header (`header_version == 0`), which is what FlashForge's
-stock 2018.05 vendor U-Boot expects.
-
-Header layout (v0): include/uapi/linux/android_boot.h equivalent.
-
-Outputs into <outdir>:
-  kernel        page-aligned slice
-  ramdisk       page-aligned slice (or empty file if size==0)
-  second        page-aligned slice (DTB on some FF builds; or empty)
-  bootimg.cfg   key=value: cmdline, pagesize, kernel_addr, ramdisk_addr, ...
+Unpacks AD5M Pro mmcblk0p4 (`header_version == 0`, stock U-Boot 2018.05) into
+<outdir>/{kernel,ramdisk,second,bootimg.cfg}.
 """
 
 from __future__ import annotations
@@ -43,13 +31,7 @@ def align_up(n: int, page: int) -> int:
 
 
 def _write_output(path: Path, data: bytes, input_id: tuple[int, int] | None = None) -> None:
-    """Write via O_NOFOLLOW+fstat so a symlink swapped in after the
-    pre-check cannot redirect the write (TOCTOU). If input_id is given,
-    also refuse when the opened file is the input image itself (a
-    hardlink swapped in after the pre-check). Raises OSError."""
-    # No O_TRUNC at open: fstat/input-inode checks must pass before the
-    # file is truncated, or a hardlink swapped in after the pre-check
-    # would already have emptied the input image when the check fires.
+    """Write via O_NOFOLLOW+fstat before truncating (prevents symlink/hardlink TOCTOU clobber)."""
     flags = os.O_WRONLY | os.O_CREAT
     if hasattr(os, "O_NOFOLLOW"):
         flags |= os.O_NOFOLLOW
@@ -126,13 +108,7 @@ def main(argv: list[str]) -> int:
         name = name.split(b"\x00", 1)[0].decode("utf-8", "replace")
         cmdline = cmdline.split(b"\x00", 1)[0].decode("utf-8", "replace")
         extra_cmdline = extra_cmdline.split(b"\x00", 1)[0].decode("utf-8", "replace")
-        # bootimg.cfg is line-oriented key=value; reject control characters
-        # that would forge extra keys instead of writing an ambiguous cfg.
-        # The source path is written on the cfg's first line, so it needs
-        # the same check (a newline in the filename would forge cfg keys).
-        # Reject every character str.splitlines() treats as a line boundary
-        # (C0 controls, DEL/C1 controls incl. NEL, U+2028/U+2029), not only
-        # ASCII controls: a UTF-8 U+2028 in cmdline otherwise forges a cfg key.
+        # Reject C0/C1/DEL/Unicode line-separator controls so bootimg.cfg keys cannot be forged.
         for label, value in (("name", name), ("cmdline", cmdline),
                              ("extra_cmdline", extra_cmdline),
                              ("boot_img path", boot_img)):
@@ -141,12 +117,7 @@ def main(argv: list[str]) -> int:
                 sys.stderr.write(f"ERROR: invalid control character in {label}\n")
                 return 1
 
-        # Reject slices extending past EOF before allocating/reading them.
-        # Every present slice except the last must be followed by its full
-        # page padding, and the last present slice by its raw bytes: this
-        # covers the aligned end of every slice except the last present
-        # one, whose trailing padding may be absent (covers kernel-only,
-        # kernel+ramdisk, and kernel+second truncations alike).
+        # Verify slices fit within img_size (trailing padding on the last present slice is optional).
         kernel_off = page_size
         ramdisk_off = kernel_off + align_up(kernel_size, page_size)
         second_off = ramdisk_off + align_up(ramdisk_size, page_size)
@@ -164,12 +135,7 @@ def main(argv: list[str]) -> int:
             )
             return 1
 
-        # Reject outputs that resolve to the input image itself: writing
-        # the first slice would truncate the file later slices read from.
-        # A pre-created output hardlinked to the input has a different
-        # path but the same inode, so compare (st_dev, st_ino) as well:
-        # otherwise the write clobbers the input and bootsize (re-stat'ed
-        # after the writes below) would report the truncated size.
+        # Reject outputs aliasing the input image by realpath or (st_dev, st_ino) hardlink.
         input_real = os.path.realpath(boot_img)
         input_stat = os.stat(boot_img)
         for output_name in ("kernel", "ramdisk", "second", "bootimg.cfg"):
@@ -208,9 +174,7 @@ def main(argv: list[str]) -> int:
         if extra_cmdline:
             sys.stderr.write(f"[unpack] extra_cmdline={extra_cmdline!r}\n")
 
-        # Read every slice fully before writing any output, so a short
-        # read or unwritable later slice cannot leave earlier outputs
-        # (e.g. kernel) clobbered with no bootimg.cfg beside them.
+        # Buffer all slices before writing so short reads cannot leave partial outputs.
         slices: list[tuple[Path, bytes]] = []
         for out_name, off, size in (
             ("kernel", kernel_off, kernel_size),
@@ -224,11 +188,7 @@ def main(argv: list[str]) -> int:
                 return 1
             slices.append((outdir / out_name, data))
 
-        # Refuse to overwrite any output that is not a regular file
-        # (e.g. a directory or symlink) before writing the earlier slices.
-        # Symlinks are rejected too: write_bytes would follow them and
-        # clobber the target (incl. another output or the cfg). Include
-        # bootimg.cfg so a bad cfg path cannot leave partial slices.
+        # Reject non-regular/symlink outputs (including bootimg.cfg) before any write.
         for path, _data in slices + [(outdir / "bootimg.cfg", b"")]:
             if path.is_symlink() or (path.exists() and not path.is_file()):
                 sys.stderr.write(f"ERROR: cannot write {path}: not a regular file\n")

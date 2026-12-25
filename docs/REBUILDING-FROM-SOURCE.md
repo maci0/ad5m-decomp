@@ -1,9 +1,9 @@
 # Rebuilding the Official AD5M Firmware from Source
 
-This guide walks from a fresh `ad5m-decomp` checkout to a complete, verified **7.8 GiB (`7,818,182,656` B / `15,269,888` sectors) sparse eMMC whole-disk image** for the FlashForge Adventurer 5M / 5M Pro (Allwinner T113-S3 / R528 / `sun8iw20`), plus verification of all four Rebrew decompilation labs.
+Walkthrough from fresh `ad5m-decomp` checkout to a verified **7.8 GiB (`7,818,182,656` B / `15,269,888` sectors) sparse eMMC image** for FlashForge Adventurer 5M / 5M Pro (Allwinner T113-S3 / R528 / `sun8iw20`), plus verification of the Rebrew labs.
 
 > [!CAUTION]
-> All build scripts in this repository are **host-only reconstruction recipes** and never write to flash or attached hardware. For USB/partition/FEL/MCU flashing procedures, hardware debug pinouts (UART/FEL/SWD), and unbrick recovery playbooks, see [`docs/FLASHING-AND-RECOVERY.md`](FLASHING-AND-RECOVERY.md). Physical flashing and on-hardware boot verification remain tracked in [`docs/board-notes/full-firmware-rebuild-tracker.md`](board-notes/full-firmware-rebuild-tracker.md).
+> All build scripts are **host-only** and never write to flash or attached hardware. Flashing, UART/FEL/SWD pinouts, and unbrick playbooks: [`docs/FLASHING-AND-RECOVERY.md`](FLASHING-AND-RECOVERY.md). On-hardware boot verification: [`docs/board-notes/full-firmware-rebuild-tracker.md`](board-notes/full-firmware-rebuild-tracker.md).
 
 ![7.8 GiB eMMC & External N32G455 MCU Firmware Layout](assets/emmc-partition-map.svg)
 
@@ -22,7 +22,7 @@ sudo apt-get update && sudo apt-get install -y \
   pipx docker.io
 ```
 
-Install **Rebrew (`>= 6.147.0`)** (required for `lab/dsp-rebrew`, `lab/optee-rebrew`, `lab/firmwareexe-rebrew`, and `lab/mcu-rebrew`):
+Install **Rebrew (`>= 6.147.0`)** (for `lab/{dsp,optee,firmwareexe,mcu}-rebrew`):
 
 ```bash
 pipx install "git+https://github.com/maci0/rebrew.git"
@@ -31,19 +31,19 @@ rebrew --version   # expect >= 6.147.0
 
 ### 1.2 Cross-Compilation Toolchains
 
-Toolchains are **never committed** to git. Stage them under the gitignored `vendor/toolchains/` or `build/toolchains/` directories shown below:
+Toolchains are **never committed**; stage under gitignored `vendor/toolchains/` or `build/toolchains/`:
 
-| Toolchain | Used By | Download URL | Checksum | Default Staging Path |
+| Toolchain | Used By | Download | Checksum | Default Staging Path |
 |---|---|---|---|---|
-| **Linaro GCC 4.6.3** (`2012.02`) | `boot0` legacy chip-ID unit (`L0`) | [`gcc-linaro-arm-linux-gnueabi-2012.02-20120222_linux.tar.bz2`](https://releases.linaro.org/archive/12.02/components/toolchain/binaries/gcc-linaro-arm-linux-gnueabi-2012.02-20120222_linux.tar.bz2) | `arm-linux-gnueabi-gcc` SHA-256: `2a1337ee0a2b1151ec87a0ca974748c975c73342e68d598e5235c3fac3c5d9a8` *(verified automatically by `build-stock-boot0.sh`)* | `vendor/toolchains/gcc-linaro-arm-linux-gnueabi-2012.02-20120222_linux/` |
+| **Linaro GCC 4.6.3** (`2012.02`) | `boot0` legacy chip-ID (`L0`) | [`gcc-linaro-arm-linux-gnueabi-2012.02-20120222_linux.tar.bz2`](https://releases.linaro.org/archive/12.02/components/toolchain/binaries/gcc-linaro-arm-linux-gnueabi-2012.02-20120222_linux.tar.bz2) | `arm-linux-gnueabi-gcc` SHA-256: `2a1337ee0a2b1151ec87a0ca974748c975c73342e68d598e5235c3fac3c5d9a8` *(auto-verified by `build-stock-boot0.sh`)* | `vendor/toolchains/gcc-linaro-arm-linux-gnueabi-2012.02-20120222_linux/` |
 | **Linaro GCC 4.9.4** (`4.9-2017.01`) | `lab/firmwareexe-rebrew/` (`L4`) | [`gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi.tar.xz`](https://mirror.twds.com.tw/armbian-dl/_toolchain/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi.tar.xz) | Tarball MD5: `7d409a976ac5bb68fe52b9c1dc503734` | `build/toolchains/gcc-linaro-4.9.4-2017.01-x86_64_arm-linux-gnueabi/` |
-| **Linaro GCC 5.3.1** (`5.3-2016.05`) | OP-TEE (`L1`), Linux 5.4.61 + `rtl8821cu.ko` (`L2`), stock-ABI Buildroot rootfs (`L3`), `lab/optee-rebrew/` | [`gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi.tar.xz`](https://releases.linaro.org/components/toolchain/binaries/5.3-2016.05/arm-linux-gnueabi/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi.tar.xz) | Tarball SHA-256: `77cccd433d680251c8b9bfa01890cb6921548513a39fac35c1f4b9f0a47e5aa4` | `vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/` |
-| **Linaro GCC 7.2.1** (`7.2-2017.11`) | `boot0` (`L0`), Primary 2023 & Backup 2025 U-Boot (`L1`) | [`gcc-linaro-7.2.1-2017.11-x86_64_arm-linux-gnueabi.tar.xz`](https://releases.linaro.org/components/toolchain/binaries/7.2-2017.11/arm-linux-gnueabi/gcc-linaro-7.2.1-2017.11-x86_64_arm-linux-gnueabi.tar.xz) | `arm-linux-gnueabi-gcc` SHA-256: `20280aed3a14ae280aa206c06aa888e1d9eac3c8023f493e529c9a66ffdcb0e0` *(verified automatically by `build-stock-boot0.sh`)* | `vendor/toolchains/gcc-linaro-7.2.1-2017.11-x86_64_arm-linux-gnueabi/` |
-| **GNU Arm Embedded `10.3-2021.10`** (`gcc-arm-none-eabi`) | `lab/mcu-rebrew/` (`L4`, N32G455 Mainboard & Eboard) | [`gcc-arm-none-eabi-10.3-2021.10-x86_64-linux.tar.bz2`](https://developer.arm.com/-/media/Files/downloads/gnu-rm/10.3-2021.10/gcc-arm-none-eabi-10.3-2021.10-x86_64-linux.tar.bz2) | Tarball SHA-256: `97dbb4f019ad1650b732faffcc881689cedc14e2b7ee863d390e0a41ef16c9a3` | `build/toolchains/gcc-arm-none-eabi-10.3-2021.10/` |
-| **Cadence Xtensa XCC 14.04** (`RI-2020.4`, `aw_axi_cfg0`) | `p5` `dsp0.elf` / `dsp0.part` (`L2`) & `lab/dsp-rebrew/` | [`maci0/reforge-dsp-inputs` release `xtensa-xcc-14.04-aw_axi_cfg0`](https://github.com/maci0/reforge-dsp-inputs/releases/tag/xtensa-xcc-14.04-aw_axi_cfg0) | Docker image ID: `sha256:3764bd12e1d4d26147146decdc18ef744486e3550b13e9bb9bc006e953faa0d9` | Docker tag `reforge/xtensa-xcc:14.04-ri2020.4-aw_axi_cfg0` |
-| **Keil MDK 5.29 ARMCC 5.06u6** (`build 750`, MDK-Lite via Wine) | `lab/eboard-iap-rebrew/` (`L4`, Factory 64-KiB Eboard IAP) | [`MDK529.EXE`](https://armkeil.blob.core.windows.net/eval/MDK529.EXE) *(pre-extracted Cortex-M subset in `ad5m-decomp-deps`)* | Subset tarball in `ad5m-decomp-deps/SHA256SUMS` | `build/toolchains/armcc-5.06u6/` |
+| **Linaro GCC 5.3.1** (`5.3-2016.05`) | OP-TEE (`L1`), Linux 5.4.61 + `rtl8821cu.ko` (`L2`), stock-ABI rootfs (`L3`), `lab/optee-rebrew/` | [`gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi.tar.xz`](https://releases.linaro.org/components/toolchain/binaries/5.3-2016.05/arm-linux-gnueabi/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi.tar.xz) | Tarball SHA-256: `77cccd433d680251c8b9bfa01890cb6921548513a39fac35c1f4b9f0a47e5aa4` | `vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-gnueabi/` |
+| **Linaro GCC 7.2.1** (`7.2-2017.11`) | `boot0` (`L0`), 2023 & 2025 U-Boot (`L1`) | [`gcc-linaro-7.2.1-2017.11-x86_64_arm-linux-gnueabi.tar.xz`](https://releases.linaro.org/components/toolchain/binaries/7.2-2017.11/arm-linux-gnueabi/gcc-linaro-7.2.1-2017.11-x86_64_arm-linux-gnueabi.tar.xz) | `arm-linux-gnueabi-gcc` SHA-256: `20280aed3a14ae280aa206c06aa888e1d9eac3c8023f493e529c9a66ffdcb0e0` *(auto-verified by `build-stock-boot0.sh`)* | `vendor/toolchains/gcc-linaro-7.2.1-2017.11-x86_64_arm-linux-gnueabi/` |
+| **GNU Arm Embedded `10.3-2021.10`** (`gcc-arm-none-eabi`) | `lab/mcu-rebrew/` (`L4`, N32G455 MCUs) | [`gcc-arm-none-eabi-10.3-2021.10-x86_64-linux.tar.bz2`](https://developer.arm.com/-/media/Files/downloads/gnu-rm/10.3-2021.10/gcc-arm-none-eabi-10.3-2021.10-x86_64-linux.tar.bz2) | Tarball SHA-256: `97dbb4f019ad1650b732faffcc881689cedc14e2b7ee863d390e0a41ef16c9a3` | `build/toolchains/gcc-arm-none-eabi-10.3-2021.10/` |
+| **Cadence Xtensa XCC 14.04** (`RI-2020.4`, `aw_axi_cfg0`) | `p5` `dsp0.elf` / `dsp0.part` (`L2`), `lab/dsp-rebrew/` | [`maci0/reforge-dsp-inputs` `xtensa-xcc-14.04-aw_axi_cfg0`](https://github.com/maci0/reforge-dsp-inputs/releases/tag/xtensa-xcc-14.04-aw_axi_cfg0) | Docker ID: `sha256:3764bd12e1d4d26147146decdc18ef744486e3550b13e9bb9bc006e953faa0d9` | Docker `reforge/xtensa-xcc:14.04-ri2020.4-aw_axi_cfg0` |
+| **Keil MDK 5.29 ARMCC 5.06u6** (`build 750`, Wine) | `lab/eboard-iap-rebrew/` (`L4`, 64-KiB Eboard IAP) | [`MDK529.EXE`](https://armkeil.blob.core.windows.net/eval/MDK529.EXE) *(Cortex-M subset in `ad5m-decomp-deps`)* | Subset tarball in `ad5m-decomp-deps/SHA256SUMS` | `build/toolchains/armcc-5.06u6/` |
 
-Quick fetch & unpack example (from the repository root):
+Fetch & unpack (from repo root):
 
 ```bash
 mkdir -p vendor/toolchains build/toolchains downloads
@@ -98,23 +98,23 @@ Every build script verifies the exact SHA-256 of its upstream source archive bef
 
 ---
 
-## 2. Obtaining Optional Verification Inputs
+## 2. Optional Verification Inputs
 
-Stock binaries are **never committed** to `ad5m-decomp` and are **not** required to compile or assemble the source-built artifacts below. They are used only for **post-build `sha256sum`/`cmp` verification** or as the target ELF/BIN inputs for the Rebrew decompilation labs:
+Stock binaries are **never committed** and are **not** required to build source artifacts — only for post-build `sha256sum`/`cmp` verification or Rebrew lab targets:
 
 | Source Repository | Purpose | Required for Source Build? |
 |---|---|---|
-| [`maci0/ff5adm-fw-archive`](https://github.com/maci0/ff5adm-fw-archive) | Official FlashForge OTA releases (`blobs/stock/Adventurer5MPro-5.2.0.tgz`, etc.) used to extract stock `firmwareExe`, `Mainboard-20230831.bin`, `Eboard-20231012.hex`, `uImage`, `8821cu.ko`, and reference boot partitions for post-build verification | **No** for L0/L1/p1/p2/p3/p4/p5/p6/p7 builds; **Yes** for `build-bsp-kernel-stock.sh` reference comparison and Rebrew lab target extraction |
-| [`maci0/reforge-dsp-inputs`](https://github.com/maci0/reforge-dsp-inputs) *(private)* | Distributes the Cadence Xtensa XCC 14.04 Docker container image (`xtensa-xcc-14.04-aw_axi_cfg0`) and stock `dsp0.elf`/`dsp0.part` verification references | **Yes** for Xtensa XCC compiler container (needed to compile `dsp0.elf`); reference `stock.elf`/`dsp0.part` are verification-only |
+| [`maci0/ff5adm-fw-archive`](https://github.com/maci0/ff5adm-fw-archive) | Official OTAs (`blobs/stock/Adventurer5MPro-5.2.0.tgz`, etc.) for extracting stock `firmwareExe`, `Mainboard-20230831.bin`, `Eboard-20231012.hex`, `uImage`, `8821cu.ko`, and reference partitions | **No** for L0/L1/p1–p7; **Yes** for `build-bsp-kernel-stock.sh` reference comparison and Rebrew targets |
+| [`maci0/reforge-dsp-inputs`](https://github.com/maci0/reforge-dsp-inputs) *(private)* | Cadence Xtensa XCC 14.04 Docker image (`xtensa-xcc-14.04-aw_axi_cfg0`) and stock `dsp0.elf`/`dsp0.part` references | **Yes** for XCC container (to compile `dsp0.elf`); references are verification-only |
 
 ---
 
 ## 3. Step-by-Step Build Instructions (L0 → L4)
 
-All commands below assume your working directory is the root of `ad5m-decomp`.
+Run all commands from the root of `ad5m-decomp`.
 
 > [!TIP]
-> **One-shot L0/L1/p1/p2/p3 orchestrator:** You can run `tools/build/build-stock-bootchain.sh --boot0-commit-label 5224261 --stock-layout -o build/stock-os/bootchain` (or add `--dry-run` first to inspect every command) to run steps 3.1 through 3.3 automatically. The individual commands are expanded below so every flag and output path is transparent.
+> **One-shot L0/L1/p1/p2/p3 orchestrator:** `tools/build/build-stock-bootchain.sh --boot0-commit-label 5224261 --stock-layout -o build/stock-os/bootchain` (pass `--dry-run` to preview) automates §3.1–§3.3. Individual commands are listed below.
 
 ### 3.1 Layer 0 & Layer 1 — Board Data, `boot0`, U-Boot (2023 & 2025), OP-TEE, TOC1, and `reserved-gpt.bin`
 
@@ -353,9 +353,9 @@ Result: `build/stock-os/ad5m-stock.img` — exact `7,818,182,656` bytes (`15,269
 
 ---
 
-### 3.4 Layer 4 — Verifying All Four Rebrew Decompilation Labs
+### 3.4 Layer 4 — Verifying Rebrew Labs
 
-Each lab has a detailed `README.md` and `DEPENDENCIES.md`. Once the toolchains (§1.2) and optional target binaries (§2) are staged, verify all four labs with:
+Each lab includes `README.md` and `DEPENDENCIES.md`. With toolchains (§1.2) and optional target binaries (§2) staged:
 
 #### 1. `lab/dsp-rebrew/` (HiFi4 DSP Coprocessor — 100% byte-identical)
 ```bash

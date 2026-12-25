@@ -19,14 +19,7 @@ SPEC = importlib.util.spec_from_file_location('calc_build_id', CALC_SCRIPT)
 CALC = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(CALC)
 if CALC is not None and getattr(CALC, 'ELFFile', None) is None:
-    # calculate-stock-build-id.py swallows a missing pyelftools import
-    # (ELFFile=None) instead of raising, so check post-exec state. A venv
-    # python may miss pyelftools while system python3 provides it (e.g.
-    # /usr/lib/python3/dist-packages; its version may differ from the
-    # venv's, so the unversioned dir must be checked too). Retry once from
-    # well-known system site-packages — same fallback as
-    # compare-stock-module.py — so the linker test does not silently skip
-    # under `make test-release`.
+    # calculate-stock-build-id.py sets ELFFile=None if pyelftools is absent; retry from system dist-packages (cf. compare-stock-module.py).
     import sys as _sys
     for _candidate in (
             f'/usr/lib/python{_sys.version_info.major}.{_sys.version_info.minor}/dist-packages',

@@ -18,10 +18,7 @@ try:
 except ModuleNotFoundError as _elf_error:
     if _elf_error.name != "elftools":
         raise
-    # A venv python may miss pyelftools while the system python3 provides it
-    # (e.g. /usr/lib/python3/dist-packages). Retry once from well-known
-    # system site-packages so the project .venv interpreter does not fail.
-    # Mirrors tools/build/compare-stock-module.py.
+    # Fall back to system dist-packages when .venv lacks pyelftools (cf. compare-stock-module.py).
     import sys as _sys
 
     for _candidate in (
@@ -154,10 +151,7 @@ def verify(layout, output, reference):
                     idx, int
                 ):
                     continue
-                # SHN_UNDEF (0) is an undefined extern; SHN_LORESERVE..
-                # SHN_HIRESERVE (0xfff1+) are ABS/COMMON/XINDEX etc. Neither
-                # names a placed section. pyelftools get_section() raises
-                # TypeError (not None) out of range, so bounds-check first.
+                # Skip SHN_UNDEF (0) and reserved indices (>=0xFF00); bounds-check before get_section().
                 if idx == 0 or idx >= 0xFF00:
                     continue
                 if idx >= elf.num_sections():

@@ -335,9 +335,7 @@ def _extract_and_link_functions(
                     elif r_type in (R_ARM_THM_MOVW_ABS_NC, R_ARM_THM_MOVT_ABS):
                         tmpl = bytes(code[rel_off : rel_off + 4])
                         addend = _thm_movw_imm(tmpl)
-                        # MOVW/MOVT pair split imm: MOVW carries low16 of A,
-                        # MOVT high16; reconstruct full A only when paired is
-                        # unnecessary -- stock equality guard below validates.
+                        # Low16/high16 addends validated by exact stock-slice guard below.
                         val = (t_va | (1 if t_thumb else 0))
                         cand = _encode_thm_movw_movt(tmpl, val + (addend if r_type == R_ARM_THM_MOVW_ABS_NC else (addend << 16)), r_type == R_ARM_THM_MOVT_ABS)
                         if cand == stock_slice[rel_off : rel_off + 4]:
@@ -443,11 +441,7 @@ def main() -> int:
         va = int(m.group(1), 16) & ~1
         fname = va_to_file.get(va)
         if not fname:
-            # Fallback: many verified rows carry file= in the toml but no
-            # // ADDRESS: annotation in source (589 such rows at last
-            # --verify; 8,525 also lack file=). Annotation stays authoritative
-            # when present; the toml file is used only as a monitored
-            # fallback so those functions are not silently dropped.
+            # Fallback to toml file= when source lacks // ADDRESS: (annotation stays authoritative).
             toml_file = val.get("file", "")
             if toml_file:
                 fname = Path(toml_file).name
@@ -461,11 +455,7 @@ def main() -> int:
             continue
         cflags = val.get("cflags", "")
         if not cflags:
-            # Verified rows whose top-level cflags was never backfilled
-            # (e.g. settings_ui.cpp) carry the flags that earned the
-            # verdict under verification.cflags; falling back to the
-            # project -O2 default there compiles different bytes and
-            # silently drops the functions at link time.
+            # Fall back to verification.cflags when top-level cflags is unset (avoid -O2 mismatch).
             cflags = (val.get("verification") or {}).get("cflags", "") or ""
         jobs[(fname, cflags)].append(
             FuncSpec(va=va, size=sz, status=status, symbol=sym, file=fname, cflags=cflags)
@@ -529,10 +519,7 @@ def main() -> int:
     print(f"[firmwareExe] Linked -> {args.output} ({len(out_raw):,} B, sha256:{out_sha[:16]}...)")
 
     if compile_errors:
-        # A TU that failed to compile contributes zero spliced bytes yet
-        # is counted only as "skipped" below; without this gate --verify
-        # could still PASS on a stale stock-identical output. Fail early
-        # in both modes (errors already printed as WARN above).
+        # Fail early so compile failures cannot pass --verify on unspliced stock bytes.
         print(f"error: {len(compile_errors)} TU(s) failed to compile (see WARN above)", file=sys.stderr)
         return 1
 

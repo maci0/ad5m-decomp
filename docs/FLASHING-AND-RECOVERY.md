@@ -1,12 +1,12 @@
 # Flashing, Hardware Debug & Unbrick Recovery Guide
 
-Comprehensive hardware-accurate reference for flashing, debugging, and unbricking the **FlashForge Adventurer 5M / 5M Pro** (**Allwinner T113-S3 / `sun8iw20`** SoC, optional community **T113-S4** 256 MB swap, 8 GB onboard eMMC `/dev/mmcblk0`, and **2× Nationstech N32G455** ARM Cortex-M4F MCUs on the Mainboard and Extruder Board).
+Hardware reference for flashing, debugging, and unbricking the **FlashForge Adventurer 5M / 5M Pro** (**Allwinner T113-S3 / `sun8iw20`**, optional **T113-S4** 256 MB swap, 8 GB onboard eMMC `/dev/mmcblk0`, and **2× Nationstech N32G455** Cortex-M4F MCUs on Mainboard and Extruder Board).
 
 > [!CAUTION]
 > **Read before flashing:**
-> 1. All build scripts in `ad5m-decomp` are **host-only reconstruction recipes**; on-hardware boot verification of from-source images is tracked as **G12** in [`board-notes/full-firmware-rebuild-tracker.md`](board-notes/full-firmware-rebuild-tracker.md).
-> 2. **Stock AD5M / 5M Pro units ship with NO external FEL USB connector and NO pre-soldered UART header.** Without soldering those internal pads, any failure that prevents Linux from reaching `/opt/auto_run.sh` requires opening the enclosure and using an external eMMC reader.
-> 3. **NEVER mass-erase or overwrite `0x08000000..0x0800ffff` on the Extruder Board (Eboard) N32G455 MCU** without first capturing a verified SWD dump — FlashForge's 64-KiB Eboard IAP bootloader is **absent from all stock OTA archives**.
+> 1. All `ad5m-decomp` build scripts are **host-only**; on-hardware boot verification of from-source images is tracked as **G12** in [`board-notes/full-firmware-rebuild-tracker.md`](board-notes/full-firmware-rebuild-tracker.md).
+> 2. **Stock units have NO external FEL USB connector and NO soldered UART header.** Without soldering those internal pads, any failure preventing Linux from reaching `/opt/auto_run.sh` requires opening the enclosure and using an external eMMC reader.
+> 3. **NEVER mass-erase or overwrite `0x08000000..0x0800ffff` on the Extruder Board (Eboard) N32G455** without a verified SWD dump — the 64-KiB Eboard IAP bootloader is **absent from all stock OTAs**.
 
 ![Hardware Debug Interfaces & Unbrick Recovery Flow](assets/debug-and-recovery-flow.svg)
 
@@ -37,42 +37,39 @@ Comprehensive hardware-accurate reference for flashing, debugging, and unbrickin
 
 ## 1. Safety & Pre-Flight Backup
 
-Before modifying any boot-critical partition (`boot0`, TOC1, `p1`, `p2`/`p3`, or critical `/init` / `rcS` files on `p6`), complete all four pre-flight checks below.
+Complete all four checks before modifying boot-critical partitions (`boot0`, TOC1, `p1`, `p2`/`p3`, or `/init`/`rcS` on `p6`).
 
 ### 1.1 Capture & Verify a Full eMMC Backup
 
-The onboard 8 GB eMMC (`/dev/mmcblk0`) is exactly **7,818,182,656 bytes** (`15,269,888` × 512-byte sectors = `7,456 MiB`).
+The 8 GB eMMC (`/dev/mmcblk0`) is **7,818,182,656 bytes** (`15,269,888` × 512 B = `7,456 MiB`).
 
-**Option 1 — Over SSH from a running printer (e.g. with Forge-X / ReForge / stock telnet/SSH):**
+**Option 1 — Over SSH (Forge-X / ReForge / stock telnet/SSH):**
 
 ```bash
-# On your host PC (stops heavy writers first if possible; ~880 MB compressed):
+# On host PC (stop heavy writers first; ~880 MB compressed):
 ssh root@<printer-ip> "sync; dd if=/dev/mmcblk0 bs=4M" | gzip -1 > ad5m-emmc-backup.img.gz
 
-# Verify exact uncompressed size (must be 7,818,182,656 bytes) and record SHA-256:
+# Verify exact uncompressed size (7,818,182,656 B) and record SHA-256:
 gzip -dc ad5m-emmc-backup.img.gz | wc -c
 sha256sum ad5m-emmc-backup.img.gz > ad5m-emmc-backup.img.gz.sha256
 ```
 
 > [!NOTE]
-> Dumping a live mounted rootfs (`p6`) / `/data` (`p7`) over SSH can capture dirty ext4 journals. If you use ReForge's [`tools/recovery/dump_golden.sh`](https://github.com/maci0/reforge/blob/main/tools/recovery/RUNBOOK.md), it automatically runs `e2fsck -fy` on the extracted ext4 slices and validates size + SHA-256 via `verify_dump.sh`. For a byte-exact cold capture, dump via an external eMMC reader or U-Boot `ums 0 mmc 0` over FEL.
+> Live SSH dumps can capture dirty `p6`/`p7` ext4 journals. ReForge's [`tools/recovery/dump_golden.sh`](https://github.com/maci0/reforge/blob/main/tools/recovery/RUNBOOK.md) runs `e2fsck -fy` on carved ext4 slices and validates size + SHA-256 via `verify_dump.sh`. For a byte-exact cold capture, use an external eMMC reader or U-Boot `ums 0 mmc 0` over FEL.
 
-**Option 2 — Over an external eMMC reader (cold capture):**
+**Option 2 — External eMMC reader (cold capture):**
 
 ```bash
 lsblk -d -o NAME,SIZE,MODEL,TRAN   # DOUBLE-CHECK device node!
 sudo dd if=/dev/<reader-dev> bs=4M status=progress | gzip -1 > ad5m-emmc-cold.img.gz
 ```
 
-**Option 3 — Over FEL (`xfel_t113_ds` or U-Boot `ums`):**
-See [Section 3.2](#32-allwinner-t113-s3-usb-fel-mode-usb0-otg) and [Scenario C](#scenario-c-hard-brick--corrupted-boot0--toc1--u-boot--op-tee--gpt) to expose `/dev/mmcblk0` as USB Mass Storage (`ums 0 mmc 0`) and capture it cleanly on the host PC.
+**Option 3 — FEL (`xfel_t113_ds` or U-Boot `ums 0 mmc 0`):** see [§3.2](#32-allwinner-t113-s3-usb-fel-mode-usb0-otg) and [Scenario C](#scenario-c-hard-brick--corrupted-boot0--toc1--u-boot--op-tee--gpt).
 
-### 1.2 Preserve Per-Unit State (`p7` `/data/`, `printer.cfg`, and `fw_printenv`)
-
-Always archive these per-device files separately before any partition flash:
+### 1.2 Preserve Per-Unit State (`p7` `/data/`, `printer.cfg`, `fw_printenv`)
 
 ```bash
-# Run on the printer over SSH:
+# On printer over SSH:
 mkdir -p /tmp/unit-backup
 fw_printenv > /tmp/unit-backup/fw_printenv.txt                  # snum, mac, wifi_mac, bt_mac, bootcmd
 cp -a /opt/config/printer.cfg /opt/config/printer.base.cfg /tmp/unit-backup/ 2>/dev/null || true
@@ -80,24 +77,22 @@ cp -a /etc/wpa_supplicant.conf /data/wpa_supplicant.conf /tmp/unit-backup/ 2>/de
 tar -czf /tmp/unit-backup.tar.gz -C /tmp unit-backup
 ```
 
-- **`p7` (`UDISK`, mounted at `/data`):** Holds user G-code, Klipper logs, Moonraker SQLite DB, Wi-Fi credentials, `/data/logFiles/firmwareExe` runtime overlay, and mod chroots (`/data/.mod/.forge-x/`, `/data/.mod/.reforge/`). When flashing `reserved-gpt.bin` or `p1`–`p6`, **leave `p7` (`LBA 2,840,588..15,269,854`) untouched** unless performing a full factory wipe.
-- **`printer.cfg` / `printer.base.cfg`:** Stock OTAs after `3.1.3` (`5.0.3`, `5.1.2`, `5.1.4`, `5.2.0`) **do not include `printer.cfg`** — they expect it to already exist on eMMC (see [`reverse-engineering/ad5m-mcu-firmware-and-config.md`](reverse-engineering/ad5m-mcu-firmware-and-config.md)).
+- **`p7` (`UDISK`, `/data`):** User G-code, Klipper logs, Moonraker DB, Wi-Fi creds, `/data/logFiles/firmwareExe` overlay, mod chroots (`/data/.mod/.forge-x/`, `/data/.mod/.reforge/`). Leave `p7` (`LBA 2,840,588..15,269,854`) untouched when flashing `reserved-gpt.bin` or `p1`–`p6` unless wiping.
+- **`printer.cfg` / `printer.base.cfg`:** Stock OTAs after `3.1.3` (`5.0.3`, `5.1.2`, `5.1.4`, `5.2.0`) omit `printer.cfg` and expect it on eMMC ([`ad5m-mcu-firmware-and-config.md`](reverse-engineering/ad5m-mcu-firmware-and-config.md)).
 
 ### 1.3 Never Erase the Eboard 64-KiB IAP Bootloader Without an SWD Dump
 
-On the **Extruder Board (Eboard) N32G455**, flash memory is split into two regions:
-
-| Flash Range | Size | Contents | Present in Stock OTAs? |
+| Flash Range | Size | Contents | In Stock OTAs? |
 |---|---:|---|---|
-| `0x08000000..0x0800ffff` | **64 KiB** | FlashForge proprietary serial IAP bootloader (`Ready.` @ 115200 → `'A'` boot / `IAPCommand` flash) | **NO — absent from every stock OTA** |
-| `0x08010000..0x0807ffff` | 448 KiB | Klipper application (`Eboard-20231012.hex`, `33,608 B`, VTOR `0x08010000`) | Yes (`control-2.2.3.tar.xz`) |
+| `0x08000000..0x0800ffff` | **64 KiB** | FlashForge serial IAP bootloader (`Ready.` @ 115200 → `'A'` boot / `IAPCommand` flash) | **NO** |
+| `0x08010000..0x0807ffff` | 448 KiB | Klipper app (`Eboard-20231012.hex`, `33,608 B`, VTOR `0x08010000`) | Yes (`control-2.2.3.tar.xz`) |
 
 > [!WARNING]
-> **NEVER** run an SWD mass erase or write to `0x08000000` on the Eboard N32G455 until you have dumped and verified `0x08000000..0x0800ffff` via SWD ([Section 3.3](#33-nationstech-n32g455-swd-debug-pins-mainboard--eboard)). Normal UART flashing via `IAPCommand` / `eboard-iap.py` only writes starting at `0x08010000` and preserves the IAP region.
+> **NEVER** SWD mass-erase or write `0x08000000` on the Eboard without a verified SWD dump of `0x08000000..0x0800ffff` ([§3.3](#33-nationstech-n32g455-swd-debug-pins-mainboard--eboard)). UART flashing via `IAPCommand`/`eboard-iap.py` writes only from `0x08010000`.
 
 ### 1.4 Revert Hardware Tuning Before Flashing Stock Firmware
 
-If you have enabled **Forge-X** CPU overclocking, eMMC overclocking, or **Extra RAM** (`+7,232 kB`, which modifies U-Boot `bootcmd` to skip `boot_dsp0` and patches `/memreserve/` in `sunxi.dtb`), **disable Extra RAM and restore stock tuning profiles** before flashing stock firmware (see [`board-notes/forge-x-overclock-and-ram-mods.md`](board-notes/forge-x-overclock-and-ram-mods.md)).
+Disable **Forge-X** CPU/eMMC overclocking and **Extra RAM** (`+7,232 kB`, which edits U-Boot `bootcmd` to skip `boot_dsp0` and patches `/memreserve/` in `sunxi.dtb`) before flashing stock ([`forge-x-overclock-and-ram-mods.md`](board-notes/forge-x-overclock-and-ram-mods.md)).
 
 ---
 
@@ -105,31 +100,24 @@ If you have enabled **Forge-X** CPU overclocking, eMMC overclocking, or **Extra 
 
 ### 2.1 USB OTA Flash (`Adventurer5MPro-*.tgz` & `flashforge_init.sh`)
 
-As documented in [`board-notes/fw-upgrade-mechanisms.md`](board-notes/fw-upgrade-mechanisms.md), the last line of `/etc/init.d/rcS` runs `/opt/auto_run.sh &`. On every boot, `auto_run.sh` scans FAT32 USB drives (`/dev/sda1`..`/dev/sda4`, then raw `/dev/sda`) mounted at `/mnt` in strict priority order:
+Per [`board-notes/fw-upgrade-mechanisms.md`](board-notes/fw-upgrade-mechanisms.md), `/etc/init.d/rcS` launches `/opt/auto_run.sh &`, which scans FAT32 USB drives (`/dev/sda1`..`/dev/sda4`, then `/dev/sda`) mounted at `/mnt` in priority order:
 
-1. **Path #1 — Stock Update Tarball (`Adventurer5MPro-*.tgz` or `Adventurer5M-*.tgz`):**
-   - `auto_run.sh` copies the newest matching tarball to `/data/`, extracts it to `/data/update/`, and invokes:
-     ```sh
-     /data/update/flashforge_init.sh Adventurer5MPro 0024
-     ```
-   - There is **no cryptographic signature check** (only `md5sum.list` inside the tarball).
-   - Inside a stock release tarball, `flashforge_init.sh` extracts and runs `run.sh` for each subpackage:
-     - `software-<ver>.tar.xz` → overwrites `/opt/auto_run.sh`, `/etc/init.d/rcS`, `/bin/zip`, `/sbin/iwlist`, `/bin/wifi_reconnect`, `/opt/ntpclient`, and `/data/logFiles/firmwareExe`.
-     - `kernel-<ver>.tar.xz` → mounts `/dev/mmcblk0p1` at `/media` and copies `uImage`, `sunxi.dtb`, `bootlogo.bmp`, `fastbootlogo.bmp` onto **FAT `p1`** (not `p4`!), plus `/lib/modules/8821cu.ko`, `/etc/udhcpd.conf`, and `/etc/init.d/rcS`.
-     - `library-<ver>.tar.xz` → updates `/opt/openssl-1.0.2d/`, `/opt/libffi-3.4.4/`, etc.
-     - `control-<ver>.tar.xz` → unpacks MCU binaries (`Mainboard-20230831.bin`, `Eboard-20231012.hex`, `NationsCommand`, `IAPCommand`, `mcu.img`) and creates `/opt/PROGRAM/control/<ver>/Update`.
-   - **Two-reboot sequence:** If `flashforge_init.sh` exits `0`, `auto_run.sh` parks itself (`sleep 100000`) so `firmwareExe` does not start. On the **next boot**, `auto_run.sh` sees the `Update` flag (Path #3), flashes both N32G455 MCUs, and calls `reboot -f`. The following boot starts normally.
+1. **Path #1 — Stock Tarball (`Adventurer5MPro-*.tgz` / `Adventurer5M-*.tgz`):**
+   - Copies newest matching tarball to `/data/`, extracts to `/data/update/`, runs `/data/update/flashforge_init.sh Adventurer5MPro 0024`.
+   - **No cryptographic signature check** (only internal `md5sum.list`).
+   - Subpackage `run.sh` effects:
+     - `software-<ver>.tar.xz` → `/opt/auto_run.sh`, `/etc/init.d/rcS`, `/bin/zip`, `/sbin/iwlist`, `/bin/wifi_reconnect`, `/opt/ntpclient`, `/data/logFiles/firmwareExe`.
+     - `kernel-<ver>.tar.xz` → mounts `/dev/mmcblk0p1` at `/media`, copies `uImage`, `sunxi.dtb`, `bootlogo.bmp`, `fastbootlogo.bmp` to **FAT `p1`** (not `p4`), plus `/lib/modules/8821cu.ko`, `/etc/udhcpd.conf`, `/etc/init.d/rcS`.
+     - `library-<ver>.tar.xz` → `/opt/openssl-1.0.2d/`, `/opt/libffi-3.4.4/`, etc.
+     - `control-<ver>.tar.xz` → MCU files (`Mainboard-20230831.bin`, `Eboard-20231012.hex`, `NationsCommand`, `IAPCommand`, `mcu.img`) + `/opt/PROGRAM/control/<ver>/Update`.
+   - **Two-reboot sequence:** Exit `0` parks `auto_run.sh` (`sleep 100000`, blocking `firmwareExe`). Next boot sees `Update` (Path #3), flashes both N32G455 MCUs, calls `reboot -f`, then boots normally.
 2. **Path #2 — Bare USB Script (`flashforge_init.sh` at USB root):**
-   - If no matching `.tgz` is present, `auto_run.sh` runs `/mnt/flashforge_init.sh Adventurer5MPro 0024` directly from the USB drive (used by ReForge live mode and custom USB rescue scripts). Returning `0` preempts the stock UI; returning non-zero falls through to `ffstartup-arm`.
+   - Runs `/mnt/flashforge_init.sh Adventurer5MPro 0024` directly when no `.tgz` matches (used by ReForge live mode and rescue scripts). Exit `0` preempts stock UI; non-zero falls through to `ffstartup-arm`.
 
-**Standard USB OTA procedure:**
-1. Format a USB flash drive as **FAT32** (MBR partition table).
-2. Copy `Adventurer5MPro-<ver>.tgz` (matching your model: Pro vs non-Pro) to the root of the drive.
-3. Power off the printer, plug the drive into the **front USB-A port (`USB1`)**, and power on.
-4. Wait for the update splash and automatic reboot(s), then remove the USB drive.
+**Procedure:** Format USB drive FAT32 (MBR) → copy model-matching `Adventurer5MPro-<ver>.tgz` to root → power off → insert in front **USB-A (`USB1`)** → power on → wait for splash + automatic reboot(s) → remove drive.
 
 > [!NOTE]
-> **What stock USB OTA never touches:** `boot0`, TOC1 (U-Boot / OP-TEE), `p2`/`p3` U-Boot environment, `p4` Android `boot.img`, and `p5` `dsp0`.
+> Stock USB OTA **never touches** `boot0`, TOC1 (U-Boot/OP-TEE), `p2`/`p3` env, `p4` `boot.img`, or `p5` `dsp0`.
 
 ---
 
@@ -235,45 +223,34 @@ From a U-Boot prompt (UART3, `115200 8N1`), load a file from a FAT32 USB stick i
 
 ### 2.3 Flashing the Mainboard N32G455 MCU (`ttyS5` ROM ISP)
 
-The Mainboard **Nationstech N32G455** connects to the T113-S3 via **`/dev/ttyS5`** (`uart5`, T113 pins `PG4`/`PG5`) at `230400` baud. Its application firmware (`Mainboard-20230831.bin`, `38,812 B`, Klipper v0.11.0) lives directly at **`0x08000000`** — flashing uses Nationstech's immutable silicon **USART ROM bootloader** (STM32 AN3155-compatible: `8E1` even parity, `0x7F` sync, `0x79` ACK / `0x1F` NACK, 256-byte page writes, STM32/N32 hardware CRC-32 polynomial `0x04C11DB7`).
+Mainboard **N32G455** connects via **`/dev/ttyS5`** (`uart5`, `PG4`/`PG5`) at `230400` baud. `Mainboard-20230831.bin` (`38,812 B`, Klipper v0.11.0) starts at **`0x08000000`**; flashing uses Nationstech's immutable silicon **USART ROM bootloader** (STM32 AN3155-compatible: `8E1` even parity, `0x7F` sync, `0x79` ACK / `0x1F` NACK, 256 B pages, hardware CRC-32 poly `0x04C11DB7`).
 
-**Pre-condition:** Stop Klipper (`klippy`) and `firmwareExe` before touching `/dev/ttyS5` so no process contends for the serial port.
+**Pre-condition:** Stop `klippy` and `firmwareExe` before touching `/dev/ttyS5`.
 
-**Method A — Stock Path #3 (Boot-time `Update` flag):**
-1. Place `Mainboard-20230831.bin` and `NationsCommand` in `/opt/PROGRAM/control/<latest>/`.
-2. Create the trigger flag and reboot:
-   ```sh
-   touch /opt/PROGRAM/control/<latest>/Update
-   sync && reboot
-   ```
-   On boot, `auto_run.sh` runs `/opt/PROGRAM/control/<latest>/run.sh`, which executes:
-   ```sh
-   ./NationsCommand -c -d --fn Mainboard-20230831.bin --v -r
-   ```
+**Method A — Stock Path #3 (boot-time `Update` flag):** place `Mainboard-20230831.bin` + `NationsCommand` in `/opt/PROGRAM/control/<latest>/`, then `touch /opt/PROGRAM/control/<latest>/Update && sync && reboot`. On boot, `auto_run.sh` runs `/opt/PROGRAM/control/<latest>/run.sh` (`./NationsCommand -c -d --fn Mainboard-20230831.bin --v -r`).
 
-**Method B — Open-Source [`nations-isp.py`](../br-external/package/ad5m-tools/src/nations-isp.py) (installed as `/usr/bin/nations-isp` and symlinked as `/usr/bin/NationsCommand` in the stock-ABI rootfs):**
+**Method B — Open-Source [`nations-isp.py`](../br-external/package/ad5m-tools/src/nations-isp.py)** (installed as `/usr/bin/nations-isp`, symlinked as `/usr/bin/NationsCommand`):
 
 ```sh
-# 1. Dry-run: validate image and compute STM32/N32 hardware CRC-32 without touching UART
+# Dry-run: validate image & compute STM32/N32 CRC-32 without UART
 nations-isp --dry-run --fn Mainboard-20230831.bin
 
-# 2. Flash: assert BOOT0=1, pulse NRST low->high, sync @ 230400 8E1, mass-erase (-c),
-#    write to 0x08000000 (-d), verify CRC32 (--v), and reset back to app (-r)
+# Flash: BOOT0=1, NRST pulse, sync @ 230400 8E1, mass-erase (-c), write 0x08000000 (-d), verify (--v), reset (-r)
 nations-isp \
   -p /dev/ttyS5 -b 230400 --parity even \
   --boot0-gpio <BOOT0_GPIO> --reset-gpio <RESET_GPIO> \
   -c -d --fn Mainboard-20230831.bin --v -r
 ```
 
-Exact `GpioController` sequencing implemented in `nations-isp.py` (`delay_s = 0.05` / 50 ms per step):
-- **Enter ROM ISP:** `BOOT0 = 1` → 50 ms → `NRST = 0` → 50 ms → `NRST = 1` → 50 ms → send `0x7F` sync.
-- **Return to App (`-r`):** `BOOT0 = 0` → 50 ms → `NRST = 0` → 50 ms → `NRST = 1` → 50 ms (if no GPIOs are passed, sends `CMD_GO 0x08000000` instead).
+`GpioController` sequence (`delay_s = 0.05` / 50 ms per step):
+- **Enter ISP:** `BOOT0=1` → 50 ms → `NRST=0` → 50 ms → `NRST=1` → 50 ms → `0x7F` sync.
+- **Exit to app (`-r`):** `BOOT0=0` → 50 ms → `NRST=0` → 50 ms → `NRST=1` → 50 ms (or `CMD_GO 0x08000000` if no GPIOs passed).
 
 > [!IMPORTANT]
-> **Verify `--boot0-gpio` / `--reset-gpio` before use:** The exact Linux sysfs GPIO numbers wiring the T113-S3 to the Mainboard N32G455 `BOOT0` and `NRST` pins are **not** defined in `kernel.dts` or hardcoded in `nations-isp.py`. Confirm the exact GPIO numbers for your mainboard revision (by inspecting stock `NationsCommand` or tracing `/sys/class/gpio` on a running unit) before passing `--boot0-gpio` / `--reset-gpio`, or use stock `NationsCommand` / manual BOOT0+NRST strapping.
+> **Verify `--boot0-gpio` / `--reset-gpio`:** Linux sysfs GPIO numbers for Mainboard `BOOT0`/`NRST` are not in `kernel.dts` or hardcoded in `nations-isp.py`. Confirm for your board revision (inspect `NationsCommand` or trace `/sys/class/gpio`) before passing them, or use stock `NationsCommand` / manual strapping.
 
 > [!NOTE]
-> **Klipper v0.11 ↔ v0.13 coupling:** If you flash v0.13 MCU firmware (e.g. from xblax / ZMod), you must keep host Klipper and `printer.cfg` aligned (`max_accel_to_decel` vs `minimum_cruise_ratio`, loadcell/TVOC sensor definitions). Always downgrade both MCUs back to stock v0.11 before returning to stock host firmware ([`reverse-engineering/ad5m-mcu-firmware-and-config.md`](reverse-engineering/ad5m-mcu-firmware-and-config.md)).
+> **Klipper v0.11 ↔ v0.13 coupling:** Flashing v0.13 MCU firmware requires aligned host Klipper and `printer.cfg` (`max_accel_to_decel` vs `minimum_cruise_ratio`, loadcell/TVOC). Downgrade both MCUs to v0.11 before returning to stock ([`ad5m-mcu-firmware-and-config.md`](reverse-engineering/ad5m-mcu-firmware-and-config.md)).
 
 ---
 
@@ -340,18 +317,14 @@ Verified directly from [`br-external/board/ad5m/stock/kernel.dts`](../br-externa
 > Some community guides informally refer to the mainboard debug header as "UART0". Electrically and in stock `boot0` / U-Boot (`uart_port = 3`) / Linux (`console=ttyS3,115200`), the active console is **`UART3` (`PG8` / `PG9`)**.
 
 **Hardware connection & safety:**
-- **Logic level:** **3.3 V TTL ONLY.** **NEVER connect a 5 V USB-UART adapter** — 5 V on `PG8`/`PG9` can permanently destroy the T113-S3!
-- **Parameters:** `115200` baud, `8N1`, no hardware/software flow control (`screen /dev/ttyUSB0 115200` or `picocom -b 115200 /dev/ttyUSB0`).
-- **Board location:** Unpopulated debug UART pads on the mainboard near the T113-S3 SoC, adjacent to the internal `USB0` pads.
-- **Wiring:** Cross TX/RX (`Adapter RX → Board TX`, `Adapter TX → Board RX`, `Adapter GND → Board GND`). **Leave `VCC` / `3V3` disconnected.** Always verify the `GND` pad with a multimeter (continuity to chassis/USB shield, power off) and check board silkscreen before powering on.
+- **Logic level:** **3.3 V TTL ONLY.** **NEVER connect 5 V** — 5 V on `PG8`/`PG9` can destroy the T113-S3.
+- **Serial:** `115200 8N1`, no flow control (`screen /dev/ttyUSB0 115200` or `picocom -b 115200 /dev/ttyUSB0`).
+- **Location:** Unpopulated pads near T113-S3, adjacent to internal `USB0` pads.
+- **Wiring:** `Adapter RX → Board TX`, `Adapter TX → Board RX`, `Adapter GND → Board GND`; leave `VCC`/`3V3` disconnected. Verify `GND` continuity (power off) and silkscreen before powering on.
 
-**Boot-time console keys (verified from `stock-boot0-reconstruction.patch` and `environment.txt`):**
-- **During `boot0` (first ~0.5 s after power-on):**
-  - Send **`2`** → triggers `goto _BOOT_ERROR`, dropping the SoC directly into BROM **FEL mode** (before U-Boot).
-  - Send **`d`** → enables verbose `boot0` debug logging (`debug_mode = 8`).
-  - Send **`q`** → silences `boot0` logs (`debug_mode = 0`).
-- **During U-Boot (`bootdelay=3`):**
-  - Press **Enter** or **`s`** to interrupt autoboot and reach the `=>` U-Boot shell.
+**Boot-time console keys** (`stock-boot0-reconstruction.patch`, `environment.txt`):
+- **`boot0` (first ~0.5 s):** `2` → BROM FEL (`goto _BOOT_ERROR`); `d` → verbose (`debug_mode = 8`); `q` → quiet (`debug_mode = 0`).
+- **U-Boot (`bootdelay=3`):** Enter or `s` → `=>` shell.
 
 ---
 
@@ -360,11 +333,8 @@ Verified directly from [`br-external/board/ad5m/stock/kernel.dts`](../br-externa
 FEL is Allwinner's mask-ROM USB recovery protocol (`VID:PID = 1f3a:efe8`, chip ID `0x00185900`). As documented in [`board-notes/t113-s4-256mb-ram-upgrade.md`](board-notes/t113-s4-256mb-ram-upgrade.md) and [`reforge`'s brick-safe kernel test paths](https://github.com/maci0/reforge/blob/main/docs/research/kernel/2026-06-04-brick-safe-kernel-test-paths.md):
 
 #### Hardware Prerequisites
-1. **Solder the internal `USB0` pads:** Allwinner BROM hard-routes FEL exclusively to **`USB0` (MUSB OTG)**. The front-panel USB-A port is **`USB1` (host-only)** and cannot enter FEL. `USB0` is broken out only to internal unpopulated pads near the T113-S3 (community builds solder a JST PH2.0 5-pin or 4-pin header such as PBS2-04).
-2. **Build a safe USB-FEL cable:**
-   - Connect **`D−`**, **`D+`**, and **`GND`** to a USB-A plug for your host PC.
-   - **Leave `5V` (red wire) DISCONNECTED** when the printer mainboard is powered from its PSU. Reversing `5V`/`GND` or back-powering the board can destroy the mainboard.
-   - Always check board silkscreen and verify `GND` continuity with a multimeter (power off) before soldering.
+1. **Solder internal `USB0` pads:** BROM routes FEL only to **`USB0` (MUSB OTG)**; front USB-A is **`USB1` (host-only)**. `USB0` is broken out only to unpopulated pads near T113-S3 (community uses JST PH2.0 5-pin or 4-pin PBS2-04).
+2. **Safe USB-FEL cable:** wire **`D−`**, **`D+`**, **`GND`** to USB-A; **leave `5V` (red) DISCONNECTED** when powered by printer PSU (reversing `5V`/`GND` or back-powering can destroy the board). Verify `GND` continuity (power off) and silkscreen before soldering.
 
 #### Three Ways to Enter FEL Mode
 

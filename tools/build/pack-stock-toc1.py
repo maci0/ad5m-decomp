@@ -10,17 +10,12 @@ import struct
 HEADER = struct.Struct('<16s12I')
 ITEM = struct.Struct('<64s76I')
 STAMP = 0x5f0a6c39
-# Mirrors _verify_toc1 (build-stock-disk-image.py): longer containers are
-# rejected as invalid there, so pack() must refuse before allocating.
+# Mirrors _verify_toc1 (build-stock-disk-image.py); refuse oversized containers before allocating.
 MAX_LENGTH = 8 * 1024 * 1024
 
 
 def align(length, boundary):
-    # Mask trick only valid for positive power-of-two boundaries; other
-    # values silently misalign (0 -> 0, 3 -> wrong) and corrupt offsets.
-    # bool is an int subclass (align(10, True) == 10), so reject it and
-    # other non-ints explicitly instead of failing later with TypeError
-    # from the mask arithmetic.
+    # Require strict ints (bool is an int subclass) and positive power-of-two boundary.
     if isinstance(length, bool) or not isinstance(length, int):
         raise TypeError('length must be an int')
     if isinstance(boundary, bool) or not isinstance(boundary, int):
@@ -39,10 +34,7 @@ def pack(uboot, optee, dtb):
         raise TypeError('all three TOC1 payloads must be bytes-like')
     if any(not payload for payload in payloads):
         raise ValueError('all three TOC1 payloads must be nonempty')
-    # memoryview len() counts elements, not bytes: a non-byte view would
-    # record a wrong length and fail the checksum unpack far from the cause.
-    # A multi-dimensional view has len() == shape[0] but tobytes() larger,
-    # so the payload slice assignment would resize the result buffer.
+    # Reject non-byte or multi-dimensional memoryviews (len() != byte length).
     if any(isinstance(p, memoryview) and (p.itemsize != 1 or p.ndim != 1)
            for p in payloads):
         raise TypeError('all three TOC1 payloads must be byte-like buffers')
@@ -75,11 +67,7 @@ def pack(uboot, optee, dtb):
 
 
 def _read_regular(path):
-    # O_NONBLOCK+fstat on the open fd (not a path stat) rejects a
-    # FIFO/device before read() can block forever, and caps the read
-    # at MAX_LENGTH+1 so an oversized input is refused without
-    # loading it whole (pack() rejects >MAX_LENGTH anyway; cf.
-    # patch-stock-kernel-build-id.py).
+    # O_NONBLOCK+fstat rejects FIFO/device without blocking; cap read at MAX_LENGTH+1.
     fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
     try:
         if not stat.S_ISREG(os.fstat(fd).st_mode):
@@ -102,8 +90,7 @@ def main():
     output = None
     try:
         packed = pack(*(_read_regular(path) for path in (args.uboot, args.optee, args.dtb)))
-        # 'xb' guarantees the file did not exist before this run, so a
-        # failed write may safely unlink the partial output it created.
+        # 'xb' ensures we only unlink files created by this run on failure.
         with args.output.open('xb') as output:
             output.write(packed)
     except (OSError, ValueError, TypeError, struct.error, MemoryError) as exc:
