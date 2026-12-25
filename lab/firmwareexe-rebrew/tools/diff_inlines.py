@@ -18,7 +18,7 @@ from pathlib import Path
 
 REPO = Path("/home/antigravity/maci0/ad5m-decomp")
 STOCK_BIN = REPO / "original/firmwareexe-rebrew/firmwareExe"
-OBJDUMP = "arm-linux-gnueabihf-objdump"
+OBJDUMP = "arm-linux-gnueabi-objdump"
 CFILT = "c++filt"
 
 

@@ -347275,3 +347275,183 @@ similarity = 82.084095
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-25T05:32:22+00:00"
+
+["FIRMWAREEXE.0x000afd58"]
+size = 1694
+updated_by = "test"
+updated_at = "2026-12-25T17:10:26+00:00"
+cflags = "-O2 -std=gnu++11 -ffunction-sections -DQT_NO_EXCEPTIONS -I../../build/upstream-libs/qt-4.8.6/include"
+status = "RELOC"
+similarity = 83.72093
+
+["FIRMWAREEXE.0x000afd58".verification]
+source_hash = "53813f38760c237185c29b9475ebcfad40df0e3c9bcda86d5cc470e5af692139"
+reference_hash = "13f5bb7cc480a4e74a598ecd72a8a3f9feb745164949d48a7d57dffbf4d8ce82"
+reference_size = "1694"
+headers_hash = "0f06982f1dc4d15d2d199437c5bfdb3c54e425f59dd5d932b65520812bb80bbc"
+compiler_hash = "41892f4260565814d243c17c5a7cdec703ae7e015ed08047edddb0bbf28ba92d"
+toolchain = "(default)"
+cflags = "-O2 -std=gnu++11 -ffunction-sections -DQT_NO_EXCEPTIONS -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0xafd58"
+context_hash = ""
+defines = "(none)"
+input_hash = "43976ccd840197e65c6b61b3661c63b9dab24495495032ec71118e8b19ee7e59"
+aligned_pairs = 504
+target_instructions = 602
+candidate_instructions = 602
+hunks = 88
+similarity = 83.72093
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-25T17:10:26+00:00"
+
+["FIRMWAREEXE.0x00208070"]
+size = 622
+updated_by = "test"
+updated_at = "2026-12-25T17:11:06+00:00"
+cflags = "-std=c++11 -O2 -pthread -Iinclude --param inline-unit-growth=40"
+status = "RELOC"
+similarity = 93.927125
+
+["FIRMWAREEXE.0x00208070".verification]
+source_hash = "d505801aea814f2f424f1dbab80679f13466748aa939f2e50dca1ef88605f937"
+reference_hash = "579eefdb9a13879fbc5ba9aafc82a0fed38c6651c34099f6f3fe465a4102a1d5"
+reference_size = "622"
+headers_hash = "a3b989359b6c28db58f85254e282eb3122d01ffaff4b43e90dab58d8011db2ec"
+compiler_hash = "41892f4260565814d243c17c5a7cdec703ae7e015ed08047edddb0bbf28ba92d"
+toolchain = "(default)"
+cflags = "-std=c++11 -O2 -pthread -Iinclude --param inline-unit-growth=40"
+module = "FIRMWAREEXE"
+va = "0x208070"
+context_hash = ""
+defines = "(none)"
+input_hash = "a280f378839b8062290a41814c868b148cfdfdd42ca4f50458ce3b8828224763"
+aligned_pairs = 232
+target_instructions = 247
+candidate_instructions = 247
+hunks = 13
+similarity = 93.927125
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-25T17:11:06+00:00"
+
+["FIRMWAREEXE.0x001f7008"]
+size = 308
+updated_by = "test"
+updated_at = "2026-12-25T17:11:13+00:00"
+cflags = "-std=c++11 -O2 -pthread -Iinclude --param inline-unit-growth=40"
+status = "RELOC"
+similarity = 85.365853
+
+["FIRMWAREEXE.0x001f7008".verification]
+source_hash = "d505801aea814f2f424f1dbab80679f13466748aa939f2e50dca1ef88605f937"
+reference_hash = "7c34d836ca0c2eb799a63b222c25cc1e97f9ee2d2475a434eaca17b0a5703c77"
+reference_size = "308"
+headers_hash = "a3b989359b6c28db58f85254e282eb3122d01ffaff4b43e90dab58d8011db2ec"
+compiler_hash = "41892f4260565814d243c17c5a7cdec703ae7e015ed08047edddb0bbf28ba92d"
+toolchain = "(default)"
+cflags = "-std=c++11 -O2 -pthread -Iinclude --param inline-unit-growth=40"
+module = "FIRMWAREEXE"
+va = "0x1f7008"
+context_hash = ""
+defines = "(none)"
+input_hash = "539fd79ed62dd3adf6d4b3ed617fc7f2b02ea5e3ab748775e383552f5cb6a1f4"
+aligned_pairs = 105
+target_instructions = 123
+candidate_instructions = 123
+hunks = 13
+similarity = 85.365853
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-25T17:11:13+00:00"
+
+["FIRMWAREEXE.0x00032b10"]
+size = 50
+updated_by = "test"
+updated_at = "2026-12-25T17:11:19+00:00"
+cflags = "-std=c++11 -O2 -pthread -Iinclude --param inline-unit-growth=40"
+status = "RELOC"
+similarity = 85.0
+
+["FIRMWAREEXE.0x00032b10".verification]
+source_hash = "d505801aea814f2f424f1dbab80679f13466748aa939f2e50dca1ef88605f937"
+reference_hash = "91c255641608518f4f08ec26447614b625c2a0dc3226eb531d39800bf0a24017"
+reference_size = "50"
+headers_hash = "a3b989359b6c28db58f85254e282eb3122d01ffaff4b43e90dab58d8011db2ec"
+compiler_hash = "41892f4260565814d243c17c5a7cdec703ae7e015ed08047edddb0bbf28ba92d"
+toolchain = "(default)"
+cflags = "-std=c++11 -O2 -pthread -Iinclude --param inline-unit-growth=40"
+module = "FIRMWAREEXE"
+va = "0x32b10"
+context_hash = ""
+defines = "(none)"
+input_hash = "ab3483629d390bd6981758ffe965c7ba8c825174049146f84112b7efb4042d51"
+aligned_pairs = 17
+target_instructions = 20
+candidate_instructions = 20
+hunks = 3
+similarity = 85.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-25T17:11:19+00:00"
+
+["FIRMWAREEXE.0x00032b44"]
+size = 50
+updated_by = "test"
+updated_at = "2026-12-25T17:11:25+00:00"
+cflags = "-std=c++11 -O2 -pthread -Iinclude --param inline-unit-growth=40"
+status = "RELOC"
+similarity = 85.0
+
+["FIRMWAREEXE.0x00032b44".verification]
+source_hash = "d505801aea814f2f424f1dbab80679f13466748aa939f2e50dca1ef88605f937"
+reference_hash = "0d5028a434d9e40fc8a57ddcd82319456a88860b50234bbb9908ae81f050f3b3"
+reference_size = "50"
+headers_hash = "a3b989359b6c28db58f85254e282eb3122d01ffaff4b43e90dab58d8011db2ec"
+compiler_hash = "41892f4260565814d243c17c5a7cdec703ae7e015ed08047edddb0bbf28ba92d"
+toolchain = "(default)"
+cflags = "-std=c++11 -O2 -pthread -Iinclude --param inline-unit-growth=40"
+module = "FIRMWAREEXE"
+va = "0x32b44"
+context_hash = ""
+defines = "(none)"
+input_hash = "bc25fbae6d9729ac3a670dc39c793358338cae66bda8af6ff5a225645985f3d4"
+aligned_pairs = 17
+target_instructions = 20
+candidate_instructions = 20
+hunks = 3
+similarity = 85.0
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-25T17:11:25+00:00"
+
+["FIRMWAREEXE.0x0016bc88"]
+size = 182
+updated_by = "test"
+updated_at = "2026-12-25T17:11:41+00:00"
+cflags = "-std=c++11 -O2 -pthread --param inline-unit-growth=10 --param large-unit-insns=10"
+status = "RELOC"
+similarity = 82.857142
+
+["FIRMWAREEXE.0x0016bc88".verification]
+source_hash = "97242cdcd4de830f50415be9eddd5d7e397d4d3d2c2b6d627efbe2b238e014a4"
+reference_hash = "369528dc83a2f419750048f4ace9c650497f6d0729c262ae5cb08274ae0d40fa"
+reference_size = "182"
+headers_hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+compiler_hash = "41892f4260565814d243c17c5a7cdec703ae7e015ed08047edddb0bbf28ba92d"
+toolchain = "(default)"
+cflags = "-std=c++11 -O2 -pthread --param inline-unit-growth=10 --param large-unit-insns=10"
+module = "FIRMWAREEXE"
+va = "0x16bc88"
+context_hash = ""
+defines = "(none)"
+input_hash = "7e23a9eb913caac774ad081b66bc1e4a76adf3874d3a0f6cb24c1059814f0942"
+aligned_pairs = 58
+target_instructions = 70
+candidate_instructions = 70
+hunks = 9
+similarity = 82.857142
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-25T17:11:41+00:00"
