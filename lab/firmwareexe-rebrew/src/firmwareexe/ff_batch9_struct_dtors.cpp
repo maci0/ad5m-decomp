@@ -517,7 +517,7 @@ ffupserver::PkgDownloadInfo::~PkgDownloadInfo() {}
 class UpdateManager {
 public:
     struct download_packet_info {
-        int type;        // +0x0 (UpdatePacket type, ff_batch10_net_cloud.cpp)
+        int type;        // +0x0 (as in ff_batch10_net_cloud.cpp)
         std::string path; // +0x4
         std::string url;  // +0x8
         std::string md5;  // +0xc

@@ -307,7 +307,7 @@ void SerialObject::setRecoveryExcludeObjects(const QString &excludeObjects)
     PowerSavingModeFile()->getPowerSavingMode(cfg);
     cfg.excludeObjects = excludeObjects;
     PowerSavingModeFile()->setPowerSavingMode(cfg);
-    qDebug() << __func__ << __LINE__ << "excludeObjects:" << excludeObjects;
+    qDebug() << __func__ << __LINE__ << " excludeObjects: " << excludeObjects;
 }
 
 // UNPROMOTED: FIRMWAREEXE 0x000c0a44

@@ -210,9 +210,9 @@ public:
 
 class ConfirmDialog : public QDialog {
 public:
-    // _ZN13ConfirmDialog17instConfirmDialogE @0x6a1de0, 4B OBJECT
-    // GLOBAL sec26 (.bss); _ZTI13ConfirmDialog @0x3d864c (12B,
-    // .rodata) base _ZTI7QDialog @0x6a17f0.
+    // instConfirmDialog @0x6a1de0 (.bss); _ZTI @0x3d864c, base _ZTI7QDialog @0x6a17f0.
+    static const QMetaObject staticMetaObject; // @0x3d8598 (.rodata)
+    static QString tr(const char *s, const char *c = 0) { return staticMetaObject.tr(s, c); }
     static ConfirmDialog *instConfirmDialog;
     Ui::ConfirmDialog *ui; // +0x14 (ff_batch11_dialogs.cpp canonical; sizeof 0x18)
     ConfirmDialog(Icon_Type icon, QString msg, QString btn, QWidget *parent = 0);
@@ -660,7 +660,7 @@ bool Settings::checkGoHome()
     bool isHome = MainWindow::instMainWindow->getHomeCompleted();
     if (!isHome) {
         if (ConfirmDialog::instConfirmDialog == NULL) {
-            ConfirmDialog::instConfirmDialog = new ConfirmDialog(Icon_Type_1, tr("Please go home first"), QObject::tr("Ok"));
+            ConfirmDialog::instConfirmDialog = new ConfirmDialog(Icon_Type_1, tr("Please go home first"), ConfirmDialog::tr("Ok"));
         } else {
             ConfirmDialog::instConfirmDialog->setLabelText(Icon_Type_1, tr("Please go home first"));
         }

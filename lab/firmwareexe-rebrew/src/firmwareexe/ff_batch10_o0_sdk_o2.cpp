@@ -93,12 +93,12 @@ typedef char FanRunInfo_size_must_be_0x24[sizeof(FanRunInfo) == 0x24 ? 1 : -1];
 namespace std {
 template <>
 struct default_delete<FanRunInfo> {
-    static __attribute__((noinline)) void destroy(FanRunInfo *p) {
+    // noinline: stock calls the out-of-line clone
+    // _ZNKSt14default_deleteI10FanRunInfoEclEPS0_.isra.N
+    __attribute__((noinline)) void operator()(FanRunInfo *p) const {
         delete p;
     }
-    void operator()(FanRunInfo *p) const {
-        destroy(p);
-    }
+
 };
 } // namespace std
 

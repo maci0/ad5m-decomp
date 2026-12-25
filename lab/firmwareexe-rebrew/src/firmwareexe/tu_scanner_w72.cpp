@@ -62,6 +62,8 @@ namespace Ui {
 class Scanner : public Ui_Scanner {};
 }
 
+void *inputEventMonitor(void *arg);
+
 class Scanner : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
@@ -77,7 +79,6 @@ public:
     Scanner(QString text, QWidget *parent = 0);
     ~Scanner();
     void sig_showScanStr(QString str);
-    static void *monitorThread(void *arg);
     int start();
     int stop();
     void init_keymap();
@@ -161,13 +162,13 @@ int Scanner::start() {
         }
     }
 
-    if (pthread_create(&m_monitorThread, NULL, monitorThread, this) != 0) {
-        printf("start input event monitor thread failed: %s\n", strerror(errno));
+    if (pthread_create(&m_monitorThread, NULL, inputEventMonitor, this) != 0) {
+        qWarning("start input event monitor thread failed: %s\n", strerror(errno));
         return 0;
     }
 
     pthread_detach(m_monitorThread);
-    printf("start input event monitor thread successfully\n");
+    qDebug("start input event monitor thread successfully\n");
     return 1;
 }
 

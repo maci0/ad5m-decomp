@@ -575,11 +575,11 @@ ServerListener::ServerListener()
 
     m_checkSendFileTimer = new QTimer();
     QObject::connect(m_checkSendFileTimer, SIGNAL(timeout()), this, SLOT(slot_checkSendFile()));
-    m_checkSendFileTimer->start(1000);
+    m_checkSendFileTimer->setInterval(1000);
 
     m_checkHeartBeatTimer = new QTimer();
     QObject::connect(m_checkHeartBeatTimer, SIGNAL(timeout()), this, SLOT(slot_checkHeartBeat()));
-    m_checkHeartBeatTimer->start(1000);
+    m_checkHeartBeatTimer->setInterval(1000);
 
     initOrcaMulticast();
 }

@@ -718,7 +718,7 @@ public:
 // SYMBOL: _Z10allow_corev
 int allow_core()
 {
-    puts("echo /data/logFiles/firmwareExe.core > /proc/sys/kernel/core_pattern");
+    system("echo /data/logFiles/firmwareExe.core > /proc/sys/kernel/core_pattern");
     struct rlimit rl;
     rl.rlim_cur = RLIM_INFINITY;
     rl.rlim_max = RLIM_INFINITY;
@@ -881,11 +881,11 @@ void MachineInfo::on_btnAccount_clicked()
 // SYMBOL: _ZN10LcdDisplay14initLcdDisplayEv
 void LcdDisplay::initLcdDisplay()
 {
-    puts("mount -t debugfs none /sys/kernel/debug");
-    puts("echo lcd0 > /sys/kernel/debug/dispdbg/name");
-    puts("echo setbl > /sys/kernel/debug/dispdbg/command");
-    puts("echo 200 > /sys/kernel/debug/dispdbg/param");
-    puts("echo 1 > /sys/kernel/debug/dispdbg/start");
+    system("mount -t debugfs none /sys/kernel/debug");
+    system("echo lcd0 > /sys/kernel/debug/dispdbg/name");
+    system("echo setbl > /sys/kernel/debug/dispdbg/command");
+    system("echo 200 > /sys/kernel/debug/dispdbg/param");
+    system("echo 1 > /sys/kernel/debug/dispdbg/start");
 }
 
 // --- QrencodeApp (qrencodeApp.cpp) ---
@@ -1039,7 +1039,7 @@ int OrcaMulticast::statusCode() const
 void *pthreadGuiderScanWifi(void *arg)
 {
     GuiderWifi *w = static_cast<GuiderWifi *>(arg);
-    puts("ifconfig wlan0 up");
+    system("ifconfig wlan0 up");
     sleep(3);
     w->startInitWiFiList();
     sleep(1);

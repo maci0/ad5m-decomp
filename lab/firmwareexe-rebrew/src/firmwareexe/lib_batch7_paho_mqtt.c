@@ -96,7 +96,7 @@ typedef struct {
 } MQTTProperties;
 
 /* Only +0x94 is evidenced: MQTTProtocol_closeSession (0x3869fc)
- * `ldr.w r0,[r0,#148]` then nextOrClose(r0,-3,"closeSession")
+ * `ldr.w r0,[r0,#148]` then nextOrClose(r0,-3,__func__ text)
  * (@0x386a0c). Param type upstream is Clients* (Paho
  * MQTTProtocolClient.h:48; field at +0x94 is Clients.context,
  * Clients.h) but stock tail-calls nextOrClose, not upstream
@@ -150,7 +150,7 @@ void MQTTAsync_setTraceCallback(void *callback)
 void MQTTProtocol_closeSession(MQTTClientSession *client, int sendwill)
 {
     (void)sendwill;
-    nextOrClose(client->c, -3, "closeSession");
+    nextOrClose(client->c, -3, "MQTTProtocol_closeSession");
 }
 
 // ADDRESS: FIRMWAREEXE 0x003910e4

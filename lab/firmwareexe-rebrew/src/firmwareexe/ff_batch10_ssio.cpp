@@ -7,7 +7,7 @@
 #include <memory>
 
 // This TU is the single class-owned home for the whole
-// ssio::message hierarchy (sio_message.h: message +
+// ssio::message hierarchy (ssio_message.h: message +
 // int/double/string/object_message; 43 anchored bodies (26 ssio::
 // + 17 std::_Sp_counted_ptr instantiations forced by the
 // shared_ptr helpers below; cf. update_server.cpp).
@@ -84,7 +84,7 @@ public:
     };
 
     typedef std::shared_ptr<message> ptr;
-    typedef std::vector<ptr> list; // sio_message.h get_vector return spelling (layout-only alias; no body emits it)
+    typedef std::vector<ptr> list; // ssio_message.h get_vector return spelling (layout-only alias; no body emits it)
 
     flag _flag;
 
@@ -175,7 +175,7 @@ typedef char ssio_assert_double_v[(offsetof(double_message, _v) == 8) ? 1 : -1];
 typedef char ssio_assert_string_v[(offsetof(string_message, _v) == 8) ? 1 : -1];
 typedef char ssio_assert_object_v[(offsetof(object_message, _v) == 8) ? 1 : -1];
 
-// --- message (sio_message.h) ---
+// --- message (ssio_message.h) ---
 // ADDRESS: FIRMWAREEXE 0x0016af70
 // SYMBOL: _ZN4ssio7messageD1Ev
 // ADDRESS: FIRMWAREEXE 0x0016aff4
@@ -185,7 +185,7 @@ ssio::message::~message() {}
 // ADDRESS: FIRMWAREEXE 0x0016b068
 // SYMBOL: _ZN4ssio7message10get_vectorEv
 std::vector<ssio::message::ptr> &ssio::message::get_vector() {
-#line 87 "sio_message.h"
+#line 87 "/opt/AD4/websocket.io.cm/include/ssio_message.h"
     assert(false);
     static std::vector<ptr> v;
     return v;
@@ -194,7 +194,7 @@ std::vector<ssio::message::ptr> &ssio::message::get_vector() {
 // ADDRESS: FIRMWAREEXE 0x0016b088
 // SYMBOL: _ZNK4ssio7message10get_vectorEv
 const std::vector<ssio::message::ptr> &ssio::message::get_vector() const {
-#line 79 "sio_message.h"
+#line 79 "/opt/AD4/websocket.io.cm/include/ssio_message.h"
     assert(false);
     static std::vector<ptr> v;
     return v;
@@ -203,7 +203,7 @@ const std::vector<ssio::message::ptr> &ssio::message::get_vector() const {
 // ADDRESS: FIRMWAREEXE 0x0016b0a8
 // SYMBOL: _ZNK4ssio7message10get_binaryEv
 const std::shared_ptr<const std::string> &ssio::message::get_binary() const {
-#line 71 "sio_message.h"
+#line 71 "/opt/AD4/websocket.io.cm/include/ssio_message.h"
     assert(false);
     static std::shared_ptr<const std::string> p;
     return p;
@@ -212,7 +212,7 @@ const std::shared_ptr<const std::string> &ssio::message::get_binary() const {
 // ADDRESS: FIRMWAREEXE 0x0016b0c8
 // SYMBOL: _ZNK4ssio7message10get_stringEv
 const std::string &ssio::message::get_string() const {
-#line 63 "sio_message.h"
+#line 63 "/opt/AD4/websocket.io.cm/include/ssio_message.h"
     assert(false);
     static std::string s;
     return s;
@@ -221,7 +221,7 @@ const std::string &ssio::message::get_string() const {
 // ADDRESS: FIRMWAREEXE 0x0016b0e8
 // SYMBOL: _ZNK4ssio7message10get_doubleEv
 double ssio::message::get_double() const {
-#line 57 "sio_message.h"
+#line 57 "/opt/AD4/websocket.io.cm/include/ssio_message.h"
     assert(false);
     return 0.0;
 }
@@ -229,7 +229,7 @@ double ssio::message::get_double() const {
 // ADDRESS: FIRMWAREEXE 0x0016b108
 // SYMBOL: _ZNK4ssio7message7get_intEv
 int64_t ssio::message::get_int() const {
-#line 51 "sio_message.h"
+#line 51 "/opt/AD4/websocket.io.cm/include/ssio_message.h"
     assert(false);
     return 0;
 }
@@ -237,7 +237,7 @@ int64_t ssio::message::get_int() const {
 // ADDRESS: FIRMWAREEXE 0x0016b128
 // SYMBOL: _ZNK4ssio7message8get_boolEv
 bool ssio::message::get_bool() const {
-#line 45 "sio_message.h"
+#line 45 "/opt/AD4/websocket.io.cm/include/ssio_message.h"
     assert(false);
     return false;
 }
@@ -245,7 +245,7 @@ bool ssio::message::get_bool() const {
 // ADDRESS: FIRMWAREEXE 0x0016b148
 // SYMBOL: _ZN4ssio7message7get_mapEv
 std::map<std::string, ssio::message::ptr> &ssio::message::get_map() {
-#line 103 "sio_message.h"
+#line 103 "/opt/AD4/websocket.io.cm/include/ssio_message.h"
     assert(false);
     static std::map<std::string, ptr> m;
     return m;
@@ -254,7 +254,7 @@ std::map<std::string, ssio::message::ptr> &ssio::message::get_map() {
 // ADDRESS: FIRMWAREEXE 0x0016b168
 // SYMBOL: _ZNK4ssio7message7get_mapEv
 const std::map<std::string, ssio::message::ptr> &ssio::message::get_map() const {
-#line 95 "sio_message.h"
+#line 95 "/opt/AD4/websocket.io.cm/include/ssio_message.h"
     assert(false);
     static std::map<std::string, ptr> m;
     return m;
@@ -396,7 +396,7 @@ const std::map<std::string, ssio::message::ptr> &ssio::object_message::get_map()
 }
 
 // std::_Sp_counted_ptr<T*> instantiations emitted by the
-// shared_ptr<T>(new T) ctors (same pattern stock sio_message.h
+// shared_ptr<T>(new T) ctors (same pattern stock ssio_message.h
 // inlines use). Anchors sit on the ctor bodies that force
 // emission of each instantiation's vtable slots. Stock VAs
 // (.symtab, W): _M_dispose 12B, _M_get_deleter 4B, _M_destroy

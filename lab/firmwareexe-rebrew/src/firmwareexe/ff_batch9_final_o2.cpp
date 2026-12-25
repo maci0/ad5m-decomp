@@ -818,11 +818,11 @@ void Config::initWebConsoleInfo()
     m_info_str_210.assign("", 0);
     m_info_str_214.assign("", 0);
     m_info_int_218 = 200;
-    // .rodata @0x3ad768: \"idle\\0\\0\\0\\0general\"; n=7 reads \"idle\\0\\0\\0\" (0xec910).
-    m_info_str_21c.assign("idle\0\0\0general\0flashcloud", 7);
+    // .rodata "success" @0x39cc5c, "idle" @0x3ad768.
+    m_info_str_21c.assign("success", 7);
     m_info_int_208 = 0;
     m_info_int_220 = 0;
-    m_info_str_224.assign("1234", 4);
+    m_info_str_224.assign("idle", 4);
 }
 
 // --- UpdateManager (UpdateManager.cpp) ---
@@ -837,7 +837,7 @@ int UpdateManager::checkUpdateFromUpdateSever()
         m_checkParam,
         std::bind(&UpdateManager::checkCB, this, std::placeholders::_1));
     if (ret != 0) {
-        printf("checkUpdate error: %d\n", ret);
+        printf("check download error: %d\n", ret);
     }
     return ret;
 }

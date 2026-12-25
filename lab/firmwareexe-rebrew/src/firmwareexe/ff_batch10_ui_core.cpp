@@ -345,7 +345,7 @@ public:
     void setMovie(QMovie *movie);
 };
 
-// Minimal QPushButton stub (QWidget-derived, no data members):
+// Minimal QPushButton stub (no data members):
 // Ui::MainWindow drop (+0x44)/pushButton (+0x7c)/memInfo (+0x80) are
 // QPushButton in stock Ui_MainWindow::setupUi @0x5e304 (QPushButton
 // ctor PLT 0x322c8 -> GOT 0x69ff7c); the language btn* (+0x10..+0x40),
@@ -354,9 +354,9 @@ public:
 // 0x69eecc _ZN11QToolButtonC1EP7QWidget, verified per-offset in
 // setupUi). This TU only calls setText/setStyleSheet/setVisible/
 // isEnabled on them (all QWidget/QAbstractButton methods).
-class QPushButton : public QWidget {
+class QPushButton : public QAbstractButton {
 public:
-    void setText(const QString &text);
+    // setText is QAbstractButton::setText.
 };
 
 class QLayout : public QObject {

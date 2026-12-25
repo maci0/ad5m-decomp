@@ -11,8 +11,7 @@
 static const char _rodata_anchor_qr[] = "x";
 extern "C" const char *_get_rodata_anchor_qr() { return _rodata_anchor_qr; }
 
-namespace Ui {
-class QrencodeApp {
+class Ui_QrencodeApp {
 public:
     char pad0[0x04];
     QWidget *qrcodeWidget;   // +0x04
@@ -26,6 +25,9 @@ public:
 
     void setupUi(QWidget *parent);
 };
+
+namespace Ui {
+class QrencodeApp : public Ui_QrencodeApp {};
 }
 
 class Config {
@@ -72,9 +74,13 @@ public:
     void onQrAutoRefresh();
 };
 
-// 16 B .bss preamble so QrencodeApp::instQrencodeApp sits at .bss+16
-static char _bss_pad_qr[16];
-extern "C" char *_get_bss_pad_qr() { return _bss_pad_qr; }
+// Stock .bss order before QrencodeApp::instQrencodeApp (.bss+16)
+static QString ICON_PATH;
+#include <iostream>
+namespace mqtt {
+static std::string VERSION_STR;
+static std::string COPYRIGHT;
+}
 QrencodeApp *QrencodeApp::instQrencodeApp = 0;
 
 // ADDRESS: FIRMWAREEXE 0x001aea58
@@ -165,7 +171,7 @@ public:
 // SYMBOL: _ZN12WeightAdjust17on_moveUp_clickedEv
 void WeightAdjust::on_moveUp_clicked() {
     m_z -= 20.0f;
-    if (m_z < 0.0f) {
+    if (m_z <= 0.0f) {
         m_z = 0.0f;
     }
     m_serial->sendGcodeCmd("G1 Z" + QString().number(m_z, 'g', 6) + " F2000", true, API_TYPE_0, false, false);
@@ -179,7 +185,7 @@ void WeightAdjust::on_moveUp_clicked() {
 // SYMBOL: _ZN12WeightAdjust19on_moveDown_clickedEv
 void WeightAdjust::on_moveDown_clicked() {
     m_z += 20.0f;
-    if (m_z > 220.0f) {
+    if (m_z >= 220.0f) {
         m_z = 220.0f;
     }
     m_serial->sendGcodeCmd("G1 Z" + QString().number(m_z, 'g', 6) + " F2000", true, API_TYPE_0, false, false);

@@ -240,7 +240,7 @@ int NetworkManager::post(const std::string &url,
 
     CURL *curl = curl_easy_init();
     if (!curl) {
-        std::cerr << "curl_easy_init failed" << std::endl;
+        std::cout << "curl_easy_init failed" << std::endl;
         return ret;
     }
 

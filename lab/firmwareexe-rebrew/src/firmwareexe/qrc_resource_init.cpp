@@ -1,8 +1,10 @@
 #include <QtCore/qglobal.h>
 
-static const unsigned char qt_resource_data[0x10000] = { 1 };
-static const unsigned char qt_resource_name[0x1000] = { 1 };
-static const unsigned char qt_resource_struct[0x100] = { 1 };
+// Placeholder bytes at the stock sizes: the real tables are rcc output of
+// vendor files, which are not in this repository.
+static const unsigned char qt_resource_data[0x1ab756] = { 1 };
+static const unsigned char qt_resource_name[0x2aca] = { 1 };
+static const unsigned char qt_resource_struct[0x18d4] = { 1 };
 
 QT_BEGIN_NAMESPACE
 extern Q_CORE_EXPORT bool qRegisterResourceData(int, const unsigned char *, const unsigned char *, const unsigned char *);

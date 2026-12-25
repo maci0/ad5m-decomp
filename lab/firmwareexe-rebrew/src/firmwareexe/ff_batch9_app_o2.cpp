@@ -134,7 +134,7 @@ struct PolarDownloadCtx {
 static __attribute__((used)) int downloadProgress(void *ptr, double totalToDownload, double nowDownloaded,
                                                   double, double)
 {
-    if (totalToDownload >= 1.0) {
+    if (totalToDownload > 1.0) {
         PolarDownloadCtx *ctx = static_cast<PolarDownloadCtx *>(ptr);
         pthread_mutex_lock(&ctx->m_dlMutex);
         ctx->m_downloadProgress = static_cast<int>(static_cast<float>(nowDownloaded / totalToDownload) * 100.0f);

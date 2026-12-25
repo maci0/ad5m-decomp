@@ -1,6 +1,6 @@
 #include <string>
 #include <vector>
-#include <boost/regex.hpp>
+#include "../../include/boost_regex_ad4.h"
 
 namespace Utils {
     std::string trim(const std::string &s);

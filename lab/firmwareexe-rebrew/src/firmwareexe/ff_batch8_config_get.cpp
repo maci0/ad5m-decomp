@@ -251,7 +251,7 @@ public:
             uint8_t m_info_str_210[4];               // +0x210 string slot
             uint8_t m_info_str_214[4];               // +0x214 string slot
             int m_info_int_218;                          // +0x218 (=200, canonical m_info_int_218)
-            uint8_t m_info_str_21c[4];               // +0x21c string slot ("idle")
+            uint8_t m_info_str_21c[4];               // +0x21c string slot ("success")
             int m_info_int_220;                          // +0x220
             uint8_t m_info_str_224[4];               // +0x224 string slot
             int m_filamentType;                          // +0x228
@@ -1084,8 +1084,8 @@ bool Config::getCameraVideoStatus() {
 // SYMBOL: _ZN6Config16initCameraConfigEv
 void Config::initCameraConfig() {
     Json::Value &root = *(Json::Value *)raw;
-    if (root.isMember("camera")) {
-        *(Json::Value *)(raw + 0x148) = root["camera"];
+    if (root.isMember("cameraInfo")) {
+        *(Json::Value *)(raw + 0x148) = root["cameraInfo"];
         getCameraStatus();
         getCameraVideoStatus();
         getCameraDelay();

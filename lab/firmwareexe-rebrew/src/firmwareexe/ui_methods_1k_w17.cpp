@@ -28,9 +28,13 @@ enum Icon_Type {
 class ConfirmDialog : public QDialog {
 public:
     static ConfirmDialog *instConfirmDialog;
+    static const QMetaObject staticMetaObject;
     void *ui;
     ConfirmDialog(Icon_Type icon, QString msg, QString btn, QWidget *parent = 0);
     void setLabelText(Icon_Type icon, QString msg);
+    static inline QString tr(const char *s, const char *c = 0) {
+        return staticMetaObject.tr(s, c);
+    }
 };
 
 class ProgressDialog : public QDialog {
@@ -38,9 +42,17 @@ public:
     static ProgressDialog *instProgressDialog;
 };
 
+class ServerListener;
 class MainWindow : public QWidget {
 public:
     static MainWindow *instMainWindow;
+    uint8_t pad_14[0x2d0 - 0x14];
+    ServerListener *m_serverListener; // +0x2d0
+    void stopOrcaServer();
+    void ensureAiliLiveStarted();
+    QString getMainNetworkIp();
+    void mainCloseAppClient(bool flag);
+    void startOrcaServerAlwayOpen();
     void mainUploadFileList();
     void showPrintWidget(QString fileName, bool flag1, bool flag2, int type);
 };
@@ -139,18 +151,6 @@ public:
     void setConnectMode(unsigned char mode);
 };
 
-class MainWindowNM : public QWidget {
-public:
-    static MainWindowNM *instMainWindow;
-    uint8_t pad_14[0x2d0 - 0x14];
-    ServerListener *m_serverListener; // +0x2d0
-    void stopOrcaServer();
-    void ensureAiliLiveStarted();
-    QString getMainNetworkIp();
-    void mainCloseAppClient(bool flag);
-    void startOrcaServerAlwayOpen();
-};
-
 class Ui_NetworkMode {
 public:
     uint8_t pad_0[0x10];
@@ -178,24 +178,24 @@ void NetworkMode::on_switchMode_clicked() {
         getConfigFile()->configFile()->setLanModeStatus(false);
         ui->switchMode->setIcon(QIcon(ICON_PATH + "settings/network/off.png"));
         ui->labelTip->setEnabled(true);
-        reinterpret_cast<MainWindowNM *>(MainWindow::instMainWindow)->m_serverListener->setConnectMode(1);
-        reinterpret_cast<MainWindowNM *>(MainWindow::instMainWindow)->stopOrcaServer();
-        reinterpret_cast<MainWindowNM *>(MainWindow::instMainWindow)->ensureAiliLiveStarted();
+        MainWindow::instMainWindow->m_serverListener->setConnectMode(1);
+        MainWindow::instMainWindow->stopOrcaServer();
+        MainWindow::instMainWindow->ensureAiliLiveStarted();
     } else {
-        if (reinterpret_cast<MainWindowNM *>(MainWindow::instMainWindow)->getMainNetworkIp().trimmed().isEmpty()) {
+        if (MainWindow::instMainWindow->getMainNetworkIp().trimmed().isEmpty()) {
             if (ConfirmDialog::instConfirmDialog != NULL) {
                 ConfirmDialog::instConfirmDialog->setLabelText(ICON_TYPE_1, tr("Please connect to\nthe network"));
             } else {
-                ConfirmDialog::instConfirmDialog = new ConfirmDialog(ICON_TYPE_1, tr("Please connect to\nthe network"), tr("Ok"), NULL);
+                ConfirmDialog::instConfirmDialog = new ConfirmDialog(ICON_TYPE_1, tr("Please connect to\nthe network"), ConfirmDialog::tr("Ok"), NULL);
             }
             ConfirmDialog::instConfirmDialog->show();
         } else {
             ui->labelTip->setEnabled(true);
             getConfigFile()->configFile()->setLanModeStatus(true);
             ui->switchMode->setIcon(QIcon(ICON_PATH + "settings/network/on.png"));
-            reinterpret_cast<MainWindowNM *>(MainWindow::instMainWindow)->m_serverListener->setConnectMode(0);
-            reinterpret_cast<MainWindowNM *>(MainWindow::instMainWindow)->mainCloseAppClient(false);
-            reinterpret_cast<MainWindowNM *>(MainWindow::instMainWindow)->startOrcaServerAlwayOpen();
+            MainWindow::instMainWindow->m_serverListener->setConnectMode(0);
+            MainWindow::instMainWindow->mainCloseAppClient(false);
+            MainWindow::instMainWindow->startOrcaServerAlwayOpen();
         }
     }
     QTimer::singleShot(2000, this, "1enableSwitch()");

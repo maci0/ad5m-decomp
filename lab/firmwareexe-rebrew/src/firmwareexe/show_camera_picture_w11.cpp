@@ -506,7 +506,7 @@ std::vector<std::string> ShowCameraPicture::currentSuffix() {
 // ADDRESS: FIRMWAREEXE 0x0016d458
 // SYMBOL: _ZN17ShowCameraPictureD1Ev
 ShowCameraPicture::~ShowCameraPicture() {
-    qCritical() << __FILE__ << __func__;
+    qCritical() << "../source/UI/showCameraPicture.cpp" << __func__;
     m_files.clear();
     m_selectedList.clear();
     if (SelectDialog::instSelectDialog) {
@@ -654,18 +654,18 @@ void ShowCameraPicture::on_copyBtn_clicked() {
     pthread_attr_init(&attr);
     pthread_attr_setstacksize(&attr, 1024 * 1024);
     if (pthread_create(&pid, &attr, pthreadCopyCameraImage, this) != 0) {
-        qCritical() << __FILE__ << __func__ << "create pthread error";
+        qCritical() << "../source/UI/showCameraPicture.cpp" << __func__ << "create pthread error";
     }
     pthread_attr_getstacksize(&attr, &stacksize);
     pthread_attr_destroy(&attr);
-    qDebug() << __FILE__ << __func__ << "pthread size: " << stacksize;
+    qDebug() << "../source/UI/showCameraPicture.cpp" << __func__ << "pthread size: " << stacksize;
     pthread_detach(pid);
 }
 
 // UNPROMOTED-CTX: FIRMWAREEXE 0x0016ef88
 // UNPROMOTED-SYM: _ZN17ShowCameraPicture15slot_copyFailedEv
 void ShowCameraPicture::slot_copyFailed() {
-    qCritical() << __FILE__ << __func__;
+    qCritical() << "../source/UI/showCameraPicture.cpp" << __func__;
     m_selectedList.clear();
     for (int i = 0; i < 4; ++i) {
         m_checkBoxes[i]->setVisible(false);
@@ -693,7 +693,7 @@ void ShowCameraPicture::slot_copyFailed() {
 // UNPROMOTED-CTX: FIRMWAREEXE 0x0016f1c8
 // UNPROMOTED-SYM: _ZN17ShowCameraPicture19slot_copySuccessfulEv
 void ShowCameraPicture::slot_copySuccessful() {
-    qCritical() << __FILE__ << __func__;
+    qCritical() << "../source/UI/showCameraPicture.cpp" << __func__;
     m_selectedList.clear();
     for (int i = 0; i < 4; ++i) {
         m_checkBoxes[i]->setVisible(false);
@@ -730,7 +730,7 @@ void ShowCameraPicture::copyProcess(int copied, int total) {
         if (ProgressDialog::instProgressDialog) {
             ProgressDialog::instProgressDialog->setValue(m_copiedSize);
         }
-        qDebug() << __FILE__ << "Copy file finish: " << m_copiedSize << " totalSize:" << m_totalSize;
+        qDebug() << "../source/UI/showCameraPicture.cpp" << "Copy file finish: " << m_copiedSize << " totalSize:" << m_totalSize;
     } else {
         if (ProgressDialog::instProgressDialog) {
             ProgressDialog::instProgressDialog->setValue(m_copiedSize + copied);
@@ -741,7 +741,7 @@ void ShowCameraPicture::copyProcess(int copied, int total) {
 // UNPROMOTED-CTX: FIRMWAREEXE 0x0016f630
 // UNPROMOTED-SYM: _ZN17ShowCameraPicture14slot_usbRemoveEv
 void ShowCameraPicture::slot_usbRemove() {
-    qCritical() << __FILE__ << __func__;
+    qCritical() << "../source/UI/showCameraPicture.cpp" << __func__;
     if (m_bCopying) {
         m_bCopying = false;
     }
@@ -749,7 +749,7 @@ void ShowCameraPicture::slot_usbRemove() {
 
 // UNPROMOTED: FIRMWAREEXE 0x0016f7c4 _ZN17ShowCameraPicture19showFileMsgToWidgetEv
 void ShowCameraPicture::showFileMsgToWidget() {
-    qDebug() << __FILE__ << __func__;
+    qDebug() << "../source/UI/showCameraPicture.cpp" << __func__;
     QString fileName;
     QString elided;
     QString fullPath;
@@ -768,7 +768,7 @@ void ShowCameraPicture::showFileMsgToWidget() {
         for (int i = 0; i < 4; ++i) {
             fullPath = QString().fromStdString(m_files[i].path);
             fileName = QString().fromStdString(ffsdk::FileManager::fileName(m_files[i].path));
-            qDebug() << __FILE__ << "path: " << fullPath;
+            qDebug() << "../source/UI/showCameraPicture.cpp" << "path: " << fullPath;
             if (m_files[i].type == 1) {
                 if (m_mode == ShowCamera_Video) {
                     QFileInfo fi(fileName);
@@ -809,7 +809,7 @@ void ShowCameraPicture::showFileMsgToWidget() {
         for (size_t i = 0; i < m_files.size(); ++i) {
             fullPath = QString().fromStdString(m_files[i].path);
             fileName = QString().fromStdString(ffsdk::FileManager::fileName(m_files[i].path));
-            qDebug() << __FILE__ << "path: " << fullPath;
+            qDebug() << "../source/UI/showCameraPicture.cpp" << "path: " << fullPath;
             if (m_files[i].type == 1) {
                 if (m_mode == ShowCamera_Video) {
                     QFileInfo fi(fileName);
@@ -851,7 +851,7 @@ void ShowCameraPicture::showFileMsgToWidget() {
 }
 // UNPROMOTED: FIRMWAREEXE 0x00170750 _ZN17ShowCameraPicture15getDiskFileListE7QStringb
 void ShowCameraPicture::getDiskFileList(QString path, bool isSort) {
-    qCritical() << __FILE__ << __func__ << "search path" << path << "isSort: " << isSort;
+    qCritical() << "../source/UI/showCameraPicture.cpp" << __func__ << "search path" << path << "isSort: " << isSort;
     for (int i = 0; i < 4; ++i) {
         m_picBtns[i]->setStyleSheet("QToolButton{border:0px;color:#FFFFFF;border-radius:20px;padding-top:5px;font:20px}QToolButton:pressed{border: 0px;color:#3993FA}");
         if (m_mode == ShowCamera_Image) {
@@ -865,7 +865,7 @@ void ShowCameraPicture::getDiskFileList(QString path, bool isSort) {
     m_page = 0;
     std::vector<std::string> suffix = currentSuffix();
     if (ffsdk::FileManager::entryList(rawFiles, path.toStdString(), false, false, isSort, "", suffix) != 0) {
-        qDebug() << __FILE__ << __func__ << "entrylist error";
+        qDebug() << "../source/UI/showCameraPicture.cpp" << __func__ << "entrylist error";
         return;
     }
     if (!isSort) {
@@ -884,7 +884,7 @@ void ShowCameraPicture::getDiskFileList(QString path, bool isSort) {
         if (rawFiles[i].type == 2) {
             std::vector<ffsdk::FileInfo> subFiles;
             ffsdk::FileManager::entryList(subFiles, rawFiles[i].path, false, false, isSort, "", suffix);
-            qDebug() << __FILE__ << "Show Dir:" << QString().fromStdString(rawFiles[i].path);
+            qDebug() << "../source/UI/showCameraPicture.cpp" << "Show Dir:" << QString().fromStdString(rawFiles[i].path);
             if (!subFiles.empty()) {
                 m_files.push_back(rawFiles[i]);
             } else {
@@ -919,7 +919,7 @@ void ShowCameraPicture::getDiskFileList(QString path, bool isSort) {
         ui->up->setEnabled(false);
         ui->down->setEnabled(true);
     }
-    qDebug() << __FILE__ << __func__ << "vetor size:" << m_field68;
+    qDebug() << "../source/UI/showCameraPicture.cpp" << __func__ << "vetor size:" << m_field68;
     showFileMsgToWidget();
 }
 
@@ -1037,7 +1037,7 @@ void ShowCameraPicture::slot_click_btn_clicked() {
         return;
     }
     QString fileName = QString().fromStdString(m_files[dex].path);
-    qDebug() << __FILE__ << __func__ << "select fileName:" << fileName;
+    qDebug() << "../source/UI/showCameraPicture.cpp" << __func__ << "select fileName:" << fileName;
     if (m_files[dex].type == 2) {
         if (m_bSelectMode) {
             if (m_selectedList.contains(fileName)) {
@@ -1115,7 +1115,7 @@ void ShowCameraPicture::on_back_clicked() {
     QDir dir(m_curPath);
     dir.cdUp();
     m_curPath = dir.absolutePath();
-    qDebug() << __FILE__ << __func__ << " search path: " << m_curPath;
+    qDebug() << "../source/UI/showCameraPicture.cpp" << __func__ << " search path: " << m_curPath;
     getDiskFileList(m_curPath, true);
     if (m_curPath == "/data/camera/jpeg" || m_curPath == "/data/camera/video") {
         ui->back->setVisible(false);
@@ -1126,7 +1126,7 @@ void ShowCameraPicture::on_back_clicked() {
 // UNPROMOTED-SYM: _ZN17ShowCameraPictureC2E20ShowCameraImageVideoP7QWidget
 ShowCameraPicture::ShowCameraPicture(ShowCameraImageVideo mode, QWidget *parent)
     : QDialog(parent), ui(new Ui::ShowCameraPicture), m_mode(mode) {
-    qCritical() << __FILE__ << __func__;
+    qCritical() << "../source/UI/showCameraPicture.cpp" << __func__;
     ui->setupUi(this);
     setAttribute(Qt::WA_DeleteOnClose, true);
     setWindowFlags(Qt::FramelessWindowHint);
@@ -1386,7 +1386,7 @@ static QString calcFileMd5(const QString &filePath) {
 // UNPROMOTED: FIRMWAREEXE 0x001740ac _Z22pthreadCopyCameraImagePv
 void *pthreadCopyCameraImage(void *arg) {
     ShowCameraPicture *self = (ShowCameraPicture *)arg;
-    qCritical() << __FILE__ << __func__;
+    qCritical() << "../source/UI/showCameraPicture.cpp" << __func__;
     QList<QPair<QString, QString> > tasks = self->m_pairList;
     self->m_bCopying = true;
     bool g_isFail = false;
@@ -1446,7 +1446,7 @@ void *pthreadCopyCameraImage(void *arg) {
         qCritical() << "copy fail , usb remove";
         g_isFail = true;
     }
-    qCritical() << __FILE__ << __func__ << "g_isFail : " << g_isFail;
+    qCritical() << "../source/UI/showCameraPicture.cpp" << __func__ << "g_isFail : " << g_isFail;
     if (!g_isFail) {
         self->sig_copySuccessful();
     }

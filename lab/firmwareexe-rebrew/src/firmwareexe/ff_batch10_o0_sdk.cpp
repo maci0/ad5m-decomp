@@ -1005,7 +1005,7 @@ int ffsdk::ZipImpl::compress(const std::string &src, const std::string &dst, con
         return -1;
     }
     std::string filename = src;
-    if (*filename.c_str() == '/') {
+    if (filename.back() == '/') {
         filename = filename.substr(0, filename.size() - 1);
     }
     zipFile handle = zipOpen(dst.c_str(), 0);

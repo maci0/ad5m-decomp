@@ -145,7 +145,7 @@ void UpdateManager::downloadProgressCB(ffupserver::PackageType type, double dlTo
     if (m_stopFlag.load(std::memory_order_acquire)) {
         return;
     }
-    if (!(dlTotal >= 1.0)) {
+    if (!(dlTotal > 1.0)) {
         return;
     }
     int progress = (int)(dlNow * 100.0 / dlTotal + 0.5);

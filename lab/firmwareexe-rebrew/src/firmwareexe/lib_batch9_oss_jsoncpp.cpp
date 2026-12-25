@@ -363,7 +363,7 @@ void Value::setComment(const char *comment, CommentPlacement placement) {
 // ADDRESS: FIRMWAREEXE 0x0033d728
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json5Value10setCommentERKSsNS1_16CommentPlacementE
 void AlibabaCloud::OSS::Json::Value::setComment(const std::string &comment, CommentPlacement placement) {
-    setComment(comment.data(), comment.length(), placement);
+    setComment(comment.c_str(), comment.length(), placement);
 }
 
 // ============================================================
@@ -567,7 +567,7 @@ AlibabaCloud::OSS::Json::PathArgument::PathArgument(const PathArgument &other)
 // ADDRESS: FIRMWAREEXE 0x00347f94
 // SYMBOL: _ZN12AlibabaCloud3OSS4Json12PathArgumentC1EOS2_
 AlibabaCloud::OSS::Json::PathArgument::PathArgument(PathArgument &&other)
-    : key_(other.key_), index_(other.index_), kind_(other.kind_) {}
+    : key_(static_cast<std::string &&>(other.key_)), index_(other.index_), kind_(other.kind_) {}
 
 } // namespace Json
 } // namespace OSS

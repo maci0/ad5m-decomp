@@ -19,11 +19,11 @@
 #include <boost/regex/v4/sub_match.hpp>
 #include <boost/regex/v4/regex_format.hpp>
 #undef BOOST_ASSERT
-#define BOOST_ASSERT(expr) ((expr) ? static_cast<void>(0) : __assert_fail(#expr, __FILE__, __LINE__ + (MATCH_RESULTS_LINE_OFFSET), __ASSERT_FUNCTION))
+#define BOOST_ASSERT(expr) ((expr) ? static_cast<void>(0) : __assert_fail(#expr, "/home/ubuntu/work/source/sdk/third-party-dev/boost-1_57/boost/regex/v4/match_results.hpp", __LINE__ + (MATCH_RESULTS_LINE_OFFSET), __ASSERT_FUNCTION))
 #include <boost/regex/v4/match_results.hpp>
 #undef BOOST_ASSERT
 #else
-#include <boost/regex.hpp>
+#include "../../include/boost_regex_ad4.h"
 #endif
 
 // Emit match_results::set_first / set_second (0x286ac0..0x29720c, -O0)

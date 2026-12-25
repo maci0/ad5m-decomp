@@ -97,7 +97,7 @@ void MachineInfo::slot_copySuccessful() {
     if (ConfirmDialog::instConfirmDialog != 0) {
         ConfirmDialog::instConfirmDialog->setLabelText(ICON_OK, msg);
     } else {
-        ConfirmDialog::instConfirmDialog = new ConfirmDialog(ICON_OK, msg, ConfirmDialog::tr("Confirm"), 0);
+        ConfirmDialog::instConfirmDialog = new ConfirmDialog(ICON_OK, msg, tr("Confirm"), 0);
     }
     ConfirmDialog::instConfirmDialog->show();
 }
@@ -113,7 +113,7 @@ void MachineInfo::slot_uploadFailed() {
     if (ConfirmDialog::instConfirmDialog != 0) {
         ConfirmDialog::instConfirmDialog->setLabelText(ICON_WARN, msg);
     } else {
-        ConfirmDialog::instConfirmDialog = new ConfirmDialog(ICON_WARN, msg, ConfirmDialog::tr("Confirm"), 0);
+        ConfirmDialog::instConfirmDialog = new ConfirmDialog(ICON_WARN, msg, tr("Confirm"), 0);
     }
     ConfirmDialog::instConfirmDialog->show();
 }

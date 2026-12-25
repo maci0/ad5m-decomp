@@ -245,7 +245,7 @@ ffsdk::FileType ffsdk::FileManager::type(const std::string &path)
 {
     struct stat st;
     if (stat(path.c_str(), &st) < 0) {
-        fprintf(stderr, "stat(%d) %s failed: %s\n", 156, path.c_str(), strerror(errno));
+        fprintf(stderr, "src/FileManager.cpp[%d]: stat fileName(%s) error: %s\n", 156, path.c_str(), strerror(errno));
         return TYPE_NONE;
     }
     if (S_ISDIR(st.st_mode))
@@ -256,24 +256,24 @@ ffsdk::FileType ffsdk::FileManager::type(const std::string &path)
 // SYMBOL: _ZN5ffsdk11FileManager8fileNameERKSs
 std::string ffsdk::FileManager::fileName(const std::string &fullPath)
 {
-    std::string empty("");
+    std::string current("./");
     if (fullPath.empty())
-        return empty;
-    size_t pos = fullPath.find_last_of("/");
+        return current;
+    size_t pos = fullPath.find_last_of("/\\");
     if (pos == std::string::npos)
-        return empty;
+        return current;
     return fullPath.substr(pos + 1);
 }
 // ADDRESS: FIRMWAREEXE 0x002741a0
 // SYMBOL: _ZN5ffsdk11FileManager8filePathERKSs
 std::string ffsdk::FileManager::filePath(const std::string &fullPath)
 {
-    std::string empty("");
+    std::string current("./");
     if (fullPath.empty())
-        return empty;
-    size_t pos = fullPath.find_last_of("/");
+        return current;
+    size_t pos = fullPath.find_last_of("/\\");
     if (pos == std::string::npos)
-        return empty;
+        return current;
     return fullPath.substr(0, pos);
 }
 // ADDRESS: FIRMWAREEXE 0x00274258
@@ -283,14 +283,14 @@ int ffsdk::FileManager::mkdir(const std::string &path)
     if (access(path.c_str(), F_OK) != 0) {
         int ret = ::mkdir(path.c_str(), 0755);
         if (ret != 0) {
-            fprintf(stderr, "mkdir(%d) %s failed: %s\n", 207, path.c_str(), strerror(errno));
+            fprintf(stderr, "src/FileManager.cpp[%d]: mkdir: mkdir (%s) error, %s\n", 207, path.c_str(), strerror(errno));
             return -1;
         }
         return 0;
     }
     FileType t = type(path);
     if (t != TYPE_DIR) {
-        fprintf(stderr, "mkdir(%d) %s not dir\n", 214, path.c_str());
+        fprintf(stderr, "src/FileManager.cpp[%d]: mkdir: dir (%s) is already exist, but not direction type.\n", 214, path.c_str());
         return -1;
     }
     sync();
@@ -301,7 +301,7 @@ int ffsdk::FileManager::mkdir(const std::string &path)
 int ffsdk::FileManager::remove(const std::string &path)
 {
     if (!exists(path)) {
-        fprintf(stderr, "remove(%d) %s not exist\n", 224, path.c_str());
+        fprintf(stderr, "src/FileManager.cpp[%d]: fileName(%s) not exist\n", 224, path.c_str());
         return 0;
     }
     int ret = 0;
@@ -310,8 +310,8 @@ int ffsdk::FileManager::remove(const std::string &path)
         return removeDir(path, false);
     }
     if (t == TYPE_FILE) {
-        if (::remove(path.c_str()) != 0) {
-            fprintf(stderr, "remove(%d) %s failed: %s\n", 235, path.c_str(), strerror(errno));
+        if (unlink(path.c_str()) != 0) {
+            fprintf(stderr, "src/FileManager.cpp[%d]: unlink file (%s) error: %s\n", 235, path.c_str(), strerror(errno));
             ret = -errno;
         }
     }
@@ -323,11 +323,11 @@ int ffsdk::FileManager::remove(const std::string &path)
 int ffsdk::FileManager::removeDir(const std::string &path, bool keepRoot)
 {
     if (!exists(path)) {
-        fprintf(stderr, "removeDir(%d) %s not exist\n", 246, path.c_str());
+        fprintf(stderr, "src/FileManager.cpp[%d]: removeDir: dir(%s) not exist\n", 246, path.c_str());
         return 0;
     }
     if (type(path) != TYPE_DIR) {
-        fprintf(stderr, "removeDir(%d) %s not dir\n", 250, path.c_str());
+        fprintf(stderr, "src/FileManager.cpp[%d]: removeDir: dir(%s) not dir type\n", 250, path.c_str());
         return -1;
     }
     int ret = _removeDir(path, keepRoot);
@@ -504,9 +504,9 @@ int ffupserver::UpdateServerImpl::checkDownloadResult(int ret, const std::string
     if (code < 0 || (code == 0 && !isResponseCodeSuccess(resp.code))) {
         code = -1;
         errorOccured(code, resp.body);
-        fprintf(stderr, "download %s failed: %s\n", url.c_str(), resp.body.c_str());
+        fprintf(stderr, "download url (%s) error, %s\n", url.c_str(), resp.body.c_str());
     } else if (code == 1) {
-        fprintf(stderr, "download canceled\n");
+        fprintf(stderr, "download cancelled");
     }
     return code;
 }

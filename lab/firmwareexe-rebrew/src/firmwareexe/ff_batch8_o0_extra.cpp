@@ -393,7 +393,7 @@ ffsdk::CommServer::CommServer()
 int ffsdk::FileManager::rename(const std::string &oldPath, const std::string &newPath)
 {
     if (::rename(oldPath.c_str(), newPath.c_str()) != 0) {
-        fprintf(stderr, "FileManager::rename line %d: %s -> %s (%s)\n",
+        fprintf(stderr, "src/FileManager.cpp[%d]: rename old (%s) to new (%s) fail: %s\n",
                 297, oldPath.c_str(), newPath.c_str(), strerror(errno));
         return -errno;
     }
@@ -531,7 +531,7 @@ int ffupserver::UpdateServerImpl::checkUpdate(const CheckParam &param,
     }
     int ret = pthread_create(&m_checkThread, &m_threadAttr, checkThreadFunc, this);
     if (ret < 0) {
-        fprintf(stderr, "%s: pthread_create failed\n", "checkUpdate");
+        fprintf(stderr, "%s: create check thread fail\n", "checkUpdate");
         return ret;
     }
     return 0;
@@ -545,7 +545,7 @@ void *ffupserver::downloadThreadFunc(void *arg)
 {
     UpdateServerImpl *impl = static_cast<UpdateServerImpl *>(arg);
     if (impl == 0) {
-        fprintf(stderr, "%s: impl is null\n", "downloadThreadFunc");
+        fprintf(stderr, "%s: invalid param\n", "downloadThreadFunc");
         pthread_exit(0);
     }
     int ret = impl->download(impl->m_downloadParam, impl->m_downloadProgressCb);
@@ -555,7 +555,7 @@ void *ffupserver::downloadThreadFunc(void *arg)
     } else if (ret == 1) {
         msg = "download canceled";
     } else {
-        msg = "download failed";
+        msg = "download error";
     }
     impl->downloadCB(ret, msg);
     pthread_exit(0);
@@ -568,7 +568,7 @@ int ffupserver::progressCB(void *clientp, double dltotal, double dlnow, double u
 {
     ProgressCtx *p = static_cast<ProgressCtx *>(clientp);
     if (p != 0) {
-        if ((dltotal == 0.0 && dlnow == 0.0) || p->m_lastNow == dlnow) {
+        if ((dltotal <= 0.0 && dlnow <= 0.0) || p->m_lastNow >= dlnow) {
             return 0;
         }
         p->m_lastNow = dlnow;

@@ -59,7 +59,7 @@ public:
 // SYMBOL: _ZN15PlayCameraVideo18on_playBtn_clickedEv
 void PlayCameraVideo::on_playBtn_clicked() {
     if (Print::instPrint != 0) {
-        QString msg = tr("Printing,operation not allowed.");
+        QString msg = staticMetaObject.tr("Printing,operation not allowed.", 0);
         AutoCloseDialog::instAutoCloseDialog = new AutoCloseDialog(msg, 2, 0);
         AutoCloseDialog::instAutoCloseDialog->show();
         return;
@@ -69,8 +69,8 @@ void PlayCameraVideo::on_playBtn_clicked() {
     if (kb <= 30) {
         ConfirmDialog::instConfirmDialog = new ConfirmDialog(
             (Icon_Type)1,
-            tr("The file corruption !"),
-            ConfirmDialog::tr("Ok"),
+            staticMetaObject.tr("The file corruption !", 0),
+            ConfirmDialog::staticMetaObject.tr("Ok", 0),
             0);
         ConfirmDialog::instConfirmDialog->show();
         QCoreApplication::processEvents();

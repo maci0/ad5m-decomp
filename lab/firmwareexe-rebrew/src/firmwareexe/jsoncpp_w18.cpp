@@ -5088,12 +5088,12 @@ JSONCPP_STRING Reader::normalizeEOL(Reader::Location begin, Reader::Location end
 
 void
 Reader::addComment(Location begin, Location end, CommentPlacement placement) {
-  #line 383
+  #line 383 "jsoncpp-github/src/lib_json/json_reader.cpp"
   assert(collectComments_);
   const JSONCPP_STRING& normalized = normalizeEOL(begin, end);
   if (placement == commentAfterOnSameLine) {
-    #line 386
-    assert(lastValue_ != 0);
+    #line 386 "jsoncpp-github/src/lib_json/json_reader.cpp"
+    assert(lastValue_ != nullptr);
     lastValue_->setComment(normalized, placement);
   } else {
     commentsBefore_ += normalized;
@@ -6075,12 +6075,12 @@ JSONCPP_STRING OurReader::normalizeEOL(OurReader::Location begin, OurReader::Loc
 
 void
 OurReader::addComment(Location begin, Location end, CommentPlacement placement) {
-  #line 1347
+  #line 1347 "jsoncpp-github/src/lib_json/json_reader.cpp"
   assert(collectComments_);
   const JSONCPP_STRING& normalized = normalizeEOL(begin, end);
   if (placement == commentAfterOnSameLine) {
-    #line 1350
-    assert(lastValue_ != 0);
+    #line 1350 "jsoncpp-github/src/lib_json/json_reader.cpp"
+    assert(lastValue_ != nullptr);
     lastValue_->setComment(normalized, placement);
   } else {
     commentsBefore_ += normalized;
@@ -7344,7 +7344,7 @@ Value::Value(ValueType vtype) {
     value_.bool_ = false;
     break;
   default:
-    #line 412
+    #line 412 "jsoncpp-github/src/lib_json/json_value.cpp"
     JSON_ASSERT_UNREACHABLE;
   }
 }
@@ -7494,7 +7494,7 @@ void Value::dupPayload(const Value& other) {
     value_.map_ = new ObjectValues(*other.value_.map_);
     break;
   default:
-#line 1063
+#line 1063 "jsoncpp-github/src/lib_json/json_value.cpp"
     JSON_ASSERT_UNREACHABLE;
   }
 }
@@ -7516,7 +7516,7 @@ void Value::releasePayload() {
     delete value_.map_;
     break;
   default:
-#line 1084
+#line 1084 "jsoncpp-github/src/lib_json/json_value.cpp"
     JSON_ASSERT_UNREACHABLE;
   }
 }
@@ -7628,7 +7628,7 @@ bool Value::operator<(const Value& other) const {
     return (*value_.map_) < (*other.value_.map_);
   }
   default:
-#line 587 "../source/json/json_value.cpp"
+#line 587 "jsoncpp-github/src/lib_json/json_value.cpp"
     JSON_ASSERT_UNREACHABLE;
   }
   return false; // unreachable
@@ -7679,7 +7679,7 @@ bool Value::operator==(const Value& other) const {
     return value_.map_->size() == other.value_.map_->size() &&
            (*value_.map_) == (*other.value_.map_);
   default:
-#line 635 "../source/json/json_value.cpp"
+#line 635 "jsoncpp-github/src/lib_json/json_value.cpp"
     JSON_ASSERT_UNREACHABLE;
   }
   return false; // unreachable
@@ -7951,7 +7951,7 @@ bool Value::isConvertibleTo(ValueType other) const {
   case objectValue:
     return type() == objectValue || type() == nullValue;
   }
-#line 913 "../source/json/json_value.cpp"
+#line 913 "jsoncpp-github/src/lib_json/json_value.cpp"
   JSON_ASSERT_UNREACHABLE;
   return false;
 }
@@ -7976,7 +7976,7 @@ ArrayIndex Value::size() const {
   case objectValue:
     return ArrayIndex(value_.map_->size());
   }
-#line 937 "../source/json/json_value.cpp"
+#line 937 "jsoncpp-github/src/lib_json/json_value.cpp"
   JSON_ASSERT_UNREACHABLE;
   return 0; // unreachable;
 }

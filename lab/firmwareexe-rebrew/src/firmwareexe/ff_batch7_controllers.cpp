@@ -388,7 +388,7 @@ public:
 // ADDRESS: FIRMWAREEXE 0x00049744
 void *pthreadCheckKlipperStart(void *arg)
 {
-    puts("pthreadCheckKlipperStart");
+    system("/opt/klipper/start.sh &");
     sleep(10);
     static_cast<MainWindow *>(arg)->readyKlipper();
     return 0;
@@ -573,7 +573,7 @@ ConfigPtr GetConfigFile::getConfig()
 // ADDRESS: FIRMWAREEXE 0x000f851c
 void CameraRun::stopMjpgStreamer()
 {
-    puts("stopMjpgStreamer");
+    system("killall mjpg_streamer");
 }
 
 // ADDRESS: FIRMWAREEXE 0x0010d5c8

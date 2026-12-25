@@ -131,7 +131,7 @@ struct QMetaObject {
     };
 
     static void activate(class QObject *sender, const QMetaObject *m, int local_signal_index, void **argv);
-    static class QString tr(const char *s, const char *c, int n);
+    class QString tr(const char *s, const char *c) const;
 };
 
 // Qt 4.8.6 QObjectData (qobject.h:90-108; canonical spelling in
@@ -1060,7 +1060,7 @@ public:
         void (*static_metacall)(QObject *, QMetaObject::Call, int, void **);
     };
     static const QMetaObjectExtraData staticMetaObjectExtraData; // 8B .rodata {0,qt_static_metacall} // _ZN8Settings25staticMetaObjectExtraDataE 8B GLOBAL HIDDEN .rodata sec15 @0x3d6018 (SMO word3)
-    static QString tr(const char *s, const char *c = 0) { return staticMetaObject.tr(s, c, 0); }
+    static QString tr(const char *s, const char *c = 0) { return staticMetaObject.tr(s, c); }
     // _ZN8Settings12instSettingsE: OBJECT GLOBAL 4B .bss @0x6a190c
     // (stock _GLOBAL__sub_I__ZN8Settings12instSettingsE @0x35c21);
     // declared Settings* here (settings.cpp owner) matching
@@ -1329,11 +1329,11 @@ void Settings::initSettingCalibrationWidget()
     ui->boxVitration->setStyleSheet("background-image: url(:/res/icon/settings/checked.png);background-color: #3E3E3E;border:0px;background-repeat: no-repeat;background-position: center;");
     // Bool stores precede the direct setText(tr(...)): orig
     // interleaves them with the tr() argument setup, and
-    // Settings::tr forwards n=0 (mov r3,r0) as in the binary.
+    // Settings::tr passes comment = 0 (mov r3,r0) as in the binary.
     m_levelChecked = true;
     m_vitrationChecked = true;
     m_pidChecked = false;
-    ui->stepTip->setText(tr("0.00", ""));
+    ui->stepTip->setText(tr("The printer is under self-detecting and it may take \nseveral minutes"));
 }
 
 // ADDRESS: FIRMWAREEXE 0x0007586c
@@ -1431,8 +1431,8 @@ void Settings::showNetworkEth()
 // SYMBOL: _ZN8Settings18showNetworkHotspotEv
 void Settings::showNetworkHotspot()
 {
-    if (NetworkWifi::instNetworkWifi) { NetworkWifi::instNetworkWifi->close(); NetworkWifi::instNetworkWifi = 0; }
     if (NetworkEth::instNetworkEth) { NetworkEth::instNetworkEth->close(); NetworkEth::instNetworkEth = 0; }
+    if (NetworkWifi::instNetworkWifi) { NetworkWifi::instNetworkWifi->close(); NetworkWifi::instNetworkWifi = 0; }
     if (NetworkStatic::instNetworkStatic) { NetworkStatic::instNetworkStatic->close(); NetworkStatic::instNetworkStatic = 0; }
     if (NetworkMode::instNetworkMode) { NetworkMode::instNetworkMode->close(); NetworkMode::instNetworkMode = 0; }
     if (!NetworkHot::instNetworkHot) {
@@ -1446,8 +1446,8 @@ void Settings::showNetworkHotspot()
 // SYMBOL: _ZN8Settings17showNetworkStaticEv
 void Settings::showNetworkStatic()
 {
-    if (NetworkWifi::instNetworkWifi) { NetworkWifi::instNetworkWifi->close(); NetworkWifi::instNetworkWifi = 0; }
     if (NetworkEth::instNetworkEth) { NetworkEth::instNetworkEth->close(); NetworkEth::instNetworkEth = 0; }
+    if (NetworkWifi::instNetworkWifi) { NetworkWifi::instNetworkWifi->close(); NetworkWifi::instNetworkWifi = 0; }
     if (NetworkHot::instNetworkHot) { NetworkHot::instNetworkHot->close(); NetworkHot::instNetworkHot = 0; }
     if (NetworkMode::instNetworkMode) { NetworkMode::instNetworkMode->close(); NetworkMode::instNetworkMode = 0; }
     if (!NetworkStatic::instNetworkStatic) {
@@ -1526,8 +1526,8 @@ void Settings::goHomeFinished()
 // SYMBOL: _ZN8Settings15showNetworkModeEv
 void Settings::showNetworkMode()
 {
-    if (NetworkWifi::instNetworkWifi) { NetworkWifi::instNetworkWifi->close(); NetworkWifi::instNetworkWifi = 0; }
     if (NetworkEth::instNetworkEth) { NetworkEth::instNetworkEth->close(); NetworkEth::instNetworkEth = 0; }
+    if (NetworkWifi::instNetworkWifi) { NetworkWifi::instNetworkWifi->close(); NetworkWifi::instNetworkWifi = 0; }
     if (NetworkHot::instNetworkHot) { NetworkHot::instNetworkHot->close(); NetworkHot::instNetworkHot = 0; }
     if (NetworkStatic::instNetworkStatic) { NetworkStatic::instNetworkStatic->close(); NetworkStatic::instNetworkStatic = 0; }
     if (!NetworkMode::instNetworkMode) {

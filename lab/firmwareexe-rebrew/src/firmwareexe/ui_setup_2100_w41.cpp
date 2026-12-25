@@ -48,7 +48,7 @@ void Ui_PrintCompleteDialog::setupUi(QDialog *PrintCompleteDialog) {
     font.setItalic(false);
     font.setWeight(50);
     title->setFont(font);
-    title->setFocusPolicy(Qt::NoFocus);
+    title->setAutoFillBackground(false);
     title->setStyleSheet(QString::fromUtf8("background:transparent;border:0px;color:rgb(0,0,0);font: 14px;"));
     title->setAlignment(Qt::AlignCenter);
     title->setWordWrap(true);
@@ -90,7 +90,7 @@ void Ui_PrintCompleteDialog::setupUi(QDialog *PrintCompleteDialog) {
     palette.setBrush(QPalette::Disabled, QPalette::Window, brush1);
     label->setPalette(palette);
     label->setFont(font);
-    label->setFocusPolicy(Qt::NoFocus);
+    label->setAutoFillBackground(false);
     label->setStyleSheet(QString::fromUtf8("background:transparent;\nborder:0px;\ncolor:#000000;\nfont: 22px;"));
     label->setAlignment(Qt::AlignCenter);
     label->setWordWrap(true);

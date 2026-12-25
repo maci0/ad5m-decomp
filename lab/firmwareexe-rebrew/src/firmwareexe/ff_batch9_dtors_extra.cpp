@@ -231,7 +231,7 @@ int Serial::close(int fd)
 Serial::~Serial()
 {
     if (m_buf) {
-        delete[] m_buf;
+        delete m_buf; // stock calls _ZdlPv although the ctor allocates with new[]
     }
     close();
 }

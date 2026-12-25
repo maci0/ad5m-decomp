@@ -640,7 +640,7 @@ public:
     // download_packet_infoD1Ev body traces string members at +0x04/+0x08/+0x0c).
     // Head @+0x08..+0x13 (QObject base +0x00..+0x07): ctor @0x155a88 zeroes
     // [+0x08],[+0x0c]; +0x08 is m_packets vector<download_packet_info> (12B
-    // storage; ff_batch10_net_cloud.cpp:427 spells element UpdatePacket, same
+    // storage; ff_batch10_net_cloud.cpp:427 spells the element the same,
     // 16B type/path/url/md5 layout), +0x0c unaccessed here. Renamed from
     // m_packetsHead / vector<PackageInfo> (32B element, absent as UpdateManager
     // member in .symtab); member names do not mangle, layout unchanged.
@@ -721,7 +721,7 @@ void UpdateManager::errorOccured(int code, const std::string &msg)
     if (__atomic_load_n(&m_stopFlag, __ATOMIC_ACQUIRE)) {
         return;
     }
-    printf("errorOccured: %d %s\n", code, msg.c_str());
+    printf("error occured: code (%d), message (%s)\n", code, msg.c_str());
 }
 
 // ADDRESS: FIRMWAREEXE 0x00152d68
@@ -776,7 +776,7 @@ void UpdateManager::stopCheckUpdatePthread()
 // SYMBOL: _ZN13UpdateManager19stopDownloadVersionEv
 void UpdateManager::stopDownloadVersion()
 {
-    puts("stopDownloadVersion");
+    puts("stop download");
     m_updateServer.stopDownload();
 }
 

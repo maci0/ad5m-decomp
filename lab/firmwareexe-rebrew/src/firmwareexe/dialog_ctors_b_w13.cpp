@@ -45,9 +45,9 @@ SelectFilament::SelectFilament(QWidget *parent) :
 #include <QtCore/QTimer>
 #include <QtGui/QLabel>
 
-class WaitMovieDialog : public QDialog {
+class LcdProtect : public QDialog {
 public:
-    static WaitMovieDialog *instWaitMovieDialog;
+    static LcdProtect *instLcdProtect;
 };
 
 class Ui_License {
@@ -115,9 +115,9 @@ PrintCompleteDialog::PrintCompleteDialog(QWidget *parent, QString msg) :
     setStyleSheet("background-color: rgba(0, 0, 0, 30);");
     move(0, 0);
     ui->f10->setText(msg);
-    if (WaitMovieDialog::instWaitMovieDialog != 0) {
-        WaitMovieDialog::instWaitMovieDialog->close();
-        WaitMovieDialog::instWaitMovieDialog = 0;
+    if (LcdProtect::instLcdProtect != 0) {
+        LcdProtect::instLcdProtect->close();
+        LcdProtect::instLcdProtect = 0;
         QCoreApplication::processEvents();
     }
 }
@@ -151,9 +151,9 @@ DelayDialog::DelayDialog(QWidget *parent) :
     move(0, 0);
     m_count = 5;
     QTimer::singleShot(1000, this, SLOT(slot_delay()));
-    if (WaitMovieDialog::instWaitMovieDialog != 0) {
-        WaitMovieDialog::instWaitMovieDialog->close();
-        WaitMovieDialog::instWaitMovieDialog = 0;
+    if (LcdProtect::instLcdProtect != 0) {
+        LcdProtect::instLcdProtect->close();
+        LcdProtect::instLcdProtect = 0;
         QCoreApplication::processEvents();
     }
 }

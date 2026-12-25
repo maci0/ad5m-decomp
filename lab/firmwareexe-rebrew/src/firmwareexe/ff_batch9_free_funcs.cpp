@@ -229,7 +229,7 @@ public:
 void *pthreadM105(void *arg)
 {
     SerialObject *obj = static_cast<SerialObject *>(arg);
-    QDebug(QtCriticalMsg) << "pthreadM105" << __FUNCTION__;
+    QDebug(QtCriticalMsg) << "../source/serial/SerialObject.cpp" << __FUNCTION__;
     while (true) {
         obj->hostHeartCheckTemperature();
         sleep(1);
@@ -254,7 +254,7 @@ static __attribute__((used)) _Unwind_Reason_Code unwindCallback(_Unwind_Context 
         return _URC_END_OF_STACK;
     }
     uintptr_t ip = _Unwind_GetIP(context);
-    dprintf(state->fd, "  #%02d: 0x%08x\n", state->depth, static_cast<unsigned int>(ip));
+    dprintf(state->fd, "  #%-2d  0x%lx\n", state->depth, static_cast<unsigned int>(ip));
     state->depth++;
     return _URC_NO_REASON;
 }

@@ -388,7 +388,7 @@ int Serial::open()
         puts("Serial: device already opened");
         return 0;
     }
-    int fd = ::open(m_dev.c_str(), O_RDWR);
+    int fd = open(m_dev.c_str(), O_RDWR);
     if (fd < 0) {
         printf("Serial: serial (%s) open fail, %s\n", m_dev.c_str(), strerror(errno));
         return -errno;

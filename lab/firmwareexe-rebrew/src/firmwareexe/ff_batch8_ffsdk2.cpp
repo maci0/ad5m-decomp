@@ -515,7 +515,7 @@ typedef char ffsdk2_assert_cloud_size[(sizeof(CloudClient) == 0x1a4) ? 1 : -1];
 int CloudClient::run()
 {
     if (pthread_create(&m_thread, &m_threadAttr, threadStatus, this) != 0) {
-        std::cerr << "create thread failed: " << strerror(errno) << std::endl;
+        std::cout << "create thread failed: " << strerror(errno) << std::endl;
         return -1;
     }
     return 0;

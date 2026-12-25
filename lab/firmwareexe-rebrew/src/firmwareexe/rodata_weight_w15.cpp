@@ -69,6 +69,6 @@ WeightAdjust::WeightAdjust(QWidget *parent) :
     QCoreApplication::processEvents();
     QTimer::singleShot(50, this, SLOT(goMove()));
     m_timer = new QTimer();
-    m_timer->setInterval(1000);
+    m_timer->start(1000);
     connect(m_timer, SIGNAL(timeout()), this, SLOT(getWeightValue()));
 }

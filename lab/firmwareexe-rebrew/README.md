@@ -21,14 +21,25 @@ Tracked [Rebrew](https://github.com/maci0/rebrew) workspace and toolchain finger
 
 ### What RELOC does not check
 
-EXACT compares every byte. RELOC compares instructions and ignores relocated operands: call targets and the addresses of strings and data. A RELOC function can therefore call the wrong function or hold the wrong text. Two known cases, both counted as matched:
+EXACT compares every byte. RELOC compares instructions and ignores relocated operands: call targets and the addresses of strings and data. A RELOC function can therefore call the wrong function or hold the wrong text.
 
-| Function | Address | Stock calls | Source calls |
-|---|---|---|---|
-| `pthreadCheckKlipperStart` | `0x00049744` | `system()` | `puts()` ([`ff_batch7_controllers.cpp:391`](src/firmwareexe/ff_batch7_controllers.cpp#L391)) |
-| `LcdDisplay::initLcdDisplay` | `0x001a999c` | `system()` | `puts()` ([`ff_batch7_app.cpp:882`](src/firmwareexe/ff_batch7_app.cpp#L882)) |
+[`tools/audit_operands.py`](tools/audit_operands.py) compares those operands with the stock binary:
 
-`build-firmwareexe.py --verify` does not catch these. It splices into a copy of the stock file and keeps the stock operand where ours differs, so the output SHA-256 equals stock by construction.
+```bash
+python3 lab/firmwareexe-rebrew/tools/audit_operands.py --jobs 4
+```
+
+Result on 2026-12-25: 6,945 functions with 112,881 operands checked.
+
+| Operands | Result |
+|---:|---|
+| 24 | Differ in the Qt resource start-up functions. Their tables hold vendor artwork and translations, so the sources keep placeholders |
+| 2 | Reported in `httplib::Server::process_request` and `write_response_core` as wrong text. They are false positives: the operand is a section anchor for the status table |
+| 1,026 | Unknown, because the stock symbol table has no entry for the symbol |
+
+The other matched functions have no source file of their own here, so their operands are not checked.
+
+`build-firmwareexe.py --verify` does not catch wrong operands. It splices into a copy of the stock file and keeps the stock operand where ours differs, so the output SHA-256 equals stock by construction.
 
 ## Setup
 

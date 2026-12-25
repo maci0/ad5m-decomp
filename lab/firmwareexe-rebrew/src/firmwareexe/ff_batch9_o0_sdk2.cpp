@@ -426,11 +426,11 @@ int ffsdk::NetworkServer::start()
     }
     m_fd = startup();
     if (m_fd <= 0) {
-        fprintf(stderr, "NetworkServer::start(%d) startup failed\n", 78);
+        fprintf(stderr, "src/NetworkServer.cpp[%d]: NetworkServer: socket startup fail\n", 78);
         return m_fd;
     }
     if (Utils::createThread(&m_thread, socketThread, this, 0x100000) != 0) {
-        fprintf(stderr, "NetworkServer::start(%d) createThread failed: %s\n", 83, strerror(errno));
+        fprintf(stderr, "src/NetworkServer.cpp[%d]: NetworkServer: create thread fail, %s\n", 83, strerror(errno));
         return -errno;
     }
     return 0;
@@ -442,12 +442,12 @@ int ffsdk::NetworkServer::stop()
 {
     for (size_t i = 0; i < m_conns.size(); ++i) {
         if (pthread_cancel(m_conns[i]) != 0) {
-            fprintf(stderr, "NetworkServer::stop(%d) cancel failed: %s\n", 93, strerror(errno));
+            fprintf(stderr, "src/NetworkServer.cpp[%d]: NetworkServer: cancel thread fail, %s\n", 93, strerror(errno));
             return -errno;
         }
     }
     if (pthread_cancel(m_thread) != 0) {
-        fprintf(stderr, "NetworkServer::stop(%d) cancel failed: %s\n", 98, strerror(errno));
+        fprintf(stderr, "src/NetworkServer.cpp[%d]: NetworkServer: cancel thread fail, %s\n", 98, strerror(errno));
         return -errno;
     }
     IOBase::close(m_fd);
@@ -462,8 +462,8 @@ std::string ffsdk::Utils::combine(const std::string &dir, const std::string &nam
 {
     std::string prefix = dir;
     if (prefix.empty()) {
-        prefix = "/";
-    } else if (dir[dir.size() - 1] != '/' && !name.empty()) {
+        prefix = "./";
+    } else if (dir.at(dir.size() - 1) != '/' && !name.empty()) {
         prefix = dir + "/";
     }
     return prefix + name;
@@ -507,7 +507,7 @@ int CloudClient::generateSnapshot()
             path = "";
         }
     } else {
-        puts("snapshot callback is null");
+        puts("not snapshot cb");
     }
     if (path.empty()) {
         m_snapshot = "";
@@ -548,7 +548,7 @@ int NetworkManager::get(const std::string &url, std::string &resp)
             buf.data[buf.size] = '\0';
             resp = buf.data;
         } else {
-            resp = "curl_easy_perform failed";
+            resp = "";
             ret = -1;
             break;
         }

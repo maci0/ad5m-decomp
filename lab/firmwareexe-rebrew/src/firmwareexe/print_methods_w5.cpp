@@ -84,11 +84,11 @@ public:
 namespace std {
 template <>
 struct default_delete<FanRunInfo> {
-    static __attribute__((noinline)) void destroy(FanRunInfo *p) {
-        delete p;
-    }
+    // Stock keeps this out of line as the local clone
+    // _ZNKSt14default_deleteI10FanRunInfoEclEPS0_.isra.48 (0x0012ed28).
+    __attribute__((noinline))
     void operator()(FanRunInfo *p) const {
-        destroy(p);
+        delete p;
     }
 };
 } // namespace std
@@ -172,7 +172,7 @@ void Print::hideDataWidget()
 {
     qDebug() << "../source/UI/print.cpp" << __FUNCTION__;
     if (m_autoCalibClose_a6 || m_autoCalibClose_a8 || m_autoCalibClose_a7) {
-        preHeatingPrint();
+        on_dataCancel_clicked();
     } else {
         QTimer::singleShot(20, this, SLOT(preHeatingPrint()));
     }

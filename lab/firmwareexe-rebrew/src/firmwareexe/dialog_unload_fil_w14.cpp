@@ -8,13 +8,13 @@
 #include <QtGui/QLabel>
 #include <QtGui/QWidget>
 
+static QString ICON_PATH;
 #include <iostream>
 #include <string>
 
 static const char _rodata_anchor_wt[16] = "unloadFilament";
 extern "C" const char *_get_rodata_anchor_wt() { return _rodata_anchor_wt; }
 
-static QString ICON_PATH;
 namespace mqtt {
 static std::string VERSION_STR;
 static std::string COPYRIGHT;
@@ -99,7 +99,7 @@ UnloadFilament::UnloadFilament(ExtruderType type, QWidget *parent) :
     m_serial = SerialObject::getInstance("", 202);
     m_timer = new QTimer();
     connect(m_timer, SIGNAL(timeout()), this, SLOT(doLoadProgress()));
-    m_timer->start();
+    m_timer->stop();
     m_type = type;
     move(5, 0);
     initWidget();

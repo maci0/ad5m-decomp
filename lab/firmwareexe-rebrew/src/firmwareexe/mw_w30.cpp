@@ -89,7 +89,7 @@ public:
 
 class ErrorDialog : public QDialog {
 public:
-    static ErrorDialog *instErrorDialog;
+    static ErrorDialog *instErrorDialog; static const QMetaObject staticMetaObject;
     uint8_t pad[0x18 - sizeof(QDialog)];
     ErrorDialog(Icon_Type icon, QString msg, QString btn, QWidget *parent = 0);
     void setLabelText(Icon_Type icon, QString msg);
@@ -196,7 +196,7 @@ void MainWindow::doShowSerialError(QString msg, QString code, bool force) {
     setErrorCode(code);
     QString text = msg;
     if (ErrorDialog::instErrorDialog == NULL) {
-        ErrorDialog::instErrorDialog = new ErrorDialog(Icon_Type_1, QString(text), MainWindow::staticMetaObject.tr("Ok", 0));
+        ErrorDialog::instErrorDialog = new ErrorDialog(Icon_Type_1, QString(text), ErrorDialog::staticMetaObject.tr("Ok", 0));
     } else {
         ErrorDialog::instErrorDialog->setLabelText(Icon_Type_1, text);
     }

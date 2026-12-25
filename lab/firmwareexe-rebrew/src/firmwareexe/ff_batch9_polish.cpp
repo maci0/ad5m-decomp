@@ -301,7 +301,7 @@ region_domains Config::getRegionDomains()
 // SYMBOL: _ZN10NetworkHot15initShowMsgPageEv
 void NetworkHot::initShowMsgPage()
 {
-    if (getConfigFile()->configFile()->getPrinterLanguage() == "Arabic") {
+    if (getConfigFile()->configFile()->getPrinterLanguage() == "arabic") {
         ui->labelPassword->setAlignment(QFlags<Qt::AlignmentFlag>(0x82));
     } else {
         ui->labelPassword->setAlignment(QFlags<Qt::AlignmentFlag>(0x81));

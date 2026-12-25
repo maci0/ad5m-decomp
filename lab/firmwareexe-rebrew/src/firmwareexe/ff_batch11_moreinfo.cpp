@@ -1100,10 +1100,10 @@ namespace Ui {
 // that initWidget/setupUi touch; offsets are unchanged, only the
 // pad members become the evidenced widget pointers. Types:
 // *Widget/page* slots are QWidget* (setupUi constructs QWidget
-// there), btn* are QPushButton*, back/left/right are QToolButton*
-// (setupUi constructs QToolButton, stylesheet "QToolButton{..."),
-// title_2/pageBtn are QLabel* (QLabel ctor + setText in
-// on_left/on_right_clicked: ui+0xb4 setText "1/2"/"2/2", asm
+// there), btn* and back are QPushButton*, left/right/pageBtn are
+// QToolButton* (setupUi constructs QToolButton, stylesheet
+// "QToolButton{..."), title_2 is QLabel*. on_left/on_right_clicked
+// call QAbstractButton::setText "1/2"/"2/2" on ui+0xb4 (pageBtn; asm
 // ldr ui,[this+0x14]; ldr [ui+0xb4]). btnSaletIcon keeps the
 // stock setObjectName spelling (typo in the .ui file).
 struct MachineInfo {
@@ -1148,11 +1148,11 @@ struct MachineInfo {
     QPushButton *btnExtruderType;    // 0x98
     QPushButton *btnExtruderTypeIcon; // 0x9c
     QPushButton *btnExtruderType2;   // 0xa0
-    QToolButton *back;               // 0xa4
+    QPushButton *back;               // 0xa4
     QLabel *title_2;                 // 0xa8
     QToolButton *left;               // 0xac
     QToolButton *right;              // 0xb0
-    QLabel *pageBtn;                 // 0xb4
+    QToolButton *pageBtn;            // 0xb4
     QWidget *frame3;                 // 0xb8 "page3"
     QWidget *resetWidget;            // 0xbc
     QPushButton *btnReset;           // 0xc0

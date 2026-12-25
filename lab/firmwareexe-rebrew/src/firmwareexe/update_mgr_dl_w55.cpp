@@ -121,7 +121,7 @@ public:
     ffupserver::UpdateServer m_updateServer;        // +0xdc
 
     int checkPacketDamage(std::string &path, std::string &md5);
-    void errorOccured(int code, const std::string &msg);
+    void downloadFinishedCB(int code, const std::string &msg);
     void downloadProgressCB(ffupserver::PackageType type, double total, double now);
     void sig_findNewVersion();
     int downloadLatestVersion();
@@ -197,7 +197,7 @@ int UpdateManager::downloadLatestVersion()
     } else {
         int ret = m_updateServer.download(
             ddInfo,
-            std::bind(&UpdateManager::errorOccured, this, std::placeholders::_1, std::placeholders::_2),
+            std::bind(&UpdateManager::downloadFinishedCB, this, std::placeholders::_1, std::placeholders::_2),
             std::bind(&UpdateManager::downloadProgressCB, this, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
         if (ret != 0) {
             qDebug() << "../source/common/UpdateManager.cpp" << __FUNCTION__
@@ -211,5 +211,5 @@ int UpdateManager::downloadLatestVersion()
 
 static void __attribute__((used)) _ctx_bind_outline(UpdateManager *self, void (*sink)(const std::function<void(int, const std::string &)> &))
 {
-    sink(std::bind(&UpdateManager::errorOccured, self, std::placeholders::_1, std::placeholders::_2));
+    sink(std::bind(&UpdateManager::downloadFinishedCB, self, std::placeholders::_1, std::placeholders::_2));
 }

@@ -68,7 +68,7 @@
 char *AnalysisGcodeOffset(const char *src, const char *startTag, const char *endTag, char *out)
 {
     if (!src || !startTag || !out) {
-        puts("Error parameter: NULL");
+        printf("Error parameter: NULL");
         return 0;
     }
     const char *p = strstr(src, startTag);
@@ -79,7 +79,7 @@ char *AnalysisGcodeOffset(const char *src, const char *startTag, const char *end
     size_t lenStart = strlen(startTag);
     size_t lenEnd = strlen(endTag);
     if (lenSrc < lenStart + lenEnd) {
-        puts("Error paramenter: too long.");
+        printf("Error paramenter: too long.");
         return 0;
     }
     if (!strstr(p, endTag)) {
@@ -168,7 +168,7 @@ public:
 
 // Stock .bss: guard @0x6a20d4 (4B), instance @0x6a20d8 (12B,
 // _ZZ19PowerSavingModeFilevE19PowerSavingModeFile); the preceding word
-// @0x6a20d0 belongs to another TU's _ZL9ICON_PATH. This TU-local pad
+// @0x6a20d0 is this TU's _ZL9ICON_PATH, the anchor in the code. The pad
 // reproduces the guard/instance adjacency the factory codegen needs
 // (removing it shrinks _Z19PowerSavingModeFilev 92B->88B); it is not a
 // stock named global (no g_bss_pad_before_psm in .symtab).

@@ -411,7 +411,7 @@ int AMF3ReadInteger(const char *data, int32_t *valp)
 // NEAR_MATCHING 107/108B (byte 98: mov.w r2 line imm).
 // #line value reduced by 2 for the ADDRESS/SYMBOL anchor lines
 // inserted above the definition so assert() line stays 470.
-#line 463 "amf.c"
+#line 463 "../source/librtmp/amf.c"
 // ADDRESS: FIRMWAREEXE 0x00248c80
 // SYMBOL: AMF3ReadString
 int

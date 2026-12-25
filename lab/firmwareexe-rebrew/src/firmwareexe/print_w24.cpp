@@ -169,7 +169,7 @@ void Print::showBedMeshInfo(QString info)
 {
     qDebug() << "../source/UI/print.cpp" << __FUNCTION__ << "bedInfo: " << info;
     if (info.contains("z=")) {
-        float z = info.section(QRegExp("[=/]"), 1, 1, QString::SectionSkipEmpty).simplified().toFloat();
+        float z = info.section(QRegExp("[=/]"), 1, 1, QString::SectionSkipEmpty).trimmed().toFloat();
         if (m_b19) {
             m_f1c = z;
             m_b18 = true;
@@ -225,7 +225,7 @@ void Print::resetZcheck(bool check, bool hide, bool preheat)
     QString m114 = m_serial->sendGcodeCmd(QString("M114"), true, API_TYPE_0, false, false);
     emit endM114(m114);
     double z = ParseXYZEFField(m114, "Z:").toDouble();
-    m_serial->sendGcodeCmd("G92 Z" + QString().number(z + 0.25, 'f', 2), true, API_TYPE_0, false, false);
+    m_serial->sendGcodeCmd("G92 Z" + QString().number(z - 0.25, 'f', 2), true, API_TYPE_0, false, false);
     QString m114_2 = m_serial->sendGcodeCmd(QString("M114"), true, API_TYPE_0, false, false);
     emit setM114(m114_2);
     m_a0 = 6;

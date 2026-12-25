@@ -115,8 +115,8 @@ public:
 
     bool close();
     void update();
-    QWidget *parentWidget() const;
 };
+class QApplication { public: static QWidget *activeModalWidget(); };
 
 class QDialog : public QWidget {
 public:
@@ -1088,7 +1088,7 @@ void CancelDialog::on_close_clicked()
 void CloudSliceQueueDialog::closeEvent(QCloseEvent *e)
 {
     m_closed = true;
-    if (QWidget *p = parentWidget())
+    if (QWidget *p = QApplication::activeModalWidget())
         p->close();
     QDialog::closeEvent(e);
 }
@@ -1098,7 +1098,7 @@ void CloudSliceQueueDialog::closeEvent(QCloseEvent *e)
 void CloudSliceProgressDialog::closeEvent(QCloseEvent *e)
 {
     m_closed = true;
-    if (QWidget *p = parentWidget())
+    if (QWidget *p = QApplication::activeModalWidget())
         p->close();
     QDialog::closeEvent(e);
 }

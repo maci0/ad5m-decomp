@@ -247,9 +247,9 @@ public:
     void setEnabled(bool enable);
 };
 
-class QTabWidget {
+class QTabWidget : public QWidget {
 public:
-    void setEnabled(bool enable);
+    // setEnabled is QWidget's
 };
 
 class QLabel {
@@ -608,7 +608,7 @@ int downloadProgress(void *ptr, double totalToDownload, double nowDownloaded,
 {
     (void)totalToUpload;
     (void)nowUploaded;
-    if (totalToDownload >= 1.0) {
+    if (totalToDownload > 1.0) {
         FlashDownloadCtx *ctx = static_cast<FlashDownloadCtx *>(ptr);
         pthread_mutex_lock(&ctx->m_dlMutex);
         ctx->m_downloadProgress = static_cast<int>(static_cast<float>(nowDownloaded / totalToDownload) * 100.0f);

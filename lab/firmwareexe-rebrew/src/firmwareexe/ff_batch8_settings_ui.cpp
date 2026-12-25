@@ -407,13 +407,13 @@ public:
     Ui::Home *ui;           // +0x14
     SerialObject *m_serial; // +0x18 (ctor getInstance store @0x648a4; Home.h)
     SetTempType m_tempType; // +0x1c
-    QMovie *m_movie;        // +0x20 QMovie* (Home.h canonical; ctor new+QMovie
-                            // store @0x648e6, D1 stop/delete @0x623d8; unaccessed here)
+    QMovie *m_movie;        // +0x20 (Home.h canonical; ctor store @0x648e6, delete @0x623d8; unaccessed here)
     bool m_tvocOrangeShown; // +0x24 (Home.h canonical)
     bool m_tvocGreenShown;  // +0x25 (Home.h canonical)
     uint8_t pad_26[0x28 - 0x26]; // +0x26..+0x27 (sizeof = 0x28)
 
     bool checkNozzleTemperature();
+    bool checkBedTemperature();
     void on_extruderL_clicked();
     void on_platform_clicked();
 };
@@ -437,7 +437,7 @@ void Home::on_extruderL_clicked()
 // SYMBOL: _ZN4Home19on_platform_clickedEv
 void Home::on_platform_clicked()
 {
-    if (!checkNozzleTemperature())
+    if (!checkBedTemperature())
         return;
     m_tempType = TEMP_PLATFORM;
     if (!SetTempDialog::instSetTempDialog) {
@@ -486,10 +486,10 @@ public:
 QString ShowFileList::currentRootPath()
 {
     if (m_fromWhere == 2)
-        return QString("/data");
+        return QString("/data/queue");
     if (m_fromWhere == 0)
-        return QString("/mnt");
-    return QString("/usr/data");
+        return QString("/media");
+    return QString("/data");
 }
 
 // ADDRESS: FIRMWAREEXE 0x00067d2c
@@ -497,9 +497,9 @@ QString ShowFileList::currentRootPath()
 QString ShowFileList::copyDestRoot()
 {
     if (m_fromWhere == 1)
-        return QString("/mnt");
+        return QString("/media");
     if (m_fromWhere == 0)
-        return QString("/usr/data");
+        return QString("/data");
     return QString("");
 }
 

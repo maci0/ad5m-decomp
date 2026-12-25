@@ -113,10 +113,10 @@ public:
 namespace std {
 template <>
 struct default_delete<FanRunInfo> {
-    static __attribute__((noinline)) void destroy(FanRunInfo *p) {
+    __attribute__((noinline))
+    void operator()(FanRunInfo *p) const {
         delete p;
     }
-    void operator()(FanRunInfo *p) const { destroy(p); }
 };
 } // namespace std
 
@@ -858,7 +858,7 @@ void MainWindow::connectNetworkDo()
     startNtpSyncAfterNetwork();
     if (getConfigFile()->configFile()->getFlashCloudStatus()) {
         if (m_flashClient->start() < 0) {
-            std::cerr << "Start printer failure" << std::endl;
+            std::cout << "Start printer failure" << std::endl;
             delete m_flashClient;
             return;
         }

@@ -529,7 +529,7 @@ QImage QrencodeApp::convertToGrayImage(const QImage &src)
             int b = srcLine[x * 4 + 0];
             unsigned char a = srcLine[x * 4 + 3];
             int gval = qRound(float(0.299 * r + 0.587 * g + 0.114 * b));
-            unsigned char v = static_cast<unsigned char>(gval * 0.6);
+            unsigned char v = static_cast<int>(gval * 0.6);
             dstLine[x * 4 + 2] = v;
             dstLine[x * 4 + 1] = v;
             dstLine[x * 4 + 0] = v;

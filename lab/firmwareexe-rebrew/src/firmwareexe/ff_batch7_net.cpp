@@ -728,7 +728,7 @@ int ClientAPI::startOpen()
     int flags = fcntl(fd, F_GETFL);
     fcntl(fd, F_SETFL, flags | O_NONBLOCK);
     if (fd < 0) {
-        printf("opening stream socket\n");
+        qDebug("opening stream socket\n");
         return -1;
     }
     struct sockaddr_un addr;
@@ -737,7 +737,7 @@ int ClientAPI::startOpen()
     while (connect(fd, reinterpret_cast<struct sockaddr *>(&addr), sizeof(addr)) != 0) {
         sleep(1);
     }
-    printf("connect successful\n");
+    qDebug("connect successful\n");
     return fd;
 }
 #endif

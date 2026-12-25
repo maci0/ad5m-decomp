@@ -52,6 +52,7 @@ public:
 
 class NetworkStatic : public QDialog {
 public:
+    static const QMetaObject staticMetaObject;
     Ui_NetworkStatic *ui;   // +0x14
     bool m_isStatic;        // +0x18
     uint8_t pad_19[3];
@@ -117,12 +118,12 @@ void NetworkStatic::closeStaticSetting()
     qDebug() << "../source/UI/networkStatic.cpp" << __FUNCTION__;
     ui->switchStatic->setIcon(QIcon(ICON_PATH + "settings/network/off.png"));
     if (WaitMovieDialog::instWaitMovieDialog == nullptr) {
-        WaitMovieDialog::instWaitMovieDialog = new WaitMovieDialog(tr("Please wait..."));
+        WaitMovieDialog::instWaitMovieDialog = new WaitMovieDialog(staticMetaObject.tr("Please wait...", 0));
     } else {
-        WaitMovieDialog::instWaitMovieDialog->setLabelText(tr("Please wait..."));
+        WaitMovieDialog::instWaitMovieDialog->setLabelText(staticMetaObject.tr("Please wait...", 0));
     }
     WaitMovieDialog::instWaitMovieDialog->setVisible(true);
-    close();
+    repaint();
     QApplication::processEvents();
     QTimer::singleShot(100, this, SLOT(doCloseStaticSetting()));
 }

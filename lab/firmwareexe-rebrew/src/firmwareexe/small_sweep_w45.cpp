@@ -28,8 +28,8 @@ void curl_easy_cleanup(CURL *curl);
 struct curl_slist *curl_slist_append(struct curl_slist *list, const char *data);
 void curl_global_cleanup(void);
 int curl_global_init(long flags);
-int open_max(void);
 }
+long open_max();
 
 class Print {
 public:
@@ -105,12 +105,12 @@ QString Tool::strToUtf_8(const QString &str) {
     return QString(buf);
 }
 
-struct OpenMaxState {
-    int pad;
+struct OpenMaxState { // stock: three adjacent statics, openmax/childpid/maxfd
+    int openmax; // used by open_max() only
     pid_t *childpid;
     int maxfd;
 };
-extern OpenMaxState openmax;
+static OpenMaxState openmax;
 
 // ADDRESS: FIRMWAREEXE 0x0015bd2c
 // SYMBOL: _Z6vpopenPKcS0_
@@ -357,11 +357,11 @@ enum Icon_Type { ICON_INFO = 0, ICON_WARN = 1 };
 
 class SelectDialog : public QDialog {
 public:
-    static SelectDialog *instSelectDialog;
+    static const QMetaObject staticMetaObject; static SelectDialog *instSelectDialog;
+    static QString tr(const char *s, const char *c = 0) { return staticMetaObject.tr(s, c); }
     char pad_14[4];
     SelectDialog(Icon_Type icon, QString msg, QString yes, QString no, QWidget *parent);
 };
-
 class LoadFilament : public QDialog {
 public:
     static const QMetaObject staticMetaObject;
@@ -394,8 +394,8 @@ void LoadFilament::closeWidget() {
         SelectDialog::instSelectDialog = new SelectDialog(
             ICON_WARN,
             tr("Are you sure to\n cancel load?"),
-            QObject::tr("Yes"),
-            QObject::tr("No"),
+            SelectDialog::tr("Yes"),
+            SelectDialog::tr("No"),
             0);
         if (SelectDialog::instSelectDialog->exec() == 1) {
             m_timer->stop();
@@ -441,8 +441,8 @@ void ChangeFilament::closeWidget() {
         SelectDialog::instSelectDialog = new SelectDialog(
             ICON_WARN,
             tr("Are you sure to\n cancel load?"),
-            QObject::tr("Yes"),
-            QObject::tr("No"),
+            SelectDialog::tr("Yes"),
+            SelectDialog::tr("No"),
             0);
         if (SelectDialog::instSelectDialog->exec() == 1) {
             m_timer->stop();

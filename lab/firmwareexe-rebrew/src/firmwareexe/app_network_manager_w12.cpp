@@ -20,7 +20,7 @@ public:
     ~AppNetworkManager();
     int download(const std::string &url, const std::string &savePath,
                  int (*progressCb)(void *, double, double, double, double), void *clientData);
-    static size_t writeFileCallback(void *ptr, size_t size, size_t nmemb, void *stream);
+    static size_t write_func_download(void *ptr, size_t size, size_t nmemb, void *stream);
 
 private:
     long m_timeout;
@@ -71,7 +71,7 @@ int AppNetworkManager::download(const std::string &url, const std::string &saveP
             }
             curl_easy_setopt(curl, 64, 0L);
             curl_easy_setopt(curl, 81, 0L);
-            curl_easy_setopt(curl, 20011, writeFileCallback);
+            curl_easy_setopt(curl, 20011, write_func_download);
             curl_easy_setopt(curl, 10001, fp);
             curl_easy_setopt(curl, 43, 0L);
             curl_easy_setopt(curl, 20056, progressCb);
@@ -93,7 +93,7 @@ int AppNetworkManager::download(const std::string &url, const std::string &saveP
             curl_easy_cleanup(curl);
         }
         if (ret == 0) {
-            remove(savePath.c_str());
+            unlink(savePath.c_str());
             rename(partPath.c_str(), savePath.c_str());
         }
     }

@@ -22,7 +22,7 @@ public:
 class MainWindow {
 public:
     static MainWindow *instMainWindow;
-    int getWeightValue();
+    float getWeightValue();
 };
 
 class ConfirmDialog : public QDialog {
@@ -61,7 +61,7 @@ public:
 // ADDRESS: FIRMWAREEXE 0x00189850
 // SYMBOL: _ZN12WeightAdjust14getWeightValueEv
 void WeightAdjust::getWeightValue() {
-    int v = MainWindow::instMainWindow->getWeightValue();
+    float v = MainWindow::instMainWindow->getWeightValue();
     ui->label->setText(tr("Weight: ") + QString().number((double)v, 'f', 1));
 }
 

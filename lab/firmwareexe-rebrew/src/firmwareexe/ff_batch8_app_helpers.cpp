@@ -167,8 +167,8 @@ public:
 
 class QAbstractSlider {
 public:
-    int value() const;
-    void setValue(int val);
+    int sliderPosition() const;
+    void setSliderPosition(int);
 };
 
 class QScrollBar : public QAbstractSlider {
@@ -650,7 +650,7 @@ public:
 void License::on_down_pressed()
 {
     QScrollBar *sb = ui->plainTextEdit->verticalScrollBar();
-    sb->setValue(sb->value() + 10);
+    sb->setSliderPosition(sb->sliderPosition() + 10);
     QCoreApplication::processEvents();
 }
 
@@ -658,9 +658,9 @@ void License::on_down_pressed()
 void License::on_up_pressed()
 {
     QScrollBar *sb = ui->plainTextEdit->verticalScrollBar();
-    if (sb->value() > 0) {
-        int v = sb->value() - 10;
-        sb->setValue(v < 0 ? 0 : v);
+    if (sb->sliderPosition() > 0) {
+        int v = sb->sliderPosition() - 10;
+        sb->setSliderPosition(v < 0 ? 0 : v);
         QCoreApplication::processEvents();
     }
 }
@@ -717,9 +717,9 @@ struct AppRegInfo {
 // SYMBOL: _ZN10AppRegInfoC1Ev
 AppRegInfo::AppRegInfo() {}
 
+extern "C" void curl_global_cleanup(void) throw(); // stock has no landing pad around the call
 class OssLogUploader : public QObject {
 public:
-    void cancel() throw();
     virtual ~OssLogUploader();
 };
 
@@ -730,7 +730,7 @@ public:
 // twice and rebrew skips the D0 record (cf. ff_batch8_ffsdk2.cpp).
 OssLogUploader::~OssLogUploader()
 {
-    cancel();
+    curl_global_cleanup();
 }
 
 // Binary: _ZTI24CloudDecompressingDialog @0x3e8214 base _ZTI7QDialog,

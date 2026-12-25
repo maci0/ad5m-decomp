@@ -50,7 +50,8 @@ static void __attribute__((used)) s_envlock_twin_anchor(MoreInfo *self) {
     QString env = testEnv ? "TEST" : "RELEASE";
     QString url = QString::fromStdString(getConfigFile()->configFile()->getPlatformAppUrl());
     self->ui->textEdit->append("Switch env -> " + env + " (" + url + "), reboot to take effect");
-    qCritical() << __FUNCTION__ << 'Y' << "switch env to" << env;
+#line 89
+    qCritical() << __FUNCTION__ << __LINE__ << "switch env to" << env;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0009166c
@@ -62,5 +63,6 @@ void MoreInfo::on_envLock_clicked() {
     QString state = locked ? "ON (keep appUrl)" : "OFF (auto region)";
     QString url = QString::fromStdString(getConfigFile()->configFile()->getPlatformAppUrl());
     ui->textEdit->append("Env lock -> " + state + " (" + url + ")");
-    qCritical() << __FUNCTION__ << 't' << "env lock to" << state;
+#line 116
+    qCritical() << __FUNCTION__ << __LINE__ << "env lock to" << state;
 }

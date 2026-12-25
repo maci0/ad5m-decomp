@@ -162,6 +162,11 @@ def audit_object(obj: Path, specs: list, stock: Stock) -> tuple[int, list[str], 
             for s in syms
             if s.name and isinstance(s["st_shndx"], int) and s["st_info"]["type"] == "STT_FUNC"
         }
+        objects = [
+            (s["st_shndx"], int(s["st_value"]), int(s["st_value"]) + int(s["st_size"]))
+            for s in syms
+            if s["st_info"]["type"] == "STT_OBJECT" and s["st_size"] > 0
+        ]
         rels: dict[int, list] = defaultdict(list)
         for sec in elf.iter_sections():
             if isinstance(sec, RelocationSection):
@@ -246,9 +251,11 @@ def audit_object(obj: Path, specs: list, stock: Stock) -> tuple[int, list[str], 
                         kind_name = "path" if path and other_text and "/" in other_text else "text"
                         wrong.append(Finding(*where, kind_name, text, stock.describe(target) if other_text is None else other_text))
                     continue
+                if text is not None and len(text) <= 2 and theirs_data.startswith(text.encode() + b"\0"):
+                    continue
                 # Words that hold addresses differ until link time; compare the others.
-                size_known = int(sym["st_size"]) or DATA_PREFIX
-                length = min(size_known, DATA_PREFIX, len(ours))
+                ends = [end - at for sec, first, end in objects if sec == section and first <= at < end]
+                length = min([DATA_PREFIX, len(ours), *ends])
                 fixed = {b for o, _, _ in rels.get(section, ()) for b in range(o - at, o - at + 4)}
                 if any(ours[b] != theirs_data[b] for b in range(length) if b not in fixed):
                     wrong.append(Finding(*where, "data", ours[:length].hex(), theirs_data[:length].hex()))
@@ -259,6 +266,15 @@ def load_jobs(only: str | None) -> tuple[list, str, str]:
     """Group matched, source-backed functions by (file, cflags)."""
     project = tomllib.loads(bf.PROJECT_TOML.read_text(encoding="utf-8")).get("compiler", {})
     va_file, va_sym = bf._parse_source_annotations()
+    copies: dict[int, set[str]] = defaultdict(set)
+    for path in bf.SRC_DIR.iterdir():
+        if path.suffix in (".c", ".cpp", ".cc"):
+            for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+                if m := bf.ADDR_RX.match(line):
+                    copies[int(m[1], 16) & ~1].add(path.name)
+    for va, names in sorted(copies.items()):
+        if len(names) > 1:
+            print(f"warning: 0x{va:08x} is annotated in {', '.join(sorted(names))}; only {va_file[va]} is checked", file=sys.stderr)
     stock_names: dict[int, str] = {}
     with bf.STOCK_ELF.open("rb") as fp:
         for s in ELFFile(fp).get_section_by_name(".symtab").iter_symbols():

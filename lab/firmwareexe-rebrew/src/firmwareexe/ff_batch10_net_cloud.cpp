@@ -189,23 +189,23 @@ public:
 };
 }
 
-struct UpdatePacket {
-    int type;
-    std::string path;
-    std::string url;
-    std::string md5;
-};
-
 // _ZTI13UpdateManager @0x3de018 base _ZTI7QObject (0x6a14d8);
 // canonical layout in ff_batch9_final_o2.cpp (QObject head 8B,
 // ctor calls QObjectC2). This TU's bodies touch only m_packets.
 class UpdateManager : public QObject {
 public:
+    struct download_packet_info {
+        int type;
+        std::string path;
+        std::string url;
+        std::string md5;
+    };
+
     // 16B .rodata OBJECT @0x003ddf28 (_ZN13UpdateManager16staticMetaObjectE);
     // qt_meta_data @0x003ddf90: 3 signals (signalCount=3).
     static const QMetaObject staticMetaObject;
     static const void *const staticMetaObjectExtraData[2]; // _ZN13UpdateManager25staticMetaObjectExtraDataE @0x3de060 8B .rodata sec15 {0,qt_static_metacall@0x26c285} (SMO word3; lone void* would type it 4B)
-    std::vector<UpdatePacket> m_packets; // +8 (QObject base +0x00..+0x07)
+    std::vector<download_packet_info> m_packets; // +8 (QObject base +0x00..+0x07)
     int getFileMD5SUM(std::string &path, std::string &md5);
     int checkPacketDamage(std::string &path, std::string &expectedMd5);
     int checkAllPacketDamage();

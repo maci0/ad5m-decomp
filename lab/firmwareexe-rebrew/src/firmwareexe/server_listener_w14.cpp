@@ -228,7 +228,7 @@ void ServerListener::slot_checkSendFile()
             m_sendFileCount++;
             if (m_sendFileCount > 10) {
                 qDebug() << "../source/common/ServerListener.cpp" << __FUNCTION__ << "send file time out";
-                puts("send file time out");
+                printf("send file time out");
                 m_oldSize = 0;
                 m_sendFileCount = 0;
                 m_checkSendFileTimer->stop();

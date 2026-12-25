@@ -49,7 +49,8 @@ void MoreInfo::on_switchEnv_clicked() {
     QString env = testEnv ? "TEST" : "RELEASE";
     QString url = QString::fromStdString(getConfigFile()->configFile()->getPlatformAppUrl());
     ui->textEdit->append("Switch env -> " + env + " (" + url + "), reboot to take effect");
-    qCritical() << __FUNCTION__ << 'Y' << "switch env to" << env;
+#line 89
+    qCritical() << __FUNCTION__ << __LINE__ << "switch env to" << env;
 }
 
 // Triggers GCC 4.9.4 to split std::string::_Rep::_M_dispose [clone .part.0],
@@ -61,5 +62,6 @@ static void __attribute__((used)) s_swenv_twin_anchor(MoreInfo *self) {
     QString state = locked ? "ON (keep appUrl)" : "OFF (auto region)";
     QString url = QString::fromStdString(getConfigFile()->configFile()->getPlatformAppUrl());
     self->ui->textEdit->append("Env lock -> " + state + " (" + url + ")");
-    qCritical() << __FUNCTION__ << 't' << "env lock to" << state;
+#line 116
+    qCritical() << __FUNCTION__ << __LINE__ << "env lock to" << state;
 }

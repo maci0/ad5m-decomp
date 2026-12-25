@@ -22,7 +22,7 @@ enum Icon_Type {
 
 class ConfirmDialog : public QDialog {
 public:
-    static ConfirmDialog *instConfirmDialog;
+    static ConfirmDialog *instConfirmDialog; static const QMetaObject staticMetaObject;
     uint8_t pad[0x18 - sizeof(QDialog)];
     ConfirmDialog(Icon_Type type, QString text, QString okText, QWidget *parent = 0);
     void setLabelText(Icon_Type type, QString text);
@@ -168,7 +168,7 @@ void MainWindow::slotsystemNoticeMsg(QString title, QString msg) {
     if (ConfirmDialog::instConfirmDialog != NULL) {
         ConfirmDialog::instConfirmDialog->setLabelText(Icon_Type_4, title + "\n" + msg);
     } else {
-        ConfirmDialog::instConfirmDialog = new ConfirmDialog(Icon_Type_4, title + "\n" + msg, tr("Ok"), NULL);
+        ConfirmDialog::instConfirmDialog = new ConfirmDialog(Icon_Type_4, title + "\n" + msg, ConfirmDialog::staticMetaObject.tr("Ok", 0), NULL);
         ConfirmDialog::instConfirmDialog->show();
     }
 }
@@ -182,7 +182,7 @@ void MainWindow::printerOSAllocRegCodeSuccessful() {
         ConfirmDialog::instConfirmDialog->setLabelText(Icon_Type_2, text);
         ConfirmDialog::instConfirmDialog->show();
     } else {
-        ConfirmDialog::instConfirmDialog = new ConfirmDialog(Icon_Type_2, text, tr("Ok"), NULL);
+        ConfirmDialog::instConfirmDialog = new ConfirmDialog(Icon_Type_2, text, ConfirmDialog::staticMetaObject.tr("Ok", 0), NULL);
         ConfirmDialog::instConfirmDialog->show();
     }
 }

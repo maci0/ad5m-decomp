@@ -113,9 +113,9 @@ public:
 };
 extern void qDebug(const char *, ...);
 #else
-// Stub branch only: UND _Z6qDebugPKcz in firmwareExe (.dynsym).
-// Qt branch above declares it too (before Qt headers pull their own).
+// Stub branch only: both UND in firmwareExe (.dynsym); the Qt branch gets them from qglobal.h.
 extern void qDebug(const char *, ...);
+extern void qWarning(const char *, ...);
 
 namespace Qt {
 enum ConnectionType {
@@ -307,7 +307,7 @@ bool HotPlug::start()
         return true;
     }
     if (pthread_create(&m_thread, 0, hotPlugMonitor, this) != 0) {
-        perror("start hotplug thread failed"); // .rodata @0x3a9078 (movw/movt @0xce69e)
+        qWarning("start hotplug thread failed"); // .rodata @0x3a9078 (movw/movt @0xce69e)
         return false;
     }
     StartSearchUdisk();

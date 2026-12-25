@@ -13,8 +13,21 @@ struct MultipartFormData;
 class OrcaServer {
 public:
     void request_check_code(const httplib::Request &, httplib::Response &);
+    void request_detail(const httplib::Request &, httplib::Response &);
+    void request_product(const httplib::Request &, httplib::Response &);
+    void request_control(const httplib::Request &, httplib::Response &);
+    void request_gcode_list(const httplib::Request &, httplib::Response &);
+    void request_gcode_thumb(const httplib::Request &, httplib::Response &);
+    void request_print_gcode(const httplib::Request &, httplib::Response &);
+    void request_get_thum(const httplib::Request &, httplib::Response &);
+    void request_notifyWanBind(const httplib::Request &, httplib::Response &);
     void request_upload_gcode(const httplib::Request &, httplib::Response &, const httplib::ContentReader &);
     void setUploadProgress(int cur, int total);
+};
+
+class MqttManager {
+public:
+    void onReconnectedSuccess();
 };
 
 namespace ffupserver {
@@ -48,26 +61,33 @@ public:
 void _dummy_cb_ii(int, int);
 void _dummy_cb_jxxp(unsigned int, long long, long long, void *);
 
-// Emit OrcaServer::doOrcaServer lambdas (empty 60B/2B and [this] 64B/8B)
+// OrcaServer::doOrcaServer lambdas, in the order of the stock numbers
+// (EUl..E_, E0_ .. E9_): ten [this] handlers, then an empty one.
 void _emit_orca_lambdas(OrcaServer *self) {
-    // 1. Empty lambda -> 60B _Base_manager (0x1e7d58), 2B _M_invoke (0x1e79e0)
-    std::function<void(const httplib::Request &, const httplib::Response &)> f_empty =
-        [](const httplib::Request &, const httplib::Response &) {};
-    (void)f_empty;
-
-    // 2. [this] lambda (2 args) -> 64B _Base_manager (0x1e7ad8..), 8B _M_invoke (0x1ea820..)
-    std::function<void(const httplib::Request &, httplib::Response &)> f_2arg =
-        [self](const httplib::Request &req, httplib::Response &res) {
-            self->request_check_code(req, res);
-        };
-    (void)f_2arg;
-
-    // 3. [this] lambda (3 args) -> 64B _Base_manager (0x1e7b98), 8B _M_invoke (0x1f25f8)
-    std::function<void(const httplib::Request &, httplib::Response &, const httplib::ContentReader &)> f_3arg =
+    typedef std::function<void(const httplib::Request &, httplib::Response &)> Handler;
+    Handler f0 = [self](const httplib::Request &req, httplib::Response &res) { self->request_check_code(req, res); };
+    Handler f1 = [self](const httplib::Request &req, httplib::Response &res) { self->request_detail(req, res); };
+    Handler f2 = [self](const httplib::Request &req, httplib::Response &res) { self->request_product(req, res); };
+    std::function<void(const httplib::Request &, httplib::Response &, const httplib::ContentReader &)> f3 =
         [self](const httplib::Request &req, httplib::Response &res, const httplib::ContentReader &cr) {
             self->request_upload_gcode(req, res, cr);
         };
-    (void)f_3arg;
+    Handler f4 = [self](const httplib::Request &req, httplib::Response &res) { self->request_control(req, res); };
+    Handler f5 = [self](const httplib::Request &req, httplib::Response &res) { self->request_gcode_list(req, res); };
+    Handler f6 = [self](const httplib::Request &req, httplib::Response &res) { self->request_gcode_thumb(req, res); };
+    Handler f7 = [self](const httplib::Request &req, httplib::Response &res) { self->request_print_gcode(req, res); };
+    Handler f8 = [self](const httplib::Request &req, httplib::Response &res) { self->request_get_thum(req, res); };
+    Handler f9 = [self](const httplib::Request &req, httplib::Response &res) { self->request_notifyWanBind(req, res); };
+    std::function<void(const httplib::Request &, const httplib::Response &)> f10 =
+        [](const httplib::Request &, const httplib::Response &) {};
+    (void)f0; (void)f1; (void)f2; (void)f3; (void)f4; (void)f5; (void)f6; (void)f7; (void)f8; (void)f9; (void)f10;
+}
+
+// MqttManager::mqttInit lambda: only its _Base_manager is taken from here;
+// the _M_invoke body is in other_w28.cpp.
+void _emit_mqtt_lambda(MqttManager *self) {
+    std::function<void(const std::string &)> f = [self](const std::string &) { self->onReconnectedSuccess(); };
+    (void)f;
 }
 
 // Emit request_upload_gcode lambdas (28B/20B capture _Base_manager + 44B _M_invoke)
@@ -193,11 +213,11 @@ static void _anchor_0016b318() {}
 static void _anchor_0016b338() {}
 
 // ADDRESS: FIRMWAREEXE 0x001e79e0
-// SYMBOL: _ZNSt17_Function_handlerIFvRKN7httplib7RequestERKNS0_8ResponseEEZ18_emit_orca_lambdasP10OrcaServerEUlS3_S6_E_E9_M_invokeERKSt9_Any_dataS3_S6_
+// SYMBOL: _ZNSt17_Function_handlerIFvRKN7httplib7RequestERKNS0_8ResponseEEZ18_emit_orca_lambdasP10OrcaServerEUlS3_S6_E9_E9_M_invokeERKSt9_Any_dataS3_S6_
 static void _anchor_001e79e0() {}
 
 // ADDRESS: FIRMWAREEXE 0x001e7d58
-// SYMBOL: _ZNSt14_Function_base13_Base_managerIZ18_emit_orca_lambdasP10OrcaServerEUlRKN7httplib7RequestERKNS3_8ResponseEE_E10_M_managerERSt9_Any_dataRKSC_St18_Manager_operation
+// SYMBOL: _ZNSt14_Function_base13_Base_managerIZ18_emit_orca_lambdasP10OrcaServerEUlRKN7httplib7RequestERKNS3_8ResponseEE9_E10_M_managerERSt9_Any_dataRKSC_St18_Manager_operation
 static void _anchor_001e7d58() {}
 
 // ADDRESS: FIRMWAREEXE 0x001e79f0
@@ -209,7 +229,7 @@ static void _anchor_001e79f0() {}
 static void _anchor_001e7a40() {}
 
 // ADDRESS: FIRMWAREEXE 0x001e7ad8
-// SYMBOL: _ZNSt14_Function_base13_Base_managerIZ18_emit_orca_lambdasP10OrcaServerEUlRKN7httplib7RequestERNS3_8ResponseEE0_E10_M_managerERSt9_Any_dataRKSB_St18_Manager_operation
+// SYMBOL: _ZNSt14_Function_base13_Base_managerIZ18_emit_orca_lambdasP10OrcaServerEUlRKN7httplib7RequestERNS3_8ResponseEE_E10_M_managerERSt9_Any_dataRKSB_St18_Manager_operation
 static void _anchor_001e7ad8() {}
 
 // ADDRESS: FIRMWAREEXE 0x001e7b18
@@ -217,59 +237,59 @@ static void _anchor_001e7ad8() {}
 static void _anchor_001e7b18() {}
 
 // ADDRESS: FIRMWAREEXE 0x001e7b58
-// SYMBOL: _ZNSt14_Function_base13_Base_managerIZ18_emit_orca_lambdasP10OrcaServerEUlRKN7httplib7RequestERNS3_8ResponseEE0_E10_M_managerERSt9_Any_dataRKSB_St18_Manager_operation
+// SYMBOL: _ZNSt14_Function_base13_Base_managerIZ18_emit_orca_lambdasP10OrcaServerEUlRKN7httplib7RequestERNS3_8ResponseEE1_E10_M_managerERSt9_Any_dataRKSB_St18_Manager_operation
 static void _anchor_001e7b58() {}
 
 // ADDRESS: FIRMWAREEXE 0x001e7b98
-// SYMBOL: _ZNSt14_Function_base13_Base_managerIZ18_emit_orca_lambdasP10OrcaServerEUlRKN7httplib7RequestERNS3_8ResponseERKNS3_13ContentReaderEE1_E10_M_managerERSt9_Any_dataRKSE_St18_Manager_operation
+// SYMBOL: _ZNSt14_Function_base13_Base_managerIZ18_emit_orca_lambdasP10OrcaServerEUlRKN7httplib7RequestERNS3_8ResponseERKNS3_13ContentReaderEE2_E10_M_managerERSt9_Any_dataRKSE_St18_Manager_operation
 static void _anchor_001e7b98() {}
 
 // ADDRESS: FIRMWAREEXE 0x001e7bd8
-// SYMBOL: _ZNSt14_Function_base13_Base_managerIZ18_emit_orca_lambdasP10OrcaServerEUlRKN7httplib7RequestERNS3_8ResponseEE0_E10_M_managerERSt9_Any_dataRKSB_St18_Manager_operation
+// SYMBOL: _ZNSt14_Function_base13_Base_managerIZ18_emit_orca_lambdasP10OrcaServerEUlRKN7httplib7RequestERNS3_8ResponseEE3_E10_M_managerERSt9_Any_dataRKSB_St18_Manager_operation
 static void _anchor_001e7bd8() {}
 
 // ADDRESS: FIRMWAREEXE 0x001e7c18
-// SYMBOL: _ZNSt14_Function_base13_Base_managerIZ18_emit_orca_lambdasP10OrcaServerEUlRKN7httplib7RequestERNS3_8ResponseEE0_E10_M_managerERSt9_Any_dataRKSB_St18_Manager_operation
+// SYMBOL: _ZNSt14_Function_base13_Base_managerIZ18_emit_orca_lambdasP10OrcaServerEUlRKN7httplib7RequestERNS3_8ResponseEE4_E10_M_managerERSt9_Any_dataRKSB_St18_Manager_operation
 static void _anchor_001e7c18() {}
 
 // ADDRESS: FIRMWAREEXE 0x001e7c58
-// SYMBOL: _ZNSt14_Function_base13_Base_managerIZ18_emit_orca_lambdasP10OrcaServerEUlRKN7httplib7RequestERNS3_8ResponseEE0_E10_M_managerERSt9_Any_dataRKSB_St18_Manager_operation
+// SYMBOL: _ZNSt14_Function_base13_Base_managerIZ18_emit_orca_lambdasP10OrcaServerEUlRKN7httplib7RequestERNS3_8ResponseEE5_E10_M_managerERSt9_Any_dataRKSB_St18_Manager_operation
 static void _anchor_001e7c58() {}
 
 // ADDRESS: FIRMWAREEXE 0x001e7c98
-// SYMBOL: _ZNSt14_Function_base13_Base_managerIZ18_emit_orca_lambdasP10OrcaServerEUlRKN7httplib7RequestERNS3_8ResponseEE0_E10_M_managerERSt9_Any_dataRKSB_St18_Manager_operation
+// SYMBOL: _ZNSt14_Function_base13_Base_managerIZ18_emit_orca_lambdasP10OrcaServerEUlRKN7httplib7RequestERNS3_8ResponseEE6_E10_M_managerERSt9_Any_dataRKSB_St18_Manager_operation
 static void _anchor_001e7c98() {}
 
 // ADDRESS: FIRMWAREEXE 0x001e7cd8
-// SYMBOL: _ZNSt14_Function_base13_Base_managerIZ18_emit_orca_lambdasP10OrcaServerEUlRKN7httplib7RequestERNS3_8ResponseEE0_E10_M_managerERSt9_Any_dataRKSB_St18_Manager_operation
+// SYMBOL: _ZNSt14_Function_base13_Base_managerIZ18_emit_orca_lambdasP10OrcaServerEUlRKN7httplib7RequestERNS3_8ResponseEE7_E10_M_managerERSt9_Any_dataRKSB_St18_Manager_operation
 static void _anchor_001e7cd8() {}
 
 // ADDRESS: FIRMWAREEXE 0x001e7d18
-// SYMBOL: _ZNSt14_Function_base13_Base_managerIZ18_emit_orca_lambdasP10OrcaServerEUlRKN7httplib7RequestERNS3_8ResponseEE0_E10_M_managerERSt9_Any_dataRKSB_St18_Manager_operation
+// SYMBOL: _ZNSt14_Function_base13_Base_managerIZ18_emit_orca_lambdasP10OrcaServerEUlRKN7httplib7RequestERNS3_8ResponseEE8_E10_M_managerERSt9_Any_dataRKSB_St18_Manager_operation
 static void _anchor_001e7d18() {}
 
 // ADDRESS: FIRMWAREEXE 0x001ea820
-// SYMBOL: _ZNSt17_Function_handlerIFvRKN7httplib7RequestERNS0_8ResponseEEZ18_emit_orca_lambdasP10OrcaServerEUlS3_S5_E0_E9_M_invokeERKSt9_Any_dataS3_S5_
+// SYMBOL: _ZNSt17_Function_handlerIFvRKN7httplib7RequestERNS0_8ResponseEEZ18_emit_orca_lambdasP10OrcaServerEUlS3_S5_E_E9_M_invokeERKSt9_Any_dataS3_S5_
 static void _anchor_001ea820() {}
 
 // ADDRESS: FIRMWAREEXE 0x001eb7e8
-// SYMBOL: _ZNSt17_Function_handlerIFvRKN7httplib7RequestERNS0_8ResponseEEZ18_emit_orca_lambdasP10OrcaServerEUlS3_S5_E0_E9_M_invokeERKSt9_Any_dataS3_S5_
+// SYMBOL: _ZNSt17_Function_handlerIFvRKN7httplib7RequestERNS0_8ResponseEEZ18_emit_orca_lambdasP10OrcaServerEUlS3_S5_E3_E9_M_invokeERKSt9_Any_dataS3_S5_
 static void _anchor_001eb7e8() {}
 
 // ADDRESS: FIRMWAREEXE 0x001ec938
-// SYMBOL: _ZNSt17_Function_handlerIFvRKN7httplib7RequestERNS0_8ResponseEEZ18_emit_orca_lambdasP10OrcaServerEUlS3_S5_E0_E9_M_invokeERKSt9_Any_dataS3_S5_
+// SYMBOL: _ZNSt17_Function_handlerIFvRKN7httplib7RequestERNS0_8ResponseEEZ18_emit_orca_lambdasP10OrcaServerEUlS3_S5_E1_E9_M_invokeERKSt9_Any_dataS3_S5_
 static void _anchor_001ec938() {}
 
 // ADDRESS: FIRMWAREEXE 0x001ed880
-// SYMBOL: _ZNSt17_Function_handlerIFvRKN7httplib7RequestERNS0_8ResponseEEZ18_emit_orca_lambdasP10OrcaServerEUlS3_S5_E0_E9_M_invokeERKSt9_Any_dataS3_S5_
+// SYMBOL: _ZNSt17_Function_handlerIFvRKN7httplib7RequestERNS0_8ResponseEEZ18_emit_orca_lambdasP10OrcaServerEUlS3_S5_E7_E9_M_invokeERKSt9_Any_dataS3_S5_
 static void _anchor_001ed880() {}
 
 // ADDRESS: FIRMWAREEXE 0x001ee964
-// SYMBOL: _ZNSt17_Function_handlerIFvRKN7httplib7RequestERNS0_8ResponseEEZ18_emit_orca_lambdasP10OrcaServerEUlS3_S5_E0_E9_M_invokeERKSt9_Any_dataS3_S5_
+// SYMBOL: _ZNSt17_Function_handlerIFvRKN7httplib7RequestERNS0_8ResponseEEZ18_emit_orca_lambdasP10OrcaServerEUlS3_S5_E4_E9_M_invokeERKSt9_Any_dataS3_S5_
 static void _anchor_001ee964() {}
 
 // ADDRESS: FIRMWAREEXE 0x001eee94
-// SYMBOL: _ZNSt17_Function_handlerIFvRKN7httplib7RequestERNS0_8ResponseEEZ18_emit_orca_lambdasP10OrcaServerEUlS3_S5_E0_E9_M_invokeERKSt9_Any_dataS3_S5_
+// SYMBOL: _ZNSt17_Function_handlerIFvRKN7httplib7RequestERNS0_8ResponseEEZ18_emit_orca_lambdasP10OrcaServerEUlS3_S5_E8_E9_M_invokeERKSt9_Any_dataS3_S5_
 static void _anchor_001eee94() {}
 
 // ADDRESS: FIRMWAREEXE 0x001f0b28
@@ -277,18 +297,18 @@ static void _anchor_001eee94() {}
 static void _anchor_001f0b28() {}
 
 // ADDRESS: FIRMWAREEXE 0x001f1318
-// SYMBOL: _ZNSt17_Function_handlerIFvRKN7httplib7RequestERNS0_8ResponseEEZ18_emit_orca_lambdasP10OrcaServerEUlS3_S5_E0_E9_M_invokeERKSt9_Any_dataS3_S5_
+// SYMBOL: _ZNSt17_Function_handlerIFvRKN7httplib7RequestERNS0_8ResponseEEZ18_emit_orca_lambdasP10OrcaServerEUlS3_S5_E6_E9_M_invokeERKSt9_Any_dataS3_S5_
 static void _anchor_001f1318() {}
 
 // ADDRESS: FIRMWAREEXE 0x001f25f8
-// SYMBOL: _ZNSt17_Function_handlerIFvRKN7httplib7RequestERNS0_8ResponseERKNS0_13ContentReaderEEZ18_emit_orca_lambdasP10OrcaServerEUlS3_S5_S8_E1_E9_M_invokeERKSt9_Any_dataS3_S5_S8_
+// SYMBOL: _ZNSt17_Function_handlerIFvRKN7httplib7RequestERNS0_8ResponseERKNS0_13ContentReaderEEZ18_emit_orca_lambdasP10OrcaServerEUlS3_S5_S8_E2_E9_M_invokeERKSt9_Any_dataS3_S5_S8_
 static void _anchor_001f25f8() {}
 
 // ADDRESS: FIRMWAREEXE 0x001f3368
-// SYMBOL: _ZNSt17_Function_handlerIFvRKN7httplib7RequestERNS0_8ResponseEEZ18_emit_orca_lambdasP10OrcaServerEUlS3_S5_E0_E9_M_invokeERKSt9_Any_dataS3_S5_
+// SYMBOL: _ZNSt17_Function_handlerIFvRKN7httplib7RequestERNS0_8ResponseEEZ18_emit_orca_lambdasP10OrcaServerEUlS3_S5_E5_E9_M_invokeERKSt9_Any_dataS3_S5_
 static void _anchor_001f3368() {}
 
 // ADDRESS: FIRMWAREEXE 0x0003d1cc
-// SYMBOL: _ZNSt14_Function_base13_Base_managerIZ18_emit_orca_lambdasP10OrcaServerEUlRKN7httplib7RequestERNS3_8ResponseEE0_E10_M_managerERSt9_Any_dataRKSB_St18_Manager_operation
+// SYMBOL: _ZNSt14_Function_base13_Base_managerIZ17_emit_mqtt_lambdaP11MqttManagerEUlRKSsE_E10_M_managerERSt9_Any_dataRKS7_St18_Manager_operation
 static void _anchor_0003d1cc() {}
 

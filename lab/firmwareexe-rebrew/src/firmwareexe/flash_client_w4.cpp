@@ -173,21 +173,21 @@ void FlashClient::delaySetStatus()
 // SYMBOL: _ZN11FlashClient18emitSigCloseCameraEv
 void FlashClient::emitSigCloseCamera()
 {
-    qCritical() << __FILE__ << __func__;
+    qCritical() << "../source/cloud/FlashClient.cpp" << __func__;
 }
 
 // ADDRESS: FIRMWAREEXE 0x0010539c
 // SYMBOL: _ZN11FlashClient17emitSigOpenCameraEv
 void FlashClient::emitSigOpenCamera()
 {
-    qCritical() << __FILE__ << __func__;
+    qCritical() << "../source/cloud/FlashClient.cpp" << __func__;
 }
 
 // ADDRESS: FIRMWAREEXE 0x00105528
 // SYMBOL: _ZN11FlashClient9setStatusEv
 int FlashClient::setStatus()
 {
-    qCritical() << __FILE__ << __func__;
+    qCritical() << "../source/cloud/FlashClient.cpp" << __func__;
     QTimer::singleShot(2000, this, SLOT(delaySetStatus()));
     return 0;
 }
@@ -196,7 +196,7 @@ int FlashClient::setStatus()
 // SYMBOL: _ZN11FlashClient9getStatusEv
 PrinterStatus *FlashClient::getStatus()
 {
-    qCritical() << __FILE__ << __func__;
+    qCritical() << "../source/cloud/FlashClient.cpp" << __func__;
     pthread_mutex_lock(&m_statusMutex);
     pthread_mutex_unlock(&m_statusMutex);
     return &m_status;
@@ -206,7 +206,7 @@ PrinterStatus *FlashClient::getStatus()
 // SYMBOL: _ZN11FlashClient14setPrinterBusyEv
 int FlashClient::setPrinterBusy()
 {
-    qCritical() << __FILE__ << __func__;
+    qCritical() << "../source/cloud/FlashClient.cpp" << __func__;
     if (m_isStart) {
         PrinterStatus *st = getStatus();
         if (st->status == "ready") {
@@ -221,7 +221,7 @@ int FlashClient::setPrinterBusy()
 // SYMBOL: _ZN11FlashClient15setPrinterReadyEv
 int FlashClient::setPrinterReady()
 {
-    qCritical() << __FILE__ << __func__;
+    qCritical() << "../source/cloud/FlashClient.cpp" << __func__;
     if (m_isStart) {
         PrinterStatus *st = getStatus();
         if (st->status == "busy") {
@@ -236,7 +236,7 @@ int FlashClient::setPrinterReady()
 // SYMBOL: _ZN11FlashClient10doCmdPauseEv
 int FlashClient::doCmdPause()
 {
-    qCritical() << __FILE__ << __func__;
+    qCritical() << "../source/cloud/FlashClient.cpp" << __func__;
     if (m_isStart) {
         PrinterStatus *st = getStatus();
         if (st->detail.jobStatus != "paused") {
@@ -253,7 +253,7 @@ int FlashClient::doCmdPause()
 // SYMBOL: _ZN11FlashClient24emitCloudRegisterSuccessEv
 void FlashClient::emitCloudRegisterSuccess()
 {
-    qCritical() << __FILE__ << __func__;
+    qCritical() << "../source/cloud/FlashClient.cpp" << __func__;
     m_regThread = 0;
     sig_printernameorauthtokenchange();
     sig_cloudregister_success();
@@ -263,7 +263,7 @@ void FlashClient::emitCloudRegisterSuccess()
 // SYMBOL: _ZN11FlashClient13completePrintEv
 int FlashClient::completePrint()
 {
-    qCritical() << __FILE__ << __func__;
+    qCritical() << "../source/cloud/FlashClient.cpp" << __func__;
     if (m_isStart) {
         getStatus()->detail.jobStatus = "completed";
         setStatus();
@@ -277,7 +277,7 @@ int FlashClient::completePrint()
 // SYMBOL: _ZN11FlashClient11doCmdResumeEv
 int FlashClient::doCmdResume()
 {
-    qCritical() << __FILE__ << __func__;
+    qCritical() << "../source/cloud/FlashClient.cpp" << __func__;
     PrinterStatus *st = getStatus();
     if (st->detail.jobStatus != "paused" || !m_isStart) {
         return 0;
@@ -293,7 +293,7 @@ int FlashClient::doCmdResume()
 // SYMBOL: _ZN11FlashClient11doCmdCancelEv
 int FlashClient::doCmdCancel()
 {
-    qCritical() << __FILE__ << __func__ << m_printThread;
+    qCritical() << "../source/cloud/FlashClient.cpp" << __func__ << m_printThread;
     if (m_isStart) {
         PrinterStatus *st = getStatus();
         if (st->status == "busy") {
@@ -323,7 +323,7 @@ int FlashClient::doCmdCancel()
 // SYMBOL: _ZN11FlashClient17changePrintStatusE9StatusRsp
 void FlashClient::changePrintStatus(StatusRsp rsp)
 {
-    qCritical() << __FILE__ << __func__;
+    qCritical() << "../source/cloud/FlashClient.cpp" << __func__;
     m_status.authToken = rsp.s1;
     m_status.detail.printerName = rsp.s2;
     getConfigFile()->configFile()->setFlashCloudAccount(rsp.s2);
@@ -334,7 +334,7 @@ void FlashClient::changePrintStatus(StatusRsp rsp)
 // SYMBOL: _ZN11FlashClient20emitCloudPrintCancelEv
 void FlashClient::emitCloudPrintCancel()
 {
-    qCritical() << __FILE__ << __func__ << "signal cloud print cancel";
+    qCritical() << "../source/cloud/FlashClient.cpp" << __func__ << "signal cloud print cancel";
     sig_printAction("cancel");
 }
 
@@ -342,7 +342,7 @@ void FlashClient::emitCloudPrintCancel()
 // SYMBOL: _ZN11FlashClient20emitCloudPrintResumeEv
 void FlashClient::emitCloudPrintResume()
 {
-    qCritical() << __FILE__ << __func__ << "signal cloud print resume";
+    qCritical() << "../source/cloud/FlashClient.cpp" << __func__ << "signal cloud print resume";
     sig_printAction("continue");
 }
 
@@ -350,7 +350,7 @@ void FlashClient::emitCloudPrintResume()
 // SYMBOL: _ZN11FlashClient19emitCloudPrintPauseEv
 void FlashClient::emitCloudPrintPause()
 {
-    qCritical() << __FILE__ << __func__ << "signal cloud print pause";
+    qCritical() << "../source/cloud/FlashClient.cpp" << __func__ << "signal cloud print pause";
     sig_printAction("pause");
 }
 
@@ -358,7 +358,7 @@ void FlashClient::emitCloudPrintPause()
 // SYMBOL: _ZN11FlashClient9idlePrintEv
 int FlashClient::idlePrint()
 {
-    qCritical() << __FILE__ << __func__;
+    qCritical() << "../source/cloud/FlashClient.cpp" << __func__;
     if (m_isStart) {
         PrinterStatus *st = getStatus();
         st->status = "ready";

@@ -61,9 +61,9 @@ void GuiderQrencode::on_out_clicked() {
     qDebug() << "../source/guider/guiderQrencode.cpp" << __FUNCTION__;
     SelectDialog::instSelectDialog = new SelectDialog(
         (Icon_Type)1,
-        tr("Are you sure you want to unbind\nthe device from this account ?"),
-        SelectDialog::tr("Yes"),
-        SelectDialog::tr("No"),
+        staticMetaObject.tr("Are you sure you want to unbind\nthe device from this account ?", 0),
+        SelectDialog::staticMetaObject.tr("Yes", 0),
+        SelectDialog::staticMetaObject.tr("No", 0),
         0);
     if (SelectDialog::instSelectDialog->exec() == 1) {
         MainWindow::instMainWindow->mainAppCloseFromQrencode();

@@ -127,21 +127,21 @@ void QrencodeApp::setDomainKeepAlive(bool keepAlive) {
 // SYMBOL: _ZN11QrencodeApp14on_out_clickedEv
 void QrencodeApp::on_out_clicked() {
     if (Print::instPrint != 0) {
-        QString msg = tr("Printing now.\nPlease try again later.");
+        QString msg = staticMetaObject.tr("Printing now.\nPlease try again later.", 0);
         AutoCloseDialog::instAutoCloseDialog = new AutoCloseDialog(msg, 2, 0);
         AutoCloseDialog::instAutoCloseDialog->show();
         return;
     }
     SelectDialog::instSelectDialog = new SelectDialog(
         (Icon_Type)1,
-        tr("Are you sure you want to unbind\nthe device from this account ?"),
-        SelectDialog::tr("Yes"),
-        SelectDialog::tr("No"),
+        staticMetaObject.tr("Are you sure you want to unbind\nthe device from this account ?", 0),
+        SelectDialog::staticMetaObject.tr("Yes", 0),
+        SelectDialog::staticMetaObject.tr("No", 0),
         0);
     if (SelectDialog::instSelectDialog->exec() == 1) {
         if (WaitMovieDialog::instWaitMovieDialog == 0) {
             WaitMovieDialog::instWaitMovieDialog = new WaitMovieDialog(
-                tr("Please wait..."),
+                staticMetaObject.tr("Please wait...", 0),
                 0);
             WaitMovieDialog::instWaitMovieDialog->show();
             repaint();

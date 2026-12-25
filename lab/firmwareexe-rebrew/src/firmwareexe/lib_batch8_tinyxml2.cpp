@@ -306,8 +306,8 @@ private:
 // @0x34d6a1 at slot 12). The former dtor-only stub understated both
 // vtables and misplaced PrintSpace (non-virtual here vs virtual in
 // stock). vptr still at +0x00, so _elementJustOpened stays +0x04;
-// PrintSpace body (calls Print) is virtual-dispatched in stock but
-// its own codegen (direct Print call) is unchanged.
+// PrintSpace body (calls Write) is virtual-dispatched in stock but
+// its own codegen (direct Write call) is unchanged.
 class XMLVisitor {
 public:
     virtual ~XMLVisitor();
@@ -336,7 +336,7 @@ public:
     virtual bool CompactMode(const XMLElement &element);
     virtual void PrintSpace(int depth);
     void Putc(char ch);
-    void Print(const char *format, ...);
+    void Print(const char *format, ...); void Write(const char *data);
     void SealElementIfJustOpened();
     void PushAttribute(const char *name, const char *value);
     void PushAttribute(const char *name, int v);
@@ -406,7 +406,7 @@ private:
 void AlibabaCloud::OSS::tinyxml2::XMLPrinter::PrintSpace(int depth)
 {
     for (int i = 0; i < depth; ++i) {
-        Print("    ");
+        Write("    ");
     }
 }
 // ADDRESS: FIRMWAREEXE 0x0034d96c

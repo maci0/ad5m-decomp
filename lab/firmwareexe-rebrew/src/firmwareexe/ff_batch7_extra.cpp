@@ -809,7 +809,7 @@ void SerialObject::getVSInfoFilament(VirtualSdcardInfo &out)
 void NetworkWifi::changeUIForWIFIConnected(QString ssid)
 {
     m_qstr38 = ssid;
-    QTimer::singleShot(1000, this, "1showWifiList()");
+    QTimer::singleShot(1000, this, "1closeMovieDialog()");
 }
 
 // --- Config / GetConfigFile ---
@@ -818,8 +818,8 @@ void NetworkWifi::changeUIForWIFIConnected(QString ssid)
 uint64_t Config::getCmdLastMsgId()
 {
     m_mutex.lock();
-    if (m_cmdJson.isMember("lastMsgId")) {
-        m_cmdLastMsgId = m_cmdJson["lastMsgId"].asUInt64();
+    if (m_cmdJson.isMember("cmdLastMsgId")) {
+        m_cmdLastMsgId = m_cmdJson["cmdLastMsgId"].asUInt64();
     } else {
         m_cmdLastMsgId = 0;
     }

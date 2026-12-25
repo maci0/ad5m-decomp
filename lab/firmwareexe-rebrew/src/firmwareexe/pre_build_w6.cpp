@@ -11,7 +11,7 @@
 
 static const char *__attribute__((used)) s_rodata_anchor() { return __func__; }
 
-void *pthreadUncompress(void *arg);
+void *pthreadUncompressPrebuild(void *arg);
 
 class UncompressDialog : public QDialog {
 public:
@@ -56,20 +56,20 @@ void PreBuild::slot_usbRemove() {
 // ADDRESS: FIRMWAREEXE 0x0009ba5c
 // SYMBOL: _ZN8PreBuild22startPthreadUncompressEv
 void PreBuild::startPthreadUncompress() {
-    QString tip = tr("Extracting file,please wait...");
+    QString tip = staticMetaObject.tr("Extracting file,please wait...", 0);
     if (UncompressDialog::instUncompressDialog != 0) {
         UncompressDialog::instUncompressDialog->setLabelText(tip);
     } else {
         UncompressDialog::instUncompressDialog = new UncompressDialog(tip, 0);
     }
     UncompressDialog::instUncompressDialog->show();
-    raise();
+    repaint();
     QCoreApplication::processEvents();
     pthread_t tid = 0;
     pthread_attr_t attr;
     pthread_attr_init(&attr);
     pthread_attr_setstacksize(&attr, 0x400000);
-    if (pthread_create(&tid, &attr, pthreadUncompress, this) != 0) {
+    if (pthread_create(&tid, &attr, pthreadUncompressPrebuild, this) != 0) {
         qCritical() << "../source/dialog/preBuild.cpp" << __FUNCTION__ << "create pthread error";
         if (UncompressDialog::instUncompressDialog != 0) {
             UncompressDialog::instUncompressDialog->hide();

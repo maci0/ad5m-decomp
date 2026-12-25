@@ -119,7 +119,7 @@ GuiderLevelPrint::GuiderLevelPrint(QWidget *parent) :
     m_154 = 540;
     m_158 = 0;
     m_timer = new QTimer();
-    m_timer->start();
+    m_timer->stop();
     connect(m_timer, SIGNAL(timeout()), this, SLOT(doRemainTime()));
     ui->l28->setText(tr("The printer is under self-detecting and it may take several minutes"));
     MainWindow::instMainWindow->setPrinterStatus(true, true);

@@ -455,6 +455,7 @@ _Static_assert(offsetof(DisconnectOptionsObj, onSuccess5) == 44, "onSuccess5 off
 _Static_assert(offsetof(DisconnectOptionsObj, onFailure5) == 48, "onFailure5 off");
 
 // ADDRESS: FIRMWAREEXE 0x003822b0
+// SYMBOL: MQTTAsync_freeCommand1
 static void __attribute__((used)) MQTTAsync_freeCommand1(MQTTQueuedCommand *command)
 {
     if (command->command.type == MQTT_PACKET_SUBSCRIBE) {
@@ -531,14 +532,16 @@ __attribute__((used)) const char *rebrew_anchor_ref(void)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00382744
+// SYMBOL: MQTTAsync_unpersistCommand_isra
 static int __attribute__((used)) MQTTAsync_unpersistCommand_isra(void *clientp_, void *seqno_)
 {
+    static const char func[] = "MQTTAsync_unpersistCommand"; /* __func__ before the isra split */
     int rc = 0;
     char key[11];
     int chars = 0;
     void **clientp = (void **)clientp_;
     unsigned int *seqno = (unsigned int *)seqno_;
-    StackTrace_entry(__func__, 232, 3);
+    StackTrace_entry(func, 232, 3);
     if (((MQTTAsyncsObj *)*clientp)->c->MQTTVersion >= 5)
         chars = snprintf(key, sizeof(key), "%s%u", "c5-", *seqno);
     else
@@ -550,7 +553,7 @@ static int __attribute__((used)) MQTTAsync_unpersistCommand_isra(void *clientp_,
     }
     else if ((rc = ((PersistenceObj *)(((MQTTAsyncsObj *)*clientp)->c)->persistence)->premove(((MQTTAsyncsObj *)*clientp)->c->phandle, key)) != 0)
         Log(5, 0, "Error %d removing command from persistence", rc);
-    StackTrace_exit(__func__, 244, &rc, 3);
+    StackTrace_exit(func, 244, &rc, 3);
     return rc;
 }
 
@@ -588,6 +591,7 @@ int MQTTAsync_randomJitter(int currentIntervalBase, int minInterval, int maxInte
 #undef PAHO_MAX
 
 // ADDRESS: FIRMWAREEXE 0x00382de0
+// SYMBOL: MQTTAsync_unpersistCommandsAndMessages
 int MQTTAsync_unpersistCommandsAndMessages(ClientsObj *c)
 {
     int rc = 0;
@@ -623,6 +627,7 @@ int MQTTAsync_unpersistCommandsAndMessages(ClientsObj *c)
 }
 
 // ADDRESS: FIRMWAREEXE 0x0038363c
+// SYMBOL: MQTTAsync_writeContinue
 void MQTTAsync_writeContinue(int socket)
 {
     ListElement *found = ListFindItem(MQTTAsync_handles, &socket, clientSockCompare);
@@ -638,6 +643,7 @@ void MQTTAsync_writeContinue(int socket)
 // MQTTAsync_sleep in lib_batch7_paho_mqtt.c). Payload is
 // MQTTPersistence_message.payload at msg+12 (index 3).
 // ADDRESS: FIRMWAREEXE 0x0038396c
+// SYMBOL: MQTTAsync_emptyMessageQueue
 void MQTTAsync_emptyMessageQueue(ClientsObj *client)
 {
     StackTrace_entry(__func__, 1841, 3);
@@ -655,6 +661,7 @@ void MQTTAsync_emptyMessageQueue(ClientsObj *client)
 }
 
 // ADDRESS: FIRMWAREEXE 0x003857f8
+// SYMBOL: MQTTAsync_NULLPublishResponses
 void MQTTAsync_NULLPublishResponses(void *m_)
 {
     MQTTAsyncsFull *m = (MQTTAsyncsFull *)m_;
@@ -673,6 +680,7 @@ void MQTTAsync_NULLPublishResponses(void *m_)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00385850
+// SYMBOL: MQTTAsync_NULLPublishCommands
 void MQTTAsync_NULLPublishCommands(void *m)
 {
     ListElement *current = NULL;
@@ -693,6 +701,7 @@ void MQTTAsync_NULLPublishCommands(void *m)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00385ab4
+// SYMBOL: setRetryLoopInterval
 void setRetryLoopInterval(int keepalive)
 {
     retryLoopIntervalms = (keepalive * 1000) / 10;
@@ -703,6 +712,7 @@ void setRetryLoopInterval(int keepalive)
 }
 
 // ADDRESS: FIRMWAREEXE 0x00385af0
+// SYMBOL: MQTTAsync_disconnect1
 int MQTTAsync_disconnect1(void *handle, const DisconnectOptionsObj *options, int internal)
 {
     MQTTAsyncsFull *m = (MQTTAsyncsFull *)handle;

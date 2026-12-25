@@ -295,7 +295,7 @@ public:
     inline QDebug &operator<<(int t) { stream->ts << t; return maybeSpace(); }
 };
 inline QDebug qDebug() { return QDebug(QtDebugMsg); }
-
+void qDebug(const char *msg, ...); // qglobal.h
 template <typename T1, typename T2>
 class QPair {
 public:
@@ -931,7 +931,7 @@ int OrcaMulticast::stop()
         close(m_fd4);
         m_fd4 = 0;
     }
-    puts("OrcaMulticast::stop");
+    qDebug("multicast stop");
     return 0;
 }
 

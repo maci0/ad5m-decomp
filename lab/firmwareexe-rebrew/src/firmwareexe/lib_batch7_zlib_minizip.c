@@ -1,5 +1,5 @@
 #define _LARGEFILE64_SOURCE 1
-#define _FILE_OFFSET_BITS 64
+#define _FILE_OFFSET_BIT 64 /* sic, upstream ioapi.h: plain fopen stays fopen */
 #include <stdint.h>
 #include <stddef.h>
 #include <stdlib.h>

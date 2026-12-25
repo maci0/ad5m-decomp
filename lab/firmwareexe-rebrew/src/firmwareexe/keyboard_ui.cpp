@@ -5,10 +5,10 @@
 // TU layout: first-party FlashForge Keyboard UI (Qt 4.8.6
 // widget slots), FUNCTION not LIBRARY. VA-ordered slots
 // 0x000e538c..; keep declaration order (vtable/layout pinned).
-// Class-owned TU (consolidated): 20 anchored functions --
-// displayMode @0x000e50b4 (near-miss, see its banner; rebrew
-// test reports it SKIPPED: no SIZE row in toml for that VA)
-// then widget slots 0x000e538c..0x000e5844 (15 bodies) and
+// Class-owned TU (consolidated): 19 anchored functions --
+// (displayMode @0x000e50b4 is anchored in keyboard_display_w49.cpp;
+// the copy here is unanchored compile context, see its banner)
+// widget slots 0x000e538c..0x000e5844 (15 bodies) and
 // this class's moc methods (metaObject/sendData/backDialog/
 // qt_metacall, 0x0026a288..0x0026a47c; 4 bodies, grouped under
 // the moc banner below; qt_metacast stays in
@@ -21,7 +21,7 @@
 // Sibling Keyboard bodies
 // (on_toolButton_del_pressed, slot_*,
 // on_toolButton_*_clicked, ctor/dtor/Enter/get_key_letter;
-// displayMode now lives here, see its banner)
+// displayMode: keyboard_display_w49.cpp)
 // live in ff_batch11_kb_temp.cpp / ff_batch11_dialogs.cpp
 // under real Qt headers + -ffunction-sections; those siblings
 // cannot merge into this stub-Qt TU without changing
@@ -144,7 +144,7 @@ public:
     void move(const QPoint &p);
     inline void move(int x, int y) { move(QPoint(x, y)); }
     bool close();
-    void setFocusPolicy(Qt::FocusPolicy policy);
+    void setEnabled(bool enable);
 };
 
 class QAbstractButton : public QWidget {
@@ -278,7 +278,7 @@ public:
 // sourceless toml row (no file=/kind=) in
 // rebrew-functions.toml, and slot_*/ctor/dtor siblings
 // stay in ff_batch11_kb_temp.cpp (real Qt headers;
-// displayMode itself is anchored here, near-miss).
+// displayMode is anchored in keyboard_display_w49.cpp).
 //   +0x14 Ui::Keyboard *ui  (ui->lineEdit there)
 //   +0x18 m_displayMode     (canonical name in ff_batch11_kb_temp.cpp;
 //     Table_Diaplay_Mode type + MODE_* stores here -- same 4B slot,
@@ -561,8 +561,8 @@ struct KbIconSlot {
 };
 
 
-// ADDRESS: FIRMWAREEXE 0x000e50b4
-// SYMBOL: _ZN8Keyboard11displayModeE18Table_Diaplay_Mode
+// Matched body of 0x000e50b4: keyboard_display_w49.cpp (real Qt
+// headers). This stub-Qt copy is compile context for the callers below.
 // DISASM-RECOVERED (displayMode @0xe50b4, 728B): tbh switch on
 // mode (cmp r1,#3; bhi epilogue): 0 MODE_DIGITAL @0xe5312,
 // 1 MODE_UPPER @0xe50cc, 2 MODE_LOWER @0xe5224, 3 MODE_SIGN
@@ -588,8 +588,8 @@ struct KbIconSlot {
 // (ui+0xc) right after the ICON_PATH load (@0xe5138) where this
 // spelling loads it at the QIcon point, and stock tail-merges
 // LOWER's suffix/path frees through the shared block @0xe5356
-// where this spelling keeps both inline. Closing the gap needs
-// the real-Qt header TU (ff_batch11_kb_temp.cpp style); this
+// where this spelling keeps both inline. The real-Qt header
+// TU keyboard_display_w49.cpp closes the gap; this
 // stub TU cannot spell wide atomics without inline asm.
 void Keyboard::displayMode(Table_Diaplay_Mode mode)
 {
@@ -755,16 +755,16 @@ void Keyboard::on_specialUp_clicked()
     case 0:
     case 1:
         m_specialPage = 0;
-        ui->specialDown->setFocusPolicy(Qt::TabFocus);
-        ui->specialUp->setFocusPolicy(Qt::NoFocus);
+        ui->specialDown->setEnabled(true);
+        ui->specialUp->setEnabled(false);
         for (int i = 0; i < 9; i++) {
             m_specialBtns[i]->setText(SpecialCode[0][i]);
         }
         break;
     case 2:
         m_specialPage = 1;
-        ui->specialDown->setFocusPolicy(Qt::TabFocus);
-        ui->specialUp->setFocusPolicy(Qt::TabFocus);
+        ui->specialDown->setEnabled(true);
+        ui->specialUp->setEnabled(true);
         for (int i = 0; i < 9; i++) {
             m_specialBtns[i]->setText(SpecialCode[1][i]);
         }
@@ -781,16 +781,16 @@ void Keyboard::on_specialDown_clicked()
     switch (m_specialPage) {
     case 0:
         m_specialPage = 1;
-        ui->specialDown->setFocusPolicy(Qt::TabFocus);
-        ui->specialUp->setFocusPolicy(Qt::TabFocus);
+        ui->specialDown->setEnabled(true);
+        ui->specialUp->setEnabled(true);
         for (int i = 0; i < 9; i++) {
             m_specialBtns[i]->setText(SpecialCode[1][i]);
         }
         break;
     case 1:
         m_specialPage = 2;
-        ui->specialDown->setFocusPolicy(Qt::NoFocus);
-        ui->specialUp->setFocusPolicy(Qt::TabFocus);
+        ui->specialDown->setEnabled(false);
+        ui->specialUp->setEnabled(true);
         for (int i = 0; i < 9; i++) {
             m_specialBtns[i]->setText(SpecialCode[2][i]);
         }

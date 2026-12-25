@@ -1,4 +1,4 @@
-//
+#line 2 "../source/httplib/httplib.h" // stock __FILE__
 //  httplib.h
 //
 //  Copyright (c) 2023 Yuji Hirose. All rights reserved.

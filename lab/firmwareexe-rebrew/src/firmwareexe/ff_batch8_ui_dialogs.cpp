@@ -13,7 +13,7 @@
 // with qatomic_armv6 ldrex/strex loops (no dmb; e.g. getHlsStreamAddress
 // 0x001b1dbc, registerTimeOut 0x001b67a4).
 enum QtMsgType { QtDebugMsg, QtWarningMsg, QtCriticalMsg, QtFatalMsg, QtSystemMsg };
-namespace Qt { enum CaseSensitivity { CaseInsensitive, CaseSensitive }; }
+namespace Qt { enum CaseSensitivity { CaseInsensitive, CaseSensitive }; enum ConnectionType { AutoConnection = 0 }; }
 
 template<typename Enum>
 class QFlags {
@@ -189,14 +189,14 @@ public:
     inline QDebug(QtMsgType t) : stream(new Stream(t)) {}
     ~QDebug();
     inline QDebug &maybeSpace() { if (stream->space) stream->ts << ' '; return *this; }
-    inline QDebug &operator<<(const char *t) { stream->ts << QString::fromAscii(t); return maybeSpace(); }
+    inline QDebug &inlineText(const char *t) { stream->ts << QString::fromAscii(t); return maybeSpace(); }
+    QDebug &operator<<(const char *t); // out-of-line, _ZN6QDebuglsEPKc @0x3cbe0
 };
 inline QDebug qDebug() { return QDebug(QtDebugMsg); }
-// Target (appclient.cpp -O2): first chained operand __FILE__ inlines
-// (fromAscii + QTextStream<<), second operand __func__ calls out-of-line
-// _ZN6QDebuglsEPKc. noinline forwarder reproduces that split; its own
-// body is never byte-compared (fake library-adjacent stub helper).
-__attribute__((noinline)) inline QDebug &qDebugFunc(QDebug &d, const char *s) { return d << s; }
+// Stock (appClient.cpp -O2) calls operator<<(const char *) out-of-line;
+// in registerTimeOut/doNimLogoutPre/doNimLogouted GCC inlined it for the
+// first operand. inlineText() is that inlined copy, so both spellings
+// name the same stock operator.
 
 
 class QEvent;
@@ -242,7 +242,7 @@ public:
     virtual void disconnectNotify(const char *);
     QObject(QObject *parent = 0);
     static bool connect(const QObject *sender, const char *signal,
-                        const QObject *receiver, const char *member, int type = 0);
+                        const QObject *receiver, const char *member, Qt::ConnectionType type = Qt::AutoConnection);
 };
 
 class QEvent {
@@ -435,10 +435,9 @@ public:
     bool m_cameraExist;            // +0x1aa (ff_batch11_mainwindow.cpp)
     uint8_t pad1e[0x01];
     HotPlug *m_hotPlug;            // +0x1ac (ff_batch11_mainwindow.cpp)
-    // +0x1b0 m_wifi (WIFINAMESPACE::Wifi*) per canonical
-    // ff_batch11_mainwindow.cpp/main_window.cpp/ff_batch11_dialogs.cpp
-    // (wifiApStop/wifiStaStop call sites); 4B pointer split, unaccessed
-    // in this TU, offset unchanged. Incomplete type (pointer only).
+    // +0x1b0 m_wifi (WIFINAMESPACE::Wifi*) per ff_batch11_mainwindow.cpp/
+    // main_window.cpp/ff_batch11_dialogs.cpp (wifiApStop/wifiStaStop call
+    // sites); incomplete type, unaccessed in this TU.
     WIFINAMESPACE::Wifi *m_wifi;   // +0x1b0
     uint8_t pad1[0x2d0 - 0x1b4];
     ServerListener *m_serverListener; // +0x2d0
@@ -447,6 +446,7 @@ public:
     static MainWindow *instMainWindow;
     bool getNetworkConnectStatus();
     void setPrinterName();
+    void mainDoCalibration(std::string a, std::string b);
 };
 
 
@@ -1027,13 +1027,13 @@ public:
     void doNimDisconnected();
     void closeNim();
     void doReName(std::string name);
+    void doCalibration(std::string a, std::string b);
     void appFastUpdateStatus();
     bool existThread();
     void tellMainDisconnect();
     void tellMainRegTimeOut();
     void emitRetryTimes(int times);
 };
-
 // update_firmware_process/UpdateManager/MainWindow decls hoisted above (see TU layout).
 
 // AppClient NIM/HLS helpers (contiguous with getInternal/ExternalStatus above;
@@ -1080,7 +1080,7 @@ std::string AppClient::getExternalStatus()
 // SYMBOL: _ZN9AppClient15registerTimeOutEv
 void AppClient::registerTimeOut()
 {
-    qDebugFunc(qDebug() << __FILE__, __func__);
+    qDebug().inlineText("../source/app/appClient.cpp") << __func__;
     if (m_domainMgr) {
         m_domainMgr->requestRefreshNow();
     }
@@ -1091,7 +1091,7 @@ void AppClient::registerTimeOut()
 // SYMBOL: _ZN9AppClient10appNimStopEv
 void AppClient::appNimStop()
 {
-    { QDebug dbg = qDebug(); qDebugFunc(qDebugFunc(dbg, __FILE__), __func__); }
+    qDebug() << "../source/app/appClient.cpp" << __func__;
     m_nimBind = false;
     m_nimOnline = false;
     m_str2cc = "";
@@ -1103,14 +1103,14 @@ void AppClient::appNimStop()
 // SYMBOL: _ZN9AppClient18doRemoveFromServerEv
 void AppClient::doRemoveFromServer()
 {
-    { QDebug dbg = qDebug(); qDebugFunc(qDebugFunc(dbg, __FILE__), __func__); }
+    qDebug() << "../source/app/appClient.cpp" << __func__;
     appNimStop();
     closeNim();
     if (m_httpCmdManager) {
         m_httpCmdManager->stop();
     }
     tellMainDisconnect();
-    QTimer::singleShot(1000, this, "doExistOut()");
+    QTimer::singleShot(1000, this, "1slotCheckExistFromServer()");
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b992c
@@ -1118,7 +1118,7 @@ void AppClient::doRemoveFromServer()
 void AppClient::doNimLogoutPre()
 {
     m_nimBind = true;
-    qDebugFunc(qDebug() << __FILE__, __func__);
+    qDebug().inlineText("../source/app/appClient.cpp") << __func__;
 }
 
 // ADDRESS: FIRMWAREEXE 0x001b99fc
@@ -1127,7 +1127,7 @@ void AppClient::doNimLogouted()
 {
     m_nimOnline = true;
     m_connected = false;
-    qDebugFunc(qDebug() << __FILE__, __func__);
+    qDebug().inlineText("../source/app/appClient.cpp") << __func__;
     MainWindow::instMainWindow->m_serverListener->setBindStatus(0);
 }
 
@@ -1135,7 +1135,7 @@ void AppClient::doNimLogouted()
 // SYMBOL: _ZN9AppClient17doNimDisconnectedEv
 void AppClient::doNimDisconnected()
 {
-    { QDebug dbg = qDebug(); qDebugFunc(qDebugFunc(dbg, __FILE__), __func__); }
+    qDebug() << "../source/app/appClient.cpp" << __func__;
     m_str2cc = "";
     m_str2c8 = "";
     m_connected = false;
@@ -1146,12 +1146,30 @@ void AppClient::doNimDisconnected()
 
 // ADDRESS: FIRMWAREEXE 0x001c0040
 // SYMBOL: _ZN9AppClient8doReNameESs
-void AppClient::doReName(std::string name)
+__attribute__((section(".text._ZN9AppClient8doReNameESs"))) void AppClient::doReName(std::string name) // own section: keeps the relocation of the call to the .part clone
 {
-    { QDebug dbg = qDebug(); qDebugFunc(qDebugFunc(dbg, __FILE__), __func__); }
+    qDebug() << "../source/app/appClient.cpp" << __func__;
     getConfigFile()->configFile()->setPrinterName(name);
     MainWindow::instMainWindow->setPrinterName();
+    appFastUpdateStatus();
+}
+
+// No ADDRESS row (bound in app_client.cpp): defined here so GCC splits it as
+// in stock and doReName calls appFastUpdateStatus() [clone .part.36] @0x1b0968.
+void AppClient::appFastUpdateStatus()
+{
     if (m_connected) {
-        appFastUpdateStatus();
+        pthread_mutex_lock(&m_quickPostMutex);
+        m_quickPost = true;
+        pthread_mutex_unlock(&m_quickPostMutex);
     }
+}
+
+// No ADDRESS row (0x001bff2c is bound in app_client_w4.cpp): third caller that
+// keeps the clone above out-of-line, as the stock callers do.
+void AppClient::doCalibration(std::string a, std::string b)
+{
+    qDebug() << "../source/app/appClient.cpp" << __func__;
+    MainWindow::instMainWindow->mainDoCalibration(a, b);
+    appFastUpdateStatus();
 }

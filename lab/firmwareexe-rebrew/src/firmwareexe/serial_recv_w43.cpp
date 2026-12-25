@@ -50,7 +50,7 @@ int Serial::recv(std::string &data, bool isBedMesh)
             char *p = strstr(m_buf + m_bufStart, m_tail.c_str());
             if (p != NULL) {
                 *p = '\0';
-                data.append(m_buf + m_bufStart, strlen(m_buf + m_bufStart));
+                data.assign(m_buf + m_bufStart, strlen(m_buf + m_bufStart));
                 m_bufStart += data.size() + m_tail.size();
                 if (isBedMesh) {
                     emit sig_bedMesh(QString().fromStdString(data));

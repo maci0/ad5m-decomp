@@ -116,6 +116,79 @@ struct MultipartUpload {
     ~MultipartUpload();
     _M m_key;
 };
+// Upstream model headers; members up to the last one with a dtor.
+struct Owner {
+    ~Owner();
+    _M id_;
+    _M displayName_;
+};
+struct Tag {
+    ~Tag();
+    _M key_;
+    _M value_;
+};
+struct Tagging {
+    ~Tagging();
+    std::vector<Tag> tagSet_;
+};
+struct LiveChannelInfo {
+    ~LiveChannelInfo();
+    _M name, description, status, lastModified, publishUrl, playUrl;
+};
+struct LiveRecord {
+    ~LiveRecord();
+    _M startTime, endTime, remoteAddr;
+};
+struct Part {
+    ~Part();
+    int32_t partNumber_;
+    int64_t size_;
+    uint64_t cRC64_;
+    _M lastModified_;
+    _M eTag_;
+};
+struct DeletedObject {
+    ~DeletedObject();
+    _M key_;
+    _M versionId_;
+    _M deleteMarkerVersionId_;
+    bool deleteMarker_;
+};
+struct DeleteMarkerSummary {
+    ~DeleteMarkerSummary();
+    _M key_;
+    _M versionid_;
+    _M lastModified_;
+    bool isLatest_;
+    Owner owner_;
+};
+struct ObjectVersionSummary {
+    ~ObjectVersionSummary();
+    _M key_, versionid_, eTag_, lastModified_, storageClass_, type_;
+    int64_t size_;
+    bool isLatest_;
+    Owner owner_;
+};
+struct ObjectSummary {
+    ~ObjectSummary();
+    _M key_, eTag_;
+    int64_t size_;
+    _M lastModified_, storageClass_, type_;
+    Owner owner_;
+    _M restoreInfo_;
+};
+struct LifecycleRule {
+    ~LifecycleRule();
+    _M id_;
+    _M prefix_;
+};
+struct Bucket {
+    ~Bucket();
+    _M location_, name_, creationDate_, intranetEndpoint_, extranetEndpoint_;
+    int storageClass_;
+    Owner owner_;
+};
+enum class InventoryOptionalField { NotSet = 0 };
 typedef std::shared_ptr<std::iostream> IStreamPtr;
 
 // Stock TI bases (.symtab _ZTIN...9OssResultE 8B root; _ZTV... 16B):
@@ -247,12 +320,12 @@ public:
 private:
     // Upstream OssRequest.h (+0x38): partSize_/objectSize_ (u64,
     // 16B) + threadNum_ (u32) + pad = 20B; checkpointDir_ +
-    // checkpointDirW_ + mtime_ strings at +0x4c/+0x50/+0x54
+    // checkpointDirW_ (wstring) + mtime_ at +0x4c/+0x50/+0x54
     // (stock D1 0x2dd2e0); requestPayer_ + pad + trafficLimit_
     // (u64) = 16B; versionId_ string +0x68.
     uint8_t p0_[20];
     _M checkpointDir_;  // +0x4c
-    _M checkpointDirW_; // +0x50
+    std::wstring checkpointDirW_; // +0x50
     _M mtime_;          // +0x54
     uint8_t p1_[16];
     _M versionId_; // +0x68
@@ -350,9 +423,9 @@ class GetBucketAclResult : public OssResult {
 public:
     virtual ~GetBucketAclResult();
 private:
-    // Upstream AccessControlListResult holds one ACL _M slot at
-    // +0x0c (4B stub, same size/type as before; name only).
-    _M accessControlList_;
+    // Upstream GetBucketAclResult.h: owner_ at +0x0c (stock D1
+    // 0x2f1418 calls Owner D1 there); acl_ has no dtor.
+    Owner owner_;
 };
 // ADDRESS: FIRMWAREEXE 0x002f1418
 // SYMBOL: _ZN12AlibabaCloud3OSS18GetBucketAclResultD1Ev
@@ -392,7 +465,7 @@ private:
     int maxKeys_;     // +0x48
     bool maxKeysIsSet_;  // +0x4c
     uint8_t pad2b[3];
-    _M tag_;        // +0x50 (Tag: key_+value_ pair)
+    Tag tag_;       // +0x50 (key_+value_ pair)
 };
 // ADDRESS: FIRMWAREEXE 0x002f1538
 // SYMBOL: _ZN12AlibabaCloud3OSS18ListBucketsRequestD1Ev
@@ -679,9 +752,9 @@ class GetObjectByUrlRequest : public ServiceRequest {
 public:
     virtual ~GetObjectByUrlRequest();
 private:
-    // Sole string ctor arg per lib_batch9_oss_client.cpp
-    // GetObjectByUrlRequest(std::string const&): url_ at +0x30.
-    _M url_;
+    // The url goes to ServiceRequest::path_; stock D1 0x2f1f60
+    // calls ObjectMetaData D1 at +0x30.
+    ObjectMetaData metaData_;
 };
 // ADDRESS: FIRMWAREEXE 0x002f1f60
 // SYMBOL: _ZN12AlibabaCloud3OSS21GetObjectByUrlRequestD1Ev
@@ -969,7 +1042,7 @@ private:
     InventoryDestination m_destination_;
     uint32_t m_schedule_;
     uint32_t m_includedObjectVersions_;
-    _M m_optionalFields_;
+    std::vector<InventoryOptionalField> m_optionalFields_;
 };
 // ADDRESS: FIRMWAREEXE 0x00315f80
 // SYMBOL: _ZN12AlibabaCloud3OSS22InventoryConfigurationD1Ev
@@ -982,7 +1055,7 @@ private:
     _M prefix_;
     _M marker_;
     _M nextMarker_;
-    _M liveChannelList_;
+    std::vector<LiveChannelInfo> liveChannelList_;
 };
 // ADDRESS: FIRMWAREEXE 0x0031ef88
 // SYMBOL: _ZN12AlibabaCloud3OSS21ListLiveChannelResultD1Ev
@@ -992,7 +1065,7 @@ class GetLiveChannelHistoryResult : public OssResult {
 public:
     virtual ~GetLiveChannelHistoryResult();
 private:
-    _M recordList_;
+    std::vector<LiveRecord> recordList_;
 };
 // ADDRESS: FIRMWAREEXE 0x0031f00c
 // SYMBOL: _ZN12AlibabaCloud3OSS27GetLiveChannelHistoryResultD1Ev
@@ -1045,7 +1118,7 @@ private:
     _M key_;
     _M bucket_;
     uint8_t p2_[4];
-    _M partList_;
+    std::vector<Part> partList_;
 };
 // ADDRESS: FIRMWAREEXE 0x0031f24c
 // SYMBOL: _ZN12AlibabaCloud3OSS15ListPartsResultD1Ev
@@ -1079,7 +1152,7 @@ private:
     _M eTag_;
     _M encodingType_;
     uint8_t p1_[12];
-    _M content_;
+    IStreamPtr content_;
 };
 // ADDRESS: FIRMWAREEXE 0x0031f388
 // SYMBOL: _ZN12AlibabaCloud3OSS29CompleteMultipartUploadResultD1Ev
@@ -1098,7 +1171,7 @@ class GetObjectTaggingResult : public OssObjectResult {
 public:
     virtual ~GetObjectTaggingResult();
 private:
-    _M tagging_;
+    Tagging tagging_;
 };
 // ADDRESS: FIRMWAREEXE 0x0031f500
 // SYMBOL: _ZN12AlibabaCloud3OSS22GetObjectTaggingResultD1Ev
@@ -1190,7 +1263,7 @@ class GetObjectAclResult : public OssObjectResult {
 public:
     virtual ~GetObjectAclResult();
 private:
-    _M owner_;
+    Owner owner_;
 };
 // ADDRESS: FIRMWAREEXE 0x0031f8a8
 // SYMBOL: _ZN12AlibabaCloud3OSS18GetObjectAclResultD1Ev
@@ -1201,7 +1274,7 @@ public:
     virtual ~DeleteObjectVersionsResult();
 private:
     uint8_t p0_[4];
-    _M deletedObjects_;
+    std::vector<DeletedObject> deletedObjects_;
 };
 // ADDRESS: FIRMWAREEXE 0x0031f910
 // SYMBOL: _ZN12AlibabaCloud3OSS26DeleteObjectVersionsResultD1Ev
@@ -1212,7 +1285,7 @@ public:
     virtual ~DeleteObjectsResult();
 private:
     uint8_t p0_[4];
-    _M keyList_;
+    std::list<std::string> keyList_;
 };
 // ADDRESS: FIRMWAREEXE 0x0031f978
 // SYMBOL: _ZN12AlibabaCloud3OSS19DeleteObjectsResultD1Ev
@@ -1231,11 +1304,9 @@ private:
     _M delimiter_;
     _M encodingType_;
     uint8_t p1_[8];
-    _M commonPrefixes_;
-    uint8_t p2_[8];
-    _M objectVersionSummarys_;
-    uint8_t p3_[8];
-    _M deleteMarkerSummarys_;
+    std::vector<std::string> commonPrefixes_;
+    std::vector<ObjectVersionSummary> objectVersionSummarys_;
+    std::vector<DeleteMarkerSummary> deleteMarkerSummarys_;
 };
 // ADDRESS: FIRMWAREEXE 0x0031f9e0
 // SYMBOL: _ZN12AlibabaCloud3OSS24ListObjectVersionsResultD1Ev
@@ -1253,9 +1324,8 @@ private:
     _M delimiter_;
     _M encodingType_;
     uint8_t p1_[12];
-    _M commonPrefixes_;
-    uint8_t p2_[8];
-    _M objectSummarys_;
+    std::vector<std::string> commonPrefixes_;
+    std::vector<ObjectSummary> objectSummarys_;
 };
 // ADDRESS: FIRMWAREEXE 0x0031faac
 // SYMBOL: _ZN12AlibabaCloud3OSS19ListObjectsV2ResultD1Ev
@@ -1286,7 +1356,7 @@ class GetBucketTaggingResult : public OssResult {
 public:
     virtual ~GetBucketTaggingResult();
 private:
-    _M tagging_;
+    Tagging tagging_;
 };
 // ADDRESS: FIRMWAREEXE 0x0031fe40
 // SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketTaggingResultD1Ev
@@ -1335,7 +1405,7 @@ class GetBucketCorsResult : public OssResult {
 public:
     virtual ~GetBucketCorsResult();
 private:
-    _M ruleList_;
+    std::list<CORSRule> ruleList_;
 };
 // ADDRESS: FIRMWAREEXE 0x00320030
 // SYMBOL: _ZN12AlibabaCloud3OSS19GetBucketCorsResultD1Ev
@@ -1354,7 +1424,7 @@ class GetBucketLifecycleResult : public OssResult {
 public:
     virtual ~GetBucketLifecycleResult();
 private:
-    _M lifecycleRuleList_;
+    std::vector<LifecycleRule> lifecycleRuleList_;
 };
 // ADDRESS: FIRMWAREEXE 0x003200f4
 // SYMBOL: _ZN12AlibabaCloud3OSS24GetBucketLifecycleResultD1Ev
@@ -1364,7 +1434,7 @@ class GetBucketRefererResult : public OssResult {
 public:
     virtual ~GetBucketRefererResult();
 private:
-    _M refererList_;
+    std::vector<std::string> refererList_;
 };
 // ADDRESS: FIRMWAREEXE 0x0032015c
 // SYMBOL: _ZN12AlibabaCloud3OSS22GetBucketRefererResultD1Ev
@@ -1410,7 +1480,7 @@ private:
     _M marker_;
     _M nextMarker_;
     uint8_t p1_[8];
-    _M buckets_;
+    std::vector<Bucket> buckets_;
 };
 // ADDRESS: FIRMWAREEXE 0x003203b8
 // SYMBOL: _ZN12AlibabaCloud3OSS17ListBucketsResultD1Ev
@@ -1432,18 +1502,14 @@ private:
     uint8_t p0_[20];
     _M modifiedSince_;
     _M unmodifiedSince_;
-    _M matchingETags_;
-    uint8_t p1_[8];
-    _M nonmatchingETags_;
-    uint8_t p2_[8];
+    std::vector<std::string> matchingETags_;
+    std::vector<std::string> nonmatchingETags_;
     _M filePath_;
     _M tempFilePath_;
-    _M content_;
-    uint8_t p3_[4];
-    _M responseHeaderParameters_;
-    uint8_t p4_[20];
-    _M filePathW_;
-    _M tempFilePathW_;
+    IStreamPtr content_;
+    std::map<std::string, std::string> responseHeaderParameters_;
+    std::wstring filePathW_;
+    std::wstring tempFilePathW_;
 };
 // ADDRESS: FIRMWAREEXE 0x00320498
 // SYMBOL: _ZN12AlibabaCloud3OSS21DownloadObjectRequestD1Ev
@@ -1466,12 +1532,11 @@ class CompleteMultipartUploadRequest : public OssObjectRequest {
 public:
     virtual ~CompleteMultipartUploadRequest();
 private:
-    _M partList_;
-    uint8_t p1_[8];
+    std::vector<Part> partList_;
     _M uploadId_;
     _M encodingType_;
     uint8_t p2_[4];
-    _M metaData_;
+    ObjectMetaData metaData_;
 };
 // ADDRESS: FIRMWAREEXE 0x003288e4
 // SYMBOL: _ZN12AlibabaCloud3OSS30CompleteMultipartUploadRequestD1Ev
@@ -1523,6 +1588,14 @@ AlibabaCloud::OSS::Signer::~Signer() {}
 // (shared_ptr<HttpRequest> returns by value, Http::Method not int).
 // HttpRequest is defined above (line ~796) so the signature binds.
 namespace Http { enum Method { Method_Default = 0 }; }
+class HttpClient;
+class ClientConfiguration { // 100B, layout in oss_dtors_w35.cpp
+public:
+    ~ClientConfiguration();
+private:
+    std::string userAgent;
+    uint32_t rest_[24];
+};
 class Client {
 public:
     // Stock _ZTV...6ClientE 0x69e1c8 24B: offset-to-top/RTTI,NULL,NULL,pure,hasResponseError. Non-pure dtor (Signer note).
@@ -1530,11 +1603,10 @@ public:
     virtual std::shared_ptr<HttpRequest> buildHttpRequest(const std::string &, const ServiceRequest &, Http::Method) const = 0;
     virtual bool hasResponseError(const std::shared_ptr<HttpResponse> &) const;
 private:
-    uint8_t p0_[12];
-    _M m0_;
-    _M m1_;
-    uint8_t p1_[96];
-    _M m2_;
+    uint32_t p0_[3];                         // +0x04 (requestDateOffset_ u64 at +0x08)
+    std::string serviceName_;                // +0x10
+    ClientConfiguration configuration_;      // +0x14
+    std::shared_ptr<HttpClient> httpClient_; // +0x78
 };
 // ADDRESS: FIRMWAREEXE 0x003503d4
 // SYMBOL: _ZN12AlibabaCloud3OSS6ClientD1Ev
@@ -1578,11 +1650,9 @@ private:
     uint8_t p0_[4];
     _M expression_;
     uint8_t p1_[24];
-    _M streamBuffer_;
-    uint8_t p2_[4];
-    _M upperContent_;
-    uint8_t p3_[4];
-    _M upperResponseStreamFactory_;
+    std::shared_ptr<std::streambuf> streamBuffer_;
+    IStreamPtr upperContent_;
+    IOStreamFactory upperResponseStreamFactory_;
 };
 // ADDRESS: FIRMWAREEXE 0x00368088
 // SYMBOL: _ZN12AlibabaCloud3OSS19SelectObjectRequestD1Ev

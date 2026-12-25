@@ -71,7 +71,7 @@ public:
 // SYMBOL: _ZN11MqttManagerC2EP7QObject
 MqttManager::MqttManager(QObject *parent)
     : QObject(parent), m_client(0), m_callback(0), m_connected(false), m_stopConnect(false), m_b12(false) {
-    qCritical() << __FUNCTION__ << "Initialize MQTT manager.";
+    qCritical() << __FUNCTION__ << "Initialize MQTT manager";
     m_regInfo = MqttMgrRegInfo();
 }
 

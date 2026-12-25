@@ -378,9 +378,9 @@ namespace Json {
 // ff_batch9_config_str.cpp:237): ValueHolder union +0x00 (8B),
 // bits_ +0x08, comments_ +0x0c, start_ +0x10, limit_ +0x14;
 // sizeof 0x18 ARM32 (was opaque pad[0x18], same size/offsets).
-// Assignment is by-value copy-and-swap upstream
-// (Value& operator=(Value other)), not const&/&& overloads; spell
-// it that way so relocs name the stock symbol. No body here
+// Stock has the const& (@0x2ae6b4) and && (@0x2ae6ec) assignment
+// overloads, not the by-value copy-and-swap; the bodies below
+// assign temporaries, so they call the && one. No body here
 // accesses the typed members (only operator[]/assign/isMember
 // calls), so codegen is unchanged.
 class Value {
@@ -413,7 +413,7 @@ public:
     ptrdiff_t limit_;       // +0x14 (sizeof(Value)==0x18)
     Value(const std::string &s);
     ~Value();
-    Value &operator=(Value other);
+    Value &operator=(Value &&other);
     Value &operator[](const char *key);
     Value(bool v);
     Value(const Value &other);
@@ -605,7 +605,7 @@ public:
     Json::Value m_webConsoleJson; // +0x1c8
     // +0x1e0..0x267: canonical typed view per ff_batch8_config_set.cpp
     // (initWebConsoleInfo @0xec878 string assigns @0xec88a-8b8, int
-    // zeroes @0xec8c0-ec8dc, 200 @0xec902, "idle" @0xec910; set/getFilament
+    // zeroes @0xec8c0-ec8dc, 200 @0xec902, "success" @0xec910; set/getFilament
     // @0xf2110/0xf2189 raw+0x22c). Old-ABI std::string is 4B, so offsets
     // identical to former uint8_t[4] _raw slots; no body here accesses
     // this span (getBootstrapUrl/setRegionDomains touch +0x268..+0x2f0).
@@ -618,7 +618,7 @@ public:
     std::string m_info_str_210;                 // +0x210
     std::string m_info_str_214;                 // +0x214
     int m_info_int_218;                         // +0x218 (=200, canonical m_info_int_218)
-    std::string m_info_str_21c;                 // +0x21c ("idle", canonical m_info_str_21c)
+    std::string m_info_str_21c;                 // +0x21c ("success", canonical m_info_str_21c)
     int m_info_int_220;                         // +0x220
     std::string m_info_str_224;                 // +0x224
     int m_filamentType;                         // +0x228
@@ -771,7 +771,7 @@ void Config::setFlashCloudAccount(const std::string &v)
     m_mutex.lock();
     qDebug() << "../source/config/Config.cpp" << __func__;
     m_flashCloudAccount = v;
-    m_flashCloudJson["account"] = Json::Value(v);
+    m_flashCloudJson["flashCloudAccount"] = Json::Value(v);
     m_rootJson["flashcloud"] = Json::Value(m_flashCloudJson);
     writeToConfig();
     m_mutex.unlock();

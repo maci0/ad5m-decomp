@@ -449,7 +449,7 @@ void SerialObject::doDelayCmd(QString cmd)
 QString SerialObject::cmdProbeCalibration()
 {
     m_sendG28Status = true;
-    QString res = sendGcodeCmd("probe_cal", true, APIType_Default, false, false);
+    QString res = sendGcodeCmd("PROBE_CALIBRATE", true, APIType_Default, false, false);
     m_sendG28Status = false;
     return res;
 }
@@ -459,7 +459,7 @@ QString SerialObject::cmdProbeCalibration()
 QString SerialObject::cmdBedCalibration()
 {
     m_sendG28Status = true;
-    QString res = sendGcodeCmd("bed_cal", true, APIType_Default, false, true);
+    QString res = sendGcodeCmd("BED_MESH_CALIBRATE", true, APIType_Default, false, true);
     m_sendG28Status = false;
     return res;
 }
@@ -469,7 +469,7 @@ QString SerialObject::cmdBedCalibration()
 QString SerialObject::cmdShaperCalibration()
 {
     m_sendG28Status = true;
-    QString res = sendGcodeCmd("shaper_cal", true, APIType_Default, false, true);
+    QString res = sendGcodeCmd("SHAPER_CALIBRATE", true, APIType_Default, false, true);
     m_sendG28Status = false;
     return res;
 }
@@ -479,7 +479,7 @@ QString SerialObject::cmdShaperCalibration()
 void SerialObject::cmdPidCalibration()
 {
     m_sendG28Status = true;
-    QString res = sendGcodeCmd("pid_cal", true, APIType_Default, false, true);
+    QString res = sendGcodeCmd("PID_CALIBRATE HEATER=extruder TARGET=260", true, APIType_Default, false, true);
     m_sendG28Status = false;
 }
 
@@ -564,9 +564,9 @@ void SerialObject::setClearFanControl(bool enable)
 {
     m_clearFanEnabled = true;
     if (enable) {
-        m_powerCfg.m_clearFan = "on";
+        m_powerCfg.m_clearFan = "1.0";
     } else {
-        m_powerCfg.m_clearFan = "off";
+        m_powerCfg.m_clearFan = "0.0";
     }
 }
 
@@ -576,10 +576,10 @@ void SerialObject::setttingClearFan(bool enable)
 {
     if (enable) {
         clearFanValue(100.0f);
-        m_powerCfg.m_clearFan = "on";
+        m_powerCfg.m_clearFan = "1.0";
     } else {
         clearFanValue(0.0f);
-        m_powerCfg.m_clearFan = "off";
+        m_powerCfg.m_clearFan = "0.0";
     }
 }
 
@@ -671,8 +671,8 @@ void SerialObject::loadPowerCfgFile()
 // SYMBOL: _ZN12SerialObject27doCalibrationBeforePrintingEv
 void SerialObject::doCalibrationBeforePrinting()
 {
-    sendGcodeCmd("cmd1", true, APIType_Default, false, false);
-    sendGcodeCmd("cmd2", true, APIType_Default, false, false);
+    sendGcodeCmd("PROBE_CALIBRATE", true, APIType_Default, false, false);
+    sendGcodeCmd("Z_OFFSET_APPLY_PROBE", true, APIType_Default, false, false);
 }
 
 // ADDRESS: FIRMWAREEXE 0x000bda50
@@ -680,8 +680,8 @@ void SerialObject::doCalibrationBeforePrinting()
 void SerialObject::pausePrintDo()
 {
     setRightNozzleTemp(0);
-    sendGcodeCmd("cmd1", true, APIType_Default, false, false);
-    sendGcodeCmd("cmd2", true, APIType_Default, false, false);
+    sendGcodeCmd("M106 S0 T0", true, APIType_Default, false, false);
+    sendGcodeCmd("SET_FAN_SPEED FAN=chamber_fan SPEED=0", true, APIType_Default, false, false);
 }
 
 // ADDRESS: FIRMWAREEXE 0x001d5964

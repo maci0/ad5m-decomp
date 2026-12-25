@@ -45,7 +45,7 @@ int UpdateManager::decompressPacketToTempDir()
             std::string dir = fileInfo.absolutePath().toStdString();
             std::string tempDir = dir + "/temp";
             if (access(tempDir.c_str(), 0) == 0) {
-                remove(tempDir.c_str());
+                unlink(tempDir.c_str());
             }
             mkdir(tempDir.c_str(), 0775);
             sync();

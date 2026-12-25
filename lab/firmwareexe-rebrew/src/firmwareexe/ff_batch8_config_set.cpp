@@ -240,7 +240,7 @@ public:
     Json::Value m_webConsoleJson; // +0x1c8
     // Web-console-info block (initWebConsoleInfo @0xec878,
     // ff_batch9_final_o2.cpp bodies: string assigns @0xec88a-8b8,
-    // int zeroes @0xec8c0-ec8dc, 200 @0xec902, "idle"/"1234" assigns).
+    // int zeroes @0xec8c0-ec8dc, 200 @0xec902, "success"/"idle" assigns).
     // No .symtab getter/setter names these slots, so names stay
     // offset-indexed (never invented): m_info_str_1e0="50-300 microns",
     // m_info_str_1e4="Bed 0-100 ..", m_info_str_1e8="Nozzle 0-280 ..".
@@ -253,7 +253,7 @@ public:
     std::string m_info_str_210; // +0x210 ("" assign)
     std::string m_info_str_214; // +0x214 ("" assign)
     int m_info_int_218;        // +0x218 (=200 @0xec902)
-    std::string m_info_str_21c; // +0x21c ("idle" assign @0xec910)
+    std::string m_info_str_21c; // +0x21c ("success" assign @0xec910)
     int m_info_int_220;        // +0x220 (zeroed @0xec91c)
     std::string m_info_str_224; // +0x224 (assign @0xec92e)
     int m_filamentType;        // +0x228 (set/getFilamentType @0xf2241/0xf22b5; ff_batch9_config_str.cpp)

@@ -5,7 +5,7 @@
 #include <QtCore/QString>
 #include <QtGui/QDialog>
 #include <QtGui/QPushButton>
-#include <QtGui/QStackedWidget>
+#include <QtGui/QGridLayout>
 #include <QtGui/QWidget>
 
 static const char _rodata_anchor_fil[] = "x";
@@ -27,7 +27,8 @@ public:
 class LoadFilament : public QWidget {
 public:
     static LoadFilament *instLoadFilament;
-    uint8_t pad_14[0x04];
+    uint8_t pad_14[0x30];
+    LoadFilament(ExtruderType type, QWidget *parent = 0);
 };
 
 class ClearFilament : public QWidget {
@@ -45,10 +46,9 @@ public:
 };
 
 namespace Ui {
-
 struct Filament {
     uint8_t pad_00[0x0c];
-    QStackedWidget *stackedWidget; // 0x0c
+    QGridLayout *gridLayout;       // 0x0c
     uint8_t pad_10[0x04];
     QPushButton *clearBtn;         // 0x14
     QPushButton *loadBtn;          // 0x18
@@ -83,13 +83,13 @@ void Filament::initUnloadWidget() {
             AutoCloseDialog::instAutoCloseDialog->setVisible(true);
             return;
         }
-        ui->stackedWidget->removeWidget(LoadFilament::instLoadFilament);
-        LoadFilament::instLoadFilament->deleteLater();
+        ui->gridLayout->removeWidget(LoadFilament::instLoadFilament);
+        LoadFilament::instLoadFilament->close();
         LoadFilament::instLoadFilament = 0;
     }
     if (ClearFilament::instClearFilament) {
-        ui->stackedWidget->removeWidget(ClearFilament::instClearFilament);
-        ClearFilament::instClearFilament->deleteLater();
+        ui->gridLayout->removeWidget(ClearFilament::instClearFilament);
+        ClearFilament::instClearFilament->close();
         ClearFilament::instClearFilament = 0;
     }
     if (!ChangeFilament::instChangeFilament) {
@@ -101,7 +101,7 @@ void Filament::initUnloadWidget() {
             "background-image: url(:/res/icon/filament/clearFilament.png);background-color: #3E3E3E;border:0px;border-bottom:2px solid rgb(85, 87, 83);");
         ChangeFilament::instChangeFilament = new ChangeFilament(EXTRUDER_2, 0);
         ChangeFilament::instChangeFilament->setVisible(true);
-        ui->stackedWidget->addWidget(ChangeFilament::instChangeFilament);
+        ui->gridLayout->addWidget(ChangeFilament::instChangeFilament);
         update();
     }
 }
@@ -117,13 +117,13 @@ void Filament::initLoadWidget() {
             AutoCloseDialog::instAutoCloseDialog->setVisible(true);
             return;
         }
-        ui->stackedWidget->removeWidget(ChangeFilament::instChangeFilament);
-        ChangeFilament::instChangeFilament->deleteLater();
+        ui->gridLayout->removeWidget(ChangeFilament::instChangeFilament);
+        ChangeFilament::instChangeFilament->close();
         ChangeFilament::instChangeFilament = 0;
     }
     if (ClearFilament::instClearFilament) {
-        ui->stackedWidget->removeWidget(ClearFilament::instClearFilament);
-        ClearFilament::instClearFilament->deleteLater();
+        ui->gridLayout->removeWidget(ClearFilament::instClearFilament);
+        ClearFilament::instClearFilament->close();
         ClearFilament::instClearFilament = 0;
     }
     if (!LoadFilament::instLoadFilament) {
@@ -133,9 +133,9 @@ void Filament::initLoadWidget() {
             "background-image: url(:/res/icon/filament/unloadFilament.png);background-color: #3E3E3E;border:0px;border-bottom:2px solid rgb(85, 87, 83);");
         ui->clearBtn->setStyleSheet(
             "background-image: url(:/res/icon/filament/clearFilament.png);background-color: #3E3E3E;border:0px;border-bottom:2px solid rgb(85, 87, 83);");
-        LoadFilament::instLoadFilament = reinterpret_cast<LoadFilament *>(new ChangeFilament(EXTRUDER_2, 0));
+        LoadFilament::instLoadFilament = new LoadFilament(EXTRUDER_2, 0);
         LoadFilament::instLoadFilament->setVisible(true);
-        ui->stackedWidget->addWidget(LoadFilament::instLoadFilament);
+        ui->gridLayout->addWidget(LoadFilament::instLoadFilament);
         update();
     }
 }
@@ -151,8 +151,8 @@ void Filament::initClearWidget() {
             AutoCloseDialog::instAutoCloseDialog->setVisible(true);
             return;
         }
-        ui->stackedWidget->removeWidget(LoadFilament::instLoadFilament);
-        LoadFilament::instLoadFilament->deleteLater();
+        ui->gridLayout->removeWidget(LoadFilament::instLoadFilament);
+        LoadFilament::instLoadFilament->close();
         LoadFilament::instLoadFilament = 0;
     }
     if (ChangeFilament::instChangeFilament) {
@@ -162,8 +162,8 @@ void Filament::initClearWidget() {
             AutoCloseDialog::instAutoCloseDialog->setVisible(true);
             return;
         }
-        ui->stackedWidget->removeWidget(ChangeFilament::instChangeFilament);
-        ChangeFilament::instChangeFilament->deleteLater();
+        ui->gridLayout->removeWidget(ChangeFilament::instChangeFilament);
+        ChangeFilament::instChangeFilament->close();
         ChangeFilament::instChangeFilament = 0;
     }
     if (!ClearFilament::instClearFilament) {
@@ -175,7 +175,7 @@ void Filament::initClearWidget() {
             "background-image: url(:/res/icon/filament/clearFilament_c.png);border:0px;background-color: #3E3E3E;border-bottom:2px solid #328DF8;");
         ClearFilament::instClearFilament = new ClearFilament(EXTRUDER_2, 0);
         ClearFilament::instClearFilament->setVisible(true);
-        ui->stackedWidget->addWidget(ClearFilament::instClearFilament);
+        ui->gridLayout->addWidget(ClearFilament::instClearFilament);
         update();
     }
 }

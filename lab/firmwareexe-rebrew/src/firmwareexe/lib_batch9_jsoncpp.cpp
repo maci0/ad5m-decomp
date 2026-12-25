@@ -422,7 +422,7 @@ Json::Value::Value(const char *begin, const char *end) {
 Json::Value::Value(const std::string &value) {
     initBasic(stringValue, true);
     value_.string_ = duplicateAndPrefixStringValue(value.data(),
-                                                    value.size());
+                                                    value.length());
 }
 
 // ADDRESS: FIRMWAREEXE 0x002ae5b8
@@ -535,7 +535,7 @@ const Value *Json::Value::operator[](const char *key) const {
 // ADDRESS: FIRMWAREEXE 0x002b0cd0
 // SYMBOL: _ZNK4Json5ValueixERKSs
 const Value *Json::Value::operator[](const std::string &key) const {
-    const Value *volatile found = find(key.data(), key.data() + key.size());
+    const Value *volatile found = find(key.data(), key.data() + key.length());
     return found != 0 ? found : &nullSingleton();
 }
 
@@ -548,7 +548,7 @@ Value &Json::Value::operator[](const char *key) {
 // ADDRESS: FIRMWAREEXE 0x002b0d48
 // SYMBOL: _ZN4Json5ValueixERKSs
 Value &Json::Value::operator[](const std::string &key) {
-    return resolveReference(key.data(), key.data() + key.size());
+    return resolveReference(key.data(), key.data() + key.length());
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b0d80
@@ -588,7 +588,7 @@ Json::Value Json::Value::get(const char *key,
 // SYMBOL: _ZNK4Json5Value3getERKSsRKS0_
 Json::Value Json::Value::get(const std::string &key,
                              const Value &defaultValue) const {
-    return get(key.data(), key.data() + key.size(), defaultValue);
+    return get(key.data(), key.data() + key.length(), defaultValue);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b0f88
@@ -600,7 +600,7 @@ bool Json::Value::removeMember(const char *key, Value *removed) {
 // ADDRESS: FIRMWAREEXE 0x002b0fb4
 // SYMBOL: _ZN4Json5Value12removeMemberERKSsPS0_
 bool Json::Value::removeMember(const std::string &key, Value *removed) {
-    return removeMember(key.data(), key.data() + key.size(), removed);
+    return removeMember(key.data(), key.data() + key.length(), removed);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b124c
@@ -619,7 +619,7 @@ bool Json::Value::isMember(const char *key) const {
 // ADDRESS: FIRMWAREEXE 0x002b12a8
 // SYMBOL: _ZNK4Json5Value8isMemberERKSs
 bool Json::Value::isMember(const std::string &key) const {
-    return isMember(key.data(), key.data() + key.size());
+    return isMember(key.data(), key.data() + key.length());
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b1858
@@ -637,7 +637,7 @@ void Json::Value::setComment(const char *comment, CommentPlacement placement) {
 // ADDRESS: FIRMWAREEXE 0x002b19bc
 // SYMBOL: _ZN4Json5Value10setCommentERKSsNS_16CommentPlacementE
 void Json::Value::setComment(const std::string &comment, CommentPlacement placement) {
-    setComment(comment.data(), comment.length(), placement);
+    setComment(comment.c_str(), comment.length(), placement);
 }
 
 // ADDRESS: FIRMWAREEXE 0x002b4cc4
@@ -646,7 +646,7 @@ Json::PathArgument::PathArgument(const PathArgument &other) : key_(other.key_), 
 
 // ADDRESS: FIRMWAREEXE 0x002b5680
 // SYMBOL: _ZN4Json12PathArgumentC1EOS0_
-Json::PathArgument::PathArgument(PathArgument &&other) : key_(other.key_), index_(other.index_), kind_(other.kind_) {}
+Json::PathArgument::PathArgument(PathArgument &&other) : key_(static_cast<std::string &&>(other.key_)), index_(other.index_), kind_(other.kind_) {}
 
 // --- json_reader.cpp cluster @0x2bc2d0..0x2bcc18 (STT_FILE; VA-ordered) ---
 // ADDRESS: FIRMWAREEXE 0x002bc2d0

@@ -78,6 +78,7 @@ extern GetConfigFile *getConfigFile();
 class ConfirmDialog : public QDialog {
 public:
     static ConfirmDialog *instConfirmDialog;
+    static const QMetaObject staticMetaObject;
     uint8_t pad[0x18 - sizeof(QDialog)];
     ConfirmDialog(Icon_Type type, QString text, QString okText, QWidget *parent = 0);
     void setLabelText(Icon_Type type, QString text);
@@ -148,7 +149,7 @@ void MainWindow::printerOSAllocRegCodeSuccessful() {
     std::string code = getConfigFile()->configFile()->getPrinterOsCode();
     QString text = tr("Please re-register the printer\nwith the registration code:") + "\n" + QString().fromStdString(code);
     if (ConfirmDialog::instConfirmDialog == NULL) {
-        ConfirmDialog::instConfirmDialog = new ConfirmDialog(Icon_Type_2, text, tr("Ok"), NULL);
+        ConfirmDialog::instConfirmDialog = new ConfirmDialog(Icon_Type_2, text, ConfirmDialog::staticMetaObject.tr("Ok", 0), NULL);
     } else {
         ConfirmDialog::instConfirmDialog->setLabelText(Icon_Type_2, text);
     }

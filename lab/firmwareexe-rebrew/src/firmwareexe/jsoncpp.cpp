@@ -475,7 +475,7 @@ int Json::ValueIteratorBase::computeDistance(const ValueIteratorBase &other) con
 // SYMBOL: _ZNK4Json17ValueIteratorBase3keyEv
 Json::Value Json::ValueIteratorBase::key() const
 {
-    Value::CZString czstring = current_->first;
+    Value::CZString czstring = (*current_).first;
     if (czstring.data()) {
         if (czstring.isStaticString())
             return Value(StaticString(czstring.data()));
@@ -488,7 +488,7 @@ Json::Value Json::ValueIteratorBase::key() const
 // SYMBOL: _ZNK4Json17ValueIteratorBase5indexEv
 unsigned int Json::ValueIteratorBase::index() const
 {
-    Value::CZString czstring = current_->first;
+    Value::CZString czstring = (*current_).first;
     if (czstring.data() == 0)
         return czstring.index();
     return 0xffffffffU;
@@ -498,20 +498,20 @@ unsigned int Json::ValueIteratorBase::index() const
 // SYMBOL: _ZNK4Json17ValueIteratorBase10memberNameEv
 const char *Json::ValueIteratorBase::memberName() const
 {
-    const char *name = current_->first.data();
-    return name ? name : "Null Value";
+    const char *name = (*current_).first.data();
+    return name ? name : "";
 }
 
 // ADDRESS: FIRMWAREEXE 0x002ada58
 // SYMBOL: _ZNK4Json17ValueIteratorBase10memberNameEPPKc
 const char *Json::ValueIteratorBase::memberName(const char **end) const
 {
-    const char *name = current_->first.data();
+    const char *name = (*current_).first.data();
     if (!name) {
         *end = 0;
         return 0;
     }
-    *end = name + current_->first.length();
+    *end = name + (*current_).first.length();
     return name;
 }
 
@@ -652,7 +652,7 @@ bool Json::Value::CZString::operator<(const CZString &other) const
     if (len1 != len2)
         return len1 < len2;
     if (cstr_ == 0 || other.cstr_ == 0)
-        throwLogicError("ConstIterator to Iterator should never be allowed.");
+        throwLogicError("assert json failed");
     return memcmp(cstr_, other.cstr_, len1) < 0;
 }
 

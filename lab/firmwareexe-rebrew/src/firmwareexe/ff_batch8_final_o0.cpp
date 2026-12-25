@@ -370,7 +370,7 @@ int ffupserver::UpdateServerImpl::download(const DownloadParam &param,
     m_stopDownload = false;
     int ret = pthread_create(&m_downloadThread, &m_threadAttr, downloadThreadFunc, this);
     if (ret < 0) {
-        fprintf(stderr, "%s: pthread_create failed %d\n", "download", ret);
+        fprintf(stderr, "%s: download thread create fail, %d\n", "download", ret);
         return ret;
     }
     return 0;

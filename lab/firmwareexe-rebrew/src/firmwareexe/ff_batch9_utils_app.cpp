@@ -20,7 +20,7 @@
 // their stored no-Qt cflags. Qt mode: real QString/QDateTime/QTextStream (stock
 // PLTs for saveLog) + local QDebug stub (ff_batch11_mainwindow
 // pattern; real qdebug.h wraps QLatin1String in quotes, stock does
-// not) + QWidgetStub::close stub (ff_batch7_ui2 pattern). New bodies
+// not) + QWidget::close stub (ff_batch7_ui2 pattern). New bodies
 // are #if-guarded out in stub mode.
 #endif
 
@@ -188,7 +188,7 @@ struct QPaintDeviceHead {
     uint16_t pad_0e;     // +0x0e (tail pad to data alignment)
 };
 
-class QWidgetStub {
+class QWidget {
 public:
     void *vptr;          // +0x00 QObject vptr
     void *d_ptr;         // +0x04 QObject::d_ptr
@@ -230,18 +230,18 @@ class QToolButton;
 class QLabel;
 struct Ui_QrencodeApp {
     QToolButton *back;          // +0x00 "back" (QToolButtonC1, store @0x1af65a)
-    QWidgetStub *qrcodeWidget;  // +0x04 "qrcodeWidget" (changePrinterName @0x1af01e)
+    QWidget *qrcodeWidget;  // +0x04 "qrcodeWidget" (changePrinterName @0x1af01e)
     QLabel *qrcodeTip;          // +0x08 "qrcodeTip" (QLabelC1)
-    QWidgetStub *widget;        // +0x0c "widget" (QWidgetC1)
+    QWidget *widget;        // +0x0c "widget" (QWidgetC1)
     QLabel *labelQrencode;      // +0x10 "labelQrencode" (QLabelC1)
     QToolButton *refresh;       // +0x14 "refresh" (QToolButtonC1, store @0x1afaf4)
-    QWidgetStub *noNetworkWidget; // +0x18 "noNetworkWidget" (store @0x1afb94)
+    QWidget *noNetworkWidget; // +0x18 "noNetworkWidget" (store @0x1afb94)
     QLabel *noNetwork;          // +0x1c "noNetwork" (QLabelC1)
-    QWidgetStub *accountWidget; // +0x20 "accountWidget" (QWidgetC1, store @0x1afcb6)
+    QWidget *accountWidget; // +0x20 "accountWidget" (QWidgetC1, store @0x1afcb6)
     QLabel *accountName;        // +0x24 "accountName" (QLabelC1, store @0x1afd1e)
     QToolButton *out;           // +0x28 "out" (QToolButtonC1, store @0x1afdcc)
     QLabel *accountIcon;        // +0x2c "accountIcon" (QLabelC1, store @0x1afe86)
-    QWidgetStub *lanWidget;     // +0x30 "lanWidget" (QWidgetC1, store @0x1b0036)
+    QWidget *lanWidget;     // +0x30 "lanWidget" (QWidgetC1, store @0x1b0036)
     QLabel *lantip;             // +0x34 "lantip" (QLabelC1, store @0x1b009e)
 };
 
@@ -302,7 +302,7 @@ static inline int qRound(float d)
 }
 #endif
 class Ui_GuiderQrencode;
-class GuiderQrencode : public QWidgetStub {
+class GuiderQrencode : public QWidget {
 public:
     // Canonical member is ::Ui_GuiderQrencode* ui (GuiderQrencode.h,
     // ctor @0x242700 str [this,#20]; stock setupUi symbol
@@ -318,15 +318,15 @@ public:
 #endif
 };
 
-class QrencodeApp : public QWidgetStub {
+class QrencodeApp : public QWidget {
 public:
     // QrencodeApp : QWidget (_ZTI11QrencodeApp -> _ZTI7QWidget):
     // QWidget head ends +0x14 (data at +0x10), first derived
     // member ui at +0x14 (asm 0x1af01c: ldr [r0,#0x14], verified
     // rebrew binary asm show 0x1af01c). Head inherited from
-    // QWidgetStub above instead of re-spelled word-for-word
+    // QWidget above instead of re-spelled word-for-word
     // (vptr/d_ptr/QPaintDeviceHead{paintDev}/data at same
-    // offsets; QWidgetStub is non-polymorphic, so no vtable added
+    // offsets; the QWidget stub is non-polymorphic, so no vtable added
     // and ui stays +0x14, codegen unchanged).
     Ui_QrencodeApp *ui;   // +0x14 (canonical Ui_QrencodeApp per
                             // flashforge_ui.cpp/moc_metacall.cpp)
@@ -337,10 +337,10 @@ public:
 
 // Offset pins (ctor/changePrinterName asm: GuiderQrencode ui
 // str [this,#20] @0x242724, QrencodeApp ui ldr [r0,#0x14]
-// @0x1af01c, QWidgetStub data at +0x10): fail compile on head drift.
+// @0x1af01c, QWidget data at +0x10): fail compile on head drift.
 // Typedef-char form (TU default cflags lack -std=gnu++11).
-typedef char utils_assert_qwidget_data[(sizeof(QWidgetStub::data) == 4 &&
-    __builtin_offsetof(QWidgetStub, data) == 0x10) ? 1 : -1];
+typedef char utils_assert_qwidget_data[(sizeof(QWidget::data) == 4 &&
+    __builtin_offsetof(QWidget, data) == 0x10) ? 1 : -1];
 typedef char utils_assert_guider_ui[( __builtin_offsetof(GuiderQrencode, ui) == 0x14) ? 1 : -1];
 typedef char utils_assert_qrencode_ui[( __builtin_offsetof(QrencodeApp, ui) == 0x14) ? 1 : -1];
 typedef char utils_assert_qrencode_widget[( __builtin_offsetof(Ui_QrencodeApp, qrcodeWidget) == 0x04) ? 1 : -1];
@@ -658,7 +658,7 @@ void QrencodeApp::changePrinterName()
 // SYMBOL: _ZN14GuiderQrencode15on_back_clickedEv
 void GuiderQrencode::on_back_clicked()
 {
-    qDebug() << __FILE__ << "on_back_clicked";
+    qDebug() << "../source/guider/guiderQrencode.cpp" << "on_back_clicked";
     close();
 }
 #endif
@@ -679,7 +679,7 @@ QImage GuiderQrencode::convertToGrayImage(const QImage &src)
             int b = srcLine[x * 4 + 0];
             unsigned char a = srcLine[x * 4 + 3];
             int gval = qRound(float(0.299 * r + 0.587 * g + 0.114 * b));
-            unsigned char v = static_cast<unsigned char>(gval * 0.6);
+            unsigned char v = static_cast<int>(gval * 0.6);
             dstLine[x * 4 + 2] = v;
             dstLine[x * 4 + 1] = v;
             dstLine[x * 4 + 0] = v;

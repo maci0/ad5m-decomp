@@ -375,8 +375,8 @@ public:
 ffsdk::MutexLocker::MutexLocker(Mutex *mutex)
     : m_mutex(mutex)
 {
-#line 19
-    assert(m_mutex != 0);
+#line 19 "src/MutexLocker.cpp"
+    assert(m_mutex);
     relock();
 }
 

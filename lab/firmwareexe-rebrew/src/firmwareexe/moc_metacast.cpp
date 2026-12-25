@@ -10,8 +10,8 @@
 // direct base from _ZTI<Class> (si_class base field, symtab
 // evidence): most are QDialog (base _ZTI7QDialog), some QWidget,
 // MainWindow QMainWindow, GlobalApplication QApplication, the
-// rest QObject. Metacast bodies call QObject::qt_metacast
-// qualified, so the true base changes no metacast codegen;
+// rest QObject. Metacast bodies call the qt_metacast of that
+// direct base, as stock does (audit_operands.py checks it);
 // metacall blocks keep their qualified QDialog::qt_metacall
 // chain. (Previously metacast-only blocks said QObject, which
 // contradicts _ZTI* and other TUs' declarations of the same
@@ -142,7 +142,7 @@ public:
     // Was dtor-first: qt_metacast landed in
     // slot1 only by accident (D1/D0 occupied slots 0/1 here vs
     // 3/4 stock) and qt_metacall in slot2 vs stock slot2-by-luck.
-    // metacast bodies call QObject::qt_metacast directly (no
+    // metacast bodies call the base qt_metacast directly (no
     // vtable dispatch), so fixing order changes no codegen.
     virtual const QMetaObject *metaObject() const;
     virtual void *qt_metacast(const char *_clname);
@@ -158,30 +158,30 @@ public:
 
 class QWidget : public QObject {
 public:
-    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual void *qt_metacast(const char *_clname); virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
 class QDialog : public QWidget {
 public:
-    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual void *qt_metacast(const char *_clname); virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
 class QMainWindow : public QWidget {
 public:
-    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual void *qt_metacast(const char *_clname); virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 
 class QApplication : public QObject {
 public:
-    virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
+    virtual void *qt_metacast(const char *_clname); virtual int qt_metacall(QMetaObject::Call _c, int _id, void **_a);
 };
 #endif
 
 // Unanchored padding function: absorbs the literal-pool/movw flip
 // that QDialog-derived bodies below trigger in the first function
-// of this TU (MainWindow::qt_metacast). Do not remove.
+// of this TU (MainWindow::qt_metacast; same base, so it is emitted first). Do not remove.
 static const char qt_meta_stringdata_Padding[] = "Padding";
-class Padding : public QObject {
+class Padding : public QMainWindow {
 public:
     virtual void *qt_metacast(const char *_clname);
 };
@@ -191,7 +191,7 @@ void *Padding::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_Padding))
         return static_cast<void*>(const_cast<Padding*>(this));
-    return QObject::qt_metacast(_clname);
+    return QMainWindow::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_MainWindow[] = "MainWindow";
@@ -207,7 +207,7 @@ void *MainWindow::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_MainWindow))
         return static_cast<void*>(const_cast<MainWindow*>(this));
-    return QObject::qt_metacast(_clname);
+    return QMainWindow::qt_metacast(_clname);
 }
 
 
@@ -225,7 +225,7 @@ void *Home::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_Home))
         return static_cast<void*>(const_cast<Home*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_ShowFileList[] = "ShowFileList";
@@ -241,7 +241,7 @@ void *ShowFileList::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_ShowFileList))
         return static_cast<void*>(const_cast<ShowFileList*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_Settings[] = "Settings";
@@ -257,7 +257,7 @@ void *Settings::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_Settings))
         return static_cast<void*>(const_cast<Settings*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_Filament[] = "Filament";
@@ -273,7 +273,7 @@ void *Filament::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_Filament))
         return static_cast<void*>(const_cast<Filament*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_MoreInfo[] = "MoreInfo";
@@ -289,7 +289,7 @@ void *MoreInfo::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_MoreInfo))
         return static_cast<void*>(const_cast<MoreInfo*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_PreBuild[] = "PreBuild";
@@ -305,7 +305,7 @@ void *PreBuild::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_PreBuild))
         return static_cast<void*>(const_cast<PreBuild*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_PrintList[] = "PrintList";
@@ -429,7 +429,7 @@ void *SelectDialog::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_SelectDialog))
         return static_cast<void*>(const_cast<SelectDialog*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 // ADDRESS: FIRMWAREEXE 0x00269908
@@ -458,7 +458,7 @@ void *ConfirmDialog::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_ConfirmDialog))
         return static_cast<void*>(const_cast<ConfirmDialog*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_PrintCompleteDialog[] = "PrintCompleteDialog";
@@ -474,7 +474,7 @@ void *PrintCompleteDialog::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_PrintCompleteDialog))
         return static_cast<void*>(const_cast<PrintCompleteDialog*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_WaitMovieDialog[] = "WaitMovieDialog";
@@ -490,7 +490,7 @@ void *WaitMovieDialog::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_WaitMovieDialog))
         return static_cast<void*>(const_cast<WaitMovieDialog*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_ProgressDialog[] = "ProgressDialog";
@@ -506,7 +506,7 @@ void *ProgressDialog::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_ProgressDialog))
         return static_cast<void*>(const_cast<ProgressDialog*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 // Stock local is _ZL38qt_meta_stringdata_WIFINAMESPACE__Wifi
@@ -545,7 +545,7 @@ void *NetworkWifi::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_NetworkWifi))
         return static_cast<void*>(const_cast<NetworkWifi*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_OneLableDialog[] = "OneLableDialog";
@@ -561,7 +561,7 @@ void *OneLableDialog::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_OneLableDialog))
         return static_cast<void*>(const_cast<OneLableDialog*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_Keyboard[] = "Keyboard";
@@ -577,7 +577,7 @@ void *Keyboard::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_Keyboard))
         return static_cast<void*>(const_cast<Keyboard*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_NetworkEth[] = "NetworkEth";
@@ -610,7 +610,7 @@ void *NetworkEth::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_NetworkEth))
         return static_cast<void*>(const_cast<NetworkEth*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026aeec
@@ -639,7 +639,7 @@ void *NetworkHot::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_NetworkHot))
         return static_cast<void*>(const_cast<NetworkHot*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_NetworkStatic[] = "NetworkStatic";
@@ -655,7 +655,7 @@ void *NetworkStatic::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_NetworkStatic))
         return static_cast<void*>(const_cast<NetworkStatic*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_SetTempDialog[] = "SetTempDialog";
@@ -671,7 +671,7 @@ void *SetTempDialog::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_SetTempDialog))
         return static_cast<void*>(const_cast<SetTempDialog*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_SelectFilament[] = "SelectFilament";
@@ -687,7 +687,7 @@ void *SelectFilament::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_SelectFilament))
         return static_cast<void*>(const_cast<SelectFilament*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_LoadFilament[] = "LoadFilament";
@@ -703,7 +703,7 @@ void *LoadFilament::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_LoadFilament))
         return static_cast<void*>(const_cast<LoadFilament*>(this));
-    return QObject::qt_metacast(_clname);
+    return QWidget::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_UnloadFilament[] = "UnloadFilament";
@@ -719,7 +719,7 @@ void *UnloadFilament::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_UnloadFilament))
         return static_cast<void*>(const_cast<UnloadFilament*>(this));
-    return QObject::qt_metacast(_clname);
+    return QWidget::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_ClearFilament[] = "ClearFilament";
@@ -735,7 +735,7 @@ void *ClearFilament::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_ClearFilament))
         return static_cast<void*>(const_cast<ClearFilament*>(this));
-    return QObject::qt_metacast(_clname);
+    return QWidget::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_FlashConfig[] = "FlashConfig";
@@ -751,7 +751,7 @@ void *FlashConfig::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_FlashConfig))
         return static_cast<void*>(const_cast<FlashConfig*>(this));
-    return QObject::qt_metacast(_clname);
+    return QWidget::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_Language[] = "Language";
@@ -767,7 +767,7 @@ void *Language::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_Language))
         return static_cast<void*>(const_cast<Language*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_SetParameter[] = "SetParameter";
@@ -783,7 +783,7 @@ void *SetParameter::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_SetParameter))
         return static_cast<void*>(const_cast<SetParameter*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_CloudDownLoadProgress[] = "CloudDownLoadProgress";
@@ -799,7 +799,7 @@ void *CloudDownLoadProgress::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_CloudDownLoadProgress))
         return static_cast<void*>(const_cast<CloudDownLoadProgress*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_Print[] = "Print";
@@ -815,7 +815,7 @@ void *Print::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_Print))
         return static_cast<void*>(const_cast<Print*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_ClientAPI[] = "ClientAPI";
@@ -872,7 +872,7 @@ void *PolarConfig::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_PolarConfig))
         return static_cast<void*>(const_cast<PolarConfig*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_ShowCameraPicture[] = "ShowCameraPicture";
@@ -888,7 +888,7 @@ void *ShowCameraPicture::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_ShowCameraPicture))
         return static_cast<void*>(const_cast<ShowCameraPicture*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_ShowBigPicture[] = "ShowBigPicture";
@@ -904,7 +904,7 @@ void *ShowBigPicture::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_ShowBigPicture))
         return static_cast<void*>(const_cast<ShowBigPicture*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_PlayCameraVideo[] = "PlayCameraVideo";
@@ -920,7 +920,7 @@ void *PlayCameraVideo::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_PlayCameraVideo))
         return static_cast<void*>(const_cast<PlayCameraVideo*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_CustomTemp[] = "CustomTemp";
@@ -1011,7 +1011,7 @@ void *CustomTemp::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_CustomTemp))
         return static_cast<void*>(const_cast<CustomTemp*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_WaitTempArrive[] = "WaitTempArrive";
@@ -1027,7 +1027,7 @@ void *WaitTempArrive::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_WaitTempArrive))
         return static_cast<void*>(const_cast<WaitTempArrive*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_UpdateFirmwareDialog[] = "UpdateFirmwareDialog";
@@ -1043,7 +1043,7 @@ void *UpdateFirmwareDialog::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_UpdateFirmwareDialog))
         return static_cast<void*>(const_cast<UpdateFirmwareDialog*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_UpdateMainDialog[] = "UpdateMainDialog";
@@ -1108,7 +1108,7 @@ void *UpdateMainDialog::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_UpdateMainDialog))
         return static_cast<void*>(const_cast<UpdateMainDialog*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_ShowFirmwareLogs[] = "ShowFirmwareLogs";
@@ -1124,7 +1124,7 @@ void *ShowFirmwareLogs::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_ShowFirmwareLogs))
         return static_cast<void*>(const_cast<ShowFirmwareLogs*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_Scanner[] = "Scanner";
@@ -1140,7 +1140,7 @@ void *Scanner::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_Scanner))
         return static_cast<void*>(const_cast<Scanner*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_WeightAdjust[] = "WeightAdjust";
@@ -1156,7 +1156,7 @@ void *WeightAdjust::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_WeightAdjust))
         return static_cast<void*>(const_cast<WeightAdjust*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_DelayDialog[] = "DelayDialog";
@@ -1172,7 +1172,7 @@ void *DelayDialog::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_DelayDialog))
         return static_cast<void*>(const_cast<DelayDialog*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_GuiderStart[] = "GuiderStart";
@@ -1188,7 +1188,7 @@ void *GuiderStart::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_GuiderStart))
         return static_cast<void*>(const_cast<GuiderStart*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_GuiderFilament[] = "GuiderFilament";
@@ -1204,7 +1204,7 @@ void *GuiderFilament::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_GuiderFilament))
         return static_cast<void*>(const_cast<GuiderFilament*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_GuiderLevelPrint[] = "GuiderLevelPrint";
@@ -1220,7 +1220,7 @@ void *GuiderLevelPrint::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_GuiderLevelPrint))
         return static_cast<void*>(const_cast<GuiderLevelPrint*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_GuiderPrintState[] = "GuiderPrintState";
@@ -1256,7 +1256,7 @@ void *GuiderPrintState::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_GuiderPrintState))
         return static_cast<void*>(const_cast<GuiderPrintState*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 // ADDRESS: FIRMWAREEXE 0x0026d7e0
@@ -1287,7 +1287,7 @@ void *GuiderComplete::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_GuiderComplete))
         return static_cast<void*>(const_cast<GuiderComplete*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_AutoCloseDialog[] = "AutoCloseDialog";
@@ -1303,7 +1303,7 @@ void *AutoCloseDialog::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_AutoCloseDialog))
         return static_cast<void*>(const_cast<AutoCloseDialog*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_License[] = "License";
@@ -1319,7 +1319,7 @@ void *License::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_License))
         return static_cast<void*>(const_cast<License*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_SetFanDialog[] = "SetFanDialog";
@@ -1335,7 +1335,7 @@ void *SetFanDialog::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_SetFanDialog))
         return static_cast<void*>(const_cast<SetFanDialog*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_MachineInfo[] = "MachineInfo";
@@ -1351,7 +1351,7 @@ void *MachineInfo::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_MachineInfo))
         return static_cast<void*>(const_cast<MachineInfo*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_ChangeFilament[] = "ChangeFilament";
@@ -1367,7 +1367,7 @@ void *ChangeFilament::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_ChangeFilament))
         return static_cast<void*>(const_cast<ChangeFilament*>(this));
-    return QObject::qt_metacast(_clname);
+    return QWidget::qt_metacast(_clname);
 }
 
 // Consolidation re-probed 2026-12-14 (this lane): qt_metacast
@@ -1388,7 +1388,7 @@ void *MaintenanceDialog::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_MaintenanceDialog))
         return static_cast<void*>(const_cast<MaintenanceDialog*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_MakeImg[] = "MakeImg";
@@ -1404,7 +1404,7 @@ void *MakeImg::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_MakeImg))
         return static_cast<void*>(const_cast<MakeImg*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_GlobalApplication[] = "GlobalApplication";
@@ -1420,7 +1420,7 @@ void *GlobalApplication::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_GlobalApplication))
         return static_cast<void*>(const_cast<GlobalApplication*>(this));
-    return QObject::qt_metacast(_clname);
+    return QApplication::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_LcdProtect[] = "LcdProtect";
@@ -1436,7 +1436,7 @@ void *LcdProtect::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_LcdProtect))
         return static_cast<void*>(const_cast<LcdProtect*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_QrencodeApp[] = "QrencodeApp";
@@ -1452,7 +1452,7 @@ void *QrencodeApp::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_QrencodeApp))
         return static_cast<void*>(const_cast<QrencodeApp*>(this));
-    return QObject::qt_metacast(_clname);
+    return QWidget::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_AppClient[] = "AppClient";
@@ -1516,7 +1516,7 @@ void *ExtruderTypeInfo::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_ExtruderTypeInfo))
         return static_cast<void*>(const_cast<ExtruderTypeInfo*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_NetworkMode[] = "NetworkMode";
@@ -1532,7 +1532,7 @@ void *NetworkMode::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_NetworkMode))
         return static_cast<void*>(const_cast<NetworkMode*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_InputCamera[] = "InputCamera";
@@ -1612,7 +1612,7 @@ void *TestQrencode::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_TestQrencode))
         return static_cast<void*>(const_cast<TestQrencode*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_CompletePrintDialog[] = "CompletePrintDialog";
@@ -1628,7 +1628,7 @@ void *CompletePrintDialog::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_CompletePrintDialog))
         return static_cast<void*>(const_cast<CompletePrintDialog*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_ErrorDialog[] = "ErrorDialog";
@@ -1644,7 +1644,7 @@ void *ErrorDialog::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_ErrorDialog))
         return static_cast<void*>(const_cast<ErrorDialog*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_GuiderWifi[] = "GuiderWifi";
@@ -1660,7 +1660,7 @@ void *GuiderWifi::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_GuiderWifi))
         return static_cast<void*>(const_cast<GuiderWifi*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_GuiderQrencode[] = "GuiderQrencode";
@@ -1676,7 +1676,7 @@ void *GuiderQrencode::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_GuiderQrencode))
         return static_cast<void*>(const_cast<GuiderQrencode*>(this));
-    return QObject::qt_metacast(_clname);
+    return QWidget::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_DrawWidget[] = "DrawWidget";
@@ -1692,7 +1692,7 @@ void *DrawWidget::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_DrawWidget))
         return static_cast<void*>(const_cast<DrawWidget*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_ResumeDialog[] = "ResumeDialog";
@@ -1708,7 +1708,7 @@ void *ResumeDialog::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_ResumeDialog))
         return static_cast<void*>(const_cast<ResumeDialog*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_UncompressDialog[] = "UncompressDialog";
@@ -1724,7 +1724,7 @@ void *UncompressDialog::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_UncompressDialog))
         return static_cast<void*>(const_cast<UncompressDialog*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_UncompressPrint[] = "UncompressPrint";
@@ -1740,7 +1740,7 @@ void *UncompressPrint::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_UncompressPrint))
         return static_cast<void*>(const_cast<UncompressPrint*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_RecoveryProgressDialog[] = "RecoveryProgressDialog";
@@ -1756,7 +1756,7 @@ void *RecoveryProgressDialog::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_RecoveryProgressDialog))
         return static_cast<void*>(const_cast<RecoveryProgressDialog*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_CancelDialog[] = "CancelDialog";
@@ -1772,7 +1772,7 @@ void *CancelDialog::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_CancelDialog))
         return static_cast<void*>(const_cast<CancelDialog*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_NimManager[] = "NimManager";
@@ -1851,7 +1851,7 @@ void *WaitMovieBtn::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_WaitMovieBtn))
         return static_cast<void*>(const_cast<WaitMovieBtn*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_OssLogUploader[] = "OssLogUploader";
@@ -1883,7 +1883,7 @@ void *CloudSliceQueueDialog::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_CloudSliceQueueDialog))
         return static_cast<void*>(const_cast<CloudSliceQueueDialog*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_CloudSliceProgressDialog[] = "CloudSliceProgressDialog";
@@ -1899,7 +1899,7 @@ void *CloudSliceProgressDialog::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_CloudSliceProgressDialog))
         return static_cast<void*>(const_cast<CloudSliceProgressDialog*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_CloudTaskLoadingDialog[] = "CloudTaskLoadingDialog";
@@ -1915,7 +1915,7 @@ void *CloudTaskLoadingDialog::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_CloudTaskLoadingDialog))
         return static_cast<void*>(const_cast<CloudTaskLoadingDialog*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 
 static const char qt_meta_stringdata_CloudDecompressingDialog[] = "CloudDecompressingDialog";
@@ -1931,6 +1931,6 @@ void *CloudDecompressingDialog::qt_metacast(const char *_clname)
     if (!_clname) return 0;
     if (!strcmp(_clname, qt_meta_stringdata_CloudDecompressingDialog))
         return static_cast<void*>(const_cast<CloudDecompressingDialog*>(this));
-    return QObject::qt_metacast(_clname);
+    return QDialog::qt_metacast(_clname);
 }
 

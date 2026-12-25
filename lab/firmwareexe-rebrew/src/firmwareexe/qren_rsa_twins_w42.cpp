@@ -163,7 +163,7 @@ int QrencodeApp::rsaEncrypt(std::string src, std::string &dst) {
     FILE *fp = fopen(dstPath.c_str(), "rb");
     if (!fp) {
         qDebug() << "../source/UI/qrencodeApp.cpp" << __func__ << "Failed to open the public key file.";
-        ERR_print_errors_fp(stderr);
+        ERR_print_errors_fp(stdout);
         dstFile.remove();
         return -1;
     }
@@ -173,7 +173,7 @@ int QrencodeApp::rsaEncrypt(std::string src, std::string &dst) {
     dstFile.remove();
     sync();
     if (!rsa) {
-        ERR_print_errors_fp(stderr);
+        ERR_print_errors_fp(stdout);
         qDebug() << "../source/UI/qrencodeApp.cpp" << __func__ << "PEM_read_RSA_PUBKEY fail.";
         return -1;
     }
@@ -186,7 +186,7 @@ int QrencodeApp::rsaEncrypt(std::string src, std::string &dst) {
     memset(buf, 0, rsaLen + 1);
     int ret = RSA_public_encrypt(data.size(), (const unsigned char *)data.c_str(), buf, rsa, RSA_PKCS1_PADDING);
     if (ret == -1) {
-        ERR_print_errors_fp(stderr);
+        ERR_print_errors_fp(stdout);
         free(buf);
         RSA_free(rsa);
         qDebug() << "../source/UI/qrencodeApp.cpp" << __func__ << "RSA_public_encrypt fail";
@@ -220,7 +220,7 @@ int GuiderQrencode::rsaEncrypt(std::string src, std::string &dst) {
     FILE *fp = fopen(dstPath.c_str(), "rb");
     if (!fp) {
         qDebug() << "../source/guider/guiderQrencode.cpp" << __func__ << "Failed to open the public key file.";
-        ERR_print_errors_fp(stderr);
+        ERR_print_errors_fp(stdout);
         dstFile.remove();
         return -1;
     }
@@ -230,7 +230,7 @@ int GuiderQrencode::rsaEncrypt(std::string src, std::string &dst) {
     dstFile.remove();
     sync();
     if (!rsa) {
-        ERR_print_errors_fp(stderr);
+        ERR_print_errors_fp(stdout);
         qDebug() << "../source/guider/guiderQrencode.cpp" << __func__ << "PEM_read_RSA_PUBKEY fail.";
         return -1;
     }
@@ -243,7 +243,7 @@ int GuiderQrencode::rsaEncrypt(std::string src, std::string &dst) {
     memset(buf, 0, rsaLen + 1);
     int ret = RSA_public_encrypt(data.size(), (const unsigned char *)data.c_str(), buf, rsa, RSA_PKCS1_PADDING);
     if (ret == -1) {
-        ERR_print_errors_fp(stderr);
+        ERR_print_errors_fp(stdout);
         free(buf);
         RSA_free(rsa);
         qDebug() << "../source/guider/guiderQrencode.cpp" << __func__ << "RSA_public_encrypt fail";

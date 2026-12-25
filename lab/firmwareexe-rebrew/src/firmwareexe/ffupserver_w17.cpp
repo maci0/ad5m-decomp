@@ -55,7 +55,7 @@ public:
     int m_timeout;
 
     static size_t write_func_common(void *ptr, size_t size, size_t nmemb, void *stream);
-    static size_t write_func_file(void *ptr, size_t size, size_t nmemb, void *stream);
+    static size_t write_func_download(void *ptr, size_t size, size_t nmemb, void *stream);
 
     int post(const std::string &url,
              const std::vector<std::string> &headers,
@@ -162,7 +162,7 @@ int NetworkManager::download(const std::string &url,
             }
             curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 0L);
             curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, 0L);
-            curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, &NetworkManager::write_func_file);
+            curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, &NetworkManager::write_func_download);
             curl_easy_setopt(curl, CURLOPT_WRITEDATA, fp);
             curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
             curl_easy_setopt(curl, CURLOPT_PROGRESSFUNCTION, progressFunc);
@@ -190,7 +190,7 @@ int NetworkManager::download(const std::string &url,
         curl_easy_cleanup(curl);
     }
     if (ret == 0) {
-        remove(filePath.c_str());
+        unlink(filePath.c_str());
         rename(partPath.c_str(), filePath.c_str());
     }
     return ret;
@@ -259,8 +259,8 @@ bool UpdateServerImpl::parserPackageInfo(PackageInfo &info, const Json::Value &v
     info.descriptionEN = val["DescriptionEN"].asString();
     info.description.empty();
 
-    fprintf(stdout, "description: %s\n", info.description.c_str());
-    fprintf(stdout, "descriptionEN: %s\n", info.descriptionEN.c_str());
+    fprintf(stderr, "description: %s\n", info.description.c_str());
+    fprintf(stderr, "descriptionEN: %s\n", info.descriptionEN.c_str());
 
     return true;
 }

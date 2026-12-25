@@ -562,8 +562,17 @@ mqtt::create_options::create_options(int mqttVersion)
     MQTTVersion_ = mqttVersion;
 }
 
-class async_client {
+// Virtual base as in stock (_ZTTN4mqtt12async_clientE): it makes D1 and D2
+// separate functions, and D0 @0x003754ac calls D1 @0x003753b4.
+class iasync_client {
 public:
+    virtual void remove_token(token *tok) = 0;
+    virtual ~iasync_client() {}
+};
+
+class async_client : public virtual iasync_client {
+public:
+    virtual void remove_token(token *tok);
     // Only D0 is anchored in this TU (@0x003754ac); upstream paho
     // async_client (1.2) declares connect/disconnect/publish/subscribe
     // etc. virtuals after the dtor, so this minimal spine emits a
@@ -577,7 +586,7 @@ public:
     // No virtual call in this TU goes through async_client
     // (is_connected is called directly here, getters read members),
     // so codegen here is unaffected; declaring the full slot spine
-    // (iasync_client base + thunks _ZTv0_n*) belongs to the
+    // (all iasync_client slots) belongs to the
     // qt-and-types owner -- do not invent slots beyond _ZTV evidence.
     virtual ~async_client();
     std::string get_server_uri() const;

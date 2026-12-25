@@ -26,7 +26,7 @@ The work is clean-room and covers the stock firmware and OS image for the printe
 By size, `firmwareExe` is at 2,797,470 of 3,559,576 B of machine code in `.text` (78.59%). A function can match in two ways:
 
 - EXACT (4,130 functions): every byte is the same.
-- RELOC (14,512 functions): the instructions are the same, but addresses are not compared, so a call target or string can still be wrong. [Known cases exist](lab/firmwareexe-rebrew/README.md#what-reloc-does-not-check).
+- RELOC (14,512 functions): the instructions are the same, but addresses are not compared, so a call target or string can still be wrong. [An audit compares them](lab/firmwareexe-rebrew/README.md#what-reloc-does-not-check) for 6,945 functions.
 
 Everything around these parts, from boot0 and U-Boot to the kernel, partitions and libraries, is in the [status tracker](docs/board-notes/full-firmware-rebuild-tracker.md).
 

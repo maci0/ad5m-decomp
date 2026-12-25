@@ -7,13 +7,13 @@
 #include <QtGui/QDialog>
 #include <QtGui/QWidget>
 
+static QString ICON_PATH;
 #include <iostream>
 #include <string>
 
 static const char _rodata_anchor_gf[16] = "guiderFilament";
 extern "C" const char *_get_rodata_anchor_gf() { return _rodata_anchor_gf; }
 
-static QString ICON_PATH;
 namespace mqtt {
 static std::string VERSION_STR;
 static std::string COPYRIGHT;
@@ -65,7 +65,7 @@ GuiderFilament::GuiderFilament(QWidget *parent) :
     m_serial = SerialObject::getInstance("", 202);
     m_timer = new QTimer();
     connect(m_timer, SIGNAL(timeout()), this, SLOT(doLoadProgress()));
-    m_timer->start();
+    m_timer->stop();
     ui->w30->setVisible(false);
     ui->w08->setVisible(true);
     m_targetLen = 300;

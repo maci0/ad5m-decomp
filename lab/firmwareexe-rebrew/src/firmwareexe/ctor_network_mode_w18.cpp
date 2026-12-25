@@ -36,7 +36,7 @@ public:
     void *pad0[4];        // +0x00..0x0f
     QPushButton *b10;     // +0x10
     void *pad14;          // +0x14
-    QLabel *l18;          // +0x18
+    QPushButton *b18;     // +0x18
     QWidget *w1c;         // +0x1c
 
     void setupUi(QDialog *parent);
@@ -77,7 +77,7 @@ NetworkMode::NetworkMode(QWidget *parent) :
     if (getConfigFile()->configFile()->getLanModeCode().empty()) {
         createPrintId();
     }
-    ui->l18->setText(QString().fromStdString(getConfigFile()->configFile()->getLanModeCode()));
+    ui->b18->setText(QString().fromStdString(getConfigFile()->configFile()->getLanModeCode()));
 }
 
 // UNPROMOTED-CTX: sibling for std::string::_Rep::_M_dispose.part.0 TU context
