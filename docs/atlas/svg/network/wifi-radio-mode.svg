@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 651 813" width="651" height="813" role="img" aria-labelledby="t d" data-machine="wifi-radio-mode" data-body="0 82 651 731">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 924 696" width="924" height="696" role="img" aria-labelledby="t d" data-machine="wifi-radio-mode" data-body="0 82 924 614">
 <title id="t">Wi-Fi radio mode</title><desc id="d">The Wifi class runs the radio either as a station or as an access point. It calls shell commands to do so and remembers the mode in two flags.</desc>
 <style>
+svg{text-rendering:geometricPrecision}
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
 .fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
@@ -25,57 +26,57 @@
 .fa-head{fill:#8d7a80}
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<path class="fa-bg" d="M16,0 H651 V813 H0 V16 Z"/>
+<path class="fa-bg" d="M16,0 H924 V696 H0 V16 Z"/>
 <g class="fa-header"><text class="fa-title" x="24" y="38">Wi-Fi radio mode</text>
 <text class="fa-sub" x="24" y="58">State machine, level 2, network: 3 states, 16 transitions</text>
-<line class="fa-rule" x1="24" y1="72" x2="627" y2="72"/></g>
+<line class="fa-rule" x1="24" y1="72" x2="900" y2="72"/></g>
 <g class="fa-body" transform="translate(0.0,82)">
 <g class="fa-edge" data-init="1">
-<path class="fa-line" d="M487,350 L487,377 L478,386 L422,386 L413,395 L413,408" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M487,350 L487,377 L478,386 L422,386 L413,395 L413,408"/>
+<path class="fa-line" d="M606,40 L606,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M606,40 L606,68"/>
 </g>
 <g class="fa-edge" data-edge="1">
-<path class="fa-line" d="M277,481 L277,494 L268,503 L243,503 L234,512 L234,617" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M277,481 L277,494 L268,503 L243,503 L234,512 L234,617"/>
-<rect class="fa-lbg" x="171" y="525" width="126" height="34"/>
-<text class="fa-ev" x="234" y="539" text-anchor="middle">station</text>
-<text class="fa-ac" x="234" y="553" text-anchor="middle">/ supplicant = 1 …</text>
+<path class="fa-line" d="M557,141 L557,154 L548,163 L547,163 L538,172 L538,500" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M557,141 L557,154 L548,163 L547,163 L538,172 L538,500"/>
+<rect class="fa-lbg" x="475" y="310.5" width="126" height="34"/>
+<text class="fa-ev" x="538" y="324.5" text-anchor="middle">station</text>
+<text class="fa-ac" x="538" y="338.5" text-anchor="middle">/ supplicant = 1 …</text>
 </g>
 <g class="fa-edge" data-edge="3">
-<path class="fa-line" d="M266,244 L266,271 L257,280 L182,280 L173,289 L173,363 L182,372 L229,372 L238,381 L238,408" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M266,244 L266,271 L257,280 L182,280 L173,289 L173,363 L182,372 L229,372 L238,381 L238,408"/>
-<rect class="fa-lbg" x="110" y="302" width="126" height="48"/>
-<text class="fa-ev" x="173" y="316" text-anchor="middle">station</text>
-<text class="fa-gd" x="173" y="330" text-anchor="middle">[!threadStarts]</text>
-<text class="fa-ac" x="173" y="344" text-anchor="middle">/ supplicant = 1 …</text>
+<path class="fa-line" d="M775,291 L775,278 L784,269 L828,269 L837,260 L837,172 L828,163 L712,163 L703,154 L703,141" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M775,291 L775,278 L784,269 L828,269 L837,260 L837,172 L828,163 L712,163 L703,154 L703,141"/>
+<rect class="fa-lbg" x="774" y="199" width="126" height="48"/>
+<text class="fa-ev" x="837" y="213" text-anchor="middle">station</text>
+<text class="fa-gd" x="837" y="227" text-anchor="middle">[!threadStarts]</text>
+<text class="fa-ac" x="837" y="241" text-anchor="middle">/ supplicant = 1 …</text>
 </g>
 <g class="fa-edge" data-edge="4">
-<path class="fa-line" d="M234,244 L234,257 L225,266 L96,266 L87,275 L87,572 L96,581 L186,581 L195,590 L195,617" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M234,244 L234,257 L225,266 L96,266 L87,275 L87,572 L96,581 L186,581 L195,590 L195,617"/>
-<rect class="fa-lbg" x="24" y="427.5" width="126" height="34"/>
-<text class="fa-ev" x="87" y="441.5" text-anchor="middle">station</text>
-<text class="fa-ac" x="87" y="455.5" text-anchor="middle">/ supplicant = 1 …</text>
+<path class="fa-line" d="M695,364 L695,377 L686,386 L633,386 L624,395 L624,455 L615,464 L585,464 L576,473 L576,500" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M695,364 L695,377 L686,386 L633,386 L624,395 L624,455 L615,464 L585,464 L576,473 L576,500"/>
+<rect class="fa-lbg" x="561" y="408" width="126" height="34"/>
+<text class="fa-ev" x="624" y="422" text-anchor="middle">station</text>
+<text class="fa-ac" x="624" y="436" text-anchor="middle">/ supplicant = 1 …</text>
 </g>
 <g class="fa-edge" data-edge="5">
-<path class="fa-line" d="M296,408 L296,373 L297,372 L297,372 L298,371 L298,244" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M296,408 L296,373 L297,372 L297,372 L298,371 L298,244"/>
-<rect class="fa-lbg" x="250" y="309" width="95" height="34"/>
-<text class="fa-ev" x="297.5" y="323" text-anchor="middle">access-point</text>
-<text class="fa-ac" x="297.5" y="337" text-anchor="middle">/ return true</text>
+<path class="fa-line" d="M654,141 L654,168 L663,177 L704,177 L713,186 L713,262 L720,269 L720,269 L727,276 L727,291" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M654,141 L654,168 L663,177 L704,177 L713,186 L713,262 L720,269 L720,269 L727,276 L727,291"/>
+<rect class="fa-lbg" x="665" y="206" width="95" height="34"/>
+<text class="fa-ev" x="712.5" y="220" text-anchor="middle">access-point</text>
+<text class="fa-ac" x="712.5" y="234" text-anchor="middle">/ return true</text>
 </g>
 <g class="fa-edge" data-edge="6">
-<path class="fa-line" d="M311,617 L311,604 L320,595 L555,595 L564,586 L564,275 L555,266 L371,266 L362,257 L362,244" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M311,617 L311,604 L320,595 L555,595 L564,586 L564,275 L555,266 L371,266 L362,257 L362,244"/>
-<rect class="fa-lbg" x="501" y="427.5" width="126" height="34"/>
-<text class="fa-ev" x="564" y="441.5" text-anchor="middle">access-point</text>
-<text class="fa-ac" x="564" y="455.5" text-anchor="middle">/ supplicant = 0 …</text>
+<path class="fa-line" d="M615,500 L615,487 L624,478 L755,478 L764,469 L764,388.5 L761.5,386 L761.5,386 L759,383.5 L759,364" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M615,500 L615,487 L624,478 L755,478 L764,469 L764,388.5 L761.5,386 L761.5,386 L759,383.5 L759,364"/>
+<rect class="fa-lbg" x="701" y="408" width="126" height="34"/>
+<text class="fa-ev" x="764" y="422" text-anchor="middle">access-point</text>
+<text class="fa-ac" x="764" y="436" text-anchor="middle">/ supplicant = 0 …</text>
 </g>
 <g class="fa-edge" data-edge="8">
-<path class="fa-line" d="M272,617 L272,590 L281,581 L365,581 L374,572 L374,481" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M272,617 L272,590 L281,581 L365,581 L374,572 L374,481"/>
-<rect class="fa-lbg" x="311" y="525" width="126" height="34"/>
-<text class="fa-ev" x="374" y="539" text-anchor="middle">stop</text>
-<text class="fa-ac" x="374" y="553" text-anchor="middle">/ supplicant = 0 …</text>
+<path class="fa-line" d="M499,500 L499,473 L490,464 L407,464 L398,455 L398,172 L407,163 L500,163 L509,154 L509,141" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M499,500 L499,473 L490,464 L407,464 L398,455 L398,172 L407,163 L500,163 L509,154 L509,141"/>
+<rect class="fa-lbg" x="335" y="310.5" width="126" height="34"/>
+<text class="fa-ev" x="398" y="324.5" text-anchor="middle">stop</text>
+<text class="fa-ac" x="398" y="338.5" text-anchor="middle">/ supplicant = 0 …</text>
 </g>
 <g class="fa-edge" data-edge="10">
-<path class="fa-line" d="M330,244 L330,271 L339,280 L395,280 L404,289 L404,363 L395,372 L364,372 L355,381 L355,408" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M330,244 L330,271 L339,280 L395,280 L404,289 L404,363 L395,372 L364,372 L355,381 L355,408"/>
-<rect class="fa-lbg" x="359" y="316" width="90" height="20"/>
-<text class="fa-ev" x="404" y="330" text-anchor="middle">hotspot-stop</text>
+<path class="fa-line" d="M679,291 L679,278 L670,269 L615,269 L606,260 L606,141" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M679,291 L679,278 L670,269 L615,269 L606,260 L606,141"/>
+<rect class="fa-lbg" x="561" y="213" width="90" height="20"/>
+<text class="fa-ev" x="606" y="227" text-anchor="middle">hotspot-stop</text>
 </g>
-<rect class="fa-dot" x="482" y="337" width="10" height="10"/>
+<rect class="fa-dot" x="601" y="27" width="10" height="10"/>
 <g class="fa-any"><path d="M32,24 H315 V151 H24 V32 Z"/><text x="169.5" y="43" text-anchor="middle">any state</text></g>
 <line class="fa-split" x1="24" y1="54" x2="315" y2="54"/>
 <g class="fa-edge fa-stay" data-edge="9"><rect class="fa-hit" x="28" y="60" width="283" height="17"/><text x="38" y="72.5"><tspan class="fa-ev">stop</tspan><tspan class="fa-gd" dx="7">/ return true</tspan></text></g>
@@ -84,22 +85,22 @@
 <g class="fa-edge fa-stay" data-edge="13"><rect class="fa-hit" x="28" y="111" width="283" height="17"/><text x="38" y="123.5"><tspan class="fa-ev">scan</tspan><tspan class="fa-gd" dx="7">/ return 0</tspan></text></g>
 <g class="fa-edge fa-stay" data-edge="15"><rect class="fa-hit" x="28" y="128" width="283" height="17"/><text x="38" y="140.5"><tspan class="fa-ev">thirty-seconds</tspan><tspan class="fa-gd" dx="7">[dhcpWatch] / dhcpWatch = 0</tspan></text></g>
 <g class="fa-state fa-initial" data-state="off">
-<path d="M190,408 H471 V481 H180 V418 Z"/>
-<text x="325.5" y="435" text-anchor="middle">Off</text>
+<path d="M470,68 H751 V141 H460 V78 Z"/>
+<text x="605.5" y="95" text-anchor="middle">Off</text>
 </g>
-<line class="fa-split" x1="180" y1="452" x2="471" y2="452"/>
-<g class="fa-edge fa-stay" data-edge="0"><rect class="fa-hit" x="184" y="458" width="283" height="17"/><text x="194" y="470.5"><tspan class="fa-ev">station</tspan><tspan class="fa-gd" dx="7">[!threadStarts] / supplicant = 1 …</tspan></text></g>
-<g class="fa-state" data-state="station">
-<path d="M167,617 H349 V707 H157 V627 Z"/>
-<text x="253" y="644" text-anchor="middle">Station</text>
-</g>
-<line class="fa-split" x1="157" y1="661" x2="349" y2="661"/>
-<g class="fa-edge fa-stay" data-edge="2"><rect class="fa-hit" x="161" y="667" width="184" height="17"/><text x="171" y="679.5"><tspan class="fa-ev">station</tspan><tspan class="fa-gd" dx="7">/ return true</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="14"><rect class="fa-hit" x="161" y="684" width="184" height="17"/><text x="171" y="696.5"><tspan class="fa-ev">dhcp-start</tspan><tspan class="fa-gd" dx="7">/ dhcpWatch = 1</tspan></text></g>
+<line class="fa-split" x1="460" y1="112" x2="751" y2="112"/>
+<g class="fa-edge fa-stay" data-edge="0"><rect class="fa-hit" x="464" y="118" width="283" height="17"/><text x="474" y="130.5"><tspan class="fa-ev">station</tspan><tspan class="fa-gd" dx="7">[!threadStarts] / supplicant = 1 …</tspan></text></g>
 <g class="fa-state" data-state="access-point">
-<path d="M212,171 H394 V244 H202 V181 Z"/>
-<text x="298" y="198" text-anchor="middle">Access point</text>
+<path d="M641,291 H823 V364 H631 V301 Z"/>
+<text x="727" y="318" text-anchor="middle">Access point</text>
 </g>
-<line class="fa-split" x1="202" y1="215" x2="394" y2="215"/>
-<g class="fa-edge fa-stay" data-edge="7"><rect class="fa-hit" x="206" y="221" width="184" height="17"/><text x="216" y="233.5"><tspan class="fa-ev">access-point</tspan><tspan class="fa-gd" dx="7">/ return true</tspan></text></g>
+<line class="fa-split" x1="631" y1="335" x2="823" y2="335"/>
+<g class="fa-edge fa-stay" data-edge="7"><rect class="fa-hit" x="635" y="341" width="184" height="17"/><text x="645" y="353.5"><tspan class="fa-ev">access-point</tspan><tspan class="fa-gd" dx="7">/ return true</tspan></text></g>
+<g class="fa-state" data-state="station">
+<path d="M471,500 H653 V590 H461 V510 Z"/>
+<text x="557" y="527" text-anchor="middle">Station</text>
+</g>
+<line class="fa-split" x1="461" y1="544" x2="653" y2="544"/>
+<g class="fa-edge fa-stay" data-edge="2"><rect class="fa-hit" x="465" y="550" width="184" height="17"/><text x="475" y="562.5"><tspan class="fa-ev">station</tspan><tspan class="fa-gd" dx="7">/ return true</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="14"><rect class="fa-hit" x="465" y="567" width="184" height="17"/><text x="475" y="579.5"><tspan class="fa-ev">dhcp-start</tspan><tspan class="fa-gd" dx="7">/ dhcpWatch = 1</tspan></text></g>
 </g></svg>

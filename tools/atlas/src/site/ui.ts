@@ -8,6 +8,26 @@ export type Render = (params: string[], query: URLSearchParams) => Promise<View>
 
 export class NotFound extends Error {}
 
+/** Splits an address such as `#/block/wifi?x=1` into its parts. */
+export function parse(hash: string): { name: string; params: string[]; query: URLSearchParams } {
+  const [path, query = ""] = hash.replace(/^#\/?/, "").split("?");
+  const params = path.split("/").filter(Boolean).map((p) => {
+    try {
+      return decodeURIComponent(p);
+    } catch {
+      return p;
+    }
+  });
+  return { name: params[0] ?? "", params, query: new URLSearchParams(query) };
+}
+
+/** A name as part of an address: lower case, with a hyphen for everything that is not a letter or digit. */
+export const slug = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+export function setTitle(title: string): void {
+  document.title = title ? `${title} | AD5M Atlas` : "AD5M Atlas: a 3D printer's firmware, drawn as a chip";
+}
+
 export const swatch = (color: string, bare = false): HTMLElement => h("i", { class: bare ? "swatch bare" : "swatch", style: `--c:${color}`, "aria-hidden": "true" });
 
 export const statusMark = (status: number): HTMLElement => h("i", { class: `mark s${status}`, "aria-hidden": "true" });
@@ -47,10 +67,10 @@ export function levels(exact: number, reloc: number, whole: number, color: strin
   return h("span", { class: "bar", role: "img", "aria-label": label, title: label }, h("i", { style: w(exact) }), h("i", { class: "reloc", style: w(reloc) }));
 }
 
-export function chips<T extends string>(label: string, options: { id: T; text: string; count?: number; color?: string }[], value: T, onchange: (v: T) => void): HTMLElement {
+export function chips<T extends string>(label: string, options: { id: T; text: string; count?: number; color?: string; icon?: IconName }[], value: T, onchange: (v: T) => void): HTMLElement {
   const box = h("div", { class: "chips", role: "group", "aria-label": label });
   for (const o of options) {
-    const b = h("button", { type: "button", class: "chip", "aria-pressed": String(o.id === value) }, o.color ? swatch(o.color) : null, o.text, o.count === undefined ? null : h("small", {}, o.count.toLocaleString("en-US")));
+    const b = h("button", { type: "button", class: "chip", "aria-pressed": String(o.id === value) }, o.color ? swatch(o.color) : null, o.icon ? icon(o.icon) : null, o.text, o.count === undefined ? null : h("small", {}, o.count.toLocaleString("en-US")));
     b.addEventListener("click", () => {
       for (const x of box.children) x.setAttribute("aria-pressed", String(x === b));
       onchange(o.id);

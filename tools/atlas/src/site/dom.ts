@@ -52,6 +52,14 @@ const ICONS = {
   lifecycle: "M4.5 2.5h7l2 2v7l-2 2h-7l-2-2v-3M2.5 11.5l0-3l-1.5 1.5M2.5 8.5L4 10",
   protocol: "M2 4.5h11M10.5 2L13 4.5M14 11.5H3M5.5 9L3 11.5",
   flags: "M3 14V2.5h9l-2 3l2 3H3",
+  bug: "M5.5 5.5h5v6l-2.5 2l-2.5-2zM6 5.5L4.5 2.5M10 5.5L11.5 2.5M5.5 8.5H2M10.5 8.5H14M5.5 11L2.5 13M10.5 11L13.5 13",
+  lock: "M3.5 7h9v6.5h-9zM5.5 7V4.5L7 2.5h2l1.5 2V7M8 9.5v2",
+  odd: "M5 5.5V4l1.5-1.5h3L11 4v2L8 8.5V10M8 12.5v.5",
+  unused: "M2.5 2.5h11v11h-11zM2.5 13.5l11-11",
+  stop: "M5.5 2h5L14 5.5v5L10.5 14h-5L2 10.5v-5zM5.8 5.8l4.4 4.4M10.2 5.8l-4.4 4.4",
+  warning: "M8 2l6.5 12h-13zM8 6.5V10M8 11.8v.4",
+  depends: "M8 1.5L14.5 8L8 14.5L1.5 8zM8 5v3.5M8 10.5v.5",
+  medium: "M2.5 2.5h11v11h-11zM5 8h6",
 } as const;
 export type IconName = keyof typeof ICONS;
 
@@ -103,13 +111,25 @@ export function breakable(text: string): DocumentFragment {
   return f;
 }
 
+/** An observer that calls back in the next frame, so that the callback may change sizes itself. */
+export function onResize(run: () => void): ResizeObserver {
+  let frame = 0;
+  return new ResizeObserver((entries) => {
+    if (!frame)
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (entries[0].target.isConnected) run();
+      });
+  });
+}
+
 export const reducedMotion = (): boolean => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function toast(text: string): void {
   const box = document.getElementById("toasts") as HTMLElement;
   const el = h("p", {}, text);
   box.replaceChildren(el);
-  setTimeout(() => el.remove(), 2400);
+  setTimeout(() => el.remove(), 6000);
 }
 
 export async function copyText(text: string, done: string): Promise<void> {

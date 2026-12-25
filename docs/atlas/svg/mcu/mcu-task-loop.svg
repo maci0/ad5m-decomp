@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 684 538" width="684" height="538" role="img" aria-labelledby="t d" data-machine="mcu-task-loop" data-body="0 82 684 456">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 586 566" width="586" height="566" role="img" aria-labelledby="t d" data-machine="mcu-task-loop" data-body="0 82 586 484">
 <title id="t">Task loop and watchdog</title><desc id="d">The endless loop that runs all work outside interrupts. On the extruder board every pass also feeds a hardware watchdog; the mainboard has none.</desc>
 <style>
+svg{text-rendering:geometricPrecision}
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
 .fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
@@ -25,63 +26,63 @@
 .fa-head{fill:#8d7a80}
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<path class="fa-bg" d="M16,0 H684 V538 H0 V16 Z"/>
+<path class="fa-bg" d="M16,0 H586 V566 H0 V16 Z"/>
 <g class="fa-header"><text class="fa-title" x="24" y="38">Task loop and watchdog</text>
 <text class="fa-sub" x="24" y="58">State machine, level 2, mcu: 4 states, 8 transitions</text>
-<line class="fa-rule" x1="24" y1="72" x2="660" y2="72"/></g>
+<line class="fa-rule" x1="24" y1="72" x2="562" y2="72"/></g>
 <g class="fa-body" transform="translate(0.0,82)">
 <g class="fa-edge" data-init="1">
-<path class="fa-line" d="M631,146 L631,159 L622,168 L613,168 L604,177 L604,190" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M631,146 L631,159 L622,168 L613,168 L604,177 L604,190"/>
+<path class="fa-line" d="M428,40 L428,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M428,40 L428,68"/>
 </g>
 <g class="fa-edge" data-edge="2">
-<path class="fa-line" d="M549,190 L549,99 L540,90 L505,90 L496,81 L496,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M549,190 L549,99 L540,90 L505,90 L496,81 L496,68"/>
-<rect class="fa-lbg" x="504" y="112" width="89" height="34"/>
-<text class="fa-ev" x="548.5" y="126" text-anchor="middle">pass-done</text>
-<text class="fa-ac" x="548.5" y="140" text-anchor="middle">/ passes++ …</text>
+<path class="fa-line" d="M428,158 L428,249 L419,258 L415,258 L406,267 L406,280" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M428,158 L428,249 L419,258 L415,258 L406,267 L406,280"/>
+<rect class="fa-lbg" x="383" y="202" width="89" height="34"/>
+<text class="fa-ev" x="427.5" y="216" text-anchor="middle">pass-done</text>
+<text class="fa-ac" x="427.5" y="230" text-anchor="middle">/ passes++ …</text>
 </g>
 <g class="fa-edge" data-edge="3">
-<path class="fa-line" d="M470,68 L470,159 L479,168 L484,168 L493,177 L493,190" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M470,68 L470,159 L479,168 L484,168 L493,177 L493,190"/>
-<rect class="fa-lbg" x="450" y="119" width="40" height="20"/>
-<text class="fa-ev" x="470" y="133" text-anchor="middle">wake</text>
+<path class="fa-line" d="M372,280 L372,267 L363,258 L358,258 L349,249 L349,189 L358,180 L363,180 L372,171 L372,158" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M372,280 L372,267 L363,258 L358,258 L349,249 L349,189 L358,180 L363,180 L372,171 L372,158"/>
+<rect class="fa-lbg" x="329" y="209" width="40" height="20"/>
+<text class="fa-ev" x="349" y="223" text-anchor="middle">wake</text>
 </g>
 <g class="fa-edge" data-edge="4">
-<path class="fa-line" d="M549,280 L549,293 L540,302 L461,302 L452,311 L452,388" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M549,280 L549,293 L540,302 L461,302 L452,311 L452,388"/>
-<rect class="fa-lbg" x="429" y="324" width="46" height="20"/>
-<text class="fa-ev" x="452" y="338" text-anchor="middle">crash</text>
+<path class="fa-line" d="M483,158 L483,174.5 L488.5,180 L488.5,180 L494,185.5 L494,416" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M483,158 L483,174.5 L488.5,180 L488.5,180 L494,185.5 L494,416"/>
+<rect class="fa-lbg" x="471" y="292" width="46" height="20"/>
+<text class="fa-ev" x="494" y="306" text-anchor="middle">crash</text>
 </g>
 <g class="fa-edge" data-edge="5">
-<path class="fa-line" d="M444,68 L444,81 L435,90 L393,90 L384,99 L384,388" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M444,68 L444,81 L435,90 L393,90 L384,99 L384,388"/>
-<rect class="fa-lbg" x="361" y="225" width="46" height="20"/>
-<text class="fa-ev" x="384" y="239" text-anchor="middle">crash</text>
+<path class="fa-line" d="M389,324 L389,385 L398,394 L417,394 L426,403 L426,416" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M389,324 L389,385 L398,394 L417,394 L426,403 L426,416"/>
+<rect class="fa-lbg" x="366" y="352" width="46" height="20"/>
+<text class="fa-ev" x="389" y="366" text-anchor="middle">crash</text>
 </g>
 <g class="fa-edge" data-edge="6">
-<path class="fa-line" d="M160,83 L160,205" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M160,83 L160,205"/>
-<rect class="fa-lbg" x="47" y="127" width="225" height="34"/>
-<text class="fa-ev" x="159.5" y="141" text-anchor="middle">time</text>
-<text class="fa-gd" x="159.5" y="155" text-anchor="middle">[extruder_board &amp;&amp; dog &lt;= elapsed]</text>
+<path class="fa-line" d="M160,83 L160,173" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M160,83 L160,173"/>
+<rect class="fa-lbg" x="47" y="111" width="225" height="34"/>
+<text class="fa-ev" x="159.5" y="125" text-anchor="middle">time</text>
+<text class="fa-gd" x="159.5" y="139" text-anchor="middle">[extruder_board &amp;&amp; dog &lt;= elapsed]</text>
 </g>
-<rect class="fa-dot" x="626" y="133" width="10" height="10"/>
+<rect class="fa-dot" x="423" y="27" width="10" height="10"/>
 <g class="fa-any"><path d="M32,24 H296 V83 H24 V32 Z"/><text x="160" y="43" text-anchor="middle">any state</text></g>
 <line class="fa-split" x1="24" y1="54" x2="296" y2="54"/>
 <g class="fa-edge fa-stay" data-edge="7"><rect class="fa-hit" x="28" y="60" width="264" height="17"/><text x="38" y="72.5"><tspan class="fa-ev">time</tspan><tspan class="fa-gd" dx="7">/ dog -= extruder_board ? elapsed…</tspan></text></g>
 <g class="fa-state fa-initial" data-state="running">
-<path d="M447,190 H660 V280 H437 V200 Z"/>
-<text x="548.5" y="217" text-anchor="middle">Running tasks</text>
+<path d="M326,68 H539 V158 H316 V78 Z"/>
+<text x="427.5" y="95" text-anchor="middle">Running tasks</text>
 </g>
-<line class="fa-split" x1="437" y1="234" x2="660" y2="234"/>
-<g class="fa-edge fa-stay" data-edge="0"><rect class="fa-hit" x="441" y="240" width="215" height="17"/><text x="451" y="252.5"><tspan class="fa-ev">wake</tspan><tspan class="fa-gd" dx="7">/ again = 1</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="1"><rect class="fa-hit" x="441" y="257" width="215" height="17"/><text x="451" y="269.5"><tspan class="fa-ev">pass-done</tspan><tspan class="fa-gd" dx="7">[again] / again = 0 …</tspan></text></g>
+<line class="fa-split" x1="316" y1="112" x2="539" y2="112"/>
+<g class="fa-edge fa-stay" data-edge="0"><rect class="fa-hit" x="320" y="118" width="215" height="17"/><text x="330" y="130.5"><tspan class="fa-ev">wake</tspan><tspan class="fa-gd" dx="7">/ again = 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="1"><rect class="fa-hit" x="320" y="135" width="215" height="17"/><text x="330" y="147.5"><tspan class="fa-ev">pass-done</tspan><tspan class="fa-gd" dx="7">[again] / again = 0 …</tspan></text></g>
 <g class="fa-state" data-state="idle">
-<path d="M428,24 H522 V68 H418 V34 Z"/>
-<text x="470" y="51" text-anchor="middle">Idle</text>
+<path d="M347,280 H441 V324 H337 V290 Z"/>
+<text x="389" y="307" text-anchor="middle">Idle</text>
 </g>
 <g class="fa-state" data-state="hung">
-<path d="M326,388 H520 V432 H316 V398 Z"/>
-<text x="418" y="415" text-anchor="middle">Stuck in fault handler</text>
+<path d="M368,416 H562 V460 H358 V426 Z"/>
+<text x="460" y="443" text-anchor="middle">Stuck in fault handler</text>
 </g>
 <g class="fa-state fa-final" data-state="chip-reset">
-<path d="M90,205 H239 V249 H80 V215 Z"/>
-<path class="fa-inner" d="M92,208.5 H235.5 V245.5 H83.5 V217 Z"/>
-<text x="159.5" y="232" text-anchor="middle">Watchdog restart</text>
+<path d="M90,173 H239 V217 H80 V183 Z"/>
+<path class="fa-inner" d="M92,176.5 H235.5 V213.5 H83.5 V185 Z"/>
+<text x="159.5" y="200" text-anchor="middle">Watchdog restart</text>
 </g>
 </g></svg>

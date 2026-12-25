@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1271 605" width="1271" height="605" role="img" aria-labelledby="t d" data-machine="mcu-timer-dispatch" data-body="0 82 1271 523">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 621" width="760" height="621" role="img" aria-labelledby="t d" data-machine="mcu-timer-dispatch" data-body="0 82 760 539">
 <title id="t">Timer dispatch</title><desc id="d">The SysTick interrupt runs every timed action: motor steps, sensor samples and timeouts. It must keep time without starving the rest of the firmware.</desc>
 <style>
+svg{text-rendering:geometricPrecision}
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
 .fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
@@ -25,83 +26,83 @@
 .fa-head{fill:#8d7a80}
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<path class="fa-bg" d="M16,0 H1271 V605 H0 V16 Z"/>
+<path class="fa-bg" d="M16,0 H760 V621 H0 V16 Z"/>
 <g class="fa-header"><text class="fa-title" x="24" y="38">Timer dispatch</text>
 <text class="fa-sub" x="24" y="58">State machine, level 2, mcu: 4 states, 10 transitions</text>
-<line class="fa-rule" x1="24" y1="72" x2="1247" y2="72"/></g>
+<line class="fa-rule" x1="24" y1="72" x2="736" y2="72"/></g>
 <g class="fa-body" transform="translate(0.0,82)">
 <g class="fa-edge" data-init="1">
-<path class="fa-line" d="M744,354 L744,426" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M744,354 L744,426"/>
+<path class="fa-line" d="M492,40 L492,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M492,40 L492,68"/>
 </g>
 <g class="fa-edge" data-edge="0">
-<path class="fa-line" d="M779,426 L779,378.5 L776.5,376 L776.5,376 L774,373.5 L774,141 L765,132 L605,132 L596,123 L596,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M779,426 L779,378.5 L776.5,376 L776.5,376 L774,373.5 L774,141 L765,132 L605,132 L596,123 L596,68"/>
-<rect class="fa-lbg" x="689" y="237" width="169" height="34"/>
-<text class="fa-ev" x="773.5" y="251" text-anchor="middle">systick</text>
-<text class="fa-ac" x="773.5" y="265" text-anchor="middle">/ window -= reload + cost</text>
+<path class="fa-line" d="M450,141 L450,168 L441,177 L346,177 L337,186 L337,291" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M450,141 L450,168 L441,177 L346,177 L337,186 L337,291"/>
+<rect class="fa-lbg" x="252" y="199" width="169" height="34"/>
+<text class="fa-ev" x="336.5" y="213" text-anchor="middle">systick</text>
+<text class="fa-ac" x="336.5" y="227" text-anchor="middle">/ window -= reload + cost</text>
 </g>
 <g class="fa-edge" data-edge="1">
-<path class="fa-line" d="M814,426 L814,385 L823,376 L920,376 L929,367 L929,127 L920,118 L624,118 L615,109 L615,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M814,426 L814,385 L823,376 L920,376 L929,367 L929,127 L920,118 L624,118 L615,109 L615,68"/>
-<rect class="fa-lbg" x="872" y="237" width="114" height="34"/>
-<text class="fa-ev" x="929" y="251" text-anchor="middle">kick</text>
-<text class="fa-ac" x="929" y="265" text-anchor="middle">/ window -= cost</text>
+<path class="fa-line" d="M492,141 L492,246 L483,255 L380,255 L371,264 L371,291" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M492,141 L492,246 L483,255 L380,255 L371,264 L371,291"/>
+<rect class="fa-lbg" x="435" y="199" width="114" height="34"/>
+<text class="fa-ev" x="492" y="213" text-anchor="middle">kick</text>
+<text class="fa-ac" x="492" y="227" text-anchor="middle">/ window -= cost</text>
 </g>
 <g class="fa-edge" data-edge="3">
-<path class="fa-line" d="M634,68 L634,95 L643,104 L1045,104 L1054,113 L1054,381 L1045,390 L858,390 L849,399 L849,426" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M634,68 L634,95 L643,104 L1045,104 L1054,113 L1054,381 L1045,390 L858,390 L849,399 L849,426"/>
-<rect class="fa-lbg" x="1000" y="237" width="107" height="34"/>
-<text class="fa-gd" x="1053.5" y="251" text-anchor="middle">[diff &gt; 288]</text>
-<text class="fa-ac" x="1053.5" y="265" text-anchor="middle">/ reload = diff</text>
+<path class="fa-line" d="M406,291 L406,278 L415,269 L608,269 L617,260 L617,186 L608,177 L542,177 L533,168 L533,141" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M406,291 L406,278 L415,269 L608,269 L617,260 L617,186 L608,177 L542,177 L533,168 L533,141"/>
+<rect class="fa-lbg" x="563" y="199" width="107" height="34"/>
+<text class="fa-gd" x="616.5" y="213" text-anchor="middle">[diff &gt; 288]</text>
+<text class="fa-ac" x="616.5" y="227" text-anchor="middle">/ reload = diff</text>
 </g>
 <g class="fa-edge" data-edge="4">
-<path class="fa-line" d="M557,68 L557,109 L548,118 L430,118 L421,127 L421,201 L412,210 L373,210 L364,219 L364,232" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M557,68 L557,109 L548,118 L430,118 L421,127 L421,201 L412,210 L373,210 L364,219 L364,232"/>
-<rect class="fa-lbg" x="373" y="161" width="95" height="20"/>
-<text class="fa-gd" x="420.5" y="175" text-anchor="middle">[window &gt;= 0]</text>
+<path class="fa-line" d="M371,335 L371,362 L380,371 L412,371 L421,380 L421,440 L412,449 L373,449 L364,458 L364,471" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M371,335 L371,362 L380,371 L412,371 L421,380 L421,440 L412,449 L373,449 L364,458 L364,471"/>
+<rect class="fa-lbg" x="373" y="400" width="95" height="20"/>
+<text class="fa-gd" x="420.5" y="414" text-anchor="middle">[window &gt;= 0]</text>
 </g>
 <g class="fa-edge" data-edge="5">
-<path class="fa-line" d="M576,68 L576,232" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M576,68 L576,232"/>
-<rect class="fa-lbg" x="482" y="154" width="188" height="34"/>
-<text class="fa-gd" x="576" y="168" text-anchor="middle">[diff &lt; -144000 &amp;&amp; !stopped]</text>
-<text class="fa-ac" x="576" y="182" text-anchor="middle">/ stopped = 1</text>
+<path class="fa-line" d="M406,335 L406,348 L415,357 L567,357 L576,366 L576,471" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M406,335 L406,348 L415,357 L567,357 L576,366 L576,471"/>
+<rect class="fa-lbg" x="482" y="393" width="188" height="34"/>
+<text class="fa-gd" x="576" y="407" text-anchor="middle">[diff &lt; -144000 &amp;&amp; !stopped]</text>
+<text class="fa-ac" x="576" y="421" text-anchor="middle">/ stopped = 1</text>
 </g>
 <g class="fa-edge" data-edge="6">
-<path class="fa-line" d="M654,68 L654,81 L663,90 L1175,90 L1184,99 L1184,395 L1175,404 L894,404 L885,413 L885,426" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M654,68 L654,81 L663,90 L1175,90 L1184,99 L1184,395 L1175,404 L894,404 L885,413 L885,426"/>
-<rect class="fa-lbg" x="1121" y="237" width="126" height="34"/>
-<text class="fa-gd" x="1184" y="251" text-anchor="middle">[busy]</text>
-<text class="fa-ac" x="1184" y="265" text-anchor="middle">/ window = 14400 …</text>
+<path class="fa-line" d="M302,291 L302,264 L293,255 L184,255 L175,246 L175,172 L184,163 L400,163 L409,154 L409,141" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M302,291 L302,264 L293,255 L184,255 L175,246 L175,172 L184,163 L400,163 L409,154 L409,141"/>
+<rect class="fa-lbg" x="112" y="199" width="126" height="34"/>
+<text class="fa-gd" x="175" y="213" text-anchor="middle">[busy]</text>
+<text class="fa-ac" x="175" y="227" text-anchor="middle">/ window = 14400 …</text>
 </g>
 <g class="fa-edge" data-edge="7">
-<path class="fa-line" d="M538,68 L538,95 L529,104 L311,104 L302,113 L302,232" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M538,68 L538,95 L529,104 L311,104 L302,113 L302,232"/>
-<rect class="fa-lbg" x="245" y="161" width="114" height="20"/>
-<text class="fa-ac" x="302" y="175" text-anchor="middle">/ window = 72000</text>
+<path class="fa-line" d="M337,335 L337,362 L328,371 L311,371 L302,380 L302,471" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M337,335 L337,362 L328,371 L311,371 L302,380 L302,471"/>
+<rect class="fa-lbg" x="245" y="400" width="114" height="20"/>
+<text class="fa-ac" x="302" y="414" text-anchor="middle">/ window = 72000</text>
 </g>
 <g class="fa-edge" data-edge="8">
-<path class="fa-line" d="M240,232 L240,219 L231,210 L137,210 L128,201 L128,99 L137,90 L509,90 L518,81 L518,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M240,232 L240,219 L231,210 L137,210 L128,201 L128,99 L137,90 L509,90 L518,81 L518,68"/>
-<rect class="fa-lbg" x="24" y="154" width="207" height="34"/>
-<text class="fa-ev" x="127.5" y="168" text-anchor="middle">due</text>
-<text class="fa-ac" x="127.5" y="182" text-anchor="middle">/ window -= max(diff, 0) + cost</text>
+<path class="fa-line" d="M240,471 L240,458 L231,449 L137,449 L128,440 L128,366 L137,357 L293,357 L302,348 L302,335" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M240,471 L240,458 L231,449 L137,449 L128,440 L128,366 L137,357 L293,357 L302,348 L302,335"/>
+<rect class="fa-lbg" x="24" y="393" width="207" height="34"/>
+<text class="fa-ev" x="127.5" y="407" text-anchor="middle">due</text>
+<text class="fa-ac" x="127.5" y="421" text-anchor="middle">/ window -= max(diff, 0) + cost</text>
 </g>
 <g class="fa-edge" data-edge="9">
-<path class="fa-line" d="M576,276 L576,367 L585,376 L699,376 L708,385 L708,426" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M576,276 L576,367 L585,376 L699,376 L708,385 L708,426"/>
-<rect class="fa-lbg" x="531" y="320" width="89" height="34"/>
-<text class="fa-ev" x="575.5" y="334" text-anchor="middle">list-reset</text>
-<text class="fa-ac" x="575.5" y="348" text-anchor="middle">/ reload = 0</text>
+<path class="fa-line" d="M631,471 L631,458 L640,449 L683,449 L692,440 L692,172 L683,163 L583,163 L574,154 L574,141" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M631,471 L631,458 L640,449 L683,449 L692,440 L692,172 L683,163 L583,163 L574,154 L574,141"/>
+<rect class="fa-lbg" x="647" y="296" width="89" height="34"/>
+<text class="fa-ev" x="691.5" y="310" text-anchor="middle">list-reset</text>
+<text class="fa-ac" x="691.5" y="324" text-anchor="middle">/ reload = 0</text>
 </g>
-<rect class="fa-dot" x="739" y="341" width="10" height="10"/>
+<rect class="fa-dot" x="487" y="27" width="10" height="10"/>
 <g class="fa-state fa-initial" data-state="armed">
-<path d="M683,426 H920 V499 H673 V436 Z"/>
-<text x="796.5" y="453" text-anchor="middle">Waiting for SysTick</text>
+<path d="M378,68 H615 V141 H368 V78 Z"/>
+<text x="491.5" y="95" text-anchor="middle">Waiting for SysTick</text>
 </g>
-<line class="fa-split" x1="673" y1="470" x2="920" y2="470"/>
-<g class="fa-edge fa-stay" data-edge="2"><rect class="fa-hit" x="677" y="476" width="239" height="17"/><text x="687" y="488.5"><tspan class="fa-ev">task-pass</tspan><tspan class="fa-gd" dx="7">/ window = max(window, 0)</tspan></text></g>
+<line class="fa-split" x1="368" y1="112" x2="615" y2="112"/>
+<g class="fa-edge fa-stay" data-edge="2"><rect class="fa-hit" x="372" y="118" width="239" height="17"/><text x="382" y="130.5"><tspan class="fa-ev">task-pass</tspan><tspan class="fa-gd" dx="7">/ window = max(window, 0)</tspan></text></g>
 <g class="fa-state fa-choice" data-state="check">
-<path d="M509,24 H673 V68 H499 V34 Z"/>
-<text x="586" y="51" text-anchor="middle">Timer function ran</text>
-</g>
-<g class="fa-state" data-state="spin">
-<path d="M188,232 H426 V276 H178 V242 Z"/>
-<text x="302" y="259" text-anchor="middle">Waiting inside the interrupt</text>
+<path d="M277,291 H441 V335 H267 V301 Z"/>
+<text x="354" y="318" text-anchor="middle">Timer function ran</text>
 </g>
 <g class="fa-state" data-state="late">
-<path d="M502,232 H659 V276 H492 V242 Z"/>
-<text x="575.5" y="259" text-anchor="middle">Timer in the past</text>
+<path d="M530,471 H687 V515 H520 V481 Z"/>
+<text x="603.5" y="498" text-anchor="middle">Timer in the past</text>
+</g>
+<g class="fa-state" data-state="spin">
+<path d="M188,471 H426 V515 H178 V481 Z"/>
+<text x="302" y="498" text-anchor="middle">Waiting inside the interrupt</text>
 </g>
 </g></svg>

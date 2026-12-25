@@ -1,6 +1,6 @@
 import { type Firmware, GROUP_COLOR, STATUS_TEXT, bareName, isMatched, loadFirmware } from "../data";
 import { h, hex, num } from "../dom";
-import { type Column, RowTable, countText } from "../table";
+import { type Column, NARROW, RowTable, countText } from "../table";
 import { type View, empty, field, lead, select, statusTag, swatch } from "../ui";
 
 const text = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
@@ -11,9 +11,9 @@ function columns(fw: Firmware): Column<number>[] {
   const module = (i: number): string => fw.modules[fw.module[i]].label;
   return [
     { id: "va", title: "Address", width: "116px", from: 620, cell: (i) => h("code", {}, hex(fw.va[i])), compare: (a, b) => fw.va[a] - fw.va[b] },
-    { id: "name", title: "Name", width: "minmax(0, 3fr)", cell: (i) => h("code", { title: fw.name[i] }, bareName(fw.name[i])), compare: (a, b) => text(fw.lower[a], fw.lower[b]) },
+    { id: "name", title: "Name", width: "minmax(0, 3fr)", cell: (i) => h("span", { class: "name" }, h("code", { title: fw.name[i] }, bareName(fw.name[i])), h("small", { class: "under" }, statusTag(fw.status[i]))), compare: (a, b) => text(fw.lower[a], fw.lower[b]) },
     { id: "size", title: "Bytes", width: "78px", numeric: true, cell: (i) => num(fw.size[i]), compare: (a, b) => fw.size[a] - fw.size[b] },
-    { id: "status", title: "Status", width: "124px", from: 460, cell: (i) => statusTag(fw.status[i]), compare: (a, b) => fw.status[a] - fw.status[b] },
+    { id: "status", title: "Status", width: "124px", from: NARROW, cell: (i) => statusTag(fw.status[i]), compare: (a, b) => fw.status[a] - fw.status[b] },
     { id: "module", title: "Block", width: "minmax(0, 1.5fr)", from: 820, cell: (i) => h("span", { class: "with-swatch" }, swatch(GROUP_COLOR[fw.modules[fw.module[i]].group]), h("span", { title: module(i) }, module(i))), compare: (a, b) => text(module(a), module(b)) },
     { id: "class", title: "Class", width: "minmax(0, 1.4fr)", from: 1120, cell: (i) => h("code", {}, cls(i)), compare: (a, b) => text(cls(a), cls(b)) },
     { id: "unit", title: "Original file", width: "minmax(0, 1fr)", from: 1280, cell: (i) => h("code", {}, unit(i)), compare: (a, b) => text(unit(a), unit(b)) },

@@ -129,7 +129,7 @@ stateDiagram-v2
 
 ## Machines inside this one
 
-- [Leaving a cloud account](app-unbind.md): Removing the printer from its cloud account closes every link first. The printer then tries the server up to three times and waits up to five seconds for the messaging logout.
+- [Leaving a cloud account](app-unbind.md): A printer can leave its cloud account from either side. On the printer, a thread asks the server up to three times and waits up to five seconds for the messaging logout. If the server removes the printer, it closes its links and registers again one second later.
 - [Status upload thread](status-upload.md): A thread sends the printer status about every five seconds. A quick flag cuts the wait short, for example after a remote command, and a stop flag ends the thread.
 
 ## Findings

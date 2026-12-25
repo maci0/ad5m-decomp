@@ -82,6 +82,13 @@
   ],
   "variables": [
     {
+      "name": "mesh_error",
+      "role": "input",
+      "type": "bool",
+      "init": 0,
+      "doc": "The level probe or the bed measurement failed."
+    },
+    {
       "name": "level_each_print",
       "role": "input",
       "type": "bool",
@@ -158,7 +165,7 @@
     {
       "id": "measured",
       "label": "Bed measured",
-      "doc": "The bed measurement is over, with or without an error."
+      "doc": "The bed measurement is over."
     },
     {
       "id": "wait-3s",
@@ -239,7 +246,7 @@
       "id": "cancelled",
       "label": "Cancelled",
       "kind": "final",
-      "doc": "Z has moved to 200 and the cancel routine runs."
+      "doc": "The cancel routine runs."
     },
     {
       "id": "failed",
@@ -290,6 +297,14 @@
       "to": "bed-on",
       "doc": "Preheating starts 10 milliseconds later.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w9.cpp:102"
+    },
+    {
+      "from": "measuring",
+      "to": "cancelled",
+      "event": "measured",
+      "guard": "mesh_error",
+      "doc": "The measurement failed, so the print is cancelled.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w5.cpp:175"
     },
     {
       "from": "measuring",

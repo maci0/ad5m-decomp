@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 641 766" width="641" height="766" role="img" aria-labelledby="t d" data-machine="psci-cpu-power" data-body="0 82 641 684">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 642" width="780" height="642" role="img" aria-labelledby="t d" data-machine="psci-cpu-power" data-body="0 82 780 560">
 <title id="t">Second core power</title><desc id="d">The processor has two cores. Linux starts and stops the second one through OP-TEE, and restarts the whole system the same way. The model follows core 1 through on, off and suspend.</desc>
 <style>
+svg{text-rendering:geometricPrecision}
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
 .fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
@@ -25,76 +26,76 @@
 .fa-head{fill:#8d7a80}
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<path class="fa-bg" d="M16,0 H641 V766 H0 V16 Z"/>
+<path class="fa-bg" d="M16,0 H780 V642 H0 V16 Z"/>
 <g class="fa-header"><text class="fa-title" x="24" y="38">Second core power</text>
 <text class="fa-sub" x="24" y="58">State machine, level 3, boot: 5 states, 11 transitions</text>
-<line class="fa-rule" x1="24" y1="72" x2="617" y2="72"/></g>
+<line class="fa-rule" x1="24" y1="72" x2="756" y2="72"/></g>
 <g class="fa-body" transform="translate(0.0,82)">
 <g class="fa-edge" data-init="1">
-<path class="fa-line" d="M385,146 L385,162 L391,168 L391,168 L397,174 L397,190" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M385,146 L385,162 L391,168 L391,168 L397,174 L397,190"/>
+<path class="fa-line" d="M412,40 L412,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M412,40 L412,68"/>
 </g>
 <g class="fa-edge" data-edge="0">
-<path class="fa-line" d="M417,234 L417,339 L426,348 L428,348 L437,357 L437,370" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M417,234 L417,339 L426,348 L428,348 L437,357 L437,370"/>
-<rect class="fa-lbg" x="341" y="278" width="151" height="48"/>
-<text class="fa-ev" x="416.5" y="292" text-anchor="middle">cpu-on</text>
-<text class="fa-gd" x="416.5" y="306" text-anchor="middle">[(target &amp; 0xff) == 1]</text>
-<text class="fa-ac" x="416.5" y="320" text-anchor="middle">/ result = 0</text>
+<path class="fa-line" d="M431,112 L431,125 L440,134 L560,134 L569,143 L569,232" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M431,112 L431,125 L440,134 L560,134 L569,143 L569,232"/>
+<rect class="fa-lbg" x="493" y="156" width="151" height="48"/>
+<text class="fa-ev" x="568.5" y="170" text-anchor="middle">cpu-on</text>
+<text class="fa-gd" x="568.5" y="184" text-anchor="middle">[(target &amp; 0xff) == 1]</text>
+<text class="fa-ac" x="568.5" y="198" text-anchor="middle">/ result = 0</text>
 </g>
 <g class="fa-edge" data-edge="3">
-<path class="fa-line" d="M506,370 L506,357 L515,348 L525,348 L534,339 L534,98 L526,90 L526,90 L518,82 L518,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M506,370 L506,357 L515,348 L525,348 L534,339 L534,98 L526,90 L526,90 L518,82 L518,68"/>
-<rect class="fa-lbg" x="504" y="202" width="59" height="20"/>
-<text class="fa-ev" x="533.5" y="216" text-anchor="middle">cpu-off</text>
+<path class="fa-line" d="M517,356 L517,369 L508,378 L454,378 L445,387 L445,468.5 L443.5,470 L443.5,470 L442,471.5 L442,492" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M517,356 L517,369 L508,378 L454,378 L445,387 L445,468.5 L443.5,470 L443.5,470 L442,471.5 L442,492"/>
+<rect class="fa-lbg" x="415" y="421" width="59" height="20"/>
+<text class="fa-ev" x="444.5" y="435" text-anchor="middle">cpu-off</text>
 </g>
 <g class="fa-edge" data-edge="5">
-<path class="fa-line" d="M468,68 L468,159 L459,168 L445,168 L436,177 L436,190" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M468,68 L468,159 L459,168 L445,168 L436,177 L436,190"/>
-<rect class="fa-lbg" x="423" y="112" width="89" height="34"/>
-<text class="fa-ev" x="467.5" y="126" text-anchor="middle">query</text>
-<text class="fa-ac" x="467.5" y="140" text-anchor="middle">/ result = 1</text>
+<path class="fa-line" d="M392,492 L392,112" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M392,492 L392,112"/>
+<rect class="fa-lbg" x="347" y="277" width="89" height="34"/>
+<text class="fa-ev" x="391.5" y="291" text-anchor="middle">query</text>
+<text class="fa-ac" x="391.5" y="305" text-anchor="middle">/ result = 1</text>
 </g>
 <g class="fa-edge" data-edge="7">
-<path class="fa-line" d="M437,494 L437,616" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M437,494 L437,616"/>
-<rect class="fa-lbg" x="349" y="538" width="176" height="34"/>
-<text class="fa-ev" x="437" y="552" text-anchor="middle">cpu-suspend</text>
-<text class="fa-gd" x="437" y="566" text-anchor="middle">[(state_id &amp; 0xffff) == 0]</text>
+<path class="fa-line" d="M620,356 L620,369 L629,378 L659,378 L668,387 L668,461 L659,470 L638,470 L629,479 L629,492" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M620,356 L620,369 L629,378 L659,378 L668,387 L668,461 L659,470 L638,470 L629,479 L629,492"/>
+<rect class="fa-lbg" x="580" y="414" width="176" height="34"/>
+<text class="fa-ev" x="668" y="428" text-anchor="middle">cpu-suspend</text>
+<text class="fa-gd" x="668" y="442" text-anchor="middle">[(state_id &amp; 0xffff) == 0]</text>
 </g>
 <g class="fa-edge" data-edge="9">
-<path class="fa-line" d="M490,616 L490,603 L499,594 L569,594 L578,585 L578,525 L569,516 L515,516 L506,507 L506,494" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M490,616 L490,603 L499,594 L569,594 L578,585 L578,525 L569,516 L515,516 L506,507 L506,494"/>
-<rect class="fa-lbg" x="539" y="545" width="78" height="20"/>
-<text class="fa-ev" x="578" y="559" text-anchor="middle">core-reset</text>
+<path class="fa-line" d="M576,492 L576,479 L567,470 L536,470 L527,461 L527,401 L536,392 L560,392 L569,383 L569,356" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M576,492 L576,479 L567,470 L536,470 L527,461 L527,401 L536,392 L560,392 L569,383 L569,356"/>
+<rect class="fa-lbg" x="488" y="421" width="78" height="20"/>
+<text class="fa-ev" x="527" y="435" text-anchor="middle">core-reset</text>
 </g>
 <g class="fa-edge" data-edge="10">
-<path class="fa-line" d="M173,83 L173,191" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M173,83 L173,191"/>
-<rect class="fa-lbg" x="128" y="127" width="90" height="20"/>
-<text class="fa-ev" x="173" y="141" text-anchor="middle">system-reset</text>
+<path class="fa-line" d="M173,83 L173,159" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M173,83 L173,159"/>
+<rect class="fa-lbg" x="128" y="111" width="90" height="20"/>
+<text class="fa-ev" x="173" y="125" text-anchor="middle">system-reset</text>
 </g>
-<rect class="fa-dot" x="380" y="133" width="10" height="10"/>
+<rect class="fa-dot" x="407" y="27" width="10" height="10"/>
 <g class="fa-any"><path d="M32,24 H321 V83 H24 V32 Z"/><text x="172.5" y="43" text-anchor="middle">any state</text></g>
 <line class="fa-split" x1="24" y1="54" x2="321" y2="54"/>
 <g class="fa-edge fa-stay" data-edge="1"><rect class="fa-hit" x="28" y="60" width="289" height="17"/><text x="38" y="72.5"><tspan class="fa-ev">cpu-on</tspan><tspan class="fa-gd" dx="7">[(target &amp; 0xff) != 1] / result = -2</tspan></text></g>
 <g class="fa-state fa-initial" data-state="core-1-off">
-<path d="M369,190 H474 V234 H359 V200 Z"/>
-<text x="416.5" y="217" text-anchor="middle">Core 1 off</text>
+<path d="M364,68 H469 V112 H354 V78 Z"/>
+<text x="411.5" y="95" text-anchor="middle">Core 1 off</text>
 </g>
 <g class="fa-state" data-state="core-1-on">
-<path d="M379,370 H574 V494 H369 V380 Z"/>
-<text x="471.5" y="397" text-anchor="middle">Core 1 on</text>
+<path d="M476,232 H671 V356 H466 V242 Z"/>
+<text x="568.5" y="259" text-anchor="middle">Core 1 on</text>
 </g>
-<line class="fa-split" x1="369" y1="414" x2="574" y2="414"/>
-<g class="fa-edge fa-stay" data-edge="2"><rect class="fa-hit" x="373" y="420" width="197" height="17"/><text x="383" y="432.5"><tspan class="fa-ev">cpu-on</tspan><tspan class="fa-gd" dx="7">/ result = 0</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="4"><rect class="fa-hit" x="373" y="437" width="197" height="17"/><text x="383" y="449.5"><tspan class="fa-ev">cpu-off-core-0</tspan><tspan class="fa-gd" dx="7">/ result = -2</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="6"><rect class="fa-hit" x="373" y="454" width="197" height="17"/><text x="383" y="466.5"><tspan class="fa-ev">query</tspan><tspan class="fa-gd" dx="7">/ result = 0</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="8"><rect class="fa-hit" x="373" y="471" width="197" height="17"/><text x="383" y="483.5"><tspan class="fa-ev">cpu-suspend</tspan><tspan class="fa-gd" dx="7">/ result = -2</tspan></text></g>
+<line class="fa-split" x1="466" y1="276" x2="671" y2="276"/>
+<g class="fa-edge fa-stay" data-edge="2"><rect class="fa-hit" x="470" y="282" width="197" height="17"/><text x="480" y="294.5"><tspan class="fa-ev">cpu-on</tspan><tspan class="fa-gd" dx="7">/ result = 0</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="4"><rect class="fa-hit" x="470" y="299" width="197" height="17"/><text x="480" y="311.5"><tspan class="fa-ev">cpu-off-core-0</tspan><tspan class="fa-gd" dx="7">/ result = -2</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="6"><rect class="fa-hit" x="470" y="316" width="197" height="17"/><text x="480" y="328.5"><tspan class="fa-ev">query</tspan><tspan class="fa-gd" dx="7">/ result = 0</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="8"><rect class="fa-hit" x="470" y="333" width="197" height="17"/><text x="480" y="345.5"><tspan class="fa-ev">cpu-suspend</tspan><tspan class="fa-gd" dx="7">/ result = -2</tspan></text></g>
 <g class="fa-state" data-state="core-1-stopping">
-<path d="M427,24 H569 V68 H417 V34 Z"/>
-<text x="493" y="51" text-anchor="middle">Core 1 stopping</text>
+<path d="M351,492 H493 V536 H341 V502 Z"/>
+<text x="417" y="519" text-anchor="middle">Core 1 stopping</text>
 </g>
 <g class="fa-state" data-state="core-1-suspended">
-<path d="M394,616 H543 V660 H384 V626 Z"/>
-<text x="463.5" y="643" text-anchor="middle">Core 1 suspended</text>
+<path d="M533,492 H682 V536 H523 V502 Z"/>
+<text x="602.5" y="519" text-anchor="middle">Core 1 suspended</text>
 </g>
 <g class="fa-state fa-final" data-state="resetting">
-<path d="M125,191 H230 V235 H115 V201 Z"/>
-<path class="fa-inner" d="M127,194.5 H226.5 V231.5 H118.5 V203 Z"/>
-<text x="172.5" y="218" text-anchor="middle">Restarting</text>
+<path d="M125,159 H230 V203 H115 V169 Z"/>
+<path class="fa-inner" d="M127,162.5 H226.5 V199.5 H118.5 V171 Z"/>
+<text x="172.5" y="186" text-anchor="middle">Restarting</text>
 </g>
 </g></svg>

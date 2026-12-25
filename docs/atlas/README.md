@@ -10,7 +10,7 @@ every transition cites the line that causes it.
 
 ![firmwareExe by module: area shows machine code size, hatching shows unmatched code](svg/atlas.svg)
 
-102 machines, 705 states, 1,718 transitions and 119 curiosities. In `firmwareExe`, 18,642 of 18,989 functions match (98.17%), which is 2,797,470 of 3,559,576 bytes of code (78.59%). In 4,130 of them every byte is identical. The others have the same instructions, but their addresses are not compared ([details](coverage.md#what-matched-means)).
+101 machines, 701 states, 1,706 transitions and 117 curiosities. In `firmwareExe`, 18,642 of 18,989 functions match (98.17%), which is 2,797,470 of 3,559,576 bytes of code (78.59%). In 4,130 of them every byte is identical. The others have the same instructions, but their addresses are not compared ([details](coverage.md#what-matched-means)).
 
 Each machine page has a drawing, a Mermaid chart and tables of states, transitions, events, variables
 and sources. The interactive atlas runs the same definitions: set the inputs, fire events and watch the
@@ -40,11 +40,11 @@ flowchart LR
 | Slice | Covers | Machines | States | Transitions | Start here |
 | --- | --- | ---: | ---: | ---: | --- |
 | [boot](machines/boot/README.md) | Boot, system start and recovery | 18 | 152 | 269 | [Boot chain](machines/boot/boot-overview.md) |
-| [mcu](machines/mcu/README.md) | Motion boards and their tools | 20 | 117 | 311 | [Motion boards](machines/mcu/mcu-overview.md) |
-| [printer](machines/printer/README.md) | Printing and motion control | 18 | 134 | 279 | [Printer control](machines/printer/printer-overview.md) |
+| [mcu](machines/mcu/README.md) | Motion boards and their tools | 19 | 112 | 297 | [Motion boards](machines/mcu/mcu-overview.md) |
+| [printer](machines/printer/README.md) | Printing and motion control | 18 | 135 | 280 | [Printer control](machines/printer/printer-overview.md) |
 | [ui](machines/ui/README.md) | Touchscreen | 19 | 133 | 394 | [Touchscreen application](machines/ui/ui-overview.md) |
-| [cloud](machines/cloud/README.md) | Cloud services | 14 | 94 | 248 | [Cloud services](machines/cloud/cloud-overview.md) |
-| [network](machines/network/README.md) | Local network and camera | 12 | 61 | 191 | [Network connection](machines/network/network-overview.md) |
+| [cloud](machines/cloud/README.md) | Cloud services | 14 | 94 | 250 | [Cloud services](machines/cloud/cloud-overview.md) |
+| [network](machines/network/README.md) | Local network and camera | 12 | 61 | 190 | [Network connection](machines/network/network-overview.md) |
 
 The root of the hierarchy is [Adventurer 5M firmware](machines/root/ad5m.md).
 

@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 615 599" width="615" height="599" role="img" aria-labelledby="t d" data-machine="lan-discovery" data-body="0 82 615 517">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 615 583" width="615" height="583" role="img" aria-labelledby="t d" data-machine="lan-discovery" data-body="0 82 615 501">
 <title id="t">LAN discovery</title><desc id="d">The printer answers search requests from slicers on the local network. The service opens a multicast and a broadcast socket and runs one thread. A failed start can block the next one.</desc>
 <style>
+svg{text-rendering:geometricPrecision}
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
 .fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
@@ -25,47 +26,47 @@
 .fa-head{fill:#8d7a80}
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<path class="fa-bg" d="M16,0 H615 V599 H0 V16 Z"/>
+<path class="fa-bg" d="M16,0 H615 V583 H0 V16 Z"/>
 <g class="fa-header"><text class="fa-title" x="24" y="38">LAN discovery</text>
 <text class="fa-sub" x="24" y="58">Lifecycle, level 2, network: 3 states, 11 transitions</text>
 <line class="fa-rule" x1="24" y1="72" x2="591" y2="72"/></g>
 <g class="fa-body" transform="translate(0.0,82)">
 <g class="fa-edge" data-init="1">
-<path class="fa-line" d="M308,136 L308,180" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M308,136 L308,180"/>
+<path class="fa-line" d="M308,136 L308,164" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M308,136 L308,164"/>
 </g>
 <g class="fa-edge" data-edge="2">
-<path class="fa-line" d="M308,270 L308,389 L299,398 L229,398 L220,407 L220,420" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M308,270 L308,389 L299,398 L229,398 L220,407 L220,420"/>
-<rect class="fa-lbg" x="254" y="328" width="107" height="48"/>
-<text class="fa-ev" x="307.5" y="342" text-anchor="middle">start</text>
-<text class="fa-gd" x="307.5" y="356" text-anchor="middle">[!broadcastOk]</text>
-<text class="fa-ac" x="307.5" y="370" text-anchor="middle">/ sockets = 1 …</text>
+<path class="fa-line" d="M308,254 L308,373 L299,382 L229,382 L220,391 L220,404" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M308,254 L308,373 L299,382 L229,382 L220,391 L220,404"/>
+<rect class="fa-lbg" x="254" y="312" width="107" height="48"/>
+<text class="fa-ev" x="307.5" y="326" text-anchor="middle">start</text>
+<text class="fa-gd" x="307.5" y="340" text-anchor="middle">[!broadcastOk]</text>
+<text class="fa-ac" x="307.5" y="354" text-anchor="middle">/ sockets = 1 …</text>
 </g>
 <g class="fa-edge" data-edge="3">
-<path class="fa-line" d="M270,270 L270,297 L261,306 L196,306 L187,315 L187,420" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M270,270 L270,297 L261,306 L196,306 L187,315 L187,420"/>
-<rect class="fa-lbg" x="133" y="328" width="107" height="48"/>
-<text class="fa-ev" x="186.5" y="342" text-anchor="middle">start</text>
-<text class="fa-gd" x="186.5" y="356" text-anchor="middle">[!threadStarts]</text>
-<text class="fa-ac" x="186.5" y="370" text-anchor="middle">/ sockets = 2 …</text>
+<path class="fa-line" d="M270,254 L270,281 L261,290 L196,290 L187,299 L187,404" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M270,254 L270,281 L261,290 L196,290 L187,299 L187,404"/>
+<rect class="fa-lbg" x="133" y="312" width="107" height="48"/>
+<text class="fa-ev" x="186.5" y="326" text-anchor="middle">start</text>
+<text class="fa-gd" x="186.5" y="340" text-anchor="middle">[!threadStarts]</text>
+<text class="fa-ac" x="186.5" y="354" text-anchor="middle">/ sockets = 2 …</text>
 </g>
 <g class="fa-edge" data-edge="4">
-<path class="fa-line" d="M384,270 L384,283 L393,292 L529,292 L538,301 L538,389 L529,398 L477,398 L468,407 L468,420" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M384,270 L384,283 L393,292 L529,292 L538,301 L538,389 L529,398 L477,398 L468,407 L468,420"/>
-<rect class="fa-lbg" x="484" y="335" width="107" height="34"/>
-<text class="fa-ev" x="537.5" y="349" text-anchor="middle">start</text>
-<text class="fa-ac" x="537.5" y="363" text-anchor="middle">/ sockets = 2 …</text>
+<path class="fa-line" d="M384,254 L384,267 L393,276 L529,276 L538,285 L538,373 L529,382 L477,382 L468,391 L468,404" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M384,254 L384,267 L393,276 L529,276 L538,285 L538,373 L529,382 L477,382 L468,391 L468,404"/>
+<rect class="fa-lbg" x="484" y="319" width="107" height="34"/>
+<text class="fa-ev" x="537.5" y="333" text-anchor="middle">start</text>
+<text class="fa-ac" x="537.5" y="347" text-anchor="middle">/ sockets = 2 …</text>
 </g>
 <g class="fa-edge" data-edge="7">
-<path class="fa-line" d="M423,420 L423,315 L414,306 L355,306 L346,297 L346,270" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M423,420 L423,315 L414,306 L355,306 L346,297 L346,270"/>
-<rect class="fa-lbg" x="375" y="328" width="95" height="48"/>
-<text class="fa-ev" x="422.5" y="342" text-anchor="middle">stop</text>
-<text class="fa-gd" x="422.5" y="356" text-anchor="middle">[marked]</text>
-<text class="fa-ac" x="422.5" y="370" text-anchor="middle">/ sockets = 0</text>
+<path class="fa-line" d="M423,404 L423,299 L414,290 L355,290 L346,281 L346,254" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M423,404 L423,299 L414,290 L355,290 L346,281 L346,254"/>
+<rect class="fa-lbg" x="375" y="312" width="95" height="48"/>
+<text class="fa-ev" x="422.5" y="326" text-anchor="middle">stop</text>
+<text class="fa-gd" x="422.5" y="340" text-anchor="middle">[marked]</text>
+<text class="fa-ac" x="422.5" y="354" text-anchor="middle">/ sockets = 0</text>
 </g>
 <g class="fa-edge" data-edge="8">
-<path class="fa-line" d="M153,420 L153,407 L144,398 L81,398 L72,389 L72,301 L81,292 L223,292 L232,283 L232,270" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M153,420 L153,407 L144,398 L81,398 L72,389 L72,301 L81,292 L223,292 L232,283 L232,270"/>
-<rect class="fa-lbg" x="24" y="328" width="95" height="48"/>
-<text class="fa-ev" x="71.5" y="342" text-anchor="middle">stop</text>
-<text class="fa-gd" x="71.5" y="356" text-anchor="middle">[marked]</text>
-<text class="fa-ac" x="71.5" y="370" text-anchor="middle">/ sockets = 0</text>
+<path class="fa-line" d="M153,404 L153,391 L144,382 L81,382 L72,373 L72,285 L81,276 L223,276 L232,267 L232,254" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M153,404 L153,391 L144,382 L81,382 L72,373 L72,285 L81,276 L223,276 L232,267 L232,254"/>
+<rect class="fa-lbg" x="24" y="312" width="95" height="48"/>
+<text class="fa-ev" x="71.5" y="326" text-anchor="middle">stop</text>
+<text class="fa-gd" x="71.5" y="340" text-anchor="middle">[marked]</text>
+<text class="fa-ac" x="71.5" y="354" text-anchor="middle">/ sockets = 0</text>
 </g>
 <rect class="fa-dot" x="303" y="123" width="10" height="10"/>
 <g class="fa-any"><path d="M32,24 H321 V100 H24 V32 Z"/><text x="172.5" y="43" text-anchor="middle">any state</text></g>
@@ -73,22 +74,22 @@
 <g class="fa-edge fa-stay" data-edge="9"><rect class="fa-hit" x="28" y="60" width="289" height="17"/><text x="38" y="72.5"><tspan class="fa-ev">stop</tspan></text></g>
 <g class="fa-edge fa-stay" data-edge="10"><rect class="fa-hit" x="28" y="77" width="289" height="17"/><text x="38" y="89.5"><tspan class="fa-ev">mode-change</tspan><tspan class="fa-gd" dx="7">/ connectMode = 1 - connectMode</tspan></text></g>
 <g class="fa-state fa-initial" data-state="stopped">
-<path d="M204,180 H422 V270 H194 V190 Z"/>
-<text x="308" y="207" text-anchor="middle">Stopped</text>
+<path d="M204,164 H422 V254 H194 V174 Z"/>
+<text x="308" y="191" text-anchor="middle">Stopped</text>
 </g>
-<line class="fa-split" x1="194" y1="224" x2="422" y2="224"/>
-<g class="fa-edge fa-stay" data-edge="0"><rect class="fa-hit" x="198" y="230" width="220" height="17"/><text x="208" y="242.5"><tspan class="fa-ev">start</tspan><tspan class="fa-gd" dx="7">[!interface] / return -1</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="1"><rect class="fa-hit" x="198" y="247" width="220" height="17"/><text x="208" y="259.5"><tspan class="fa-ev">start</tspan><tspan class="fa-gd" dx="7">[!multicastOk] / return -1</tspan></text></g>
-<g class="fa-state" data-state="running">
-<path d="M388,420 H513 V493 H378 V430 Z"/>
-<text x="445.5" y="447" text-anchor="middle">Running</text>
-</g>
-<line class="fa-split" x1="378" y1="464" x2="513" y2="464"/>
-<g class="fa-edge fa-stay" data-edge="5"><rect class="fa-hit" x="382" y="470" width="127" height="17"/><text x="392" y="482.5"><tspan class="fa-ev">start</tspan><tspan class="fa-gd" dx="7">/ return -1</tspan></text></g>
+<line class="fa-split" x1="194" y1="208" x2="422" y2="208"/>
+<g class="fa-edge fa-stay" data-edge="0"><rect class="fa-hit" x="198" y="214" width="220" height="17"/><text x="208" y="226.5"><tspan class="fa-ev">start</tspan><tspan class="fa-gd" dx="7">[!interface] / return -1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="1"><rect class="fa-hit" x="198" y="231" width="220" height="17"/><text x="208" y="243.5"><tspan class="fa-ev">start</tspan><tspan class="fa-gd" dx="7">[!multicastOk] / return -1</tspan></text></g>
 <g class="fa-state" data-state="half-open">
-<path d="M129,420 H254 V493 H119 V430 Z"/>
-<text x="186.5" y="447" text-anchor="middle">Half open</text>
+<path d="M129,404 H254 V477 H119 V414 Z"/>
+<text x="186.5" y="431" text-anchor="middle">Half open</text>
 </g>
-<line class="fa-split" x1="119" y1="464" x2="254" y2="464"/>
-<g class="fa-edge fa-stay" data-edge="6"><rect class="fa-hit" x="123" y="470" width="127" height="17"/><text x="133" y="482.5"><tspan class="fa-ev">start</tspan><tspan class="fa-gd" dx="7">/ return -1</tspan></text></g>
+<line class="fa-split" x1="119" y1="448" x2="254" y2="448"/>
+<g class="fa-edge fa-stay" data-edge="6"><rect class="fa-hit" x="123" y="454" width="127" height="17"/><text x="133" y="466.5"><tspan class="fa-ev">start</tspan><tspan class="fa-gd" dx="7">/ return -1</tspan></text></g>
+<g class="fa-state" data-state="running">
+<path d="M388,404 H513 V477 H378 V414 Z"/>
+<text x="445.5" y="431" text-anchor="middle">Running</text>
+</g>
+<line class="fa-split" x1="378" y1="448" x2="513" y2="448"/>
+<g class="fa-edge fa-stay" data-edge="5"><rect class="fa-hit" x="382" y="454" width="127" height="17"/><text x="392" y="466.5"><tspan class="fa-ev">start</tspan><tspan class="fa-gd" dx="7">/ return -1</tspan></text></g>
 </g></svg>

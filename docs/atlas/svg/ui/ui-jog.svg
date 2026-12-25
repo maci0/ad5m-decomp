@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 656" width="520" height="656" role="img" aria-labelledby="t d" data-machine="ui-jog" data-body="0 82 520 574">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 624" width="520" height="624" role="img" aria-labelledby="t d" data-machine="ui-jog" data-body="0 82 520 542">
 <title id="t">Manual axis moves</title><desc id="d">Each arrow button sends one absolute move. The page keeps its own copy of the position. A step that would cross the limit is refused, not shortened.</desc>
 <style>
+svg{text-rendering:geometricPrecision}
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
 .fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
@@ -25,19 +26,19 @@
 .fa-head{fill:#8d7a80}
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<path class="fa-bg" d="M16,0 H520 V656 H0 V16 Z"/>
+<path class="fa-bg" d="M16,0 H520 V624 H0 V16 Z"/>
 <g class="fa-header"><text class="fa-title" x="24" y="38">Manual axis moves</text>
 <text class="fa-sub" x="24" y="58">State machine, level 3, ui: 2 states, 23 transitions</text>
 <line class="fa-rule" x1="24" y1="72" x2="496" y2="72"/></g>
 <g class="fa-body" transform="translate(4.0,82)">
 <g class="fa-edge" data-init="1">
-<path class="fa-line" d="M104,40 L104,84" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M104,40 L104,84"/>
+<path class="fa-line" d="M104,40 L104,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M104,40 L104,68"/>
 </g>
 <g class="fa-edge" data-edge="21">
-<path class="fa-line" d="M346,236 L346,358" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M346,236 L346,358"/>
-<rect class="fa-lbg" x="298" y="280" width="95" height="34"/>
-<text class="fa-ev" x="345.5" y="294" text-anchor="middle">home-done</text>
-<text class="fa-ac" x="345.5" y="308" text-anchor="middle">/ x = homeX …</text>
+<path class="fa-line" d="M346,236 L346,326" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M346,236 L346,326"/>
+<rect class="fa-lbg" x="298" y="264" width="95" height="34"/>
+<text class="fa-ev" x="345.5" y="278" text-anchor="middle">home-done</text>
+<text class="fa-ac" x="345.5" y="292" text-anchor="middle">/ x = homeX …</text>
 </g>
 <rect class="fa-dot" x="99" y="27" width="10" height="10"/>
 <g class="fa-any"><path d="M230,24 H470 V236 H222 V32 Z"/><text x="346" y="43" text-anchor="middle">any state</text></g>
@@ -53,25 +54,25 @@
 <g class="fa-edge fa-stay" data-edge="8"><rect class="fa-hit" x="226" y="196" width="240" height="17"/><text x="236" y="208.5"><tspan class="fa-ev">motors-off</tspan><tspan class="fa-gd" dx="7">[printing] / refusal = 1</tspan></text></g>
 <g class="fa-edge fa-stay" data-edge="22"><rect class="fa-hit" x="226" y="213" width="240" height="17"/><text x="236" y="225.5"><tspan class="fa-ev">motors-off</tspan><tspan class="fa-gd" dx="7">/ refusal = 0</tspan></text></g>
 <g class="fa-state fa-initial" data-state="not-homed">
-<path d="M34,84 H184 V208 H24 V94 Z"/>
-<text x="104" y="111" text-anchor="middle">Not homed</text>
+<path d="M34,68 H184 V192 H24 V78 Z"/>
+<text x="104" y="95" text-anchor="middle">Not homed</text>
 </g>
-<line class="fa-split" x1="24" y1="128" x2="184" y2="128"/>
-<g class="fa-edge fa-stay" data-edge="9"><rect class="fa-hit" x="28" y="134" width="152" height="17"/><text x="38" y="146.5"><tspan class="fa-ev">x-left</tspan><tspan class="fa-gd" dx="7">/ refusal = 2</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="10"><rect class="fa-hit" x="28" y="151" width="152" height="17"/><text x="38" y="163.5"><tspan class="fa-ev">x-right</tspan><tspan class="fa-gd" dx="7">/ refusal = 2</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="11"><rect class="fa-hit" x="28" y="168" width="152" height="17"/><text x="38" y="180.5"><tspan class="fa-ev">z-up</tspan><tspan class="fa-gd" dx="7">/ refusal = 2</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="12"><rect class="fa-hit" x="28" y="185" width="152" height="17"/><text x="38" y="197.5"><tspan class="fa-ev">z-down</tspan><tspan class="fa-gd" dx="7">/ refusal = 2</tspan></text></g>
+<line class="fa-split" x1="24" y1="112" x2="184" y2="112"/>
+<g class="fa-edge fa-stay" data-edge="9"><rect class="fa-hit" x="28" y="118" width="152" height="17"/><text x="38" y="130.5"><tspan class="fa-ev">x-left</tspan><tspan class="fa-gd" dx="7">/ refusal = 2</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="10"><rect class="fa-hit" x="28" y="135" width="152" height="17"/><text x="38" y="147.5"><tspan class="fa-ev">x-right</tspan><tspan class="fa-gd" dx="7">/ refusal = 2</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="11"><rect class="fa-hit" x="28" y="152" width="152" height="17"/><text x="38" y="164.5"><tspan class="fa-ev">z-up</tspan><tspan class="fa-gd" dx="7">/ refusal = 2</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="12"><rect class="fa-hit" x="28" y="169" width="152" height="17"/><text x="38" y="181.5"><tspan class="fa-ev">z-down</tspan><tspan class="fa-gd" dx="7">/ refusal = 2</tspan></text></g>
 <g class="fa-state" data-state="homed">
-<path d="M214,358 H488 V550 H204 V368 Z"/>
-<text x="346" y="385" text-anchor="middle">Homed</text>
+<path d="M214,326 H488 V518 H204 V336 Z"/>
+<text x="346" y="353" text-anchor="middle">Homed</text>
 </g>
-<line class="fa-split" x1="204" y1="402" x2="488" y2="402"/>
-<g class="fa-edge fa-stay" data-edge="13"><rect class="fa-hit" x="208" y="408" width="276" height="17"/><text x="218" y="420.5"><tspan class="fa-ev">x-left</tspan><tspan class="fa-gd" dx="7">[x - step &lt; -xLimit] / refusal = 3</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="14"><rect class="fa-hit" x="208" y="425" width="276" height="17"/><text x="218" y="437.5"><tspan class="fa-ev">x-left</tspan><tspan class="fa-gd" dx="7">/ x -= step …</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="15"><rect class="fa-hit" x="208" y="442" width="276" height="17"/><text x="218" y="454.5"><tspan class="fa-ev">x-right</tspan><tspan class="fa-gd" dx="7">[x + step &gt; xLimit] / refusal = 3</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="16"><rect class="fa-hit" x="208" y="459" width="276" height="17"/><text x="218" y="471.5"><tspan class="fa-ev">x-right</tspan><tspan class="fa-gd" dx="7">/ x += step …</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="17"><rect class="fa-hit" x="208" y="476" width="276" height="17"/><text x="218" y="488.5"><tspan class="fa-ev">z-up</tspan><tspan class="fa-gd" dx="7">[z - step &lt; 0] / refusal = 3</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="18"><rect class="fa-hit" x="208" y="493" width="276" height="17"/><text x="218" y="505.5"><tspan class="fa-ev">z-up</tspan><tspan class="fa-gd" dx="7">/ z -= step …</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="19"><rect class="fa-hit" x="208" y="510" width="276" height="17"/><text x="218" y="522.5"><tspan class="fa-ev">z-down</tspan><tspan class="fa-gd" dx="7">[z + step &gt; 220] / refusal = 3</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="20"><rect class="fa-hit" x="208" y="527" width="276" height="17"/><text x="218" y="539.5"><tspan class="fa-ev">z-down</tspan><tspan class="fa-gd" dx="7">/ z += step …</tspan></text></g>
+<line class="fa-split" x1="204" y1="370" x2="488" y2="370"/>
+<g class="fa-edge fa-stay" data-edge="13"><rect class="fa-hit" x="208" y="376" width="276" height="17"/><text x="218" y="388.5"><tspan class="fa-ev">x-left</tspan><tspan class="fa-gd" dx="7">[x - step &lt; -xLimit] / refusal = 3</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="14"><rect class="fa-hit" x="208" y="393" width="276" height="17"/><text x="218" y="405.5"><tspan class="fa-ev">x-left</tspan><tspan class="fa-gd" dx="7">/ x -= step …</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="15"><rect class="fa-hit" x="208" y="410" width="276" height="17"/><text x="218" y="422.5"><tspan class="fa-ev">x-right</tspan><tspan class="fa-gd" dx="7">[x + step &gt; xLimit] / refusal = 3</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="16"><rect class="fa-hit" x="208" y="427" width="276" height="17"/><text x="218" y="439.5"><tspan class="fa-ev">x-right</tspan><tspan class="fa-gd" dx="7">/ x += step …</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="17"><rect class="fa-hit" x="208" y="444" width="276" height="17"/><text x="218" y="456.5"><tspan class="fa-ev">z-up</tspan><tspan class="fa-gd" dx="7">[z - step &lt; 0] / refusal = 3</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="18"><rect class="fa-hit" x="208" y="461" width="276" height="17"/><text x="218" y="473.5"><tspan class="fa-ev">z-up</tspan><tspan class="fa-gd" dx="7">/ z -= step …</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="19"><rect class="fa-hit" x="208" y="478" width="276" height="17"/><text x="218" y="490.5"><tspan class="fa-ev">z-down</tspan><tspan class="fa-gd" dx="7">[z + step &gt; 220] / refusal = 3</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="20"><rect class="fa-hit" x="208" y="495" width="276" height="17"/><text x="218" y="507.5"><tspan class="fa-ev">z-down</tspan><tspan class="fa-gd" dx="7">/ z += step …</tspan></text></g>
 </g></svg>

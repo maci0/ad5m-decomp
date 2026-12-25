@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 956" width="576" height="956" role="img" aria-labelledby="t d" data-machine="app-unbind" data-body="0 82 576 874">
-<title id="t">Leaving a cloud account</title><desc id="d">Removing the printer from its cloud account closes every link first. The printer then tries the server up to three times and waits up to five seconds for the messaging logout.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 894" width="580" height="894" role="img" aria-labelledby="t d" data-machine="app-unbind" data-body="0 82 580 812">
+<title id="t">Leaving a cloud account</title><desc id="d">A printer can leave its cloud account from either side. On the printer, a thread asks the server up to three times and waits up to five seconds for the messaging logout. If the server removes the printer, it closes its links and registers again one second later.</desc>
 <style>
+svg{text-rendering:geometricPrecision}
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
 .fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
@@ -25,87 +26,98 @@
 .fa-head{fill:#8d7a80}
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<path class="fa-bg" d="M16,0 H576 V956 H0 V16 Z"/>
+<path class="fa-bg" d="M16,0 H580 V894 H0 V16 Z"/>
 <g class="fa-header"><text class="fa-title" x="24" y="38">Leaving a cloud account</text>
-<text class="fa-sub" x="24" y="58">Sequence, level 3, cloud: 7 states, 9 transitions</text>
-<line class="fa-rule" x1="24" y1="72" x2="552" y2="72"/></g>
+<text class="fa-sub" x="24" y="58">Sequence, level 3, cloud: 7 states, 11 transitions</text>
+<line class="fa-rule" x1="24" y1="72" x2="556" y2="72"/></g>
 <g class="fa-body" transform="translate(0.0,82)">
 <g class="fa-edge" data-init="1">
-<path class="fa-line" d="M93,40 L93,84" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M93,40 L93,84"/>
+<path class="fa-line" d="M453,40 L453,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M453,40 L453,68"/>
 </g>
 <g class="fa-edge" data-edge="0">
-<path class="fa-line" d="M93,128 L93,236" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M93,128 L93,236"/>
-<rect class="fa-lbg" x="67" y="172" width="52" height="20"/>
-<text class="fa-ev" x="93" y="186" text-anchor="middle">remove</text>
+<path class="fa-line" d="M436,112 L436,125 L427,134 L336,134 L327,143 L327,218" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M436,112 L436,125 L427,134 L336,134 L327,143 L327,218"/>
+<rect class="fa-lbg" x="273" y="156" width="107" height="34"/>
+<text class="fa-ev" x="326.5" y="170" text-anchor="middle">remove-here</text>
+<text class="fa-ac" x="326.5" y="184" text-anchor="middle">/ triesLeft = 3</text>
 </g>
 <g class="fa-edge" data-edge="1">
-<path class="fa-line" d="M88,611 L88,598 L79,589 L79,589 L70,580 L70,280" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M88,611 L88,598 L79,589 L79,589 L70,580 L70,280"/>
-<rect class="fa-lbg" x="44" y="428.5" width="52" height="20"/>
-<text class="fa-ev" x="70" y="442.5" text-anchor="middle">remove</text>
+<path class="fa-line" d="M399,436.7 L399,291" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M399,436.7 L399,291"/>
+<rect class="fa-lbg" x="345" y="342" width="107" height="34"/>
+<text class="fa-ev" x="398.5" y="356" text-anchor="middle">remove-here</text>
+<text class="fa-ac" x="398.5" y="370" text-anchor="middle">/ triesLeft = 3</text>
 </g>
 <g class="fa-edge" data-edge="2">
-<path class="fa-line" d="M115,280 L115,293 L124,302 L263,302 L272,311 L272,402" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M115,280 L115,293 L124,302 L263,302 L272,311 L272,402"/>
-<rect class="fa-lbg" x="218" y="324" width="107" height="34"/>
-<text class="fa-ev" x="271.5" y="338" text-anchor="middle">one-second</text>
-<text class="fa-ac" x="271.5" y="352" text-anchor="middle">/ triesLeft = 3</text>
+<path class="fa-line" d="M470,112 L470,125 L479,134 L502,134 L511,143 L511,577 L502,586 L453,586 L444,595 L444,608" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M470,112 L470,125 L479,134 L502,134 L511,143 L511,577 L502,586 L453,586 L444,595 L444,608"/>
+<rect class="fa-lbg" x="466" y="349" width="90" height="20"/>
+<text class="fa-ev" x="511" y="363" text-anchor="middle">remove-there</text>
 </g>
 <g class="fa-edge" data-edge="3">
-<path class="fa-line" d="M320,475 L320,611" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M320,475 L320,611"/>
-<rect class="fa-lbg" x="266" y="519" width="107" height="48"/>
-<text class="fa-ev" x="319.5" y="533" text-anchor="middle">request-done</text>
-<text class="fa-gd" x="319.5" y="547" text-anchor="middle">[serverAnswers]</text>
-<text class="fa-ac" x="319.5" y="561" text-anchor="middle">/ waitLeft = 5</text>
+<path class="fa-line" d="M382,480.7 L382,577.5 L390.5,586 L390.5,586 L399,594.5 L399,608" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M382,480.7 L382,577.5 L390.5,586 L390.5,586 L399,594.5 L399,608"/>
+<rect class="fa-lbg" x="337" y="544" width="90" height="20"/>
+<text class="fa-ev" x="382" y="558" text-anchor="middle">remove-there</text>
+</g>
+<g class="fa-edge" data-edge="4">
+<path class="fa-line" d="M422,652 L422,713 L413,722 L337,722 L328,731 L328,744" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M422,652 L422,713 L413,722 L337,722 L328,731 L328,744"/>
+<rect class="fa-lbg" x="383" y="680" width="78" height="20"/>
+<text class="fa-ev" x="422" y="694" text-anchor="middle">one-second</text>
 </g>
 <g class="fa-edge" data-edge="5">
-<path class="fa-line" d="M223,475 L223,488 L214,497 L208,497 L199,506 L199,580 L190,589 L131,589 L122,598 L122,611" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M223,475 L223,488 L214,497 L208,497 L199,506 L199,580 L190,589 L131,589 L122,598 L122,611"/>
-<rect class="fa-lbg" x="145" y="526" width="107" height="34"/>
-<text class="fa-ev" x="198.5" y="540" text-anchor="middle">request-done</text>
-<text class="fa-ac" x="198.5" y="554" text-anchor="middle">/ triesLeft = 0</text>
+<path class="fa-line" d="M254,291 L254,304 L245,313 L166,313 L157,322 L157,427" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M254,291 L254,304 L245,313 L166,313 L157,322 L157,427"/>
+<rect class="fa-lbg" x="103" y="335" width="107" height="48"/>
+<text class="fa-ev" x="156.5" y="349" text-anchor="middle">request-done</text>
+<text class="fa-gd" x="156.5" y="363" text-anchor="middle">[serverAnswers]</text>
+<text class="fa-ac" x="156.5" y="377" text-anchor="middle">/ waitLeft = 5</text>
 </g>
-<g class="fa-edge" data-edge="6">
-<path class="fa-line" d="M276,684 L276,806" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M276,684 L276,806"/>
-<rect class="fa-lbg" x="234" y="735" width="84" height="20"/>
-<text class="fa-ev" x="276" y="749" text-anchor="middle">logout-seen</text>
+<g class="fa-edge" data-edge="7">
+<path class="fa-line" d="M327,291 L327,304 L318,313 L287,313 L278,322 L278,396 L287,405 L356,405 L365,414 L365,436.7" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M327,291 L327,304 L318,313 L287,313 L278,322 L278,396 L287,405 L356,405 L365,414 L365,436.7"/>
+<rect class="fa-lbg" x="224" y="342" width="107" height="34"/>
+<text class="fa-ev" x="277.5" y="356" text-anchor="middle">request-done</text>
+<text class="fa-ac" x="277.5" y="370" text-anchor="middle">/ triesLeft = 0</text>
 </g>
 <g class="fa-edge" data-edge="8">
-<path class="fa-line" d="M364,684 L364,697 L373,706 L460,706 L469,715 L469,806" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M364,684 L364,697 L373,706 L460,706 L469,715 L469,806"/>
-<rect class="fa-lbg" x="418" y="728" width="101" height="34"/>
-<text class="fa-ev" x="468.5" y="742" text-anchor="middle">one-second</text>
-<text class="fa-ac" x="468.5" y="756" text-anchor="middle">/ waitLeft = 0</text>
+<path class="fa-line" d="M113,500 L113,608" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M113,500 L113,608"/>
+<rect class="fa-lbg" x="71" y="544" width="84" height="20"/>
+<text class="fa-ev" x="113" y="558" text-anchor="middle">logout-seen</text>
 </g>
-<rect class="fa-dot" x="88" y="27" width="10" height="10"/>
+<g class="fa-edge" data-edge="10">
+<path class="fa-line" d="M201,500 L201,513 L210,522 L264,522 L273,531 L273,744" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M201,500 L201,513 L210,522 L264,522 L273,531 L273,744"/>
+<rect class="fa-lbg" x="222" y="613" width="101" height="34"/>
+<text class="fa-ev" x="272.5" y="627" text-anchor="middle">one-second</text>
+<text class="fa-ac" x="272.5" y="641" text-anchor="middle">/ waitLeft = 0</text>
+</g>
+<rect class="fa-dot" x="448" y="27" width="10" height="10"/>
 <g class="fa-state fa-initial" data-state="bound">
-<path d="M51,84 H145 V128 H41 V94 Z"/>
-<text x="93" y="111" text-anchor="middle">Bound</text>
-</g>
-<g class="fa-state" data-state="closing">
-<path d="M34,236 H161 V280 H24 V246 Z"/>
-<text x="92.5" y="263" text-anchor="middle">Closing links</text>
+<path d="M411,68 H505 V112 H401 V78 Z"/>
+<text x="453" y="95" text-anchor="middle">Bound</text>
 </g>
 <g class="fa-state" data-state="asking">
-<path d="M136,402 H417 V475 H126 V412 Z"/>
-<text x="271.5" y="429" text-anchor="middle">Asking server</text>
+<path d="M191,218 H472 V291 H181 V228 Z"/>
+<text x="326.5" y="245" text-anchor="middle">Asking server</text>
 </g>
-<line class="fa-split" x1="126" y1="446" x2="417" y2="446"/>
-<g class="fa-edge fa-stay" data-edge="4"><rect class="fa-hit" x="130" y="452" width="283" height="17"/><text x="140" y="464.5"><tspan class="fa-ev">request-done</tspan><tspan class="fa-gd" dx="7">[triesLeft &gt; 1] / triesLeft--</tspan></text></g>
+<line class="fa-split" x1="181" y1="262" x2="472" y2="262"/>
+<g class="fa-edge fa-stay" data-edge="6"><rect class="fa-hit" x="185" y="268" width="283" height="17"/><text x="195" y="280.5"><tspan class="fa-ev">request-done</tspan><tspan class="fa-gd" dx="7">[triesLeft &gt; 1] / triesLeft--</tspan></text></g>
 <g class="fa-state" data-state="waiting">
-<path d="M197,611 H453 V684 H187 V621 Z"/>
-<text x="320" y="638" text-anchor="middle">Waiting for logout</text>
+<path d="M34,427 H290 V500 H24 V437 Z"/>
+<text x="157" y="454" text-anchor="middle">Waiting for logout</text>
 </g>
-<line class="fa-split" x1="187" y1="655" x2="453" y2="655"/>
-<g class="fa-edge fa-stay" data-edge="7"><rect class="fa-hit" x="191" y="661" width="258" height="17"/><text x="201" y="673.5"><tspan class="fa-ev">one-second</tspan><tspan class="fa-gd" dx="7">[waitLeft &gt; 1] / waitLeft--</tspan></text></g>
-<g class="fa-state" data-state="failed">
-<path d="M63,611 H157 V655 H53 V621 Z"/>
-<text x="105" y="638" text-anchor="middle">Failed</text>
-</g>
+<line class="fa-split" x1="24" y1="471" x2="290" y2="471"/>
+<g class="fa-edge fa-stay" data-edge="9"><rect class="fa-hit" x="28" y="477" width="258" height="17"/><text x="38" y="489.5"><tspan class="fa-ev">one-second</tspan><tspan class="fa-gd" dx="7">[waitLeft &gt; 1] / waitLeft--</tspan></text></g>
 <g class="fa-state fa-final" data-state="left">
-<path d="M206,806 H355 V850 H196 V816 Z"/>
-<path class="fa-inner" d="M208,809.5 H351.5 V846.5 H199.5 V818 Z"/>
-<text x="275.5" y="833" text-anchor="middle">Left the account</text>
+<path d="M43,608 H192 V652 H33 V618 Z"/>
+<path class="fa-inner" d="M45,611.5 H188.5 V648.5 H36.5 V620 Z"/>
+<text x="112.5" y="635" text-anchor="middle">Left the account</text>
+</g>
+<g class="fa-state" data-state="failed">
+<path d="M340,436.7 H434 V480.7 H330 V446.7 Z"/>
+<text x="382" y="463.7" text-anchor="middle">Failed</text>
+</g>
+<g class="fa-state" data-state="closing">
+<path d="M363,608 H490 V652 H353 V618 Z"/>
+<text x="421.5" y="635" text-anchor="middle">Closing links</text>
 </g>
 <g class="fa-state fa-final" data-state="re-registering">
-<path d="M395,806 H552 V850 H385 V816 Z"/>
-<path class="fa-inner" d="M397,809.5 H548.5 V846.5 H388.5 V818 Z"/>
-<text x="468.5" y="833" text-anchor="middle">Registering again</text>
+<path d="M227,744 H384 V788 H217 V754 Z"/>
+<path class="fa-inner" d="M229,747.5 H380.5 V784.5 H220.5 V756 Z"/>
+<text x="300.5" y="771" text-anchor="middle">Registering again</text>
 </g>
 </g></svg>

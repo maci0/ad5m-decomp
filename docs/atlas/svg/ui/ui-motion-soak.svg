@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 653" width="520" height="653" role="img" aria-labelledby="t d" data-machine="ui-motion-soak" data-body="0 82 520 571">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 637" width="520" height="637" role="img" aria-labelledby="t d" data-machine="ui-motion-soak" data-body="0 82 520 555">
 <title id="t">XY endurance test</title><desc id="d">Two timers start each other to repeat eight long moves. A tap on Stop counts only while the first timer runs, because Start clears the stop flag at the beginning of every round.</desc>
 <style>
+svg{text-rendering:geometricPrecision}
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
 .fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
@@ -25,55 +26,55 @@
 .fa-head{fill:#8d7a80}
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<path class="fa-bg" d="M16,0 H520 V653 H0 V16 Z"/>
+<path class="fa-bg" d="M16,0 H520 V637 H0 V16 Z"/>
 <g class="fa-header"><text class="fa-title" x="24" y="38">XY endurance test</text>
 <text class="fa-sub" x="24" y="58">State machine, level 3, ui: 3 states, 7 transitions</text>
 <line class="fa-rule" x1="24" y1="72" x2="496" y2="72"/></g>
-<g class="fa-body" transform="translate(92.0,82)">
+<g class="fa-body" transform="translate(97.0,82)">
 <g class="fa-edge" data-init="1">
-<path class="fa-line" d="M111,40 L111,84" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M111,40 L111,84"/>
+<path class="fa-line" d="M138,40 L138,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M138,40 L138,68"/>
 </g>
 <g class="fa-edge" data-edge="0">
-<path class="fa-line" d="M82,157 L82,279" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M82,157 L82,279"/>
-<rect class="fa-lbg" x="25" y="201" width="114" height="34"/>
-<text class="fa-ev" x="82" y="215" text-anchor="middle">tap-start</text>
-<text class="fa-ac" x="82" y="229" text-anchor="middle">/ stopFlag = 0 …</text>
+<path class="fa-line" d="M166,141 L166,154 L175,163 L209,163 L218,172 L218,232 L209,241 L175,241 L166,250 L166,263" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M166,141 L166,154 L175,163 L209,163 L218,172 L218,232 L209,241 L175,241 L166,250 L166,263"/>
+<rect class="fa-lbg" x="161" y="185" width="114" height="34"/>
+<text class="fa-ev" x="218" y="199" text-anchor="middle">tap-start</text>
+<text class="fa-ac" x="218" y="213" text-anchor="middle">/ stopFlag = 0 …</text>
 </g>
 <g class="fa-edge" data-edge="2">
-<path class="fa-line" d="M139,279 L139,266 L148,257 L182,257 L191,248 L191,188 L182,179 L148,179 L139,170 L139,157" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M139,279 L139,266 L148,257 L182,257 L191,248 L191,188 L182,179 L148,179 L139,170 L139,157"/>
-<rect class="fa-lbg" x="153" y="201" width="76" height="34"/>
-<text class="fa-ev" x="191" y="215" text-anchor="middle">timer</text>
-<text class="fa-gd" x="191" y="229" text-anchor="middle">[stopFlag]</text>
+<path class="fa-line" d="M109,263 L109,141" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M109,263 L109,141"/>
+<rect class="fa-lbg" x="71" y="185" width="76" height="34"/>
+<text class="fa-ev" x="109" y="199" text-anchor="middle">timer</text>
+<text class="fa-gd" x="109" y="213" text-anchor="middle">[stopFlag]</text>
 </g>
 <g class="fa-edge" data-edge="3">
-<path class="fa-line" d="M82,352 L82,474" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M82,352 L82,474"/>
-<rect class="fa-lbg" x="34" y="396" width="95" height="34"/>
-<text class="fa-ev" x="81.5" y="410" text-anchor="middle">timer</text>
-<text class="fa-ac" x="81.5" y="424" text-anchor="middle">/ rounds += 1</text>
+<path class="fa-line" d="M166,336 L166,349 L175,358 L246,358 L255,367 L255,427 L246,436 L176,436 L167,445 L167,458" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M166,336 L166,349 L175,358 L246,358 L255,367 L255,427 L246,436 L176,436 L167,445 L167,458"/>
+<rect class="fa-lbg" x="207" y="380" width="95" height="34"/>
+<text class="fa-ev" x="254.5" y="394" text-anchor="middle">timer</text>
+<text class="fa-ac" x="254.5" y="408" text-anchor="middle">/ rounds += 1</text>
 </g>
 <g class="fa-edge" data-edge="5">
-<path class="fa-line" d="M140,474 L140,461 L149,452 L219,452 L228,443 L228,383 L219,374 L148,374 L139,365 L139,352" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M140,474 L140,461 L149,452 L219,452 L228,443 L228,383 L219,374 L148,374 L139,365 L139,352"/>
-<rect class="fa-lbg" x="143" y="396" width="169" height="34"/>
-<text class="fa-ev" x="227.5" y="410" text-anchor="middle">timer</text>
-<text class="fa-ac" x="227.5" y="424" text-anchor="middle">/ lostStops += stopFlag …</text>
+<path class="fa-line" d="M109,458 L109,336" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M109,458 L109,336"/>
+<rect class="fa-lbg" x="24" y="380" width="169" height="34"/>
+<text class="fa-ev" x="108.5" y="394" text-anchor="middle">timer</text>
+<text class="fa-ac" x="108.5" y="408" text-anchor="middle">/ lostStops += stopFlag …</text>
 </g>
-<rect class="fa-dot" x="106" y="27" width="10" height="10"/>
+<rect class="fa-dot" x="133" y="27" width="10" height="10"/>
 <g class="fa-state fa-initial" data-state="idle">
-<path d="M34,84 H197 V157 H24 V94 Z"/>
-<text x="110.5" y="111" text-anchor="middle">Idle</text>
+<path d="M61,68 H224 V141 H51 V78 Z"/>
+<text x="137.5" y="95" text-anchor="middle">Idle</text>
 </g>
-<line class="fa-split" x1="24" y1="128" x2="197" y2="128"/>
-<g class="fa-edge fa-stay" data-edge="6"><rect class="fa-hit" x="28" y="134" width="165" height="17"/><text x="38" y="146.5"><tspan class="fa-ev">tap-stop</tspan><tspan class="fa-gd" dx="7">/ stopFlag = 1</tspan></text></g>
+<line class="fa-split" x1="51" y1="112" x2="224" y2="112"/>
+<g class="fa-edge fa-stay" data-edge="6"><rect class="fa-hit" x="55" y="118" width="165" height="17"/><text x="65" y="130.5"><tspan class="fa-ev">tap-stop</tspan><tspan class="fa-gd" dx="7">/ stopFlag = 1</tspan></text></g>
 <g class="fa-state" data-state="round-sent">
-<path d="M34,279 H197 V352 H24 V289 Z"/>
-<text x="110.5" y="306" text-anchor="middle">Round sent</text>
+<path d="M61,263 H224 V336 H51 V273 Z"/>
+<text x="137.5" y="290" text-anchor="middle">Round sent</text>
 </g>
-<line class="fa-split" x1="24" y1="323" x2="197" y2="323"/>
-<g class="fa-edge fa-stay" data-edge="1"><rect class="fa-hit" x="28" y="329" width="165" height="17"/><text x="38" y="341.5"><tspan class="fa-ev">tap-stop</tspan><tspan class="fa-gd" dx="7">/ stopFlag = 1</tspan></text></g>
+<line class="fa-split" x1="51" y1="307" x2="224" y2="307"/>
+<g class="fa-edge fa-stay" data-edge="1"><rect class="fa-hit" x="55" y="313" width="165" height="17"/><text x="65" y="325.5"><tspan class="fa-ev">tap-stop</tspan><tspan class="fa-gd" dx="7">/ stopFlag = 1</tspan></text></g>
 <g class="fa-state" data-state="gap">
-<path d="M34,474 H198 V547 H24 V484 Z"/>
-<text x="111" y="501" text-anchor="middle">Gap between rounds</text>
+<path d="M61,458 H225 V531 H51 V468 Z"/>
+<text x="138" y="485" text-anchor="middle">Gap between rounds</text>
 </g>
-<line class="fa-split" x1="24" y1="518" x2="198" y2="518"/>
-<g class="fa-edge fa-stay" data-edge="4"><rect class="fa-hit" x="28" y="524" width="166" height="17"/><text x="38" y="536.5"><tspan class="fa-ev">tap-stop</tspan><tspan class="fa-gd" dx="7">/ stopFlag = 1</tspan></text></g>
+<line class="fa-split" x1="51" y1="502" x2="225" y2="502"/>
+<g class="fa-edge fa-stay" data-edge="4"><rect class="fa-hit" x="55" y="508" width="166" height="17"/><text x="65" y="520.5"><tspan class="fa-ev">tap-stop</tspan><tspan class="fa-gd" dx="7">/ stopFlag = 1</tspan></text></g>
 </g></svg>

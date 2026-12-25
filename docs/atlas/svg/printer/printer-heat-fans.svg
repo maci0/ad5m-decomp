@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1243 523" width="1243" height="523" role="img" aria-labelledby="t d" data-machine="printer-heat-fans" data-body="0 82 1243 441">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1281 686" width="1281" height="686" role="img" aria-labelledby="t d" data-machine="printer-heat-fans" data-body="0 82 1281 604">
 <title id="t">Heater and air fan commands</title><desc id="d">Requests from the touchscreen and the phone app become G-code. A heater whose sensor reads below -10 degrees is switched off instead of heated. Three commands switch the air filter fans.</desc>
 <style>
+svg{text-rendering:geometricPrecision}
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
 .fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
@@ -25,95 +26,95 @@
 .fa-head{fill:#8d7a80}
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<path class="fa-bg" d="M16,0 H1243 V523 H0 V16 Z"/>
+<path class="fa-bg" d="M16,0 H1281 V686 H0 V16 Z"/>
 <g class="fa-header"><text class="fa-title" x="24" y="38">Heater and air fan commands</text>
 <text class="fa-sub" x="24" y="58">Dispatcher, level 2, printer: 5 states, 15 transitions</text>
-<line class="fa-rule" x1="24" y1="72" x2="1219" y2="72"/></g>
+<line class="fa-rule" x1="24" y1="72" x2="1257" y2="72"/></g>
 <g class="fa-body" transform="translate(0.0,82)">
 <g class="fa-edge" data-init="1">
-<path class="fa-line" d="M902,32 L971,32 L980,41 L980,170 L989,179 L1002,179" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M902,32 L971,32 L980,41 L980,170 L989,179 L1002,179"/>
+<path class="fa-line" d="M608,40 L608,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M608,40 L608,68"/>
 </g>
 <g class="fa-edge" data-edge="0">
-<path class="fa-line" d="M1002,258 L947,258 L938,267 L938,307 L929,316 L664,316 L655,325 L655,345 L646,354 L633,354" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1002,258 L947,258 L938,267 L938,307 L929,316 L664,316 L655,325 L655,345 L646,354 L633,354"/>
-<rect class="fa-lbg" x="726.5" y="298" width="126" height="34"/>
-<text class="fa-ev" x="789.5" y="312" text-anchor="middle">set-nozzle</text>
-<text class="fa-ac" x="789.5" y="326" text-anchor="middle">/ request = wanted</text>
+<path class="fa-line" d="M564,192 L564,233 L555,242 L451,242 L442,251 L442,325 L433,334 L336,334 L327,343 L327,356" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M564,192 L564,233 L555,242 L451,242 L442,251 L442,325 L433,334 L336,334 L327,343 L327,356"/>
+<rect class="fa-lbg" x="379" y="278" width="126" height="34"/>
+<text class="fa-ev" x="442" y="292" text-anchor="middle">set-nozzle</text>
+<text class="fa-ac" x="442" y="306" text-anchor="middle">/ request = wanted</text>
 </g>
 <g class="fa-edge" data-edge="1">
-<path class="fa-line" d="M633,365 L943,365 L952,356 L952,278 L961,269 L1002,269" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M633,365 L943,365 L952,356 L952,278 L961,269 L1002,269"/>
-<rect class="fa-lbg" x="717" y="347" width="145" height="34"/>
-<text class="fa-gd" x="789.5" y="361" text-anchor="middle">[nozzle_real &lt; -10]</text>
-<text class="fa-ac" x="789.5" y="375" text-anchor="middle">/ nozzle_target = 0 …</text>
+<path class="fa-line" d="M293,356 L293,237 L302,228 L533,228 L542,219 L542,192" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M293,356 L293,237 L302,228 L533,228 L542,219 L542,192"/>
+<rect class="fa-lbg" x="220" y="278" width="145" height="34"/>
+<text class="fa-gd" x="292.5" y="292" text-anchor="middle">[nozzle_real &lt; -10]</text>
+<text class="fa-ac" x="292.5" y="306" text-anchor="middle">/ nozzle_target = 0 …</text>
 </g>
 <g class="fa-edge" data-edge="2">
-<path class="fa-line" d="M633,376 L646,376 L655,385 L655,398 L664,407 L957,407 L966,398 L966,290 L975,281 L1002,281" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M633,376 L646,376 L655,385 L655,398 L664,407 L957,407 L966,398 L966,290 L975,281 L1002,281"/>
-<rect class="fa-lbg" x="698.5" y="396" width="182" height="20"/>
-<text class="fa-ac" x="789.5" y="410" text-anchor="middle">/ nozzle_target = request …</text>
+<path class="fa-line" d="M258,356 L258,343 L249,334 L124,334 L115,325 L115,223 L124,214 L512,214 L521,205 L521,192" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M258,356 L258,343 L249,334 L124,334 L115,325 L115,223 L124,214 L512,214 L521,205 L521,192"/>
+<rect class="fa-lbg" x="24" y="285" width="182" height="20"/>
+<text class="fa-ac" x="115" y="299" text-anchor="middle">/ nozzle_target = request …</text>
 </g>
 <g class="fa-edge" data-edge="3">
-<path class="fa-line" d="M1002,202 L961,202 L952,193 L952,112 L943,103 L664,103 L655,112 L655,132 L646,141 L633,141" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1002,202 L961,202 L952,193 L952,112 L943,103 L664,103 L655,112 L655,132 L646,141 L633,141"/>
-<rect class="fa-lbg" x="726.5" y="85" width="126" height="34"/>
-<text class="fa-ev" x="789.5" y="99" text-anchor="middle">set-bed</text>
-<text class="fa-ac" x="789.5" y="113" text-anchor="middle">/ request = wanted</text>
+<path class="fa-line" d="M673,192 L673,219 L682,228 L1051,228 L1060,237 L1060,325 L1051,334 L957,334 L948,343 L948,356" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M673,192 L673,219 L682,228 L1051,228 L1060,237 L1060,325 L1051,334 L957,334 L948,343 L948,356"/>
+<rect class="fa-lbg" x="997" y="278" width="126" height="34"/>
+<text class="fa-ev" x="1060" y="292" text-anchor="middle">set-bed</text>
+<text class="fa-ac" x="1060" y="306" text-anchor="middle">/ request = wanted</text>
 </g>
 <g class="fa-edge" data-edge="4">
-<path class="fa-line" d="M633,152 L929,152 L938,161 L938,204 L947,213 L1002,213" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M633,152 L929,152 L938,161 L938,204 L947,213 L1002,213"/>
-<rect class="fa-lbg" x="726.5" y="134" width="126" height="34"/>
-<text class="fa-gd" x="789.5" y="148" text-anchor="middle">[bed_real &lt; -10]</text>
-<text class="fa-ac" x="789.5" y="162" text-anchor="middle">/ bed_target = 0 …</text>
+<path class="fa-line" d="M920,356 L920,251 L911,242 L660,242 L651,233 L651,192" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M920,356 L920,251 L911,242 L660,242 L651,233 L651,192"/>
+<rect class="fa-lbg" x="857" y="278" width="126" height="34"/>
+<text class="fa-gd" x="920" y="292" text-anchor="middle">[bed_real &lt; -10]</text>
+<text class="fa-ac" x="920" y="306" text-anchor="middle">/ bed_target = 0 …</text>
 </g>
 <g class="fa-edge" data-edge="5">
-<path class="fa-line" d="M633,163 L646,163 L655,172 L655,185 L664,194 L915,194 L924,203 L924,215 L933,224 L1002,224" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M633,163 L646,163 L655,172 L655,185 L664,194 L915,194 L924,203 L924,215 L933,224 L1002,224"/>
-<rect class="fa-lbg" x="708" y="183" width="163" height="20"/>
-<text class="fa-ac" x="789.5" y="197" text-anchor="middle">/ bed_target = request …</text>
+<path class="fa-line" d="M891,356 L891,343 L882,334 L771,334 L762,325 L762,265 L753,256 L638,256 L629,247 L629,192" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M891,356 L891,343 L882,334 L771,334 L762,325 L762,265 L753,256 L638,256 L629,247 L629,192"/>
+<rect class="fa-lbg" x="680" y="285" width="163" height="20"/>
+<text class="fa-ac" x="761.5" y="299" text-anchor="middle">/ bed_target = request …</text>
 </g>
 <g class="fa-edge" data-edge="7">
-<path class="fa-line" d="M1002,191 L975,191 L966,182 L966,71 L957,62 L192,62 L183,71 L183,191 L174,200 L161,200" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1002,191 L975,191 L966,182 L966,71 L957,62 L192,62 L183,71 L183,191 L174,200 L161,200"/>
-<rect class="fa-lbg" x="495.5" y="51" width="116" height="20"/>
-<text class="fa-ev" x="553.5" y="65" text-anchor="middle">app-temperatures</text>
+<path class="fa-line" d="M608,192 L608,325 L617,334 L677,334 L686,343 L686,356" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M608,192 L608,325 L617,334 L677,334 L686,343 L686,356"/>
+<rect class="fa-lbg" x="550" y="285" width="116" height="20"/>
+<text class="fa-ev" x="608" y="299" text-anchor="middle">app-temperatures</text>
 </g>
 <g class="fa-edge" data-edge="8">
-<path class="fa-line" d="M161,211 L443,211 L452,220 L452,227 L461,236 L474,236" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M161,211 L443,211 L452,220 L452,227 L461,236 L474,236"/>
-<rect class="fa-lbg" x="205" y="193" width="225" height="34"/>
-<text class="fa-gd" x="317.5" y="207" text-anchor="middle">[app_bed &gt;= 0]</text>
-<text class="fa-ac" x="317.5" y="221" text-anchor="middle">/ bed_target = bed_real &lt; -10 ? 0…</text>
+<path class="fa-line" d="M663,400 L663,536" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M663,400 L663,536"/>
+<rect class="fa-lbg" x="550" y="444" width="225" height="34"/>
+<text class="fa-gd" x="662.5" y="458" text-anchor="middle">[app_bed &gt;= 0]</text>
+<text class="fa-ac" x="662.5" y="472" text-anchor="middle">/ bed_target = bed_real &lt; -10 ? 0…</text>
 </g>
 <g class="fa-edge" data-edge="9">
-<path class="fa-line" d="M161,222 L174,222 L183,231 L183,241 L192,250 L474,250" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M161,222 L174,222 L183,231 L183,241 L192,250 L474,250"/>
+<path class="fa-line" d="M708,400 L708,413 L717,422 L788,422 L797,431 L797,491 L788,500 L703,500 L694,509 L694,536" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M708,400 L708,413 L717,422 L788,422 L797,431 L797,491 L788,500 L703,500 L694,509 L694,536"/>
 </g>
 <g class="fa-edge" data-edge="10">
-<path class="fa-line" d="M633,236 L1002,236" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M633,236 L1002,236"/>
-<rect class="fa-lbg" x="677" y="218" width="225" height="34"/>
-<text class="fa-gd" x="789.5" y="232" text-anchor="middle">[app_right &gt;= 0]</text>
-<text class="fa-ac" x="789.5" y="246" text-anchor="middle">/ nozzle_target = nozzle_real &lt; -…</text>
+<path class="fa-line" d="M726,536 L726,523 L735,514 L1136,514 L1145,505 L1145,223 L1136,214 L703,214 L694,205 L694,192" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M726,536 L726,523 L735,514 L1136,514 L1145,505 L1145,223 L1136,214 L703,214 L694,205 L694,192"/>
+<rect class="fa-lbg" x="1032" y="361" width="225" height="34"/>
+<text class="fa-gd" x="1144.5" y="375" text-anchor="middle">[app_right &gt;= 0]</text>
+<text class="fa-ac" x="1144.5" y="389" text-anchor="middle">/ nozzle_target = nozzle_real &lt; -…</text>
 </g>
 <g class="fa-edge" data-edge="11">
-<path class="fa-line" d="M633,250 L646,250 L655,259 L655,266 L664,275 L915,275 L924,266 L924,256 L933,247 L1002,247" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M633,250 L646,250 L655,259 L655,266 L664,275 L915,275 L924,266 L924,256 L933,247 L1002,247"/>
+<path class="fa-line" d="M631,536 L631,509 L622,500 L536,500 L527,491 L527,265 L536,256 L577,256 L586,247 L586,192" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M631,536 L631,509 L622,500 L536,500 L527,491 L527,265 L536,256 L577,256 L586,247 L586,192"/>
 </g>
-<rect class="fa-dot" x="889" y="27" width="10" height="10"/>
+<rect class="fa-dot" x="603" y="27" width="10" height="10"/>
 <g class="fa-state fa-initial" data-state="ready">
-<path d="M1012,168 H1219 V292 H1002 V178 Z"/>
-<text x="1110.5" y="195" text-anchor="middle">Ready</text>
+<path d="M509,68 H716 V192 H499 V78 Z"/>
+<text x="607.5" y="95" text-anchor="middle">Ready</text>
 </g>
-<line class="fa-split" x1="1002" y1="212" x2="1219" y2="212"/>
-<g class="fa-edge fa-stay" data-edge="6"><rect class="fa-hit" x="1006" y="218" width="209" height="17"/><text x="1016" y="230.5"><tspan class="fa-ev">set-left</tspan><tspan class="fa-gd" dx="7">/ t1_commands += 1 …</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="12"><rect class="fa-hit" x="1006" y="235" width="209" height="17"/><text x="1016" y="247.5"><tspan class="fa-ev">filter-inside</tspan><tspan class="fa-gd" dx="7">/ servo = 115 …</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="13"><rect class="fa-hit" x="1006" y="252" width="209" height="17"/><text x="1016" y="264.5"><tspan class="fa-ev">filter-outside</tspan><tspan class="fa-gd" dx="7">/ servo = 165 …</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="14"><rect class="fa-hit" x="1006" y="269" width="209" height="17"/><text x="1016" y="281.5"><tspan class="fa-ev">filter-off</tspan><tspan class="fa-gd" dx="7">/ servo = 115 …</tspan></text></g>
+<line class="fa-split" x1="499" y1="112" x2="716" y2="112"/>
+<g class="fa-edge fa-stay" data-edge="6"><rect class="fa-hit" x="503" y="118" width="209" height="17"/><text x="513" y="130.5"><tspan class="fa-ev">set-left</tspan><tspan class="fa-gd" dx="7">/ t1_commands += 1 …</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="12"><rect class="fa-hit" x="503" y="135" width="209" height="17"/><text x="513" y="147.5"><tspan class="fa-ev">filter-inside</tspan><tspan class="fa-gd" dx="7">/ servo = 115 …</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="13"><rect class="fa-hit" x="503" y="152" width="209" height="17"/><text x="513" y="164.5"><tspan class="fa-ev">filter-outside</tspan><tspan class="fa-gd" dx="7">/ servo = 165 …</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="14"><rect class="fa-hit" x="503" y="169" width="209" height="17"/><text x="513" y="181.5"><tspan class="fa-ev">filter-off</tspan><tspan class="fa-gd" dx="7">/ servo = 115 …</tspan></text></g>
 <g class="fa-state fa-choice" data-state="nozzle-sensor">
-<path d="M506,343 H633 V387 H496 V353 Z"/>
-<text x="564.5" y="370" text-anchor="middle">Nozzle sensor</text>
+<path d="M234,356 H361 V400 H224 V366 Z"/>
+<text x="292.5" y="383" text-anchor="middle">Nozzle sensor</text>
 </g>
 <g class="fa-state fa-choice" data-state="bed-sensor">
-<path d="M528,130 H633 V174 H518 V140 Z"/>
-<text x="575.5" y="157" text-anchor="middle">Bed sensor</text>
+<path d="M872,356 H977 V400 H862 V366 Z"/>
+<text x="919.5" y="383" text-anchor="middle">Bed sensor</text>
 </g>
 <g class="fa-state fa-choice" data-state="app-bed">
-<path d="M34,189 H161 V233 H24 V199 Z"/>
-<text x="92.5" y="216" text-anchor="middle">App bed value</text>
+<path d="M627,356 H754 V400 H617 V366 Z"/>
+<text x="685.5" y="383" text-anchor="middle">App bed value</text>
 </g>
 <g class="fa-state fa-choice" data-state="app-nozzle">
-<path d="M484,221 H633 V265 H474 V231 Z"/>
-<text x="553.5" y="248" text-anchor="middle">App nozzle value</text>
+<path d="M609,536 H758 V580 H599 V546 Z"/>
+<text x="678.5" y="563" text-anchor="middle">App nozzle value</text>
 </g>
 </g></svg>

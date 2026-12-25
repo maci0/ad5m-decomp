@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 881 813" width="881" height="813" role="img" aria-labelledby="t d" data-machine="mcu-trsync" data-body="0 82 881 731">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 718 907" width="718" height="907" role="img" aria-labelledby="t d" data-machine="mcu-trsync" data-body="0 82 718 825">
 <title id="t">Trigger synchronization</title><desc id="d">One stop signal shared by several motors. An endstop, a timeout or the host can fire it. Only the first trigger counts, and every registered motor stops in the same interrupt.</desc>
 <style>
+svg{text-rendering:geometricPrecision}
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
 .fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
@@ -25,93 +26,93 @@
 .fa-head{fill:#8d7a80}
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<path class="fa-bg" d="M16,0 H881 V813 H0 V16 Z"/>
+<path class="fa-bg" d="M16,0 H718 V907 H0 V16 Z"/>
 <g class="fa-header"><text class="fa-title" x="24" y="38">Trigger synchronization</text>
 <text class="fa-sub" x="24" y="58">State machine, level 3, mcu: 4 states, 19 transitions</text>
-<line class="fa-rule" x1="24" y1="72" x2="857" y2="72"/></g>
+<line class="fa-rule" x1="24" y1="72" x2="694" y2="72"/></g>
 <g class="fa-body" transform="translate(0.0,82)">
 <g class="fa-edge" data-init="1">
-<path class="fa-line" d="M418,576 L418,589 L427,598 L467,598 L476,607 L476,634" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M418,576 L418,589 L427,598 L467,598 L476,607 L476,634"/>
+<path class="fa-line" d="M269,116 L269,129 L260,138 L252,138 L243,147 L243,160" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M269,116 L269,129 L260,138 L252,138 L243,147 L243,160"/>
 </g>
 <g class="fa-edge" data-edge="0">
-<path class="fa-line" d="M507,498 L507,634" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M507,498 L507,634"/>
-<rect class="fa-lbg" x="456" y="542" width="101" height="34"/>
-<text class="fa-ev" x="506.5" y="556" text-anchor="middle">shutdown</text>
-<text class="fa-ac" x="506.5" y="570" text-anchor="middle">/ motors = 0 …</text>
+<path class="fa-line" d="M181,54 L181,160" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M181,54 L181,160"/>
+<rect class="fa-lbg" x="130" y="82" width="101" height="34"/>
+<text class="fa-ev" x="180.5" y="96" text-anchor="middle">shutdown</text>
+<text class="fa-ac" x="180.5" y="110" text-anchor="middle">/ motors = 0 …</text>
 </g>
 <g class="fa-edge" data-edge="1">
-<path class="fa-line" d="M538,634 L538,607 L547,598 L621,598 L630,589 L630,210 L621,201 L528,201 L519,192 L519,165" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M538,634 L538,607 L547,598 L621,598 L630,589 L630,210 L621,201 L528,201 L519,192 L519,165"/>
-<rect class="fa-lbg" x="579" y="410.5" width="101" height="34"/>
-<text class="fa-ev" x="629.5" y="424.5" text-anchor="middle">start</text>
-<text class="fa-ac" x="629.5" y="438.5" text-anchor="middle">/ motors = 0 …</text>
+<path class="fa-line" d="M259,233 L259,246 L268,255 L349,255 L358,264 L358,355" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M259,233 L259,246 L268,255 L349,255 L358,264 L358,355"/>
+<rect class="fa-lbg" x="307" y="277" width="101" height="34"/>
+<text class="fa-ev" x="357.5" y="291" text-anchor="middle">start</text>
+<text class="fa-ac" x="357.5" y="305" text-anchor="middle">/ motors = 0 …</text>
 </g>
 <g class="fa-edge" data-edge="3">
-<path class="fa-line" d="M238,357 L238,330 L247,321 L452,321 L461,312 L461,165" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M238,357 L238,330 L247,321 L452,321 L461,312 L461,165"/>
-<rect class="fa-lbg" x="410" y="244" width="101" height="34"/>
-<text class="fa-ev" x="460.5" y="258" text-anchor="middle">start</text>
-<text class="fa-ac" x="460.5" y="272" text-anchor="middle">/ motors = 0 …</text>
+<path class="fa-line" d="M255,660 L255,633 L246,624 L158,624 L149,615 L149,527 L158,518 L255,518 L264,509 L264,496" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M255,660 L255,633 L246,624 L158,624 L149,615 L149,527 L158,518 L255,518 L264,509 L264,496"/>
+<rect class="fa-lbg" x="98" y="561" width="101" height="34"/>
+<text class="fa-ev" x="148.5" y="575" text-anchor="middle">start</text>
+<text class="fa-ac" x="148.5" y="589" text-anchor="middle">/ motors = 0 …</text>
 </g>
 <g class="fa-edge" data-edge="4">
-<path class="fa-line" d="M490,165 L490,206 L499,215 L558,215 L567,224 L567,326 L558,335 L391,335 L382,344 L382,357" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M490,165 L490,206 L499,215 L558,215 L567,224 L567,326 L558,335 L391,335 L382,344 L382,357"/>
-<rect class="fa-lbg" x="525" y="244" width="83" height="34"/>
-<text class="fa-ev" x="566.5" y="258" text-anchor="middle">add-motor</text>
-<text class="fa-gd" x="566.5" y="272" text-anchor="middle">[listening]</text>
+<path class="fa-line" d="M385,496 L385,509 L394,518 L632,518 L641,527 L641,660" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M385,496 L385,509 L394,518 L632,518 L641,527 L641,660"/>
+<rect class="fa-lbg" x="599" y="561" width="83" height="34"/>
+<text class="fa-ev" x="640.5" y="575" text-anchor="middle">add-motor</text>
+<text class="fa-gd" x="640.5" y="589" text-anchor="middle">[listening]</text>
 </g>
 <g class="fa-edge" data-edge="8">
-<path class="fa-line" d="M432,165 L432,192 L423,201 L314,201 L305,210 L305,298 L296,307 L187,307 L178,316 L178,357" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M432,165 L432,192 L423,201 L314,201 L305,210 L305,298 L296,307 L187,307 L178,316 L178,357"/>
-<rect class="fa-lbg" x="214" y="244" width="182" height="34"/>
-<text class="fa-ev" x="305" y="258" text-anchor="middle">endstop-hit</text>
-<text class="fa-ac" x="305" y="272" text-anchor="middle">/ reason = endstop_reason …</text>
+<path class="fa-line" d="M304,496 L304,660" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M304,496 L304,660"/>
+<rect class="fa-lbg" x="213" y="561" width="182" height="34"/>
+<text class="fa-ev" x="304" y="575" text-anchor="middle">endstop-hit</text>
+<text class="fa-ac" x="304" y="589" text-anchor="middle">/ reason = endstop_reason …</text>
 </g>
 <g class="fa-edge" data-edge="9">
-<path class="fa-line" d="M403,165 L403,178 L394,187 L121,187 L112,196 L112,304.5 L114.5,307 L114.5,307 L117,309.5 L117,357" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M403,165 L403,178 L394,187 L121,187 L112,196 L112,304.5 L114.5,307 L114.5,307 L117,309.5 L117,357"/>
-<rect class="fa-lbg" x="24" y="237" width="176" height="48"/>
-<text class="fa-ev" x="112" y="251" text-anchor="middle">expire</text>
-<text class="fa-gd" x="112" y="265" text-anchor="middle">[timer_set]</text>
-<text class="fa-ac" x="112" y="279" text-anchor="middle">/ reason = expire_reason …</text>
+<path class="fa-line" d="M345,496 L345,523 L354,532 L488,532 L497,541 L497,615 L488,624 L361,624 L352,633 L352,660" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M345,496 L345,523 L354,532 L488,532 L497,541 L497,615 L488,624 L361,624 L352,633 L352,660"/>
+<rect class="fa-lbg" x="409" y="554" width="176" height="48"/>
+<text class="fa-ev" x="497" y="568" text-anchor="middle">expire</text>
+<text class="fa-gd" x="497" y="582" text-anchor="middle">[timer_set]</text>
+<text class="fa-ac" x="497" y="596" text-anchor="middle">/ reason = expire_reason …</text>
 </g>
 <g class="fa-edge" data-edge="16">
-<path class="fa-line" d="M548,165 L548,178 L557,187 L767,187 L776,196 L776,603 L767,612 L578,612 L569,621 L569,634" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M548,165 L548,178 L557,187 L767,187 L776,196 L776,603 L767,612 L578,612 L569,621 L569,634"/>
-<rect class="fa-lbg" x="694" y="410.5" width="163" height="34"/>
-<text class="fa-ev" x="775.5" y="424.5" text-anchor="middle">host-trigger</text>
-<text class="fa-ac" x="775.5" y="438.5" text-anchor="middle">/ reason = host_reason …</text>
+<path class="fa-line" d="M291,355 L291,342 L282,333 L221,333 L212,324 L212,233" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M291,355 L291,342 L282,333 L221,333 L212,324 L212,233"/>
+<rect class="fa-lbg" x="130" y="277" width="163" height="34"/>
+<text class="fa-ev" x="211.5" y="291" text-anchor="middle">host-trigger</text>
+<text class="fa-ac" x="211.5" y="305" text-anchor="middle">/ reason = host_reason …</text>
 </g>
 <g class="fa-edge" data-edge="17">
-<path class="fa-line" d="M178,498 L178,603 L187,612 L436,612 L445,621 L445,634" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M178,498 L178,603 L187,612 L436,612 L445,621 L445,634"/>
-<rect class="fa-lbg" x="127" y="542" width="101" height="34"/>
-<text class="fa-ev" x="177.5" y="556" text-anchor="middle">host-trigger</text>
-<text class="fa-ac" x="177.5" y="570" text-anchor="middle">/ report = 0 …</text>
+<path class="fa-line" d="M207,660 L207,647 L198,638 L84,638 L75,629 L75,264 L84,255 L157,255 L166,246 L166,233" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M207,660 L207,647 L198,638 L84,638 L75,629 L75,264 L84,255 L157,255 L166,246 L166,233"/>
+<rect class="fa-lbg" x="24" y="408.5" width="101" height="34"/>
+<text class="fa-ev" x="74.5" y="422.5" text-anchor="middle">host-trigger</text>
+<text class="fa-ac" x="74.5" y="436.5" text-anchor="middle">/ report = 0 …</text>
 </g>
-<rect class="fa-dot" x="413" y="563" width="10" height="10"/>
-<g class="fa-any"><path d="M473,468 H549 V498 H465 V476 Z"/><text x="507" y="487" text-anchor="middle">any state</text></g>
+<rect class="fa-dot" x="264" y="103" width="10" height="10"/>
+<g class="fa-any"><path d="M147,24 H223 V54 H139 V32 Z"/><text x="181" y="43" text-anchor="middle">any state</text></g>
 <g class="fa-state fa-initial" data-state="off">
-<path d="M424,634 H600 V707 H414 V644 Z"/>
-<text x="507" y="661" text-anchor="middle">Off</text>
+<path d="M129,160 H305 V233 H119 V170 Z"/>
+<text x="212" y="187" text-anchor="middle">Off</text>
 </g>
-<line class="fa-split" x1="414" y1="678" x2="600" y2="678"/>
-<g class="fa-edge fa-stay" data-edge="18"><rect class="fa-hit" x="418" y="684" width="178" height="17"/><text x="428" y="696.5"><tspan class="fa-ev">host-trigger</tspan><tspan class="fa-gd" dx="7">/ messages++</tspan></text></g>
+<line class="fa-split" x1="119" y1="204" x2="305" y2="204"/>
+<g class="fa-edge fa-stay" data-edge="18"><rect class="fa-hit" x="123" y="210" width="178" height="17"/><text x="133" y="222.5"><tspan class="fa-ev">host-trigger</tspan><tspan class="fa-gd" dx="7">/ messages++</tspan></text></g>
 <g class="fa-state" data-state="armed">
-<path d="M384,24 H577 V165 H374 V34 Z"/>
-<text x="475.5" y="51" text-anchor="middle">Armed</text>
+<path d="M233,355 H426 V496 H223 V365 Z"/>
+<text x="324.5" y="382" text-anchor="middle">Armed</text>
 </g>
-<line class="fa-split" x1="374" y1="68" x2="577" y2="68"/>
-<g class="fa-edge fa-stay" data-edge="2"><rect class="fa-hit" x="378" y="74" width="195" height="17"/><text x="388" y="86.5"><tspan class="fa-ev">start</tspan><tspan class="fa-gd" dx="7">/ motors = 0 …</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="5"><rect class="fa-hit" x="378" y="91" width="195" height="17"/><text x="388" y="103.5"><tspan class="fa-ev">add-motor</tspan><tspan class="fa-gd" dx="7">/ motors++</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="6"><rect class="fa-hit" x="378" y="108" width="195" height="17"/><text x="388" y="120.5"><tspan class="fa-ev">set-timeout</tspan><tspan class="fa-gd" dx="7">/ timer_set = 1</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="12"><rect class="fa-hit" x="378" y="125" width="195" height="17"/><text x="388" y="137.5"><tspan class="fa-ev">report-timer</tspan><tspan class="fa-gd" dx="7">/ report = 1</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="14"><rect class="fa-hit" x="378" y="142" width="195" height="17"/><text x="388" y="154.5"><tspan class="fa-ev">task</tspan><tspan class="fa-gd" dx="7">[report] / report = 0 …</tspan></text></g>
-<g class="fa-state" data-state="fired">
-<path d="M67,357 H298 V498 H57 V367 Z"/>
-<text x="177.5" y="384" text-anchor="middle">Fired</text>
-</g>
-<line class="fa-split" x1="57" y1="401" x2="298" y2="401"/>
-<g class="fa-edge fa-stay" data-edge="7"><rect class="fa-hit" x="61" y="407" width="233" height="17"/><text x="71" y="419.5"><tspan class="fa-ev">set-timeout</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="10"><rect class="fa-hit" x="61" y="424" width="233" height="17"/><text x="71" y="436.5"><tspan class="fa-ev">endstop-hit</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="11"><rect class="fa-hit" x="61" y="441" width="233" height="17"/><text x="71" y="453.5"><tspan class="fa-ev">expire</tspan><tspan class="fa-gd" dx="7">[timer_set] / timer_set = 0</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="13"><rect class="fa-hit" x="61" y="458" width="233" height="17"/><text x="71" y="470.5"><tspan class="fa-ev">report-timer</tspan><tspan class="fa-gd" dx="7">/ report = 1</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="15"><rect class="fa-hit" x="61" y="475" width="233" height="17"/><text x="71" y="487.5"><tspan class="fa-ev">task</tspan><tspan class="fa-gd" dx="7">[report] / report = 0 …</tspan></text></g>
+<line class="fa-split" x1="223" y1="399" x2="426" y2="399"/>
+<g class="fa-edge fa-stay" data-edge="2"><rect class="fa-hit" x="227" y="405" width="195" height="17"/><text x="237" y="417.5"><tspan class="fa-ev">start</tspan><tspan class="fa-gd" dx="7">/ motors = 0 …</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="5"><rect class="fa-hit" x="227" y="422" width="195" height="17"/><text x="237" y="434.5"><tspan class="fa-ev">add-motor</tspan><tspan class="fa-gd" dx="7">/ motors++</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="6"><rect class="fa-hit" x="227" y="439" width="195" height="17"/><text x="237" y="451.5"><tspan class="fa-ev">set-timeout</tspan><tspan class="fa-gd" dx="7">/ timer_set = 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="12"><rect class="fa-hit" x="227" y="456" width="195" height="17"/><text x="237" y="468.5"><tspan class="fa-ev">report-timer</tspan><tspan class="fa-gd" dx="7">/ report = 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="14"><rect class="fa-hit" x="227" y="473" width="195" height="17"/><text x="237" y="485.5"><tspan class="fa-ev">task</tspan><tspan class="fa-gd" dx="7">[report] / report = 0 …</tspan></text></g>
 <g class="fa-state" data-state="fault">
-<path d="M338,357 H435 V401 H328 V367 Z"/>
-<text x="381.5" y="384" text-anchor="middle">Shut down</text>
+<path d="M597,660 H694 V704 H587 V670 Z"/>
+<text x="640.5" y="687" text-anchor="middle">Shut down</text>
 </g>
+<g class="fa-state" data-state="fired">
+<path d="M169,660 H400 V801 H159 V670 Z"/>
+<text x="279.5" y="687" text-anchor="middle">Fired</text>
+</g>
+<line class="fa-split" x1="159" y1="704" x2="400" y2="704"/>
+<g class="fa-edge fa-stay" data-edge="7"><rect class="fa-hit" x="163" y="710" width="233" height="17"/><text x="173" y="722.5"><tspan class="fa-ev">set-timeout</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="10"><rect class="fa-hit" x="163" y="727" width="233" height="17"/><text x="173" y="739.5"><tspan class="fa-ev">endstop-hit</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="11"><rect class="fa-hit" x="163" y="744" width="233" height="17"/><text x="173" y="756.5"><tspan class="fa-ev">expire</tspan><tspan class="fa-gd" dx="7">[timer_set] / timer_set = 0</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="13"><rect class="fa-hit" x="163" y="761" width="233" height="17"/><text x="173" y="773.5"><tspan class="fa-ev">report-timer</tspan><tspan class="fa-gd" dx="7">/ report = 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="15"><rect class="fa-hit" x="163" y="778" width="233" height="17"/><text x="173" y="790.5"><tspan class="fa-ev">task</tspan><tspan class="fa-gd" dx="7">[report] / report = 0 …</tspan></text></g>
 </g></svg>

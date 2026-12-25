@@ -1,14 +1,14 @@
-import type { Component } from "../../contract";
+import type { Component, Library } from "../../contract";
 import { type Firmware, GROUP_COLOR, LEGEND, STATUS_DOC, bareName, isMatched, loadFirmware, loadIndex, loadLibraries, loadStack } from "../data";
-import { type DieView, DieView as View } from "../die/view";
+import { blockName } from "../die/layout";
+import { DieView, type Focus } from "../die/view";
 import { inspector } from "../die/inspector";
 import { dieList } from "../die/list";
 import { breakable, bytes, h, hex, icon, num, percent, reducedMotion, toast } from "../dom";
 import { band, proofText, sizeText, thickness } from "../strata";
-import { type View as Page, iconButton, levels, statusMark, swatch } from "../ui";
+import { type View as Page, iconButton, levels, parse, setTitle, statusMark, swatch } from "../ui";
 
-
-let page: { node: HTMLElement; go: (params: string[], query: URLSearchParams) => void; view: DieView } | undefined;
+let page: { node: HTMLElement; go: (params: string[], query: URLSearchParams) => string; view: DieView } | undefined;
 
 /** The chip stays alive while other pages are shown, so that coming back is instant. */
 export async function home(params: string[], query: URLSearchParams): Promise<Page> {
@@ -16,47 +16,80 @@ export async function home(params: string[], query: URLSearchParams): Promise<Pa
     const [fw, libraries, stack] = await Promise.all([loadFirmware(), loadLibraries(), loadStack()]);
     page ??= create(fw, libraries, stack);
   }
-  const p = page;
-  p.view.setActive(true);
-  queueMicrotask(() => p.go(params, query));
-  return { title: "", node: p.node, done: () => p.view.setActive(false) };
+  const { node, go, view } = page;
+  view.setActive(true);
+  return { title: go(params, query), node, done: () => view.setActive(false) };
 }
 
-function create(fw: Firmware, libraries: Parameters<typeof makeView>[1], stack: Component[]): NonNullable<typeof page> {
+const link = (params: string[]): string => `#/${params.map(encodeURIComponent).join("/")}`;
+
+function create(fw: Firmware, libraries: Library[], stack: Component[]): NonNullable<typeof page> {
   const side = h("aside", { class: "inspector", "aria-label": "Selected function", hidden: true });
   const listBox = h("div", { class: "die-listbox", hidden: true });
-  const path = h("p", { class: "path", hidden: true });
-  const ruler = h("div", { class: "ruler", title: "Area on the chip is size in bytes" }, h("i"), h("span"));
+  const crumbs = h("ol");
+  const path = h("nav", { class: "path", "aria-label": "Place on the chip", hidden: true }, crumbs);
+  const square = h("i");
+  const area = h("span");
+  const ruler = h("div", { class: "ruler", title: "Area on the chip is size in bytes" }, square, area);
   let selected = -1;
+  let listed = false;
+  /** Where the chip was before the list was opened. */
+  let before = "#/";
+  let shownAt: Focus | null = null;
 
-  const view = makeView(fw, libraries, {
-    select: (f) => {
-      location.hash = f >= 0 ? `#/fn/${hex(fw.va[f])}` : "#/";
+  // The address, the page title and the breadcrumb all name the same place.
+  const steps = (at: Focus): { text: string; params: string[] }[] => {
+    const list = [{ text: "Whole chip", params: [] as string[] }];
+    if (!at.module) return list;
+    const id = fw.modules[at.module.id].id;
+    list.push({ text: at.module.label, params: ["block", id] });
+    if (at.block) list.push({ text: at.block.name, params: ["block", id, at.block.name] });
+    if (at.fn >= 0) list.push({ text: bareName(fw.name[at.fn]).split("::").pop() as string, params: ["fn", hex(fw.va[at.fn])] });
+    return list;
+  };
+  const address = (at: Focus): string => link(steps(at).at(-1)?.params ?? []);
+  const titleOf = (at: Focus): string => (at.fn >= 0 ? bareName(fw.name[at.fn]) : [at.block?.name, at.module?.label].filter(Boolean).join(", "));
+
+  const visit = (hash: string): void => {
+    if ((location.hash || "#/") === hash) {
+      const { params, query } = parse(hash);
+      setTitle(go(params, query));
+    } else location.hash = hash;
+  };
+  /** Changes the address without a new page or a camera move. */
+  const settle = (at: Focus): void => {
+    history.replaceState(null, "", address(at));
+    setTitle(titleOf(at));
+  };
+
+  const view = new DieView(fw, libraries, {
+    select: (f) => (f >= 0 ? visit(link(["fn", hex(fw.va[f])])) : close()),
+    open: (at) => visit(address(at)),
+    rest: (at) => {
+      if (selected < 0 && !listed && node.isConnected) settle(at);
     },
     move: (at, k) => {
-      const parts = [at.module?.label, at.block?.name, at.fn >= 0 ? bareName(fw.name[at.fn]).split("::").pop() : undefined].filter((t): t is string => !!t);
-      const text = ["Whole chip", ...parts].join("\0");
-      if (path.dataset.at !== text) {
-        path.dataset.at = text;
-        path.hidden = !parts.length;
-        const steps: (() => void)[] = [() => view.fit(), () => at.module && view.showRect(at.module, 16), () => at.block && view.showRect(at.block, 40, 14)];
-        path.replaceChildren(
-          ...(parts.length ? ["Whole chip", ...parts] : ["Whole chip"]).map((t, i, all) =>
-            i < all.length - 1 && i < 3 ? h("button", { type: "button", onclick: () => steps[i]() }, t) : h("span", {}, t),
-          ),
-        );
+      if (!shownAt || at.module !== shownAt.module || at.block !== shownAt.block || at.fn !== shownAt.fn) {
+        shownAt = at;
+        const list = steps(at);
+        path.hidden = list.length < 2;
+        crumbs.replaceChildren(...list.map((s, i) => h("li", { class: s.params[0] === "fn" ? "fn" : undefined }, i < list.length - 1 ? h("a", { href: link(s.params) }, s.text) : h("span", { "aria-current": "page" }, s.text))));
       }
       // Scale square: the largest power of four that stays readable next to its label.
       let n = 1;
       while (Math.sqrt(n * 4) * k <= 30) n *= 4;
-      const side = Math.sqrt(n) * k;
-      (ruler.firstElementChild as HTMLElement).style.cssText = `width:${side}px;height:${side}px`;
-      (ruler.lastElementChild as HTMLElement).textContent = `${bytes(n)} of code`;
+      const px = `${Math.round(Math.sqrt(n) * k)}px`;
+      if (square.style.width !== px) square.style.width = px;
+      const text = `${bytes(n)} of code`;
+      if (area.textContent !== text) area.textContent = text;
     },
   });
 
   const close = (): void => {
-    location.hash = "#/";
+    const at = view.leaveFunction();
+    show(-1);
+    history.pushState(null, "", address(at));
+    setTitle(titleOf(at));
     view.el.focus({ preventScroll: true });
   };
   const show = (f: number): void => {
@@ -65,10 +98,9 @@ function create(fw: Firmware, libraries: Parameters<typeof makeView>[1], stack: 
     if (f >= 0) {
       side.replaceChildren(inspector(fw, f, { close, show: () => view.select(f), traces: (list) => selected === f && view.setTraces(list) }));
       side.scrollTop = 0;
-      view.setInset(() => (innerWidth >= 900 ? { right: side.offsetWidth } : { top: path.offsetHeight, bottom: side.offsetHeight }));
+      view.say(`${bareName(fw.name[f])}. Details are open. Press Tab to go to them, Escape to close them.`);
     } else {
       side.replaceChildren();
-      view.setInset(() => ({}));
     }
     view.select(f, f >= 0);
   };
@@ -76,15 +108,17 @@ function create(fw: Firmware, libraries: Parameters<typeof makeView>[1], stack: 
     if (ev.key === "Escape" && selected >= 0 && side.contains(document.activeElement)) close();
   });
 
-  const listButton = h("button", { type: "button", class: "btn", "aria-pressed": "false" }, icon("list"), "List");
+  const zoom = h("div", { class: "zoom", role: "group", "aria-label": "Zoom" }, iconButton("Zoom in", "plus", () => view.zoomBy(1.9)), iconButton("Zoom out", "minus", () => view.zoomBy(1 / 1.9)), iconButton("Show the whole chip", "fit", () => visit("#/")));
+  const listButton = h("button", { type: "button", class: "btn", onclick: () => visit(listed ? before : "#/?view=list") }, icon("list"), "List");
   const setList = (on: boolean): void => {
-    if (on && !listBox.childElementCount) listBox.append(dieList(fw, view.plan));
+    if (on && !listBox.childElementCount) listBox.append(dieList(fw, view.plan, numbers));
+    listed = on;
     listBox.hidden = !on;
     view.el.hidden = on;
-    listButton.setAttribute("aria-pressed", String(on));
+    zoom.hidden = on;
+    listButton.replaceChildren(icon(on ? "chip" : "list"), on ? "Chip" : "List");
     stage.classList.toggle("as-list", on);
   };
-  listButton.addEventListener("click", () => setList(listBox.hidden));
 
   const poster = iconButton("Save the chip as a picture", "down", async () => {
     toast("Drawing the picture.");
@@ -98,21 +132,53 @@ function create(fw: Firmware, libraries: Parameters<typeof makeView>[1], stack: 
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
   });
 
-  const perGroup = LEGEND.map(([label, groups]) => ({ label, groups, bytes: 0, matched: 0 }));
+  const perBlock = fw.modules.map(() => ({ bytes: 0, matched: 0 }));
   const perStatus = [0, 0, 0, 0];
   for (let i = 0; i < fw.count; i++) {
     perStatus[fw.status[i]]++;
-    const g = perGroup.find((x) => x.groups.includes(fw.modules[fw.module[i]].group));
-    if (!g) continue;
-    g.bytes += fw.size[i];
-    if (isMatched(fw.status[i])) g.matched += fw.size[i];
+    const b = perBlock[fw.module[i]];
+    b.bytes += fw.size[i];
+    if (isMatched(fw.status[i])) b.matched += fw.size[i];
   }
+  const groups = LEGEND.map(([label, members]) => {
+    const blocks = [...fw.modules.keys()].filter((m) => members.includes(fw.modules[m].group) && perBlock[m].bytes);
+    const sum = (key: "bytes" | "matched"): number => blocks.reduce((a, m) => a + perBlock[m][key], 0);
+    return { label, members, blocks, color: GROUP_COLOR[members[0]], share: percent(sum("matched"), sum("bytes"), 0) };
+  });
+  /** On a small screen most names do not fit on the chip. There each block has a number, listed below the chip. */
+  const numbers = new Map(groups.flatMap((g) => g.blocks).map((m, i) => [m, i + 1]));
+  const small = matchMedia("(max-width: 900px)");
+  const adapt = (): void => {
+    view.setNumbers(small.matches ? numbers : null);
+    // On a small screen the details follow the chip in the page, on a large one they lie on it.
+    if (small.matches) stage.after(side);
+    else stage.append(side);
+  };
+  small.addEventListener("change", adapt);
+
   const left = fw.total.functions - fw.total.matched;
+  const toGroup = (g: (typeof groups)[number]): void => {
+    if (listed) listBox.querySelector(`[data-group="${g.members[0]}"]`)?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth" });
+    else view.showGroup(g.members);
+  };
   const legend = h(
     "ul",
     { class: "legend", "aria-label": "Blocks by color, with the share of bytes matched" },
-    ...perGroup.map((g) => h("li", {}, h("button", { type: "button", title: `Zoom to ${g.label}`, onclick: () => view.showGroup(g.groups) }, swatch(GROUP_COLOR[g.groups[0]]), h("span", {}, g.label), h("b", {}, percent(g.matched, g.bytes, 0))))),
+    ...groups.map((g) => h("li", { class: "group" }, h("button", { type: "button", title: `Go to ${g.label}`, onclick: () => toGroup(g) }, swatch(g.color), h("span", {}, g.label), h("b", {}, g.share)))),
     ...([0, 1, 3] as const).map((s) => h("li", {}, h("a", { href: `#/functions?status=${["exact", "reloc", "", "unmatched"][s]}`, title: STATUS_DOC[s] }, statusMark(s), h("span", {}, ["Exact", "Relocated", "", "Not matched"][s]), h("b", {}, num(s === 3 ? left : perStatus[s]))))),
+  );
+  const blockKey = h(
+    "section",
+    { class: "blockkey", "aria-label": "Blocks by number" },
+    h("p", { class: "note" }, "The numbers on the chip stand for these blocks. The percentage is the share of bytes matched."),
+    ...groups.map((g) =>
+      h(
+        "div",
+        { style: `--c:${g.color}` },
+        h("h2", {}, h("button", { type: "button", title: `Go to ${g.label}`, onclick: () => toGroup(g) }, swatch(g.color), h("span", {}, g.label), h("b", {}, g.share))),
+        h("ul", {}, ...g.blocks.map((m) => h("li", {}, h("a", { href: link(["block", fw.modules[m].id]) }, h("b", {}, String(numbers.get(m))), " ", fw.modules[m].label)))),
+      ),
+    ),
   );
 
   const stage = h("div", { class: "stage" }, view.el, path, listBox, side);
@@ -133,6 +199,7 @@ function create(fw: Firmware, libraries: Parameters<typeof makeView>[1], stack: 
 `This is firmwareExe, the touchscreen program of the FlashForge Adventurer 5M Pro, release 5.2.0. Each of its ${num(fw.total.functions)} functions is a cell, sized by its code. Whole cells match our source exactly: every byte is identical. Cells with a cut corner have the same instructions, but addresses are not compared, so a call target or text can still differ. Hatched cells have no matching source yet.`,
         ),
       ),
+      blockKey,
       legend,
       h(
         "div",
@@ -141,9 +208,7 @@ function create(fw: Firmware, libraries: Parameters<typeof makeView>[1], stack: 
         h(
           "div",
           { class: "controls" },
-          iconButton("Zoom in", "plus", () => view.zoomBy(1.9)),
-          iconButton("Zoom out", "minus", () => view.zoomBy(1 / 1.9)),
-          iconButton("Show the whole chip", "fit", () => view.fit()),
+          zoom,
           listButton,
           poster,
         ),
@@ -152,30 +217,40 @@ function create(fw: Firmware, libraries: Parameters<typeof makeView>[1], stack: 
     ),
   );
 
-  const node = h("div", { class: "home" }, hero, story(fw, stack, view));
-  const go = (params: string[], query: URLSearchParams): void => {
-    const [kind, a, b] = params;
+  adapt();
+  view.setInset(() => ({ top: path.offsetHeight, right: small.matches ? 0 : side.offsetWidth }));
+
+  const node = h("div", { class: "home" }, hero, story(fw, stack, () => visit("#/")));
+  /** Shows the place that an address names. Returns the page title. */
+  const go = ([kind, a, b]: string[], query: URLSearchParams): string => {
+    const list = !kind && query.get("view") === "list";
+    if (!list) before = location.hash || "#/";
+    if (!list && listed) setList(false);
     if (kind === "fn") {
       const f = fw.byVa.get(Number(a));
-      if (f === undefined) {
-        show(-1);
-        toast(`No function starts at ${a}.`);
-      } else {
-        setList(false);
+      if (f !== undefined) {
         show(f);
         toStage();
+        return bareName(fw.name[f]);
       }
-      return;
+      toast(`No function starts at ${a}.`);
     }
-    show(-1);
+    if (selected >= 0) show(-1);
     if (kind === "block") {
-      setList(false);
-      view.whenReady(() => {
-        const found = b ? view.showClass(a, b) : view.showModule(a);
-        if (!found) toast(`There is no block named ${b ?? a}.`);
-      });
-      toStage();
-    } else if (query.get("view") === "list") view.whenReady(() => setList(true));
+      const m = fw.modules.find((q) => q.id === a);
+      if (m && (!b || [...fw.va.keys()].some((i) => fw.modules[fw.module[i]] === m && blockName(fw, i) === b))) {
+        view.whenReady(() => (b ? view.showClass(a, b) : view.showModule(a)));
+        toStage();
+        return b ? `${b}, ${m.label}` : m.label;
+      }
+      toast(`There is no block named ${b ?? a}.`);
+    }
+    if (list) {
+      view.whenReady(() => setList(true));
+      return "List of functions";
+    }
+    view.fit();
+    return "";
   };
   const toStage = (): void => {
     if (scrollY > 40) scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" });
@@ -183,13 +258,9 @@ function create(fw: Firmware, libraries: Parameters<typeof makeView>[1], stack: 
   return { node, go, view };
 }
 
-function makeView(fw: Firmware, libraries: ConstructorParameters<typeof View>[1], on: ConstructorParameters<typeof View>[2]): DieView {
-  return new View(fw, libraries, on);
-}
-
 // ---------- the story below the chip ----------
 
-function story(fw: Firmware, stack: Component[], view: DieView): HTMLElement {
+function story(fw: Firmware, stack: Component[], toChip: () => void): HTMLElement {
   const t = fw.total;
   const open = [...fw.va.keys()].filter((i) => !isMatched(fw.status[i])).sort((a, b) => fw.size[b] - fw.size[a]);
   const openBytes = open.reduce((a, i) => a + fw.size[i], 0);
@@ -270,7 +341,7 @@ function story(fw: Firmware, stack: Component[], view: DieView): HTMLElement {
           ["#/curiosities", "Curiosities", "Bugs and oddities found while reading the code, each with a link to the line that shows it."],
         ] as const).map(([href, title, text]) => h("li", {}, h("a", { href }, h("strong", {}, title), h("span", {}, text), icon("right")))),
       ),
-      h("p", { class: "after" }, h("button", { type: "button", class: "go", onclick: () => { scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" }); view.fit(); } }, "Back to the chip", icon("chip"))),
+      h("p", { class: "after" }, h("button", { type: "button", class: "go", onclick: () => { scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" }); toChip(); } }, "Back to the chip", icon("chip"))),
     ),
   );
 }

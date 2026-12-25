@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 572 1008" width="572" height="1008" role="img" aria-labelledby="t d" data-machine="psci-system-suspend" data-body="0 82 572 926">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 990" width="520" height="990" role="img" aria-labelledby="t d" data-machine="psci-system-suspend" data-body="0 82 520 908">
 <title id="t">Suspend to memory</title><desc id="d">Suspend stops the memory itself, so the code that does it cannot run from memory. OP-TEE copies a small program into the on-chip SRAM, hands it the settings and jumps there. A second path rebuilds OP-TEE after a wake through reset.</desc>
 <style>
+svg{text-rendering:geometricPrecision}
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
 .fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
@@ -25,102 +26,102 @@
 .fa-head{fill:#8d7a80}
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<path class="fa-bg" d="M16,0 H572 V1008 H0 V16 Z"/>
+<path class="fa-bg" d="M16,0 H520 V990 H0 V16 Z"/>
 <g class="fa-header"><text class="fa-title" x="24" y="38">Suspend to memory</text>
 <text class="fa-sub" x="24" y="58">Sequence, level 3, boot: 8 states, 10 transitions</text>
-<line class="fa-rule" x1="24" y1="72" x2="548" y2="72"/></g>
-<g class="fa-body" transform="translate(0.0,82)">
+<line class="fa-rule" x1="24" y1="72" x2="496" y2="72"/></g>
+<g class="fa-body" transform="translate(25.0,82)">
 <g class="fa-edge" data-init="1">
-<path class="fa-line" d="M507,468 L507,495 L498,504 L380,504 L371,513 L371,526" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M507,468 L507,495 L498,504 L380,504 L371,513 L371,526"/>
+<path class="fa-line" d="M180,40 L180,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M180,40 L180,68"/>
 </g>
 <g class="fa-edge" data-edge="0">
-<path class="fa-line" d="M343,570 L343,583 L334,592 L257,592 L248,601 L248,678" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M343,570 L343,583 L334,592 L257,592 L248,601 L248,678"/>
-<rect class="fa-lbg" x="218" y="614" width="59" height="20"/>
-<text class="fa-ev" x="247.5" y="628" text-anchor="middle">suspend</text>
+<path class="fa-line" d="M180,112 L180,204" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M180,112 L180,204"/>
+<rect class="fa-lbg" x="150" y="156" width="59" height="20"/>
+<text class="fa-ev" x="179.5" y="170" text-anchor="middle">suspend</text>
 </g>
 <g class="fa-edge" data-edge="1">
-<path class="fa-line" d="M270,722 L270,827 L261,836 L175,836 L166,845 L166,858" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M270,722 L270,827 L261,836 L175,836 L166,845 L166,858"/>
-<rect class="fa-lbg" x="207" y="766" width="126" height="48"/>
-<text class="fa-ev" x="270" y="780" text-anchor="middle">step</text>
-<text class="fa-gd" x="270" y="794" text-anchor="middle">[audio_wake]</text>
-<text class="fa-ac" x="270" y="808" text-anchor="middle">/ standby_type = 2</text>
+<path class="fa-line" d="M202,248 L202,261 L211,270 L289,270 L298,279 L298,353 L289,362 L245,362 L236,371 L236,384" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M202,248 L202,261 L211,270 L289,270 L298,279 L298,353 L289,362 L245,362 L236,371 L236,384"/>
+<rect class="fa-lbg" x="235" y="292" width="126" height="48"/>
+<text class="fa-ev" x="298" y="306" text-anchor="middle">step</text>
+<text class="fa-gd" x="298" y="320" text-anchor="middle">[audio_wake]</text>
+<text class="fa-ac" x="298" y="334" text-anchor="middle">/ standby_type = 2</text>
 </g>
 <g class="fa-edge" data-edge="2">
-<path class="fa-line" d="M226,722 L226,735 L217,744 L139,744 L130,753 L130,858" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M226,722 L226,735 L217,744 L139,744 L130,753 L130,858"/>
-<rect class="fa-lbg" x="67" y="773" width="126" height="34"/>
-<text class="fa-ev" x="130" y="787" text-anchor="middle">step</text>
-<text class="fa-ac" x="130" y="801" text-anchor="middle">/ standby_type = 1</text>
+<path class="fa-line" d="M158,248 L158,353 L167,362 L179,362 L188,371 L188,384" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M158,248 L158,353 L167,362 L179,362 L188,371 L188,384"/>
+<rect class="fa-lbg" x="95" y="299" width="126" height="34"/>
+<text class="fa-ev" x="158" y="313" text-anchor="middle">step</text>
+<text class="fa-ac" x="158" y="327" text-anchor="middle">/ standby_type = 1</text>
 </g>
 <g class="fa-edge" data-edge="3">
-<path class="fa-line" d="M94,858 L94,845 L85,836 L53,836 L44,827 L44,117 L53,108 L241,108 L250,99 L250,86" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M94,858 L94,845 L85,836 L53,836 L44,827 L44,117 L53,108 L241,108 L250,99 L250,86"/>
-<rect class="fa-lbg" x="24" y="448" width="40" height="20"/>
-<text class="fa-ev" x="44" y="462" text-anchor="middle">step</text>
+<path class="fa-line" d="M212,428 L212,504" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M212,428 L212,504"/>
+<rect class="fa-lbg" x="192" y="456" width="40" height="20"/>
+<text class="fa-ev" x="212" y="470" text-anchor="middle">step</text>
 </g>
 <g class="fa-edge" data-edge="4">
-<path class="fa-line" d="M333,86 L333,99 L342,108 L365,108 L374,117 L374,163 L383,172 L467,172 L476,181 L476,194" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M333,86 L333,99 L342,108 L365,108 L374,117 L374,163 L383,172 L467,172 L476,181 L476,194"/>
-<rect class="fa-lbg" x="354" y="130" width="40" height="20"/>
-<text class="fa-ev" x="374" y="144" text-anchor="middle">step</text>
+<path class="fa-line" d="M184,566 L184,579 L175,588 L129,588 L120,597 L120,674" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M184,566 L184,579 L175,588 L129,588 L120,597 L120,674"/>
+<rect class="fa-lbg" x="100" y="610" width="40" height="20"/>
+<text class="fa-ev" x="120" y="624" text-anchor="middle">step</text>
 </g>
 <g class="fa-edge" data-edge="5">
-<path class="fa-line" d="M476,238 L476,481 L467,490 L352,490 L343,499 L343,526" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M476,238 L476,481 L467,490 L352,490 L343,499 L343,526"/>
-<rect class="fa-lbg" x="438" y="365" width="76" height="34"/>
-<text class="fa-ev" x="476" y="379" text-anchor="middle">step</text>
-<text class="fa-ac" x="476" y="393" text-anchor="middle">/ return 0</text>
+<path class="fa-line" d="M72,674 L72,143 L81,134 L142,134 L151,125 L151,112" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M72,674 L72,143 L81,134 L142,134 L151,125 L151,112"/>
+<rect class="fa-lbg" x="34" y="389" width="76" height="34"/>
+<text class="fa-ev" x="72" y="403" text-anchor="middle">step</text>
+<text class="fa-ac" x="72" y="417" text-anchor="middle">/ return 0</text>
 </g>
 <g class="fa-edge" data-edge="6">
-<path class="fa-line" d="M292,86 L292,194" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M292,86 L292,194"/>
-<rect class="fa-lbg" x="243" y="130" width="97" height="20"/>
-<text class="fa-ev" x="291.5" y="144" text-anchor="middle">wake-by-reset</text>
+<path class="fa-line" d="M239,566 L239,643 L248,652 L254,652 L263,661 L263,674" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M239,566 L239,643 L248,652 L254,652 L263,661 L263,674"/>
+<rect class="fa-lbg" x="190" y="610" width="97" height="20"/>
+<text class="fa-ev" x="238.5" y="624" text-anchor="middle">wake-by-reset</text>
 </g>
 <g class="fa-edge" data-edge="7">
-<path class="fa-line" d="M270,238 L270,251 L261,260 L137,260 L128,269 L128,360" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M270,238 L270,251 L261,260 L137,260 L128,269 L128,360"/>
-<rect class="fa-lbg" x="86" y="282" width="83" height="34"/>
-<text class="fa-ev" x="127.5" y="296" text-anchor="middle">step</text>
-<text class="fa-gd" x="127.5" y="310" text-anchor="middle">[core &gt;= 2]</text>
+<path class="fa-line" d="M241,718 L241,731 L232,740 L175,740 L166,749 L166,840" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M241,718 L241,731 L232,740 L175,740 L166,749 L166,840"/>
+<rect class="fa-lbg" x="124" y="762" width="83" height="34"/>
+<text class="fa-ev" x="165.5" y="776" text-anchor="middle">step</text>
+<text class="fa-gd" x="165.5" y="790" text-anchor="middle">[core &gt;= 2]</text>
 </g>
 <g class="fa-edge" data-edge="8">
-<path class="fa-line" d="M314,238 L314,360" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M314,238 L314,360"/>
-<rect class="fa-lbg" x="294" y="289" width="40" height="20"/>
-<text class="fa-ev" x="314" y="303" text-anchor="middle">step</text>
+<path class="fa-line" d="M285,718 L285,809 L294,818 L311,818 L320,827 L320,840" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M285,718 L285,809 L294,818 L311,818 L320,827 L320,840"/>
+<rect class="fa-lbg" x="265" y="769" width="40" height="20"/>
+<text class="fa-ev" x="285" y="783" text-anchor="middle">step</text>
 </g>
 <g class="fa-edge" data-edge="9">
-<path class="fa-line" d="M314,404 L314,526" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M314,404 L314,526"/>
-<rect class="fa-lbg" x="294" y="448" width="40" height="20"/>
-<text class="fa-ev" x="314" y="462" text-anchor="middle">step</text>
+<path class="fa-line" d="M383,840 L383,143 L374,134 L217,134 L208,125 L208,112" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M383,840 L383,143 L374,134 L217,134 L208,125 L208,112"/>
+<rect class="fa-lbg" x="363" y="456" width="40" height="20"/>
+<text class="fa-ev" x="383" y="470" text-anchor="middle">step</text>
 </g>
-<rect class="fa-dot" x="502" y="455" width="10" height="10"/>
+<rect class="fa-dot" x="175" y="27" width="10" height="10"/>
 <g class="fa-state fa-initial" data-state="linux-running">
-<path d="M295,526 H400 V570 H285 V536 Z"/>
-<text x="342.5" y="553" text-anchor="middle">Linux runs</text>
+<path d="M132,68 H237 V112 H122 V78 Z"/>
+<text x="179.5" y="95" text-anchor="middle">Linux runs</text>
 </g>
 <g class="fa-state" data-state="copy-program">
-<path d="M193,678 H313 V722 H183 V688 Z"/>
-<text x="248" y="705" text-anchor="middle">Copy program</text>
+<path d="M125,204 H245 V248 H115 V214 Z"/>
+<text x="180" y="231" text-anchor="middle">Copy program</text>
 </g>
 <g class="fa-state" data-state="set-parameters">
-<path d="M68,858 H202 V902 H58 V868 Z"/>
-<text x="130" y="885" text-anchor="middle">Set parameters</text>
+<path d="M150,384 H284 V428 H140 V394 Z"/>
+<text x="212" y="411" text-anchor="middle">Set parameters</text>
 </g>
 <g class="fa-state fa-sub-machine" data-state="in-sram" data-child="sram-standby">
-<path d="M218,24 H375 V86 H208 V34 Z"/>
-<text x="291.5" y="51" text-anchor="middle">SRAM program runs</text>
-<text class="fa-child" x="291.5" y="70" text-anchor="middle">has its own machine</text>
+<path d="M138,504 H295 V566 H128 V514 Z"/>
+<text x="211.5" y="531" text-anchor="middle">SRAM program runs</text>
+<text class="fa-child" x="211.5" y="550" text-anchor="middle">has its own machine</text>
 </g>
 <g class="fa-state" data-state="back-in-optee">
-<path d="M414,194 H548 V238 H404 V204 Z"/>
-<text x="476" y="221" text-anchor="middle">Back in OP-TEE</text>
+<path d="M34,674 H168 V718 H24 V684 Z"/>
+<text x="96" y="701" text-anchor="middle">Back in OP-TEE</text>
 </g>
 <g class="fa-state" data-state="reset-entry">
-<path d="M237,194 H357 V238 H227 V204 Z"/>
-<text x="292" y="221" text-anchor="middle">Resume entry</text>
-</g>
-<g class="fa-state" data-state="rebuild">
-<path d="M229,360 H408 V404 H219 V370 Z"/>
-<text x="313.5" y="387" text-anchor="middle">Rebuild secure world</text>
+<path d="M208,674 H328 V718 H198 V684 Z"/>
+<text x="263" y="701" text-anchor="middle">Resume entry</text>
 </g>
 <g class="fa-state fa-final" data-state="parked">
-<path d="M77,360 H189 V404 H67 V370 Z"/>
-<path class="fa-inner" d="M79,363.5 H185.5 V400.5 H70.5 V372 Z"/>
-<text x="128" y="387" text-anchor="middle">Core parked</text>
+<path d="M115,840 H227 V884 H105 V850 Z"/>
+<path class="fa-inner" d="M117,843.5 H223.5 V880.5 H108.5 V852 Z"/>
+<text x="166" y="867" text-anchor="middle">Core parked</text>
+</g>
+<g class="fa-state" data-state="rebuild">
+<path d="M267,840 H446 V884 H257 V850 Z"/>
+<text x="351.5" y="867" text-anchor="middle">Rebuild secure world</text>
 </g>
 </g></svg>

@@ -1,5 +1,5 @@
 import { createRequire } from "node:module";
-import type { Machine } from "./schema";
+import type { Machine, State } from "./schema";
 
 // Colors of DESIGN.md. The SVG carries its own background so it reads the same on any page.
 export const THEME = {
@@ -125,6 +125,32 @@ function loadElk(): Elk {
 }
 let elkInstance: Elk | undefined;
 
+/**
+ * States in the order a run can reach them: depth first from the initial state, then the ones that only another
+ * event can reach. A transition against this order is drawn backwards, so the initial state is always in the first
+ * layer.
+ */
+export function readingOrder(m: Machine): string[] {
+  const next = new Map<string, string[]>();
+  for (const t of m.transitions) if (t.from !== t.to) next.set(t.from, [...(next.get(t.from) ?? []), t.to]);
+  const seen = new Set<string>();
+  const order: string[] = [];
+  for (const root of [m.initial, ...m.states.map((s) => s.id)]) {
+    const done: string[] = [];
+    const visit = (id: string): void => {
+      seen.add(id);
+      for (const to of [...(next.get(id) ?? [])].reverse()) if (!seen.has(to) && to !== "*") visit(to);
+      done.push(id);
+    };
+    if (!seen.has(root)) visit(root);
+    order.push(...done.reverse());
+  }
+  return order;
+}
+
+/** Room for a drawing on the machine page of a laptop, used to compare two layouts. */
+const SCREEN = { width: 960, height: 660 };
+
 export async function renderSvg(m: Machine): Promise<string> {
   elkInstance ??= loadElk();
   const elk = elkInstance;
@@ -136,7 +162,9 @@ export async function renderSvg(m: Machine): Promise<string> {
   };
   const usesAny = m.transitions.some((t) => t.from === "*");
   if (usesAny) nodes.push({ id: "__any", width: Math.max(84, stayBox("__any").width), height: 30 + stayBox("__any").height });
-  for (const s of m.states) {
+  const states = new Map(m.states.map((s) => [s.id, s]));
+  for (const id of readingOrder(m)) {
+    const s = states.get(id) as State;
     const label = clip(s.label, 40);
     const sub = s.machine ? 18 : 0;
     nodes.push({ id: s.id, width: Math.max(s.machine ? 152 : 104, Math.ceil(sansW(label, 13.5)) + 40, stayBox(s.id).width), height: 44 + sub + stayBox(s.id).height });
@@ -161,32 +189,38 @@ export async function renderSvg(m: Machine): Promise<string> {
   });
   // A plain chain is wrapped into rows; anything branching keeps its natural layering.
   const chain = m.states.length > 9 && m.transitions.length <= m.states.length + 1;
-  const direction = m.kind === "dispatcher" || m.states.length > 14 ? "RIGHT" : "DOWN";
-  const graph = (await elk.layout({
-    id: "root",
-    layoutOptions: {
-      "elk.algorithm": "layered",
-      "elk.direction": direction,
-      // Overview dispatchers list the entry first, followed by its destinations.
-      "elk.layered.cycleBreaking.strategy": m.kind === "dispatcher" && m.level <= 1 ? "MODEL_ORDER" : "GREEDY",
-      "elk.edgeRouting": "ORTHOGONAL",
-      "elk.layered.spacing.nodeNodeBetweenLayers": "44",
-      "elk.layered.wrapping.strategy": chain ? "MULTI_EDGE" : "OFF",
-      "elk.layered.wrapping.additionalEdgeSpacing": "18",
-      "elk.aspectRatio": "1.5",
-      "elk.spacing.nodeNode": "30",
-      "elk.spacing.edgeNode": "22",
-      "elk.spacing.edgeEdge": "14",
-      "elk.spacing.edgeLabel": "6",
-      "elk.layered.spacing.edgeNodeBetweenLayers": "22",
-      "elk.layered.spacing.edgeEdgeBetweenLayers": "14",
-      "elk.layered.nodePlacement.strategy": "NETWORK_SIMPLEX",
-      "elk.layered.thoroughness": "12",
-      "elk.padding": "[top=24,left=24,bottom=24,right=24]",
-    },
-    children: nodes,
-    edges,
-  })) as { width: number; height: number; children: ElkNode[]; edges: ElkEdge[] };
+  type Arranged = { width: number; height: number; children: ElkNode[]; edges: ElkEdge[] };
+  const arrange = async (direction: "DOWN" | "RIGHT"): Promise<Arranged> =>
+    (await elk.layout({
+      id: "root",
+      layoutOptions: {
+        "elk.algorithm": "layered",
+        "elk.direction": direction,
+        "elk.layered.cycleBreaking.strategy": "MODEL_ORDER",
+        "elk.edgeRouting": "ORTHOGONAL",
+        "elk.layered.spacing.nodeNodeBetweenLayers": "28",
+        "elk.layered.wrapping.strategy": chain ? "MULTI_EDGE" : "OFF",
+        "elk.layered.wrapping.additionalEdgeSpacing": "18",
+        "elk.aspectRatio": "1.5",
+        "elk.spacing.nodeNode": "30",
+        "elk.spacing.edgeNode": "22",
+        "elk.spacing.edgeEdge": "14",
+        "elk.spacing.edgeLabel": "6",
+        "elk.layered.spacing.edgeNodeBetweenLayers": "22",
+        "elk.layered.spacing.edgeEdgeBetweenLayers": "14",
+        "elk.layered.nodePlacement.strategy": "NETWORK_SIMPLEX",
+        "elk.layered.thoroughness": "12",
+        "elk.padding": "[top=24,left=24,bottom=24,right=24]",
+      },
+      children: structuredClone(nodes),
+      edges: structuredClone(edges),
+    })) as Arranged;
+  let graph = await arrange("DOWN");
+  // Many transitions between the same two states make a very wide drawing. Sideways, their texts stand below each other.
+  if (graph.width > 2 * graph.height) {
+    const side = await arrange("RIGHT");
+    if (Math.max(side.width / SCREEN.width, side.height / SCREEN.height) < Math.max(graph.width / SCREEN.width, graph.height / SCREEN.height)) graph = side;
+  }
 
   const headH = 82;
   const W = Math.max(Math.ceil(graph.width), 520);
@@ -200,6 +234,7 @@ export async function renderSvg(m: Machine): Promise<string> {
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-labelledby="t d" data-machine="${esc(m.id)}" data-body="0 ${headH} ${W} ${H - headH}">`,
     `<title id="t">${esc(m.title)}</title><desc id="d">${esc(m.summary)}</desc>`,
     `<style>
+svg{text-rendering:geometricPrecision}
 .fa-bg{fill:${T.bg}}
 .fa-title{font:750 21px ${DISPLAY};font-stretch:112%;fill:${T.ink}}
 .fa-sub{font:500 12px ${SANS};fill:${T.muted}}
@@ -274,7 +309,7 @@ export async function renderSvg(m: Machine): Promise<string> {
       stays("__any", x, y + 30, n.width);
       continue;
     }
-    const s = m.states.find((q) => q.id === n.id);
+    const s = states.get(n.id);
     if (!s) continue;
     const cls = ["fa-state"];
     if (s.id === m.initial) cls.push("fa-initial");

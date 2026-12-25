@@ -85,6 +85,22 @@ test("a drawing marks every state and transition, and escapes its text", async (
   expect(svg).not.toMatch(/NaN|undefined/);
 });
 
+test("every drawing starts with the initial state", () => {
+  const late: string[] = [];
+  let seen = 0;
+  for (const [path, svg] of first.docs) {
+    const dot = /class="fa-dot" x="([\d.]+)" y="([\d.]+)"/.exec(svg);
+    if (!path.endsWith(".svg") || !dot) continue;
+    seen++;
+    const boxes = [...svg.matchAll(/<g class="fa-state([^"]*)"[^>]*>\n<path d="M[\d.]+,([\d.]+) H([\d.]+) V([\d.]+) H([\d.]+)/g)].map(([, cls, top, right, bottom, left]) => ({ initial: cls.includes("fa-initial"), top: Number(top), right: Number(right), bottom: Number(bottom), left: Number(left) }));
+    const at = boxes.find((b) => b.initial) as (typeof boxes)[number];
+    const down = Number(dot[2]) + 10 <= at.top;
+    if (boxes.some((b) => (down ? b.bottom <= at.top : b.right <= at.left))) late.push(path);
+  }
+  expect(seen).toBe(atlas.machines.filter((m) => m.states.length).length);
+  expect(late).toEqual([]);
+});
+
 test("the treemap covers its area in proportion", () => {
   const area = { x: 0, y: 0, w: 200, h: 100 };
   const boxes = treemap([50, 30, 15, 5], area);

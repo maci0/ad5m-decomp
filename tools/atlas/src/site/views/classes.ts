@@ -1,5 +1,5 @@
 import type { ClassInfo, ModuleGroup } from "../../contract";
-import { type Firmware, GROUP_COLOR, LEGEND, bareName, isMatched, loadClasses, loadFirmware, loadGraph, loadIndex, loadLibraries } from "../data";
+import { type Firmware, GROUP_COLOR, LEGEND, bareName, connected, isMatched, loadClasses, loadFirmware, loadGraph, loadIndex, loadLibraries } from "../data";
 import { type Floorplan, cellRect, plan } from "../die/layout";
 import { paint } from "../die/paint2d";
 import { KIND, type Scene, buildScene } from "../die/scene";
@@ -171,6 +171,7 @@ export async function classPage(params: string[]): Promise<View> {
   for (let b = c.bases[0] && t.byName.get(c.bases[0].name); b && !chain.includes(b); b = b.bases[0] && t.byName.get(b.bases[0].name)) chain.unshift(b);
   const kids = t.kids.get(c.name) ?? [];
   const cites = new Set(mine);
+  const inGraph = !!graph && connected(graph).nodes.some((n) => n.id.startsWith("f:") && cites.has(Number(n.id.slice(2))));
   const machines = new Map<string, number>();
   if (graph)
     for (const l of graph.links) {
@@ -222,7 +223,7 @@ export async function classPage(params: string[]): Promise<View> {
       { class: "lead" },
       h("h1", { class: "code-title" }, breakable(short(c.name))),
       short(c.name) === plain(c.name) ? null : h("p", { class: "fullname" }, h("code", {}, breakable(plain(c.name)))),
-      h("p", { class: "facts" }, h("span", {}, swatch(color), module?.label ?? c.module), h("span", {}, plural(mine.length, "function")), h("span", {}, `${num(bytes)} bytes`), h("span", {}, plural(slots.length, "virtual function"))),
+      h("p", { class: "facts" }, h("span", {}, swatch(color), module?.label ?? c.module), h("span", {}, plural(mine.length, "function")), h("span", {}, `${num(bytes)} bytes`), h("span", {}, plural(slots.length, "virtual function")), inGraph ? h("a", { href: `#/graph?class=${encodeURIComponent(c.name)}` }, icon("protocol"), "View in graph") : null),
     ),
     h(
       "div",
@@ -252,7 +253,7 @@ export async function classPage(params: string[]): Promise<View> {
           { class: "part" },
           h("h2", { class: "block-title" }, "Virtual table"),
           h("p", { class: "note" }, `${plural(slots.length, "entry", "entries")} at `, h("code", {}, hex(c.vtable?.va ?? 0)), kept ? `, ${num(kept)} of them inherited unchanged.` : "."),
-          h("div", { class: "scroll-x", tabindex: 0, role: "region", "aria-label": "Virtual table" }, h("table", { class: "rows vtable" }, h("thead", {}, h("tr", {}, h("th", { scope: "col", class: "numeric" }, "Slot"), h("th", { scope: "col" }, "Function"), h("th", { scope: "col" }, "Origin"))), h("tbody", {}, ...vrows))),
+          h("div", { class: "scroll-x", tabindex: 0, role: "region", "aria-label": "Virtual table" }, h("table", { class: "rows vtable", "aria-label": "Virtual table" }, h("thead", {}, h("tr", {}, h("th", { scope: "col", class: "numeric" }, "Slot"), h("th", { scope: "col" }, "Function"), h("th", { scope: "col" }, "Origin"))), h("tbody", {}, ...vrows))),
         )
       : null,
     mine.length
@@ -283,7 +284,7 @@ function foldTable(list: number[], fw: Firmware): HTMLElement {
   const sorted = [...list].sort((a, b) => fw.size[b] - fw.size[a]);
   const body = h("tbody", {}, ...sorted.slice(0, LIMIT).map(row));
   const more = sorted.length > LIMIT ? h("button", { type: "button", class: "btn", onclick: () => { body.append(...sorted.slice(LIMIT).map(row)); more?.remove(); } }, `Show ${num(sorted.length - LIMIT)} more`) : null;
-  return h("div", {}, h("div", { class: "scroll-x", tabindex: 0, role: "region", "aria-label": "Functions of the class" }, h("table", { class: "rows" }, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Name"), h("th", { scope: "col", class: "numeric" }, "Bytes"), h("th", { scope: "col" }, "Status"))), body)), more);
+  return h("div", {}, h("div", { class: "scroll-x", tabindex: 0, role: "region", "aria-label": "Functions of the class" }, h("table", { class: "rows", "aria-label": "Functions of the class" }, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Name"), h("th", { scope: "col", class: "numeric" }, "Bytes"), h("th", { scope: "col" }, "Status"))), body)), more);
 }
 
 /** The class as a packaged part: slots are inputs on the left, signals outputs on the right. */

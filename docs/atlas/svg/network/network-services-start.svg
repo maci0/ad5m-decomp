@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 862 955" width="862" height="955" role="img" aria-labelledby="t d" data-machine="network-services-start" data-body="0 82 862 873">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 862 939" width="862" height="939" role="img" aria-labelledby="t d" data-machine="network-services-start" data-body="0 82 862 857">
 <title id="t">Start of network services</title><desc id="d">Once a network has an address, the application starts the clock sync, the older FlashCloud client, Polar Cloud and the FlashForge cloud in this order. A failure in the second step skips the rest.</desc>
 <style>
+svg{text-rendering:geometricPrecision}
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
 .fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
@@ -25,115 +26,115 @@
 .fa-head{fill:#8d7a80}
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<path class="fa-bg" d="M16,0 H862 V955 H0 V16 Z"/>
+<path class="fa-bg" d="M16,0 H862 V939 H0 V16 Z"/>
 <g class="fa-header"><text class="fa-title" x="24" y="38">Start of network services</text>
 <text class="fa-sub" x="24" y="58">Sequence, level 2, network: 8 states, 15 transitions</text>
 <line class="fa-rule" x1="24" y1="72" x2="838" y2="72"/></g>
 <g class="fa-body" transform="translate(0.0,82)">
 <g class="fa-edge" data-init="1">
-<path class="fa-line" d="M264,175 L264,219" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M264,175 L264,219"/>
+<path class="fa-line" d="M264,175 L264,203" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M264,175 L264,203"/>
 </g>
 <g class="fa-edge" data-edge="1">
-<path class="fa-line" d="M215,83 L215,110 L224,119 L446,119 L455,128 L455,255.8" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M215,83 L215,110 L224,119 L446,119 L455,128 L455,255.8"/>
+<path class="fa-line" d="M215,83 L215,110 L224,119 L446,119 L455,128 L455,239.8" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M215,83 L215,110 L224,119 L446,119 L455,128 L455,239.8"/>
 <rect class="fa-lbg" x="401" y="141" width="107" height="34"/>
 <text class="fa-ev" x="454.5" y="155" text-anchor="middle">network-up</text>
 <text class="fa-ac" x="454.5" y="169" text-anchor="middle">/ clockSync = 1</text>
 </g>
 <g class="fa-edge" data-edge="2">
-<path class="fa-line" d="M470,299.8 L470,435 L472,437 L472,437 L474,439 L474,459" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M470,299.8 L470,435 L472,437 L472,437 L474,439 L474,459"/>
-<rect class="fa-lbg" x="373" y="381" width="194" height="20"/>
-<text class="fa-gd" x="470" y="395" text-anchor="middle">[flashCloud &amp;&amp; deletedClient]</text>
+<path class="fa-line" d="M470,283.8 L470,419 L472,421 L472,421 L474,423 L474,443" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M470,283.8 L470,419 L472,421 L472,421 L474,423 L474,443"/>
+<rect class="fa-lbg" x="373" y="365" width="194" height="20"/>
+<text class="fa-gd" x="470" y="379" text-anchor="middle">[flashCloud &amp;&amp; deletedClient]</text>
 </g>
 <g class="fa-edge" data-edge="3">
-<path class="fa-line" d="M501,299.8 L501,322 L510,331 L666,331 L675,340 L675,429.5 L667.5,437 L667.5,437 L660,444.5 L660,459" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M501,299.8 L501,322 L510,331 L666,331 L675,340 L675,429.5 L667.5,437 L667.5,437 L660,444.5 L660,459"/>
-<rect class="fa-lbg" x="581" y="374" width="188" height="34"/>
-<text class="fa-gd" x="675" y="388" text-anchor="middle">[flashCloud &amp;&amp; !flashStarts]</text>
-<text class="fa-ac" x="675" y="402" text-anchor="middle">/ deletedClient = 1</text>
+<path class="fa-line" d="M501,283.8 L501,306 L510,315 L666,315 L675,324 L675,413.5 L667.5,421 L667.5,421 L660,428.5 L660,443" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M501,283.8 L501,306 L510,315 L666,315 L675,324 L675,413.5 L667.5,421 L667.5,421 L660,428.5 L660,443"/>
+<rect class="fa-lbg" x="581" y="358" width="188" height="34"/>
+<text class="fa-gd" x="675" y="372" text-anchor="middle">[flashCloud &amp;&amp; !flashStarts]</text>
+<text class="fa-ac" x="675" y="386" text-anchor="middle">/ deletedClient = 1</text>
 </g>
 <g class="fa-edge" data-edge="4">
-<path class="fa-line" d="M440,299.8 L440,336 L431,345 L324,345 L315,354 L315,429.5 L307.5,437 L307.5,437 L300,444.5 L300,461" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M440,299.8 L440,336 L431,345 L324,345 L315,354 L315,429.5 L307.5,437 L307.5,437 L300,444.5 L300,461"/>
-<rect class="fa-lbg" x="270" y="381" width="89" height="20"/>
-<text class="fa-gd" x="314.5" y="395" text-anchor="middle">[flashCloud]</text>
+<path class="fa-line" d="M440,283.8 L440,320 L431,329 L324,329 L315,338 L315,413.5 L307.5,421 L307.5,421 L300,428.5 L300,445" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M440,283.8 L440,320 L431,329 L324,329 L315,338 L315,413.5 L307.5,421 L307.5,421 L300,428.5 L300,445"/>
+<rect class="fa-lbg" x="270" y="365" width="89" height="20"/>
+<text class="fa-gd" x="314.5" y="379" text-anchor="middle">[flashCloud]</text>
 </g>
 <g class="fa-edge" data-edge="5">
-<path class="fa-line" d="M409,299.8 L409,322 L400,331 L256,331 L247,340 L247,461" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M409,299.8 L409,322 L400,331 L256,331 L247,340 L247,461"/>
+<path class="fa-line" d="M409,283.8 L409,306 L400,315 L256,315 L247,324 L247,445" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M409,283.8 L409,306 L400,315 L256,315 L247,324 L247,445"/>
 </g>
 <g class="fa-edge" data-edge="6">
-<path class="fa-line" d="M300,505 L300,520 L309,529 L477,529 L486,538 L486,629" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M300,505 L300,520 L309,529 L477,529 L486,538 L486,629"/>
-<rect class="fa-lbg" x="373" y="551" width="225" height="34"/>
-<text class="fa-gd" x="485.5" y="565" text-anchor="middle">[polarCloud]</text>
-<text class="fa-ac" x="485.5" y="579" text-anchor="middle">/ signalSets = min(signalSets + 1…</text>
+<path class="fa-line" d="M300,489 L300,504 L309,513 L477,513 L486,522 L486,613" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M300,489 L300,504 L309,513 L477,513 L486,522 L486,613"/>
+<rect class="fa-lbg" x="373" y="535" width="225" height="34"/>
+<text class="fa-gd" x="485.5" y="549" text-anchor="middle">[polarCloud]</text>
+<text class="fa-ac" x="485.5" y="563" text-anchor="middle">/ signalSets = min(signalSets + 1…</text>
 </g>
 <g class="fa-edge" data-edge="7">
-<path class="fa-line" d="M247,505 L247,598 L256,607 L411,607 L420,616 L420,629" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M247,505 L247,598 L256,607 L411,607 L420,616 L420,629"/>
-<rect class="fa-lbg" x="134" y="558" width="225" height="20"/>
-<text class="fa-ac" x="246.5" y="572" text-anchor="middle">/ signalSets = min(signalSets + 1…</text>
+<path class="fa-line" d="M247,489 L247,582 L256,591 L411,591 L420,600 L420,613" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M247,489 L247,582 L256,591 L411,591 L420,600 L420,613"/>
+<rect class="fa-lbg" x="134" y="542" width="225" height="20"/>
+<text class="fa-ac" x="246.5" y="556" text-anchor="middle">/ signalSets = min(signalSets + 1…</text>
 </g>
 <g class="fa-edge" data-edge="8">
-<path class="fa-line" d="M486,673 L486,805" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M486,673 L486,805"/>
-<rect class="fa-lbg" x="451" y="729" width="70" height="20"/>
-<text class="fa-gd" x="486" y="743" text-anchor="middle">[lanMode]</text>
+<path class="fa-line" d="M486,657 L486,789" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M486,657 L486,789"/>
+<rect class="fa-lbg" x="451" y="713" width="70" height="20"/>
+<text class="fa-gd" x="486" y="727" text-anchor="middle">[lanMode]</text>
 </g>
 <g class="fa-edge" data-edge="9">
-<path class="fa-line" d="M420,673 L420,686 L411,695 L115,695 L106,704 L106,717" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M420,673 L420,686 L411,695 L115,695 L106,704 L106,717"/>
+<path class="fa-line" d="M420,657 L420,670 L411,679 L115,679 L106,688 L106,701" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M420,657 L420,670 L411,679 L115,679 L106,688 L106,701"/>
 </g>
 <g class="fa-edge" data-edge="10">
-<path class="fa-line" d="M180,83 L180,219" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M180,83 L180,219"/>
+<path class="fa-line" d="M180,83 L180,203" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M180,83 L180,203"/>
 <rect class="fa-lbg" x="135" y="148" width="90" height="20"/>
 <text class="fa-ev" x="180" y="162" text-anchor="middle">network-down</text>
 </g>
 <g class="fa-edge" data-edge="12">
-<path class="fa-line" d="M251,83 L251,96 L260,105 L782,105 L791,114 L791,774 L782,783 L550,783 L541,792 L541,805" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M251,83 L251,96 L260,105 L782,105 L791,114 L791,774 L782,783 L550,783 L541,792 L541,805"/>
-<rect class="fa-lbg" x="743" y="459" width="95" height="48"/>
-<text class="fa-ev" x="790.5" y="473" text-anchor="middle">lan-mode-on</text>
-<text class="fa-gd" x="790.5" y="487" text-anchor="middle">[!lanMode]</text>
-<text class="fa-ac" x="790.5" y="501" text-anchor="middle">/ lanMode = 1</text>
+<path class="fa-line" d="M251,83 L251,96 L260,105 L782,105 L791,114 L791,758 L782,767 L550,767 L541,776 L541,789" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M251,83 L251,96 L260,105 L782,105 L791,114 L791,758 L782,767 L550,767 L541,776 L541,789"/>
+<rect class="fa-lbg" x="743" y="443" width="95" height="48"/>
+<text class="fa-ev" x="790.5" y="457" text-anchor="middle">lan-mode-on</text>
+<text class="fa-gd" x="790.5" y="471" text-anchor="middle">[!lanMode]</text>
+<text class="fa-ac" x="790.5" y="485" text-anchor="middle">/ lanMode = 1</text>
 </g>
 <g class="fa-edge" data-edge="14">
-<path class="fa-line" d="M144,83 L144,96 L135,105 L81,105 L72,114 L72,717" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M144,83 L144,96 L135,105 L81,105 L72,114 L72,717"/>
-<rect class="fa-lbg" x="24" y="367" width="95" height="48"/>
-<text class="fa-ev" x="71.5" y="381" text-anchor="middle">lan-mode-off</text>
-<text class="fa-gd" x="71.5" y="395" text-anchor="middle">[lanMode]</text>
-<text class="fa-ac" x="71.5" y="409" text-anchor="middle">/ lanMode = 0</text>
+<path class="fa-line" d="M144,83 L144,96 L135,105 L81,105 L72,114 L72,701" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M144,83 L144,96 L135,105 L81,105 L72,114 L72,701"/>
+<rect class="fa-lbg" x="24" y="351" width="95" height="48"/>
+<text class="fa-ev" x="71.5" y="365" text-anchor="middle">lan-mode-off</text>
+<text class="fa-gd" x="71.5" y="379" text-anchor="middle">[lanMode]</text>
+<text class="fa-ac" x="71.5" y="393" text-anchor="middle">/ lanMode = 0</text>
 </g>
 <rect class="fa-dot" x="259" y="162" width="10" height="10"/>
 <g class="fa-any"><path d="M116,24 H287 V83 H108 V32 Z"/><text x="197.5" y="43" text-anchor="middle">any state</text></g>
 <line class="fa-split" x1="108" y1="54" x2="287" y2="54"/>
 <g class="fa-edge fa-stay" data-edge="0"><rect class="fa-hit" x="112" y="60" width="171" height="17"/><text x="122" y="72.5"><tspan class="fa-ev">network-up</tspan><tspan class="fa-gd" dx="7">[!hasAddress]</tspan></text></g>
 <g class="fa-state fa-initial" data-state="idle">
-<path d="M105,219 H349 V309 H95 V229 Z"/>
-<text x="222" y="246" text-anchor="middle">Idle</text>
+<path d="M105,203 H349 V293 H95 V213 Z"/>
+<text x="222" y="230" text-anchor="middle">Idle</text>
 </g>
-<line class="fa-split" x1="95" y1="263" x2="349" y2="263"/>
-<g class="fa-edge fa-stay" data-edge="11"><rect class="fa-hit" x="99" y="269" width="246" height="17"/><text x="109" y="281.5"><tspan class="fa-ev">lan-mode-on</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="13"><rect class="fa-hit" x="99" y="286" width="246" height="17"/><text x="109" y="298.5"><tspan class="fa-ev">lan-mode-off</tspan><tspan class="fa-gd" dx="7">[lanMode] / lanMode = 0</tspan></text></g>
+<line class="fa-split" x1="95" y1="247" x2="349" y2="247"/>
+<g class="fa-edge fa-stay" data-edge="11"><rect class="fa-hit" x="99" y="253" width="246" height="17"/><text x="109" y="265.5"><tspan class="fa-ev">lan-mode-on</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="13"><rect class="fa-hit" x="99" y="270" width="246" height="17"/><text x="109" y="282.5"><tspan class="fa-ev">lan-mode-off</tspan><tspan class="fa-gd" dx="7">[lanMode] / lanMode = 0</tspan></text></g>
 <g class="fa-state fa-choice" data-state="flash-step">
-<path d="M389,255.8 H531 V299.8 H379 V265.8 Z"/>
-<text x="455" y="282.8" text-anchor="middle">FlashCloud step</text>
-</g>
-<g class="fa-state fa-choice" data-state="polar-step">
-<path d="M204,461 H353 V505 H194 V471 Z"/>
-<text x="273.5" y="488" text-anchor="middle">Polar Cloud step</text>
-</g>
-<g class="fa-state fa-choice" data-state="app-step">
-<path d="M365,629 H551 V673 H355 V639 Z"/>
-<text x="453" y="656" text-anchor="middle">FlashForge cloud step</text>
-</g>
-<g class="fa-state" data-state="running">
-<path d="M47,717 H141 V761 H37 V727 Z"/>
-<text x="89" y="744" text-anchor="middle">Running</text>
-</g>
-<g class="fa-state" data-state="running-lan">
-<path d="M440,805 H597 V849 H430 V815 Z"/>
-<text x="513.5" y="832" text-anchor="middle">Running, LAN only</text>
-</g>
-<g class="fa-state" data-state="cut-short">
-<path d="M616,459 H713 V503 H606 V469 Z"/>
-<text x="659.5" y="486" text-anchor="middle">Cut short</text>
+<path d="M389,239.8 H531 V283.8 H379 V249.8 Z"/>
+<text x="455" y="266.8" text-anchor="middle">FlashCloud step</text>
 </g>
 <g class="fa-state fa-final" data-state="deleted-object">
-<path d="M393,459 H565 V503 H383 V469 Z"/>
-<path class="fa-inner" d="M395,462.5 H561.5 V499.5 H386.5 V471 Z"/>
-<text x="474" y="486" text-anchor="middle">Deleted object used</text>
+<path d="M393,443 H565 V487 H383 V453 Z"/>
+<path class="fa-inner" d="M395,446.5 H561.5 V483.5 H386.5 V455 Z"/>
+<text x="474" y="470" text-anchor="middle">Deleted object used</text>
+</g>
+<g class="fa-state" data-state="cut-short">
+<path d="M616,443 H713 V487 H606 V453 Z"/>
+<text x="659.5" y="470" text-anchor="middle">Cut short</text>
+</g>
+<g class="fa-state fa-choice" data-state="polar-step">
+<path d="M204,445 H353 V489 H194 V455 Z"/>
+<text x="273.5" y="472" text-anchor="middle">Polar Cloud step</text>
+</g>
+<g class="fa-state fa-choice" data-state="app-step">
+<path d="M365,613 H551 V657 H355 V623 Z"/>
+<text x="453" y="640" text-anchor="middle">FlashForge cloud step</text>
+</g>
+<g class="fa-state" data-state="running-lan">
+<path d="M440,789 H597 V833 H430 V799 Z"/>
+<text x="513.5" y="816" text-anchor="middle">Running, LAN only</text>
+</g>
+<g class="fa-state" data-state="running">
+<path d="M47,701 H141 V745 H37 V711 Z"/>
+<text x="89" y="728" text-anchor="middle">Running</text>
 </g>
 </g></svg>

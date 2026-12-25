@@ -51,7 +51,6 @@ export function buildGraph(machines: readonly Machine[], fns: readonly Fn[], dat
   });
   const calls = callEdges(fns);
   for (const [a, b] of calls) links.push({ from: functionNode(a), to: functionNode(b), kind: "calls" });
-  const unverified = calls.filter(([a]) => fns[a].status !== 0).length;
-  const note = `Calls are read from the reconstructed sources. Matching does not compare the call targets of RELOC functions, so the targets of ${unverified} of the ${calls.length} calls are not verified against the original program.`;
+  const note = `The ${calls.length.toLocaleString("en-US")} calls are read from the reconstructed sources. An audit found the targets equal to the original program where the original names the target. The rest are not verified.`;
   return { note, nodes, links };
 }

@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 522 545" width="522" height="545" role="img" aria-labelledby="t d" data-machine="mcu-uart-receive" data-body="0 82 522 463">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 589" width="520" height="589" role="img" aria-labelledby="t d" data-machine="mcu-uart-receive" data-body="0 82 520 507">
 <title id="t">Serial receive and frame sync</title><desc id="d">Bytes from the host fill a 192 byte buffer. The board cuts them into checked blocks and finds its place again after noise.</desc>
 <style>
+svg{text-rendering:geometricPrecision}
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
 .fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
@@ -25,50 +26,50 @@
 .fa-head{fill:#8d7a80}
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<path class="fa-bg" d="M16,0 H522 V545 H0 V16 Z"/>
+<path class="fa-bg" d="M16,0 H520 V589 H0 V16 Z"/>
 <g class="fa-header"><text class="fa-title" x="24" y="38">Serial receive and frame sync</text>
 <text class="fa-sub" x="24" y="58">Protocol, level 2, mcu: 2 states, 10 transitions</text>
-<line class="fa-rule" x1="24" y1="72" x2="498" y2="72"/></g>
-<g class="fa-body" transform="translate(0.0,82)">
+<line class="fa-rule" x1="24" y1="72" x2="496" y2="72"/></g>
+<g class="fa-body" transform="translate(10.0,82)">
 <g class="fa-edge" data-init="1">
-<path class="fa-line" d="M194,271 L194,287.5 L199.5,293 L199.5,293 L205,298.5 L205,315" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M194,271 L194,287.5 L199.5,293 L199.5,293 L205,298.5 L205,315"/>
+<path class="fa-line" d="M250,136 L250,164" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M250,136 L250,164"/>
 </g>
 <g class="fa-edge" data-edge="5">
-<path class="fa-line" d="M295,315 L295,193" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M295,315 L295,193"/>
-<rect class="fa-lbg" x="232" y="237" width="126" height="34"/>
-<text class="fa-ev" x="295" y="251" text-anchor="middle">noise</text>
-<text class="fa-ac" x="295" y="265" text-anchor="middle">/ naks += !quiet …</text>
+<path class="fa-line" d="M363,288 L363,301 L372,310 L381,310 L390,319 L390,379 L381,388 L303,388 L294,397 L294,410" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M363,288 L363,301 L372,310 L381,310 L390,319 L390,379 L381,388 L303,388 L294,397 L294,410"/>
+<rect class="fa-lbg" x="327" y="332" width="126" height="34"/>
+<text class="fa-ev" x="390" y="346" text-anchor="middle">noise</text>
+<text class="fa-ac" x="390" y="360" text-anchor="middle">/ naks += !quiet …</text>
 </g>
 <g class="fa-edge" data-edge="7">
-<path class="fa-line" d="M339,193 L339,206 L348,215 L426,215 L435,224 L435,284 L426,293 L395,293 L386,302 L386,315" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M339,193 L339,206 L348,215 L426,215 L435,224 L435,284 L426,293 L395,293 L386,302 L386,315"/>
-<rect class="fa-lbg" x="372" y="237" width="126" height="34"/>
-<text class="fa-ev" x="435" y="251" text-anchor="middle">block</text>
-<text class="fa-ac" x="435" y="265" text-anchor="middle">/ naks += !quiet …</text>
+<path class="fa-line" d="M250,410 L250,288" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M250,410 L250,288"/>
+<rect class="fa-lbg" x="187" y="332" width="126" height="34"/>
+<text class="fa-ev" x="250" y="346" text-anchor="middle">block</text>
+<text class="fa-ac" x="250" y="360" text-anchor="middle">/ naks += !quiet …</text>
 </g>
 <g class="fa-edge" data-edge="8">
-<path class="fa-line" d="M250,193 L250,206 L241,215 L102,215 L93,224 L93,284 L102,293 L105,293 L114,302 L114,315" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M250,193 L250,206 L241,215 L102,215 L93,224 L93,284 L102,293 L105,293 L114,302 L114,315"/>
-<rect class="fa-lbg" x="30" y="237" width="126" height="34"/>
-<text class="fa-ev" x="93" y="251" text-anchor="middle">lone-sync</text>
-<text class="fa-ac" x="93" y="265" text-anchor="middle">/ naks += !quiet …</text>
+<path class="fa-line" d="M205,410 L205,397 L196,388 L119,388 L110,379 L110,319 L119,310 L128,310 L137,301 L137,288" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M205,410 L205,397 L196,388 L119,388 L110,379 L110,319 L119,310 L128,310 L137,301 L137,288"/>
+<rect class="fa-lbg" x="47" y="332" width="126" height="34"/>
+<text class="fa-ev" x="110" y="346" text-anchor="middle">lone-sync</text>
+<text class="fa-ac" x="110" y="360" text-anchor="middle">/ naks += !quiet …</text>
 </g>
-<rect class="fa-dot" x="189" y="258" width="10" height="10"/>
+<rect class="fa-dot" x="245" y="123" width="10" height="10"/>
 <g class="fa-any"><path d="M32,24 H407 V100 H24 V32 Z"/><text x="215.5" y="43" text-anchor="middle">any state</text></g>
 <line class="fa-split" x1="24" y1="54" x2="407" y2="54"/>
 <g class="fa-edge fa-stay" data-edge="0"><rect class="fa-hit" x="28" y="60" width="375" height="17"/><text x="38" y="72.5"><tspan class="fa-ev">bytes</tspan><tspan class="fa-gd" dx="7">[fill + chunk &gt; 192] / lost += fill + chunk - 192 …</tspan></text></g>
 <g class="fa-edge fa-stay" data-edge="1"><rect class="fa-hit" x="28" y="77" width="375" height="17"/><text x="38" y="89.5"><tspan class="fa-ev">bytes</tspan><tspan class="fa-gd" dx="7">/ fill += chunk</tspan></text></g>
 <g class="fa-state fa-initial" data-state="synced">
-<path d="M34,315 H476 V439 H24 V325 Z"/>
-<text x="250" y="342" text-anchor="middle">In sync</text>
+<path d="M34,164 H476 V288 H24 V174 Z"/>
+<text x="250" y="191" text-anchor="middle">In sync</text>
 </g>
-<line class="fa-split" x1="24" y1="359" x2="476" y2="359"/>
-<g class="fa-edge fa-stay" data-edge="2"><rect class="fa-hit" x="28" y="365" width="444" height="17"/><text x="38" y="377.5"><tspan class="fa-ev">block</tspan><tspan class="fa-gd" dx="7">[crc_ok &amp;&amp; seq == expected] / expected = (expected + 1) &amp; 15 …</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="3"><rect class="fa-hit" x="28" y="382" width="444" height="17"/><text x="38" y="394.5"><tspan class="fa-ev">block</tspan><tspan class="fa-gd" dx="7">[crc_ok] / quiet = 0 …</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="4"><rect class="fa-hit" x="28" y="399" width="444" height="17"/><text x="38" y="411.5"><tspan class="fa-ev">block</tspan><tspan class="fa-gd" dx="7">/ naks += !quiet …</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="6"><rect class="fa-hit" x="28" y="416" width="444" height="17"/><text x="38" y="428.5"><tspan class="fa-ev">lone-sync</tspan><tspan class="fa-gd" dx="7">/ fill = 0 …</tspan></text></g>
+<line class="fa-split" x1="24" y1="208" x2="476" y2="208"/>
+<g class="fa-edge fa-stay" data-edge="2"><rect class="fa-hit" x="28" y="214" width="444" height="17"/><text x="38" y="226.5"><tspan class="fa-ev">block</tspan><tspan class="fa-gd" dx="7">[crc_ok &amp;&amp; seq == expected] / expected = (expected + 1) &amp; 15 …</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="3"><rect class="fa-hit" x="28" y="231" width="444" height="17"/><text x="38" y="243.5"><tspan class="fa-ev">block</tspan><tspan class="fa-gd" dx="7">[crc_ok] / quiet = 0 …</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="4"><rect class="fa-hit" x="28" y="248" width="444" height="17"/><text x="38" y="260.5"><tspan class="fa-ev">block</tspan><tspan class="fa-gd" dx="7">/ naks += !quiet …</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="6"><rect class="fa-hit" x="28" y="265" width="444" height="17"/><text x="38" y="277.5"><tspan class="fa-ev">lone-sync</tspan><tspan class="fa-gd" dx="7">/ fill = 0 …</tspan></text></g>
 <g class="fa-state" data-state="need-sync">
-<path d="M215,120 H384 V193 H205 V130 Z"/>
-<text x="294.5" y="147" text-anchor="middle">Looking for 0x7E</text>
+<path d="M170,410 H339 V483 H160 V420 Z"/>
+<text x="249.5" y="437" text-anchor="middle">Looking for 0x7E</text>
 </g>
-<line class="fa-split" x1="205" y1="164" x2="384" y2="164"/>
-<g class="fa-edge fa-stay" data-edge="9"><rect class="fa-hit" x="209" y="170" width="171" height="17"/><text x="219" y="182.5"><tspan class="fa-ev">noise</tspan><tspan class="fa-gd" dx="7">/ naks += !quiet …</tspan></text></g>
+<line class="fa-split" x1="160" y1="454" x2="339" y2="454"/>
+<g class="fa-edge fa-stay" data-edge="9"><rect class="fa-hit" x="164" y="460" width="171" height="17"/><text x="174" y="472.5"><tspan class="fa-ev">noise</tspan><tspan class="fa-gd" dx="7">/ naks += !quiet …</tspan></text></g>
 </g></svg>

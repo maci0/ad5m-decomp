@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 798 563" width="798" height="563" role="img" aria-labelledby="t d" data-machine="buzzer-play" data-body="0 82 798 481">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 651 771" width="651" height="771" role="img" aria-labelledby="t d" data-machine="buzzer-play" data-body="0 82 651 689">
 <title id="t">Start-up tune</title><desc id="d">The play tool sounds the start-up tune on a PWM buzzer: 16 entries that last 3.74 seconds. The program exits 4 seconds after it queued the tune.</desc>
 <style>
+svg{text-rendering:geometricPrecision}
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
 .fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
@@ -25,96 +26,96 @@
 .fa-head{fill:#8d7a80}
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<path class="fa-bg" d="M16,0 H798 V563 H0 V16 Z"/>
+<path class="fa-bg" d="M16,0 H651 V771 H0 V16 Z"/>
 <g class="fa-header"><text class="fa-title" x="24" y="38">Start-up tune</text>
 <text class="fa-sub" x="24" y="58">Sequence, level 2, mcu: 7 states, 10 transitions</text>
-<line class="fa-rule" x1="24" y1="72" x2="774" y2="72"/></g>
+<line class="fa-rule" x1="24" y1="72" x2="627" y2="72"/></g>
 <g class="fa-body" transform="translate(0.0,82)">
 <g class="fa-edge" data-init="1">
-<path class="fa-line" d="M326,146 L326,190" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M326,146 L326,190"/>
+<path class="fa-line" d="M263,40 L263,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M263,40 L263,68"/>
 </g>
 <g class="fa-edge" data-edge="0">
-<path class="fa-line" d="M309,234 L309,247 L300,256 L255,256 L246,265 L246,384" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M309,234 L309,247 L300,256 L255,256 L246,265 L246,384"/>
-<rect class="fa-lbg" x="204" y="292" width="83" height="48"/>
-<text class="fa-ev" x="245.5" y="306" text-anchor="middle">start</text>
-<text class="fa-gd" x="245.5" y="320" text-anchor="middle">[!pwm_ok]</text>
-<text class="fa-ac" x="245.5" y="334" text-anchor="middle">/ queue = 1</text>
+<path class="fa-line" d="M246,112 L246,232" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M246,112 L246,232"/>
+<rect class="fa-lbg" x="204" y="156" width="83" height="48"/>
+<text class="fa-ev" x="245.5" y="170" text-anchor="middle">start</text>
+<text class="fa-gd" x="245.5" y="184" text-anchor="middle">[!pwm_ok]</text>
+<text class="fa-ac" x="245.5" y="198" text-anchor="middle">/ queue = 1</text>
 </g>
 <g class="fa-edge" data-edge="1">
-<path class="fa-line" d="M343,234 L343,353 L352,362 L388,362 L397,371 L397,384" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M343,234 L343,353 L352,362 L388,362 L397,371 L397,384"/>
-<rect class="fa-lbg" x="301" y="299" width="83" height="34"/>
-<text class="fa-ev" x="342.5" y="313" text-anchor="middle">start</text>
-<text class="fa-ac" x="342.5" y="327" text-anchor="middle">/ queue = 1</text>
+<path class="fa-line" d="M280,112 L280,125 L289,134 L419,134 L428,143 L428,232" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M280,112 L280,125 L289,134 L419,134 L428,143 L428,232"/>
+<rect class="fa-lbg" x="386" y="163" width="83" height="34"/>
+<text class="fa-ev" x="427.5" y="177" text-anchor="middle">start</text>
+<text class="fa-ac" x="427.5" y="191" text-anchor="middle">/ queue = 1</text>
 </g>
 <g class="fa-edge" data-edge="2">
-<path class="fa-line" d="M440,384 L440,265 L449,256 L508,256 L517,247 L517,234" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M440,384 L440,265 L449,256 L508,256 L517,247 L517,234"/>
-<rect class="fa-lbg" x="398" y="292" width="83" height="48"/>
-<text class="fa-ev" x="439.5" y="306" text-anchor="middle">poll</text>
-<text class="fa-gd" x="439.5" y="320" text-anchor="middle">[queue &gt; 0]</text>
-<text class="fa-ac" x="439.5" y="334" text-anchor="middle">/ queue-- …</text>
+<path class="fa-line" d="M457,305 L457,318 L466,327 L490,327 L499,336 L499,410 L490,419 L447,419 L438,428 L438,441" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M457,305 L457,318 L466,327 L490,327 L499,336 L499,410 L490,419 L447,419 L438,428 L438,441"/>
+<rect class="fa-lbg" x="457" y="349" width="83" height="48"/>
+<text class="fa-ev" x="498.5" y="363" text-anchor="middle">poll</text>
+<text class="fa-gd" x="498.5" y="377" text-anchor="middle">[queue &gt; 0]</text>
+<text class="fa-ac" x="498.5" y="391" text-anchor="middle">/ queue-- …</text>
 </g>
 <g class="fa-edge" data-edge="4">
-<path class="fa-line" d="M540,234 L540,353 L531,362 L493,362 L484,371 L484,384" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M540,234 L540,353 L531,362 L493,362 L484,371 L484,384"/>
-<rect class="fa-lbg" x="495" y="299" width="89" height="34"/>
-<text class="fa-gd" x="539.5" y="313" text-anchor="middle">[note &gt;= 16]</text>
-<text class="fa-ac" x="539.5" y="327" text-anchor="middle">/ freq = 0 …</text>
+<path class="fa-line" d="M399,441 L399,305" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M399,441 L399,305"/>
+<rect class="fa-lbg" x="354" y="356" width="89" height="34"/>
+<text class="fa-gd" x="398.5" y="370" text-anchor="middle">[note &gt;= 16]</text>
+<text class="fa-ac" x="398.5" y="384" text-anchor="middle">/ freq = 0 …</text>
 </g>
 <g class="fa-edge" data-edge="5">
-<path class="fa-line" d="M532,190 L532,177 L523,168 L455,168 L446,159 L446,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M532,190 L532,177 L523,168 L455,168 L446,159 L446,68"/>
-<rect class="fa-lbg" x="408" y="119" width="76" height="20"/>
-<text class="fa-gd" x="446" y="133" text-anchor="middle">[freq &gt; 0]</text>
+<path class="fa-line" d="M407,485 L407,621" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M407,485 L407,621"/>
+<rect class="fa-lbg" x="369" y="550" width="76" height="20"/>
+<text class="fa-gd" x="407" y="564" text-anchor="middle">[freq &gt; 0]</text>
 </g>
 <g class="fa-edge" data-edge="6">
-<path class="fa-line" d="M563,234 L563,261 L572,270 L597,270 L606,279 L606,384" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M563,234 L563,261 L572,270 L597,270 L606,279 L606,384"/>
+<path class="fa-line" d="M453,485 L453,498 L462,507 L617,507 L626,516 L626,590 L617,599 L575,599 L566,608 L566,621" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M453,485 L453,498 L462,507 L617,507 L626,516 L626,590 L617,599 L575,599 L566,608 L566,621"/>
 </g>
 <g class="fa-edge" data-edge="7">
-<path class="fa-line" d="M480,68 L480,81 L489,90 L562,90 L571,99 L571,190" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M480,68 L480,81 L489,90 L562,90 L571,99 L571,190"/>
-<rect class="fa-lbg" x="498" y="112" width="145" height="34"/>
-<text class="fa-ev" x="570.5" y="126" text-anchor="middle">note-over</text>
-<text class="fa-ac" x="570.5" y="140" text-anchor="middle">/ elapsed += length …</text>
+<path class="fa-line" d="M373,621 L373,608 L364,599 L292,599 L283,590 L283,516 L292,507 L375,507 L384,498 L384,485" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M373,621 L373,608 L364,599 L292,599 L283,590 L283,516 L292,507 L375,507 L384,498 L384,485"/>
+<rect class="fa-lbg" x="210" y="543" width="145" height="34"/>
+<text class="fa-ev" x="282.5" y="557" text-anchor="middle">note-over</text>
+<text class="fa-ac" x="282.5" y="571" text-anchor="middle">/ elapsed += length …</text>
 </g>
 <g class="fa-edge" data-edge="8">
-<path class="fa-line" d="M640,384 L640,371 L649,362 L693,362 L702,353 L702,265 L693,256 L595,256 L586,247 L586,234" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M640,384 L640,371 L649,362 L693,362 L702,353 L702,265 L693,256 L595,256 L586,247 L586,234"/>
-<rect class="fa-lbg" x="629" y="299" width="145" height="34"/>
-<text class="fa-ev" x="701.5" y="313" text-anchor="middle">note-over</text>
-<text class="fa-ac" x="701.5" y="327" text-anchor="middle">/ elapsed += length …</text>
+<path class="fa-line" d="M532,621 L532,530 L523,521 L439,521 L430,512 L430,485" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M532,621 L532,530 L523,521 L439,521 L430,512 L430,485"/>
+<rect class="fa-lbg" x="459" y="543" width="145" height="34"/>
+<text class="fa-ev" x="531.5" y="557" text-anchor="middle">note-over</text>
+<text class="fa-ac" x="531.5" y="571" text-anchor="middle">/ elapsed += length …</text>
 </g>
 <g class="fa-edge" data-edge="9">
-<path class="fa-line" d="M93,54 L93,162" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M93,54 L93,162"/>
-<rect class="fa-lbg" x="73" y="98" width="40" height="20"/>
-<text class="fa-ev" x="93" y="112" text-anchor="middle">exit</text>
+<path class="fa-line" d="M93,54 L93,130" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M93,54 L93,130"/>
+<rect class="fa-lbg" x="73" y="82" width="40" height="20"/>
+<text class="fa-ev" x="93" y="96" text-anchor="middle">exit</text>
 </g>
-<rect class="fa-dot" x="321" y="133" width="10" height="10"/>
+<rect class="fa-dot" x="258" y="27" width="10" height="10"/>
 <g class="fa-any"><path d="M59,24 H135 V54 H51 V32 Z"/><text x="93" y="43" text-anchor="middle">any state</text></g>
 <g class="fa-state fa-initial" data-state="created">
-<path d="M284,190 H378 V234 H274 V200 Z"/>
-<text x="326" y="217" text-anchor="middle">Created</text>
-</g>
-<g class="fa-state" data-state="waiting">
-<path d="M363,384 H527 V457 H353 V394 Z"/>
-<text x="440" y="411" text-anchor="middle">Looking for a tune</text>
-</g>
-<line class="fa-split" x1="353" y1="428" x2="527" y2="428"/>
-<g class="fa-edge fa-stay" data-edge="3"><rect class="fa-hit" x="357" y="434" width="166" height="17"/><text x="367" y="446.5"><tspan class="fa-ev">poll</tspan><tspan class="fa-gd" dx="7">/ elapsed += 200</tspan></text></g>
-<g class="fa-state fa-choice" data-state="next">
-<path d="M504,190 H609 V234 H494 V200 Z"/>
-<text x="551.5" y="217" text-anchor="middle">Next entry</text>
-</g>
-<g class="fa-state" data-state="tone">
-<path d="M421,24 H515 V68 H411 V34 Z"/>
-<text x="463" y="51" text-anchor="middle">Tone</text>
-</g>
-<g class="fa-state" data-state="pause">
-<path d="M581,384 H675 V428 H571 V394 Z"/>
-<text x="623" y="411" text-anchor="middle">Pause</text>
+<path d="M221,68 H315 V112 H211 V78 Z"/>
+<text x="263" y="95" text-anchor="middle">Created</text>
 </g>
 <g class="fa-state" data-state="failed">
-<path d="M191,384 H311 V428 H181 V394 Z"/>
-<text x="246" y="411" text-anchor="middle">Thread ended</text>
+<path d="M191,232 H311 V276 H181 V242 Z"/>
+<text x="246" y="259" text-anchor="middle">Thread ended</text>
+</g>
+<g class="fa-state" data-state="waiting">
+<path d="M351,232 H515 V305 H341 V242 Z"/>
+<text x="428" y="259" text-anchor="middle">Looking for a tune</text>
+</g>
+<line class="fa-split" x1="341" y1="276" x2="515" y2="276"/>
+<g class="fa-edge fa-stay" data-edge="3"><rect class="fa-hit" x="345" y="282" width="166" height="17"/><text x="355" y="294.5"><tspan class="fa-ev">poll</tspan><tspan class="fa-gd" dx="7">/ elapsed += 200</tspan></text></g>
+<g class="fa-state fa-choice" data-state="next">
+<path d="M371,441 H476 V485 H361 V451 Z"/>
+<text x="418.5" y="468" text-anchor="middle">Next entry</text>
+</g>
+<g class="fa-state" data-state="tone">
+<path d="M348,621 H442 V665 H338 V631 Z"/>
+<text x="390" y="648" text-anchor="middle">Tone</text>
+</g>
+<g class="fa-state" data-state="pause">
+<path d="M507,621 H601 V665 H497 V631 Z"/>
+<text x="549" y="648" text-anchor="middle">Pause</text>
 </g>
 <g class="fa-state fa-final" data-state="exited">
-<path d="M34,162 H161 V206 H24 V172 Z"/>
-<path class="fa-inner" d="M36,165.5 H157.5 V202.5 H27.5 V174 Z"/>
-<text x="92.5" y="189" text-anchor="middle">Program ended</text>
+<path d="M34,130 H161 V174 H24 V140 Z"/>
+<path class="fa-inner" d="M36,133.5 H157.5 V170.5 H27.5 V142 Z"/>
+<text x="92.5" y="157" text-anchor="middle">Program ended</text>
 </g>
 </g></svg>

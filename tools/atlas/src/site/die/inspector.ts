@@ -1,9 +1,10 @@
 import type { Graph } from "../../contract";
-import { type Firmware, GROUP_COLOR, STATUS_DOC, STATUS_TEXT, bareName, loadGraph, loadIndex, shortName } from "../data";
+import { type Firmware, GROUP_COLOR, STATUS_DOC, STATUS_TEXT, bareName, connected, loadGraph, loadIndex, shortName } from "../data";
 import { breakable, copyText, h, hex, icon, num, repoUrl } from "../dom";
 import { iconButton, statusTag, swatch } from "../ui";
 
-export type Relations = { machines: { id: string; title: string }[]; calls: number[]; callers: number[] };
+/** `inGraph`: the graph page shows the function, because calls lead from it to a machine. */
+export type Relations = { machines: { id: string; title: string }[]; calls: number[]; callers: number[]; inGraph: boolean };
 
 type Links = Map<number, Relations> & { note?: string };
 let relations: Promise<Links> | undefined;
@@ -16,7 +17,7 @@ function readLinks(g: Graph): Links {
   const at = (f: number): Relations => {
     let r = out.get(f);
     if (!r) {
-      r = { machines: [], calls: [], callers: [] };
+      r = { machines: [], calls: [], callers: [], inGraph: false };
       out.set(f, r);
     }
     return r;
@@ -31,6 +32,7 @@ function readLinks(g: Graph): Links {
       at(to).callers.push(from);
     }
   }
+  for (const n of connected(g).nodes) if (n.id.startsWith("f:")) at(Number(n.id.slice(2))).inGraph = true;
   return out;
 }
 
@@ -66,6 +68,7 @@ export function inspector(fw: Firmware, i: number, on: InspectorEvents): HTMLEle
   relationsOf(i)
     .then(async (r) => {
       if (!r) return;
+      if (r.inGraph) more.append(h("p", { class: "to-graph" }, h("a", { href: `#/graph?at=${hex(fw.va[i])}` }, icon("protocol"), "View in graph")));
       if (r.machines.length) {
         const known = new Set((await loadIndex()).machines.map((m) => m.id));
         more.append(h("h3", {}, "In state machines"), h("ul", {}, ...r.machines.map((m) => h("li", {}, known.has(m.id) ? h("a", { href: `#/m/${m.id}` }, m.title) : m.title))));
@@ -104,13 +107,12 @@ export function inspector(fw: Firmware, i: number, on: InspectorEvents): HTMLEle
       h("h2", { tabindex: -1 }, h("code", {}, breakable(shortName(fw.name[i])))),
       iconButton("Close details", "close", on.close),
     ),
+    h("p", { class: "verdict" }, statusTag(status), h("b", {}, `${num(fw.size[i])} bytes`), h("span", {}, STATUS_DOC[status])),
     h("p", { class: "fullname" }, h("code", {}, breakable(fw.name[i]))),
-    h("p", { class: "verdict" }, statusTag(status), h("span", {}, STATUS_DOC[status])),
     h(
       "dl",
       { class: "kv" },
       ...row("Address", h("code", {}, hex(fw.va[i]))),
-      ...row("Size", h("code", {}, `${num(fw.size[i])} B`)),
       ...row("Block", h("a", { href: `#/block/${module.id}` }, swatch(GROUP_COLOR[module.group]), module.label)),
       ...(cls ? row("Class", h("a", { href: `#/class/${encodeURIComponent(cls)}` }, h("code", {}, breakable(cls)))) : []),
       ...(unit ? row("Original file", h("code", {}, breakable(unit))) : []),

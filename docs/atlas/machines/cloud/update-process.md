@@ -148,5 +148,4 @@ stateDiagram-v2
 
 ## Open questions and notes
 
-- The matched code names errorOccured as the callback for a finished download. That name cannot be confirmed from the comparison, and downloadFinishedCB has the same parameters. The model uses downloadFinishedCB.
 - The 36 hours are 43200 rounds of three seconds and leave out the time spent in the checks.

@@ -45,6 +45,17 @@ export class Sim {
     }
     return -1;
   }
+  /** Transitions that leave the current state, but whose guard does not hold now. */
+  blocked(): number[] {
+    return this.m.transitions.flatMap((t, i) => {
+      if (!t.guard || (t.from !== this.state && (t.from !== "*" || this.isFinal()))) return [];
+      try {
+        return this.guardHolds(t) ? [] : [i];
+      } catch {
+        return [];
+      }
+    });
+  }
   availableEvents(): { id: string; enabled: boolean }[] {
     const ids = new Set<string>();
     for (const t of this.m.transitions) {

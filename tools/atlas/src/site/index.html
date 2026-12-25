@@ -26,14 +26,27 @@
         <span>AD5M Atlas</span>
       </a>
       <nav id="nav" class="nav" aria-label="Main"></nav>
-      <button id="find" class="find" type="button" aria-haspopup="dialog">
+      <button id="find" class="find" type="button" aria-haspopup="dialog" aria-label="Search">
         <span class="find-icon"></span><span class="find-text">Search</span><kbd>/</kbd>
       </button>
+      <a class="repo" href="https://github.com/maci0/ad5m-decomp" rel="noopener">GitHub</a>
       <button id="burger" class="burger" type="button" aria-haspopup="dialog" aria-label="Menu"></button>
     </header>
     <main id="main" tabindex="-1">
       <noscript><p class="page">The atlas draws its maps with JavaScript. The same data is in the <a href="https://github.com/maci0/ad5m-decomp">repository</a>.</p></noscript>
     </main>
+    <footer class="foot">
+      <nav aria-label="Project">
+        <a href="https://github.com/maci0/ad5m-decomp" rel="noopener">Repository</a>
+        <a href="https://github.com/maci0/ad5m-decomp/blob/main/docs/README.md" rel="noopener">Documentation</a>
+        <a href="https://github.com/maci0/ad5m-decomp/issues/new" rel="noopener">Report an error or answer a question</a>
+      </nav>
+      <p>
+        This is an independent project, not affiliated with FlashForge. The repository does not name a license yet. The fonts
+        <a href="fonts/anybody-LICENSE.txt">Anybody</a>, <a href="fonts/instrument-sans-LICENSE.txt">Instrument Sans</a> and
+        <a href="fonts/martian-mono-LICENSE.txt">Martian Mono</a> are under the SIL Open Font License.
+      </p>
+    </footer>
     <div id="toasts" class="toasts" role="status"></div>
     <script type="module" src="app.js"></script>
   </body>

@@ -47,7 +47,7 @@
     {"id": "connecting", "label": "Connecting", "doc": "Registration delivered message credentials and MQTT is connecting.", "machine": "mqtt-connection"},
     {"id": "online", "label": "Online", "doc": "Status goes up and commands come down over the message link.", "machine": "app-command-dispatch"},
     {"id": "fallback", "label": "HTTP fallback", "doc": "The message link is down, so the printer polls for commands over HTTP.", "machine": "http-command-fallback"},
-    {"id": "removing", "label": "Removing", "doc": "The printer closes its links and tells the server it is leaving the account.", "machine": "app-unbind"}
+    {"id": "removing", "label": "Removing", "doc": "The printer leaves its cloud account, because the user unbinds it on the screen or the server removed it.", "machine": "app-unbind"}
   ],
   "transitions": [
     {"from": "no-network", "to": "start", "event": "network-ready", "doc": "The printer has an address. It starts the clock sync and goes on to the cloud clients.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:858"},

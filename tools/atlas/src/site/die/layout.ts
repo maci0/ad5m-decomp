@@ -171,6 +171,12 @@ function coreFor(area: number, aspect: number): Rect {
   return { x: RING, y: RING, w, h: area / w };
 }
 
+/** Name of the part of a block that holds a function: its class, or its translation unit when it has none. */
+export function blockName(fw: FirmwareData, i: number): string {
+  if (fw.cls[i] >= 0) return fw.classes[fw.cls[i]];
+  return fw.unit[i] >= 0 ? fw.units[fw.unit[i]] : "Free functions";
+}
+
 /**
  * Plans the die.
  * @param aspect width of the die divided by its height
@@ -181,11 +187,8 @@ export function plan(fw: FirmwareData, libraries: Library[], aspect: number, hea
   const cells = new Float32Array(n * 4);
   const blockOf = new Int32Array(n).fill(-1);
   const groups = new Map<string, ClassBlock>();
-  // A function without a class sits with the others of its translation unit.
   for (let i = 0; i < n; i++) {
-    const cls = fw.cls[i];
-    const unit = fw.unit[i];
-    const name = cls >= 0 ? fw.classes[cls] : unit >= 0 ? fw.units[unit] : "Free functions";
+    const name = blockName(fw, i);
     const key = `${fw.module[i]}\0${name}`;
     let g = groups.get(key);
     if (!g) {

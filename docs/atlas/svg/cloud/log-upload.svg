@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 1188" width="520" height="1188" role="img" aria-labelledby="t d" data-machine="log-upload" data-body="0 82 520 1106">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 692 984" width="692" height="984" role="img" aria-labelledby="t d" data-machine="log-upload" data-body="0 82 692 902">
 <title id="t">Log upload</title><desc id="d">On request the printer packs its log files, asks the cloud for a storage address with a signed request, uploads the archive and reports the result.</desc>
 <style>
+svg{text-rendering:geometricPrecision}
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
 .fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
@@ -25,102 +26,102 @@
 .fa-head{fill:#8d7a80}
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<path class="fa-bg" d="M16,0 H520 V1188 H0 V16 Z"/>
+<path class="fa-bg" d="M16,0 H692 V984 H0 V16 Z"/>
 <g class="fa-header"><text class="fa-title" x="24" y="38">Log upload</text>
 <text class="fa-sub" x="24" y="58">Sequence, level 2, cloud: 7 states, 11 transitions</text>
-<line class="fa-rule" x1="24" y1="72" x2="496" y2="72"/></g>
-<g class="fa-body" transform="translate(35.5,82)">
+<line class="fa-rule" x1="24" y1="72" x2="668" y2="72"/></g>
+<g class="fa-body" transform="translate(0.0,82)">
 <g class="fa-edge" data-init="1">
-<path class="fa-line" d="M319,312 L319,325 L310,334 L279,334 L270,343 L270,356" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M319,312 L319,325 L310,334 L279,334 L270,343 L270,356"/>
+<path class="fa-line" d="M86,40 L86,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M86,40 L86,68"/>
 </g>
 <g class="fa-edge" data-edge="0">
-<path class="fa-line" d="M253,400 L253,522" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M253,400 L253,522"/>
-<rect class="fa-lbg" x="202" y="444" width="101" height="34"/>
-<text class="fa-ev" x="252.5" y="458" text-anchor="middle">request</text>
-<text class="fa-ac" x="252.5" y="472" text-anchor="middle">/ uploaded = 0</text>
+<path class="fa-line" d="M103,112 L103,125 L112,134 L470,134 L479,143 L479,218" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M103,112 L103,125 L112,134 L470,134 L479,143 L479,218"/>
+<rect class="fa-lbg" x="428" y="156" width="101" height="34"/>
+<text class="fa-ev" x="478.5" y="170" text-anchor="middle">request</text>
+<text class="fa-ac" x="478.5" y="184" text-anchor="middle">/ uploaded = 0</text>
 </g>
 <g class="fa-edge" data-edge="1">
-<path class="fa-line" d="M308,1038 L308,597 L299,588 L288,588 L279,579 L279,566" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M308,1038 L308,597 L299,588 L288,588 L279,579 L279,566"/>
-<rect class="fa-lbg" x="257" y="776" width="101" height="34"/>
-<text class="fa-ev" x="307.5" y="790" text-anchor="middle">request</text>
-<text class="fa-ac" x="307.5" y="804" text-anchor="middle">/ uploaded = 0</text>
+<path class="fa-line" d="M497,834 L497,821 L506,812 L609,812 L618,803 L618,293 L609,284 L514,284 L505,275 L505,262" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M497,834 L497,821 L506,812 L609,812 L618,803 L618,293 L609,284 L514,284 L505,275 L505,262"/>
+<rect class="fa-lbg" x="567" y="486" width="101" height="34"/>
+<text class="fa-ev" x="617.5" y="500" text-anchor="middle">request</text>
+<text class="fa-ac" x="617.5" y="514" text-anchor="middle">/ uploaded = 0</text>
 </g>
 <g class="fa-edge" data-edge="2">
-<path class="fa-line" d="M227,566 L227,579 L218,588 L178,588 L169,597 L169,688" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M227,566 L227,579 L218,588 L178,588 L169,597 L169,688"/>
-<rect class="fa-lbg" x="124" y="610" width="89" height="34"/>
-<text class="fa-ev" x="168.5" y="624" text-anchor="middle">packed</text>
-<text class="fa-gd" x="168.5" y="638" text-anchor="middle">[!haveToken]</text>
+<path class="fa-line" d="M479,262 L479,289 L488,298 L529,298 L538,307 L538,398" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M479,262 L479,289 L488,298 L529,298 L538,307 L538,398"/>
+<rect class="fa-lbg" x="493" y="320" width="89" height="34"/>
+<text class="fa-ev" x="537.5" y="334" text-anchor="middle">packed</text>
+<text class="fa-gd" x="537.5" y="348" text-anchor="middle">[!haveToken]</text>
 </g>
 <g class="fa-edge" data-edge="3">
-<path class="fa-line" d="M253,566 L253,657 L244,666 L236,666 L227,675 L227,688" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M253,566 L253,657 L244,666 L236,666 L227,675 L227,688"/>
-<rect class="fa-lbg" x="227" y="617" width="52" height="20"/>
-<text class="fa-ev" x="253" y="631" text-anchor="middle">packed</text>
+<path class="fa-line" d="M453,262 L453,367 L462,376 L471,376 L480,385 L480,398" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M453,262 L453,367 L462,376 L471,376 L480,385 L480,398"/>
+<rect class="fa-lbg" x="427" y="327" width="52" height="20"/>
+<text class="fa-ev" x="453" y="341" text-anchor="middle">packed</text>
 </g>
 <g class="fa-edge" data-edge="4">
-<path class="fa-line" d="M227,732 L227,750.5 L230.5,754 L230.5,754 L234,757.5 L234,831 L235,832 L235,832 L236,833 L236,993 L245,1002 L279,1002 L288,1011 L288,1038" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M227,732 L227,750.5 L230.5,754 L230.5,754 L234,757.5 L234,831 L235,832 L235,832 L236,833 L236,993 L245,1002 L279,1002 L288,1011 L288,1038"/>
-<rect class="fa-lbg" x="185" y="854" width="101" height="48"/>
-<text class="fa-ev" x="235.5" y="868" text-anchor="middle">config-reply</text>
-<text class="fa-gd" x="235.5" y="882" text-anchor="middle">[!configOk]</text>
-<text class="fa-ac" x="235.5" y="896" text-anchor="middle">/ return false</text>
+<path class="fa-line" d="M538,442 L538,461 L541,464 L541,464 L544,467 L544,789 L535,798 L485,798 L476,807 L476,834" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M538,442 L538,461 L541,464 L541,464 L544,467 L544,789 L535,798 L485,798 L476,807 L476,834"/>
+<rect class="fa-lbg" x="493" y="548" width="101" height="48"/>
+<text class="fa-ev" x="543.5" y="562" text-anchor="middle">config-reply</text>
+<text class="fa-gd" x="543.5" y="576" text-anchor="middle">[!configOk]</text>
+<text class="fa-ac" x="543.5" y="590" text-anchor="middle">/ return false</text>
 </g>
 <g class="fa-edge" data-edge="5">
-<path class="fa-line" d="M169,732 L169,753 L168,754 L168,754 L167,755 L167,823 L158,832 L121,832 L112,841 L112,855.3" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M169,732 L169,753 L168,754 L168,754 L167,755 L167,823 L158,832 L121,832 L112,841 L112,855.3"/>
-<rect class="fa-lbg" x="122" y="783" width="90" height="20"/>
-<text class="fa-ev" x="167" y="797" text-anchor="middle">config-reply</text>
+<path class="fa-line" d="M480,442 L480,455 L471,464 L407,464 L398,473 L398,550.7" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M480,442 L480,455 L471,464 L407,464 L398,473 L398,550.7"/>
+<rect class="fa-lbg" x="353" y="493" width="90" height="20"/>
+<text class="fa-ev" x="398" y="507" text-anchor="middle">config-reply</text>
 </g>
 <g class="fa-edge" data-edge="6">
-<path class="fa-line" d="M90,899.3 L90,1007 L99,1016 L258,1016 L267,1025 L267,1038" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M90,899.3 L90,1007 L99,1016 L258,1016 L267,1025 L267,1038"/>
-<rect class="fa-lbg" x="24" y="946" width="132" height="34"/>
-<text class="fa-gd" x="90" y="960" text-anchor="middle">[archiveBytes &lt;= 0]</text>
-<text class="fa-ac" x="90" y="974" text-anchor="middle">/ return false</text>
+<path class="fa-line" d="M420,594.7 L420,609 L429,618 L447,618 L456,627 L456,834" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M420,594.7 L420,609 L429,618 L447,618 L456,627 L456,834"/>
+<rect class="fa-lbg" x="390" y="645" width="132" height="34"/>
+<text class="fa-gd" x="456" y="659" text-anchor="middle">[archiveBytes &lt;= 0]</text>
+<text class="fa-ac" x="456" y="673" text-anchor="middle">/ return false</text>
 </g>
 <g class="fa-edge" data-edge="7">
-<path class="fa-line" d="M68,855.3 L68,99 L77,90 L200,90 L209,81 L209,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M68,855.3 L68,99 L77,90 L200,90 L209,81 L209,68"/>
+<path class="fa-line" d="M376,594.7 L376,609 L367,618 L316,618 L307,627 L307,640" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M376,594.7 L376,609 L367,618 L316,618 L307,627 L307,640"/>
 </g>
 <g class="fa-edge" data-edge="8">
-<path class="fa-line" d="M236,68 L236,204" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M236,68 L236,204"/>
-<rect class="fa-lbg" x="117" y="112" width="238" height="48"/>
-<text class="fa-ev" x="236" y="126" text-anchor="middle">upload-ended</text>
-<text class="fa-gd" x="236" y="140" text-anchor="middle">[transferOk &amp;&amp; (httpCode == 200 ||…]</text>
-<text class="fa-ac" x="236" y="154" text-anchor="middle">/ uploaded = 1</text>
+<path class="fa-line" d="M289,684 L289,697 L280,706 L220,706 L211,715 L211,834" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M289,684 L289,697 L280,706 L220,706 L211,715 L211,834"/>
+<rect class="fa-lbg" x="92" y="728" width="238" height="48"/>
+<text class="fa-ev" x="211" y="742" text-anchor="middle">upload-ended</text>
+<text class="fa-gd" x="211" y="756" text-anchor="middle">[transferOk &amp;&amp; (httpCode == 200 ||…]</text>
+<text class="fa-ac" x="211" y="770" text-anchor="middle">/ uploaded = 1</text>
 </g>
 <g class="fa-edge" data-edge="9">
-<path class="fa-line" d="M262,68 L262,81 L271,90 L371,90 L380,99 L380,993 L371,1002 L338,1002 L329,1011 L329,1038" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M262,68 L262,81 L271,90 L371,90 L380,99 L380,993 L371,1002 L338,1002 L329,1011 L329,1038"/>
-<rect class="fa-lbg" x="335" y="534" width="90" height="20"/>
-<text class="fa-ev" x="380" y="548" text-anchor="middle">upload-ended</text>
+<path class="fa-line" d="M324,684 L324,697 L333,706 L380,706 L389,715 L389,789 L398,798 L426,798 L435,807 L435,834" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M324,684 L324,697 L333,706 L380,706 L389,715 L389,789 L398,798 L426,798 L435,807 L435,834"/>
+<rect class="fa-lbg" x="344" y="742" width="90" height="20"/>
+<text class="fa-ev" x="389" y="756" text-anchor="middle">upload-ended</text>
 </g>
 <g class="fa-edge" data-edge="10">
-<path class="fa-line" d="M236,248 L236,356" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M236,248 L236,356"/>
-<rect class="fa-lbg" x="191" y="292" width="90" height="20"/>
-<text class="fa-ev" x="236" y="306" text-anchor="middle">notify-ended</text>
+<path class="fa-line" d="M176,834 L176,807 L167,798 L78,798 L69,789 L69,112" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M176,834 L176,807 L167,798 L78,798 L69,789 L69,112"/>
+<rect class="fa-lbg" x="24" y="410" width="90" height="20"/>
+<text class="fa-ev" x="69" y="424" text-anchor="middle">notify-ended</text>
 </g>
-<rect class="fa-dot" x="314" y="299" width="10" height="10"/>
+<rect class="fa-dot" x="81" y="27" width="10" height="10"/>
 <g class="fa-state fa-initial" data-state="idle">
-<path d="M211,356 H305 V400 H201 V366 Z"/>
-<text x="253" y="383" text-anchor="middle">Idle</text>
+<path d="M44,68 H138 V112 H34 V78 Z"/>
+<text x="86" y="95" text-anchor="middle">Idle</text>
 </g>
 <g class="fa-state" data-state="packing">
-<path d="M211,522 H305 V566 H201 V532 Z"/>
-<text x="253" y="549" text-anchor="middle">Packing</text>
+<path d="M437,218 H531 V262 H427 V228 Z"/>
+<text x="479" y="245" text-anchor="middle">Packing</text>
 </g>
 <g class="fa-state" data-state="asking">
-<path d="M121,688 H285 V732 H111 V698 Z"/>
-<text x="198" y="715" text-anchor="middle">Asking for storage</text>
+<path d="M432,398 H596 V442 H422 V408 Z"/>
+<text x="509" y="425" text-anchor="middle">Asking for storage</text>
 </g>
 <g class="fa-state fa-choice" data-state="open-file">
-<path d="M35,855.3 H155 V899.3 H25 V865.3 Z"/>
-<text x="90" y="882.3" text-anchor="middle">Open archive</text>
+<path d="M343,550.7 H463 V594.7 H333 V560.7 Z"/>
+<text x="398" y="577.7" text-anchor="middle">Open archive</text>
 </g>
 <g class="fa-state" data-state="uploading">
-<path d="M192,24 H289 V68 H182 V34 Z"/>
-<text x="235.5" y="51" text-anchor="middle">Uploading</text>
+<path d="M263,640 H360 V684 H253 V650 Z"/>
+<text x="306.5" y="667" text-anchor="middle">Uploading</text>
 </g>
 <g class="fa-state" data-state="reporting">
-<path d="M192,204 H289 V248 H182 V214 Z"/>
-<text x="235.5" y="231" text-anchor="middle">Reporting</text>
+<path d="M150,834 H247 V878 H140 V844 Z"/>
+<text x="193.5" y="861" text-anchor="middle">Reporting</text>
 </g>
 <g class="fa-state" data-state="failed">
-<path d="M256,1038 H350 V1082 H246 V1048 Z"/>
-<text x="298" y="1065" text-anchor="middle">Failed</text>
+<path d="M424,834 H518 V878 H414 V844 Z"/>
+<text x="466" y="861" text-anchor="middle">Failed</text>
 </g>
 </g></svg>

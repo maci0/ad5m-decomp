@@ -84,7 +84,6 @@
     {"from": "*", "to": "*", "event": "timer", "doc": "The timer has no effect in this state.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/check_update_pthread_w46.cpp:43"}
   ],
   "notes": [
-    "The matched code names errorOccured as the callback for a finished download. That name cannot be confirmed from the comparison, and downloadFinishedCB has the same parameters. The model uses downloadFinishedCB.",
     "The 36 hours are 43200 rounds of three seconds and leave out the time spent in the checks."
   ],
   "findings": [

@@ -218,7 +218,7 @@
   {
     "title": "ffstartup keeps the oldest fallback version",
     "category": "bug",
-    "machine": "ffstartup",
+    "machine": "ui-supervisor",
     "text": "To pick the fallback version, ffstartup compares each old version with its current choice, but it acts only if the comparison reports an error. That never happens for valid names, so the first old folder in the list stays the choice and the newer ones are deleted.",
     "evidence": [
       "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:136",

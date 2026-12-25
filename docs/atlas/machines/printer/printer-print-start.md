@@ -10,7 +10,7 @@ The steps between the Start button and the first line of the file: a preparation
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
-| sequence | 3 (component) | 12 | 14 |  |
+| sequence | 3 (component) | 12 | 15 |  |
 
 ![State diagram: Preparing a print](../../svg/printer/printer-print-start.svg)
 
@@ -35,6 +35,7 @@ stateDiagram-v2
     s3 --> s10: [cancelled]
     s3 --> s11: [prep_error]
     s3 --> s4
+    s2 --> s10: measured [mesh_error]
     s2 --> s4: measured
     s4 --> s5: wait-3s
     s5 --> s10: [cancelled]
@@ -62,7 +63,7 @@ stateDiagram-v2
 | Short pause |  | normal | The job data is reset and the nozzle temperature is stored. |  |
 | Sending the file |  | normal | A thread with an 8 MB stack gives the file to Klipper. |  |
 | Print runs |  | final | The first line is under way. |  |
-| Cancelled |  | final | Z has moved to 200 and the cancel routine runs. |  |
+| Cancelled |  | final | The cancel routine runs. |  |
 | Page closed |  | final | A message named the problem. |  |
 
 ## Transitions
@@ -75,14 +76,15 @@ stateDiagram-v2
 | 3 | Result | automatic | `cancelled` | Cancelled | Z moves to 200 and the cancel routine runs. |  |  | [`print_w9.cpp:91`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w9.cpp#L91) |
 | 4 | Result | automatic | `prep_error` | Page closed | A message shows the error text and the page closes. |  |  | [`print_w9.cpp:99`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w9.cpp#L99) |
 | 5 | Result | automatic |  | Bed heating | Preheating starts 10 milliseconds later. |  |  | [`print_w9.cpp:102`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w9.cpp#L102) |
-| 6 | Measuring the bed | measured |  | Bed heating | The measurement view closes and preheating starts. |  |  | [`print_methods_w5.cpp:177`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w5.cpp#L177) |
-| 7 | Bed heating | wait-3s |  | Bed too hot? | The bed target was sent and three seconds have passed. |  |  | [`print_w7.cpp:121`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w7.cpp#L121) |
-| 8 | Bed too hot? | automatic | `cancelled` | Cancelled | Z moves to 200 and the cancel routine runs. |  |  | [`print_w7.cpp:132`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w7.cpp#L132) |
-| 9 | Bed too hot? | automatic | `bed_real - bed_target >= 10` | Heating | The bed is at least 10 degrees above its target, so the chamber fan runs at full speed. | `chamber_fan = 1` |  | [`print_w7.cpp:136`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w7.cpp#L136) |
-| 10 | Bed too hot? | automatic |  | Heating | The page counts as prepared and waits for the heat. |  |  | [`print_w7.cpp:149`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w7.cpp#L149) |
-| 11 | Heating | hot |  | Short pause | The job data is set up for a new print or for a print that lost power. |  | `SerialObject::initPrint` | [`print_methods_w4.cpp:458`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp#L458) |
-| 12 | Short pause | wait-3s |  | Sending the file | The start is delayed by three seconds. |  |  | [`print_methods_w4.cpp:460`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp#L460) |
-| 13 | Sending the file | file-opens |  | Print runs | The page changes to Play. |  |  | [`print_ui.cpp:1008`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp#L1008) |
+| 6 | Measuring the bed | measured | `mesh_error` | Cancelled | The measurement failed, so the print is cancelled. |  |  | [`print_methods_w5.cpp:175`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w5.cpp#L175) |
+| 7 | Measuring the bed | measured |  | Bed heating | The measurement view closes and preheating starts. |  |  | [`print_methods_w5.cpp:177`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w5.cpp#L177) |
+| 8 | Bed heating | wait-3s |  | Bed too hot? | The bed target was sent and three seconds have passed. |  |  | [`print_w7.cpp:121`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w7.cpp#L121) |
+| 9 | Bed too hot? | automatic | `cancelled` | Cancelled | Z moves to 200 and the cancel routine runs. |  |  | [`print_w7.cpp:132`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w7.cpp#L132) |
+| 10 | Bed too hot? | automatic | `bed_real - bed_target >= 10` | Heating | The bed is at least 10 degrees above its target, so the chamber fan runs at full speed. | `chamber_fan = 1` |  | [`print_w7.cpp:136`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w7.cpp#L136) |
+| 11 | Bed too hot? | automatic |  | Heating | The page counts as prepared and waits for the heat. |  |  | [`print_w7.cpp:149`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w7.cpp#L149) |
+| 12 | Heating | hot |  | Short pause | The job data is set up for a new print or for a print that lost power. |  | `SerialObject::initPrint` | [`print_methods_w4.cpp:458`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp#L458) |
+| 13 | Short pause | wait-3s |  | Sending the file | The start is delayed by three seconds. |  |  | [`print_methods_w4.cpp:460`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp#L460) |
+| 14 | Sending the file | file-opens |  | Print runs | The page changes to Play. |  |  | [`print_ui.cpp:1008`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp#L1008) |
 
 ## Events
 
@@ -91,7 +93,7 @@ stateDiagram-v2
 | `start` | Start | The print page has opened and the buttons become active. |
 | `measure` | Measure the bed | The step list contains Calibration. |
 | `prep-done` | Preparation done | The preparation thread reports its end. |
-| `measured` | Bed measured | The bed measurement is over, with or without an error. |
+| `measured` | Bed measured | The bed measurement is over. |
 | `wait-3s` | 3 s pass | A single timer of 3000 milliseconds runs out. |
 | `hot` | Temperatures reached | Bed and nozzle reached their targets. |
 | `file-opens` | File thread runs | The thread hands the file to Klipper. |
@@ -100,6 +102,7 @@ stateDiagram-v2
 
 | Variable | Role | Type | Initial | Range or values | Meaning |
 | --- | --- | --- | ---: | --- | --- |
+| `mesh_error` | input | bool | 0 |  | The level probe or the bed measurement failed. |
 | `level_each_print` | input | bool | 1 |  | The setting to measure the bed before every print. |
 | `cancelled` | input | bool | 0 |  | The user cancelled during the preparation. |
 | `prep_error` | input | bool | 0 |  | The preparation found a problem with the file. |
@@ -127,7 +130,7 @@ stateDiagram-v2
 
 ## Machines inside this one
 
-- [Bed measurement before a print](printer-print-mesh.md): With the option for leveling before every print, the probe measures 25 points three times each. Afterwards the Z position is shifted by 0.25 mm. An error skips the shift, but the matched code still goes on to preheating.
+- [Bed measurement before a print](printer-print-mesh.md): With the option for leveling before every print, the probe measures 25 points three times each. Afterwards the Z position is shifted by 0.25 mm. If the probe or the measurement fails, the print is cancelled.
 
 ## Findings
 

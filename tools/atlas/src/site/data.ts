@@ -59,10 +59,39 @@ export const loadClasses = (): Promise<ClassInfo[]> => load("data/classes.json")
 export const loadStack = (): Promise<Component[]> => load("data/stack.json");
 export const loadStorage = (): Promise<Storage> => load("data/storage.json");
 export const loadGraph = (): Promise<Graph> => load("data/graph.json");
+/** The part of the graph that hangs together with a machine. Pairs of calls far from any machine say nothing here. */
+let cut: Graph | undefined;
+export function connected(g: Graph): Graph {
+  if (cut) return cut;
+  const near: number[][] = g.nodes.map(() => []);
+  for (const l of g.links) {
+    near[l.from].push(l.to);
+    near[l.to].push(l.from);
+  }
+  const todo = g.nodes.map((_, i) => i).filter((i) => g.nodes[i].kind !== "function");
+  const seen = new Set(todo);
+  for (let i = todo.pop(); i !== undefined; i = todo.pop())
+    for (const o of near[i])
+      if (!seen.has(o)) {
+        seen.add(o);
+        todo.push(o);
+      }
+  const order = [...seen].sort((a, b) => a - b);
+  const at = new Map(order.map((i, k) => [i, k]));
+  cut = { note: g.note, nodes: order.map((i) => g.nodes[i]), links: g.links.flatMap((l) => (at.has(l.from) && at.has(l.to) ? [{ kind: l.kind, from: at.get(l.from) as number, to: at.get(l.to) as number }] : [])) };
+  return cut;
+}
+
 export const loadIndex = (): Promise<Index> => load("data/index.json");
 export const loadCuriosities = (): Promise<CuriosityFile> => load("data/curiosities.json");
 export const loadGlossary = (): Promise<GlossaryFile> => load("data/glossary.json");
 export const loadMachine = (id: string): Promise<Machine> => load(`data/machines/${encodeURIComponent(id)}.json`);
+/** Every machine that could be loaded. */
+export async function loadMachines(): Promise<Machine[]> {
+  const index = await loadIndex();
+  const all = await Promise.allSettled(index.machines.map((m) => loadMachine(m.id)));
+  return all.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+}
 export const loadDrawing = (id: string): Promise<string> => load(`data/svg/${encodeURIComponent(id)}.svg`, (r) => r.text());
 
 export type MachineEntry = Index["machines"][number];

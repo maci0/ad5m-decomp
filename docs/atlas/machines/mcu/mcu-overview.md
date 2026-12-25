@@ -148,7 +148,6 @@ stateDiagram-v2
 - [Task loop and watchdog](mcu-task-loop.md): The endless loop that runs all work outside interrupts. On the extruder board every pass also feeds a hardware watchdog; the mainboard has none.
 - [Temperature sampling](mcu-adc-sampling.md): The board reads a heater's temperature sensor several times, adds the readings up and stops when the sum stays out of range. The extruder board has a second check with fixed limits.
 - [Timer dispatch](mcu-timer-dispatch.md): The SysTick interrupt runs every timed action: motor steps, sensor samples and timeouts. It must keep time without starving the rest of the firmware.
-- [ffstartup](ffstartup.md): The stock tool that starts the newest version of the touchscreen application and falls back to one older version if it fails. Once a version has run for 30 seconds, the tool deletes the other one.
 - [serial-test](serial-test.md): A developer tool that talks G-code to a printer on /dev/ttyUSB0. It takes lines typed by hand, lines from a file, or one line that it repeats over and over.
 
 ## Open questions and notes

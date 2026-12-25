@@ -10,7 +10,7 @@ FlashPrint and older tools talk to the printer over plain TCP with G and M codes
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
-| fsm | 2 (feature) | 2 | 10 | `m_flag110` |
+| fsm | 2 (feature) | 2 | 9 | `m_flag110` |
 
 ![State diagram: LAN control session](../../svg/network/lan-tcp-control.svg)
 
@@ -18,7 +18,6 @@ FlashPrint and older tools talk to the printer over plain TCP with G and M codes
 stateDiagram-v2
     state "Free" as s0
     state "Controlled" as s1
-    state "any state" as any_state
     [*] --> s0
     s0 --> s1: m601
     s1 --> s1: m601
@@ -26,10 +25,9 @@ stateDiagram-v2
     s0 --> s0: m602
     s0 --> s0: code
     s1 --> s1: code
-    any_state --> any_state: one-second [watch && active]
+    s1 --> s1: one-second [watch && active]
     s1 --> s0: one-second [watch && silent ≥ 11]
-    s0 --> s0: one-second [watch && silent ≥ 11]
-    any_state --> any_state: one-second [watch]
+    s1 --> s1: one-second [watch]
 ```
 
 ## States
@@ -49,10 +47,9 @@ stateDiagram-v2
 | 3 | Free | m602 |  | Free | Nobody holds control. The release is confirmed and the watch timer stops. | `status = 0`<br>`active = 0`<br>`silent = 0`<br>`watch = 0`<br>returns `0` |  | [`server_listener_w4.cpp:712`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w4.cpp#L712) |
 | 4 | Free | code |  | Free | The code is carried out although nobody took control. The dispatcher does not check for a session. | `active = 1`<br>`codesRun++` |  | [`server_listener_w4.cpp:851`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w4.cpp#L851) |
 | 5 | Controlled | code |  | Controlled | The code is carried out, whichever program sent it, and keeps the session alive. | `active = 1`<br>`codesRun++` |  | [`server_listener_w4.cpp:851`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w4.cpp#L851) |
-| 6 | any state | one-second | `watch && active` | same state | There was a command since the last check, so the count starts over. | `active = 0`<br>`silent = 0` |  | [`server_listener_w7.cpp:214`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w7.cpp#L214) |
+| 6 | Controlled | one-second | `watch && active` | Controlled | There was a command since the last check, so the count starts over. | `active = 0`<br>`silent = 0` |  | [`server_listener_w7.cpp:214`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w7.cpp#L214) |
 | 7 | Controlled | one-second | `watch && silent >= 11` | Free | Twelve checks passed without a command. The session ends as if M602 had arrived. | `status = 0`<br>`silent = 0`<br>`watch = 0` |  | [`server_listener_w7.cpp:229`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w7.cpp#L229) |
-| 8 | Free | one-second | `watch && silent >= 11` | Free | The time-out runs although nobody holds control. It happens once after each start of the application. | `status = 0`<br>`silent = 0`<br>`watch = 0` |  | [`server_listener_w7.cpp:228`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w7.cpp#L228) |
-| 9 | any state | one-second | `watch` | same state | No command arrived in the last second. | `silent++` |  | [`server_listener_w7.cpp:216`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w7.cpp#L216) |
+| 8 | Controlled | one-second | `watch` | Controlled | No command arrived in the last second. | `silent++` |  | [`server_listener_w7.cpp:216`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w7.cpp#L216) |
 
 ## Events
 
@@ -70,7 +67,7 @@ stateDiagram-v2
 | `link` | input | int | 1 | 0 = none, 1 = Wi-Fi, 2 = Ethernet | Interface that LAN discovery uses. |
 | `active` | internal | bool | 0 |  | A command or file data arrived since the last check. |
 | `silent` | internal | int | 0 | 0 to 12 | Checks in a row without a command. |
-| `watch` | internal | bool | 1 |  | The one-second watch timer runs. It starts together with the application. |
+| `watch` | internal | bool | 0 |  | The one-second watch timer runs. M601 starts it. |
 | `status` | output | int | 0 | 0 = not connected, 2 = controlled over Wi-Fi, 3 = controlled over Ethernet | Connection status that LAN discovery announces. |
 | `codesRun` | output | int | 0 | 0 to  | Other G and M codes that were carried out. |
 

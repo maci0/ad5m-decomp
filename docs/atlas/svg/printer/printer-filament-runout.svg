@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 896 715" width="896" height="715" role="img" aria-labelledby="t d" data-machine="printer-filament-runout" data-body="0 82 896 633">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 738 685" width="738" height="685" role="img" aria-labelledby="t d" data-machine="printer-filament-runout" data-body="0 82 738 603">
 <title id="t">Filament runout</title><desc id="d">When the runout sensor reports missing filament, the printer posts error code E0113 and a running print pauses. If another error code is already stored, E0113 is not posted.</desc>
 <style>
+svg{text-rendering:geometricPrecision}
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
 .fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
@@ -25,76 +26,76 @@
 .fa-head{fill:#8d7a80}
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<path class="fa-bg" d="M16,0 H896 V715 H0 V16 Z"/>
+<path class="fa-bg" d="M16,0 H738 V685 H0 V16 Z"/>
 <g class="fa-header"><text class="fa-title" x="24" y="38">Filament runout</text>
 <text class="fa-sub" x="24" y="58">Flags, level 3, printer: 4 states, 12 transitions</text>
-<line class="fa-rule" x1="24" y1="72" x2="872" y2="72"/></g>
+<line class="fa-rule" x1="24" y1="72" x2="714" y2="72"/></g>
 <g class="fa-body" transform="translate(0.0,82)">
 <g class="fa-edge" data-init="1">
-<path class="fa-line" d="M724,40 L724,84" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M724,40 L724,84"/>
+<path class="fa-line" d="M188,40 L188,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188,40 L188,68"/>
 </g>
 <g class="fa-edge" data-edge="0">
-<path class="fa-line" d="M649,157 L649,170 L640,179 L605,179 L596,188 L596,307" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M649,157 L649,170 L640,179 L605,179 L596,188 L596,307"/>
-<rect class="fa-lbg" x="539" y="201" width="114" height="34"/>
-<text class="fa-ev" x="596" y="215" text-anchor="middle">filament-gone</text>
-<text class="fa-ac" x="596" y="229" text-anchor="middle">/ filament = 0 …</text>
+<path class="fa-line" d="M262,141 L262,154 L271,163 L307,163 L316,172 L316,263" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M262,141 L262,154 L271,163 L307,163 L316,172 L316,263"/>
+<rect class="fa-lbg" x="259" y="185" width="114" height="34"/>
+<text class="fa-ev" x="316" y="199" text-anchor="middle">filament-gone</text>
+<text class="fa-ac" x="316" y="213" text-anchor="middle">/ filament = 0 …</text>
 </g>
 <g class="fa-edge" data-edge="1">
-<path class="fa-line" d="M627,307 L627,266 L636,257 L715,257 L724,248 L724,157" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M627,307 L627,266 L636,257 L715,257 L724,248 L724,157"/>
-<rect class="fa-lbg" x="667" y="201" width="114" height="34"/>
-<text class="fa-ev" x="724" y="215" text-anchor="middle">filament-back</text>
-<text class="fa-ac" x="724" y="229" text-anchor="middle">/ filament = 1 …</text>
+<path class="fa-line" d="M255,263 L255,250 L246,241 L197,241 L188,232 L188,141" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M255,263 L255,250 L246,241 L197,241 L188,232 L188,141"/>
+<rect class="fa-lbg" x="131" y="185" width="114" height="34"/>
+<text class="fa-ev" x="188" y="199" text-anchor="middle">filament-back</text>
+<text class="fa-ac" x="188" y="213" text-anchor="middle">/ filament = 1 …</text>
 </g>
 <g class="fa-edge" data-edge="4">
-<path class="fa-line" d="M798,157 L798,176.5 L800.5,179 L800.5,179 L803,181.5 L803,502" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M798,157 L798,176.5 L800.5,179 L800.5,179 L803,181.5 L803,502"/>
-<rect class="fa-lbg" x="761" y="326.5" width="84" height="34"/>
-<text class="fa-ev" x="803" y="340.5" text-anchor="middle">other-error</text>
-<text class="fa-ac" x="803" y="354.5" text-anchor="middle">/ code = 2</text>
+<path class="fa-line" d="M113,141 L113,154 L104,163 L101,163 L92,172 L92,472" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M113,141 L113,154 L104,163 L101,163 L92,172 L92,472"/>
+<rect class="fa-lbg" x="50" y="282.5" width="84" height="34"/>
+<text class="fa-ev" x="92" y="296.5" text-anchor="middle">other-error</text>
+<text class="fa-ac" x="92" y="310.5" text-anchor="middle">/ code = 2</text>
 </g>
 <g class="fa-edge" data-edge="5">
-<path class="fa-line" d="M566,380 L566,471 L575,480 L725,480 L734,489 L734,502" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M566,380 L566,471 L575,480 L725,480 L734,489 L734,502"/>
-<rect class="fa-lbg" x="524" y="424" width="84" height="34"/>
-<text class="fa-ev" x="566" y="438" text-anchor="middle">other-error</text>
-<text class="fa-ac" x="566" y="452" text-anchor="middle">/ code = 2</text>
+<path class="fa-line" d="M230,336 L230,349 L221,358 L166,358 L157,367 L157,448 L159,450 L159,450 L161,452 L161,472" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M230,336 L230,349 L221,358 L166,358 L157,367 L157,448 L159,450 L159,450 L161,452 L161,472"/>
+<rect class="fa-lbg" x="115" y="394" width="84" height="34"/>
+<text class="fa-ev" x="157" y="408" text-anchor="middle">other-error</text>
+<text class="fa-ac" x="157" y="422" text-anchor="middle">/ code = 2</text>
 </g>
 <g class="fa-edge" data-edge="7">
-<path class="fa-line" d="M504,307 L504,294 L495,285 L97,285 L88,276 L88,188 L97,179 L241,179 L250,170 L250,157" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M504,307 L504,294 L495,285 L97,285 L88,276 L88,188 L97,179 L241,179 L250,170 L250,157"/>
-<rect class="fa-lbg" x="24" y="208" width="128" height="20"/>
-<text class="fa-ev" x="88" y="222" text-anchor="middle">no-filament-notice</text>
+<path class="fa-line" d="M341,336 L341,349 L350,358 L641,358 L650,367 L650,441 L641,450 L496,450 L487,459 L487,472" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M341,336 L341,349 L350,358 L641,358 L650,367 L650,441 L641,450 L496,450 L487,459 L487,472"/>
+<rect class="fa-lbg" x="586" y="401" width="128" height="20"/>
+<text class="fa-ev" x="650" y="415" text-anchor="middle">no-filament-notice</text>
 </g>
 <g class="fa-edge" data-edge="8">
-<path class="fa-line" d="M285,157 L285,262 L294,271 L526,271 L535,280 L535,307" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M285,157 L285,262 L294,271 L526,271 L535,280 L535,307"/>
-<rect class="fa-lbg" x="166" y="208" width="238" height="20"/>
-<text class="fa-gd" x="285" y="222" text-anchor="middle">[print_state == 3 || print_state =…]</text>
+<path class="fa-line" d="M453,472 L453,381 L444,372 L313,372 L304,363 L304,336" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M453,472 L453,381 L444,372 L313,372 L304,363 L304,336"/>
+<rect class="fa-lbg" x="334" y="401" width="238" height="20"/>
+<text class="fa-gd" x="453" y="415" text-anchor="middle">[print_state == 3 || print_state =…]</text>
 </g>
 <g class="fa-edge" data-edge="9">
-<path class="fa-line" d="M319,157 L319,170 L328,179 L463,179 L472,188 L472,248 L481,257 L557,257 L566,266 L566,307" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M319,157 L319,170 L328,179 L463,179 L472,188 L472,248 L481,257 L557,257 L566,266 L566,307"/>
-<rect class="fa-lbg" x="418" y="208" width="107" height="20"/>
-<text class="fa-ac" x="471.5" y="222" text-anchor="middle">/ pauses += 1 …</text>
+<path class="fa-line" d="M418,472 L418,459 L409,450 L276,450 L267,441 L267,336" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M418,472 L418,459 L409,450 L276,450 L267,441 L267,336"/>
+<rect class="fa-lbg" x="213" y="401" width="107" height="20"/>
+<text class="fa-ac" x="266.5" y="415" text-anchor="middle">/ pauses += 1 …</text>
 </g>
-<rect class="fa-dot" x="719" y="27" width="10" height="10"/>
+<rect class="fa-dot" x="183" y="27" width="10" height="10"/>
 <g class="fa-state fa-initial" data-state="clear">
-<path d="M585,84 H872 V157 H575 V94 Z"/>
-<text x="723.5" y="111" text-anchor="middle">No error code</text>
+<path d="M49,68 H336 V141 H39 V78 Z"/>
+<text x="187.5" y="95" text-anchor="middle">No error code</text>
 </g>
-<line class="fa-split" x1="575" y1="128" x2="872" y2="128"/>
-<g class="fa-edge fa-stay" data-edge="11"><rect class="fa-hit" x="579" y="134" width="289" height="17"/><text x="589" y="146.5"><tspan class="fa-ev">resume</tspan><tspan class="fa-gd" dx="7">[print_state == 4] / print_state = 5</tspan></text></g>
+<line class="fa-split" x1="39" y1="112" x2="336" y2="112"/>
+<g class="fa-edge fa-stay" data-edge="11"><rect class="fa-hit" x="43" y="118" width="289" height="17"/><text x="53" y="130.5"><tspan class="fa-ev">resume</tspan><tspan class="fa-gd" dx="7">[print_state == 4] / print_state = 5</tspan></text></g>
 <g class="fa-state" data-state="runout">
-<path d="M483,307 H658 V380 H473 V317 Z"/>
-<text x="565.5" y="334" text-anchor="middle">E0113 posted</text>
+<path d="M203,263 H378 V336 H193 V273 Z"/>
+<text x="285.5" y="290" text-anchor="middle">E0113 posted</text>
 </g>
-<line class="fa-split" x1="473" y1="351" x2="658" y2="351"/>
-<g class="fa-edge fa-stay" data-edge="10"><rect class="fa-hit" x="477" y="357" width="177" height="17"/><text x="487" y="369.5"><tspan class="fa-ev">resume</tspan><tspan class="fa-gd" dx="7">[print_state == 4]</tspan></text></g>
-<g class="fa-state" data-state="masked">
-<path d="M676,502 H871 V609 H666 V512 Z"/>
-<text x="768.5" y="529" text-anchor="middle">Other code stored</text>
-</g>
-<line class="fa-split" x1="666" y1="546" x2="871" y2="546"/>
-<g class="fa-edge fa-stay" data-edge="2"><rect class="fa-hit" x="670" y="552" width="197" height="17"/><text x="680" y="564.5"><tspan class="fa-ev">filament-gone</tspan><tspan class="fa-gd" dx="7">/ filament = 0</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="3"><rect class="fa-hit" x="670" y="569" width="197" height="17"/><text x="680" y="581.5"><tspan class="fa-ev">filament-back</tspan><tspan class="fa-gd" dx="7">/ filament = 1</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="6"><rect class="fa-hit" x="670" y="586" width="197" height="17"/><text x="680" y="598.5"><tspan class="fa-ev">error-reset</tspan></text></g>
+<line class="fa-split" x1="193" y1="307" x2="378" y2="307"/>
+<g class="fa-edge fa-stay" data-edge="10"><rect class="fa-hit" x="197" y="313" width="177" height="17"/><text x="207" y="325.5"><tspan class="fa-ev">resume</tspan><tspan class="fa-gd" dx="7">[print_state == 4]</tspan></text></g>
 <g class="fa-state fa-choice" data-state="notice">
-<path d="M226,113 H353 V157 H216 V123 Z"/>
-<text x="284.5" y="140" text-anchor="middle">Pause needed?</text>
+<path d="M394,472 H521 V516 H384 V482 Z"/>
+<text x="452.5" y="499" text-anchor="middle">Pause needed?</text>
 </g>
+<g class="fa-state" data-state="masked">
+<path d="M34,472 H229 V579 H24 V482 Z"/>
+<text x="126.5" y="499" text-anchor="middle">Other code stored</text>
+</g>
+<line class="fa-split" x1="24" y1="516" x2="229" y2="516"/>
+<g class="fa-edge fa-stay" data-edge="2"><rect class="fa-hit" x="28" y="522" width="197" height="17"/><text x="38" y="534.5"><tspan class="fa-ev">filament-gone</tspan><tspan class="fa-gd" dx="7">/ filament = 0</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="3"><rect class="fa-hit" x="28" y="539" width="197" height="17"/><text x="38" y="551.5"><tspan class="fa-ev">filament-back</tspan><tspan class="fa-gd" dx="7">/ filament = 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="6"><rect class="fa-hit" x="28" y="556" width="197" height="17"/><text x="38" y="568.5"><tspan class="fa-ev">error-reset</tspan></text></g>
 </g></svg>

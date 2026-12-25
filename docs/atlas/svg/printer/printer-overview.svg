@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 708 1185" width="708" height="1185" role="img" aria-labelledby="t d" data-machine="printer-overview" data-body="0 82 708 1103">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 862 1357" width="862" height="1357" role="img" aria-labelledby="t d" data-machine="printer-overview" data-body="0 82 862 1275">
 <title id="t">Printer control</title><desc id="d">How the touchscreen application takes the printer from power on to a finished job. It talks to Klipper, the program that moves the motors, and hands each activity to one of the machines below.</desc>
 <style>
+svg{text-rendering:geometricPrecision}
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
 .fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
@@ -25,141 +26,141 @@
 .fa-head{fill:#8d7a80}
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<path class="fa-bg" d="M16,0 H708 V1185 H0 V16 Z"/>
+<path class="fa-bg" d="M16,0 H862 V1357 H0 V16 Z"/>
 <g class="fa-header"><text class="fa-title" x="24" y="38">Printer control</text>
 <text class="fa-sub" x="24" y="58">Lifecycle, level 1, printer: 10 states, 19 transitions</text>
-<line class="fa-rule" x1="24" y1="72" x2="684" y2="72"/></g>
+<line class="fa-rule" x1="24" y1="72" x2="838" y2="72"/></g>
 <g class="fa-body" transform="translate(0.0,82)">
 <g class="fa-edge" data-init="1">
-<path class="fa-line" d="M593,40 L593,84" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M593,40 L593,84"/>
+<path class="fa-line" d="M433,40 L433,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M433,40 L433,68"/>
 </g>
 <g class="fa-edge" data-edge="0">
-<path class="fa-line" d="M593,128 L593,236" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M593,128 L593,236"/>
-<rect class="fa-lbg" x="557" y="172" width="71" height="20"/>
-<text class="fa-ev" x="592.5" y="186" text-anchor="middle">wait-over</text>
+<path class="fa-line" d="M433,112 L433,188" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M433,112 L433,188"/>
+<rect class="fa-lbg" x="397" y="140" width="71" height="20"/>
+<text class="fa-ev" x="432.5" y="154" text-anchor="middle">wait-over</text>
 </g>
 <g class="fa-edge" data-edge="1">
-<path class="fa-line" d="M593,298 L593,418" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M593,298 L593,418"/>
-<rect class="fa-lbg" x="544" y="342" width="97" height="20"/>
-<text class="fa-ev" x="592.5" y="356" text-anchor="middle">klipper-ready</text>
+<path class="fa-line" d="M433,250 L433,326" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M433,250 L433,326"/>
+<rect class="fa-lbg" x="384" y="278" width="97" height="20"/>
+<text class="fa-ev" x="432.5" y="292" text-anchor="middle">klipper-ready</text>
 </g>
 <g class="fa-edge" data-edge="2">
-<path class="fa-line" d="M573,462 L573,599" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M573,462 L573,599"/>
-<rect class="fa-lbg" x="519" y="519" width="107" height="20"/>
-<text class="fa-gd" x="572.5" y="533" text-anchor="middle">[guide_pending]</text>
+<path class="fa-line" d="M413,370 L413,462" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M413,370 L413,462"/>
+<rect class="fa-lbg" x="359" y="414" width="107" height="20"/>
+<text class="fa-gd" x="412.5" y="428" text-anchor="middle">[guide_pending]</text>
 </g>
 <g class="fa-edge" data-edge="3">
-<path class="fa-line" d="M612,462 L612,481 L621,490 L652,490 L661,499 L661,771 L652,780 L423,780 L414,789 L414,802" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M612,462 L612,481 L621,490 L652,490 L661,499 L661,771 L652,780 L423,780 L414,789 L414,802"/>
+<path class="fa-line" d="M452,370 L452,383 L461,392 L492,392 L501,401 L501,581 L492,590 L456,590 L447,599 L447,612" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M452,370 L452,383 L461,392 L492,392 L501,401 L501,581 L492,590 L456,590 L447,599 L447,612"/>
 </g>
 <g class="fa-edge" data-edge="4">
-<path class="fa-line" d="M573,643 L573,757 L564,766 L408,766 L399,775 L399,802" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M573,643 L573,757 L564,766 L408,766 L399,775 L399,802"/>
-<rect class="fa-lbg" x="507" y="696" width="132" height="34"/>
-<text class="fa-ev" x="573" y="710" text-anchor="middle">guide-done</text>
-<text class="fa-ac" x="573" y="724" text-anchor="middle">/ guide_pending = 0</text>
+<path class="fa-line" d="M413,506 L413,612" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M413,506 L413,612"/>
+<rect class="fa-lbg" x="347" y="534" width="132" height="34"/>
+<text class="fa-ev" x="413" y="548" text-anchor="middle">guide-done</text>
+<text class="fa-ac" x="413" y="562" text-anchor="middle">/ guide_pending = 0</text>
 </g>
 <g class="fa-edge" data-edge="5">
-<path class="fa-line" d="M370,802 L370,761 L361,752 L357,752 L348,743 L348,468" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M370,802 L370,761 L361,752 L357,752 L348,743 L348,468"/>
-<rect class="fa-lbg" x="306" y="611" width="84" height="20"/>
-<text class="fa-ev" x="348" y="625" text-anchor="middle">choose-file</text>
+<path class="fa-line" d="M430,656 L430,765.5 L425.5,770 L425.5,770 L421,774.5 L421,813" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M430,656 L430,765.5 L425.5,770 L425.5,770 L421,774.5 L421,813"/>
+<rect class="fa-lbg" x="388" y="728" width="84" height="20"/>
+<text class="fa-ev" x="430" y="742" text-anchor="middle">choose-file</text>
 </g>
 <g class="fa-edge" data-edge="6">
-<path class="fa-line" d="M310,468 L310,481 L301,490 L278,490 L269,499 L269,559 L260,568 L234,568 L225,577 L225,590" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M310,468 L310,481 L301,490 L278,490 L269,499 L269,559 L260,568 L234,568 L225,577 L225,590"/>
-<rect class="fa-lbg" x="212" y="512" width="114" height="34"/>
-<text class="fa-ev" x="269" y="526" text-anchor="middle">confirm-print</text>
-<text class="fa-ac" x="269" y="540" text-anchor="middle">/ print_open = 1</text>
+<path class="fa-line" d="M396,875 L396,1144 L405,1153 L504,1153 L513,1162 L513,1189" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M396,875 L396,1144 L405,1153 L504,1153 L513,1162 L513,1189"/>
+<rect class="fa-lbg" x="339" y="1044" width="114" height="34"/>
+<text class="fa-ev" x="396" y="1058" text-anchor="middle">confirm-print</text>
+<text class="fa-ac" x="396" y="1072" text-anchor="middle">/ print_open = 1</text>
 </g>
 <g class="fa-edge" data-edge="7">
-<path class="fa-line" d="M386,468 L386,481 L395,490 L434,490 L443,499 L443,743 L434,752 L393,752 L384,761 L384,802" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M386,468 L386,481 L395,490 L434,490 L443,499 L443,743 L434,752 L393,752 L384,761 L384,802"/>
-<rect class="fa-lbg" x="404" y="611" width="78" height="20"/>
-<text class="fa-ev" x="443" y="625" text-anchor="middle">leave-file</text>
+<path class="fa-line" d="M371,813 L371,779 L362,770 L344,770 L335,761 L335,715 L344,706 L408,706 L417,697 L417,656" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M371,813 L371,779 L362,770 L344,770 L335,761 L335,715 L344,706 L408,706 L417,697 L417,656"/>
+<rect class="fa-lbg" x="296" y="728" width="78" height="20"/>
+<text class="fa-ev" x="335" y="742" text-anchor="middle">leave-file</text>
 </g>
 <g class="fa-edge" data-edge="8">
-<path class="fa-line" d="M225,652 L225,665 L234,674 L246,674 L255,683 L255,757 L264,766 L346,766 L355,775 L355,802" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M225,652 L225,665 L234,674 L246,674 L255,683 L255,757 L264,766 L346,766 L355,775 L355,802"/>
-<rect class="fa-lbg" x="198" y="696" width="114" height="34"/>
-<text class="fa-ev" x="255" y="710" text-anchor="middle">job-closed</text>
-<text class="fa-ac" x="255" y="724" text-anchor="middle">/ print_open = 0</text>
+<path class="fa-line" d="M605,1189 L605,1176 L614,1167 L772,1167 L781,1158 L781,687 L772,678 L478,678 L469,669 L469,656" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M605,1189 L605,1176 L614,1167 L772,1167 L781,1158 L781,687 L772,678 L478,678 L469,669 L469,656"/>
+<rect class="fa-lbg" x="724" y="961" width="114" height="34"/>
+<text class="fa-ev" x="781" y="975" text-anchor="middle">job-closed</text>
+<text class="fa-ac" x="781" y="989" text-anchor="middle">/ print_open = 0</text>
 </g>
 <g class="fa-edge" data-edge="9">
-<path class="fa-line" d="M351,846 L351,859 L342,868 L263,868 L254,877 L254,923 L245,932 L245,932 L236,941 L236,954" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M351,846 L351,859 L342,868 L263,868 L254,877 L254,923 L245,932 L245,932 L236,941 L236,954"/>
-<rect class="fa-lbg" x="205" y="890" width="97" height="20"/>
-<text class="fa-ev" x="253.5" y="904" text-anchor="middle">open-filament</text>
+<path class="fa-line" d="M456,656 L456,683 L465,692 L629,692 L638,701 L638,792" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M456,656 L456,683 L465,692 L629,692 L638,701 L638,792"/>
+<rect class="fa-lbg" x="589" y="728" width="97" height="20"/>
+<text class="fa-ev" x="637.5" y="742" text-anchor="middle">open-filament</text>
 </g>
 <g class="fa-edge" data-edge="10">
-<path class="fa-line" d="M175,652 L175,954" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M175,652 L175,954"/>
-<rect class="fa-lbg" x="126" y="814" width="97" height="20"/>
-<text class="fa-ev" x="174.5" y="828" text-anchor="middle">open-filament</text>
+<path class="fa-line" d="M574,1189 L574,1162 L583,1153 L675,1153 L684,1144 L684,942 L681,939 L681,939 L678,936 L678,917" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M574,1189 L574,1162 L583,1153 L675,1153 L684,1144 L684,942 L681,939 L681,939 L678,936 L678,917"/>
+<rect class="fa-lbg" x="635" y="1051" width="97" height="20"/>
+<text class="fa-ev" x="683.5" y="1065" text-anchor="middle">open-filament</text>
 </g>
 <g class="fa-edge" data-edge="14">
-<path class="fa-line" d="M115,954 L115,941 L106,932 L53,932 L44,923 L44,496 L50,490 L50,490 L56,484 L56,468" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M115,954 L115,941 L106,932 L53,932 L44,923 L44,496 L50,490 L50,490 L56,484 L56,468"/>
-<rect class="fa-lbg" x="24" y="703" width="40" height="20"/>
-<text class="fa-ev" x="44" y="717" text-anchor="middle">home</text>
+<path class="fa-line" d="M598,917 L598,930 L589,939 L573,939 L564,948 L564,1039" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M598,917 L598,930 L589,939 L573,939 L564,948 L564,1039"/>
+<rect class="fa-lbg" x="544" y="968" width="40" height="20"/>
+<text class="fa-ev" x="564" y="982" text-anchor="middle">home</text>
 </g>
 <g class="fa-edge" data-edge="15">
-<path class="fa-line" d="M117,468 L117,481 L126,490 L145,490 L154,499 L154,559 L163,568 L166,568 L175,577 L175,590" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M117,468 L117,481 L126,490 L145,490 L154,499 L154,559 L163,568 L166,568 L175,577 L175,590"/>
-<rect class="fa-lbg" x="109" y="519" width="89" height="20"/>
-<text class="fa-gd" x="153.5" y="533" text-anchor="middle">[print_open]</text>
+<path class="fa-line" d="M544,1083 L544,1189" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M544,1083 L544,1189"/>
+<rect class="fa-lbg" x="499" y="1111" width="89" height="20"/>
+<text class="fa-gd" x="543.5" y="1125" text-anchor="middle">[print_open]</text>
 </g>
 <g class="fa-edge" data-edge="16">
-<path class="fa-line" d="M86,468 L86,771 L95,780 L331,780 L340,789 L340,802" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M86,468 L86,771 L95,780 L331,780 L340,789 L340,802"/>
+<path class="fa-line" d="M524,1039 L524,1026 L515,1017 L503,1017 L494,1008 L494,715 L485,706 L452,706 L443,697 L443,656" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M524,1039 L524,1026 L515,1017 L503,1017 L494,1008 L494,715 L485,706 L452,706 L443,697 L443,656"/>
 </g>
 <g class="fa-edge" data-edge="17">
-<path class="fa-line" d="M377,846 L377,954" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M377,846 L377,954"/>
-<rect class="fa-lbg" x="316" y="890" width="122" height="20"/>
-<text class="fa-ev" x="377" y="904" text-anchor="middle">start-calibration</text>
+<path class="fa-line" d="M404,656 L404,683 L395,692 L230,692 L221,701 L221,792" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M404,656 L404,683 L395,692 L230,692 L221,701 L221,792"/>
+<rect class="fa-lbg" x="160" y="728" width="122" height="20"/>
+<text class="fa-ev" x="221" y="742" text-anchor="middle">start-calibration</text>
 </g>
 <g class="fa-edge" data-edge="18">
-<path class="fa-line" d="M427,954 L427,941 L436,932 L504,932 L513,923 L513,877 L504,868 L412,868 L403,859 L403,846" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M427,954 L427,941 L436,932 L504,932 L513,923 L513,877 L504,868 L412,868 L403,859 L403,846"/>
-<rect class="fa-lbg" x="452" y="890" width="122" height="20"/>
-<text class="fa-ev" x="513" y="904" text-anchor="middle">calibration-saved</text>
+<path class="fa-line" d="M171,792 L171,779 L162,770 L94,770 L85,761 L85,687 L94,678 L382,678 L391,669 L391,656" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M171,792 L171,779 L162,770 L94,770 L85,761 L85,687 L94,678 L382,678 L391,669 L391,656"/>
+<rect class="fa-lbg" x="24" y="728" width="122" height="20"/>
+<text class="fa-ev" x="85" y="742" text-anchor="middle">calibration-saved</text>
 </g>
-<rect class="fa-dot" x="588" y="27" width="10" height="10"/>
+<rect class="fa-dot" x="428" y="27" width="10" height="10"/>
 <g class="fa-state fa-initial" data-state="waiting">
-<path d="M512,84 H684 V128 H502 V94 Z"/>
-<text x="593" y="111" text-anchor="middle">Waiting for Klipper</text>
+<path d="M352,68 H524 V112 H342 V78 Z"/>
+<text x="433" y="95" text-anchor="middle">Waiting for Klipper</text>
 </g>
 <g class="fa-state fa-sub-machine" data-state="connecting" data-child="printer-connection">
-<path d="M527,236 H669 V298 H517 V246 Z"/>
-<text x="593" y="263" text-anchor="middle">Connecting</text>
-<text class="fa-child" x="593" y="282" text-anchor="middle">has its own machine</text>
+<path d="M367,188 H509 V250 H357 V198 Z"/>
+<text x="433" y="215" text-anchor="middle">Connecting</text>
+<text class="fa-child" x="433" y="234" text-anchor="middle">has its own machine</text>
 </g>
 <g class="fa-state fa-choice" data-state="first-page">
-<path d="M545,418 H650 V462 H535 V428 Z"/>
-<text x="592.5" y="445" text-anchor="middle">First page</text>
+<path d="M385,326 H490 V370 H375 V336 Z"/>
+<text x="432.5" y="353" text-anchor="middle">First page</text>
 </g>
 <g class="fa-state" data-state="guide">
-<path d="M522,599 H634 V643 H512 V609 Z"/>
-<text x="573" y="626" text-anchor="middle">Setup guide</text>
-</g>
-<g class="fa-state fa-choice" data-state="home-page">
-<path d="M35,424 H147 V468 H25 V434 Z"/>
-<text x="86" y="451" text-anchor="middle">Home button</text>
+<path d="M362,462 H474 V506 H352 V472 Z"/>
+<text x="413" y="489" text-anchor="middle">Setup guide</text>
 </g>
 <g class="fa-state" data-state="idle">
-<path d="M335,802 H429 V846 H325 V812 Z"/>
-<text x="377" y="829" text-anchor="middle">Idle</text>
+<path d="M388,612 H482 V656 H378 V622 Z"/>
+<text x="430" y="639" text-anchor="middle">Idle</text>
 </g>
 <g class="fa-state fa-sub-machine" data-state="file-page" data-child="printer-precheck">
-<path d="M282,406 H424 V468 H272 V416 Z"/>
-<text x="348" y="433" text-anchor="middle">File preview</text>
-<text class="fa-child" x="348" y="452" text-anchor="middle">has its own machine</text>
-</g>
-<g class="fa-state fa-sub-machine" data-state="printing" data-child="printer-print-job">
-<path d="M134,590 H276 V652 H124 V600 Z"/>
-<text x="200" y="617" text-anchor="middle">Print job</text>
-<text class="fa-child" x="200" y="636" text-anchor="middle">has its own machine</text>
+<path d="M330,813 H472 V875 H320 V823 Z"/>
+<text x="396" y="840" text-anchor="middle">File preview</text>
+<text class="fa-child" x="396" y="859" text-anchor="middle">has its own machine</text>
 </g>
 <g class="fa-state fa-sub-machine" data-state="filament-page" data-child="printer-filament-load">
-<path d="M64,954 H296 V1079 H54 V964 Z"/>
-<text x="175" y="981" text-anchor="middle">Filament page</text>
-<text class="fa-child" x="175" y="1000" text-anchor="middle">has its own machine</text>
+<path d="M527,792 H759 V917 H517 V802 Z"/>
+<text x="638" y="819" text-anchor="middle">Filament page</text>
+<text class="fa-child" x="638" y="838" text-anchor="middle">has its own machine</text>
 </g>
-<line class="fa-split" x1="54" y1="1016" x2="296" y2="1016"/>
-<g class="fa-edge fa-stay" data-edge="11"><rect class="fa-hit" x="58" y="1022" width="234" height="17"/><text x="68" y="1034.5"><tspan class="fa-ev">filament-start</tspan><tspan class="fa-gd" dx="7">/ filament_busy = 1</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="12"><rect class="fa-hit" x="58" y="1039" width="234" height="17"/><text x="68" y="1051.5"><tspan class="fa-ev">filament-end</tspan><tspan class="fa-gd" dx="7">/ filament_busy = 0</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="13"><rect class="fa-hit" x="58" y="1056" width="234" height="17"/><text x="68" y="1068.5"><tspan class="fa-ev">home</tspan><tspan class="fa-gd" dx="7">[filament_busy]</tspan></text></g>
+<line class="fa-split" x1="517" y1="854" x2="759" y2="854"/>
+<g class="fa-edge fa-stay" data-edge="11"><rect class="fa-hit" x="521" y="860" width="234" height="17"/><text x="531" y="872.5"><tspan class="fa-ev">filament-start</tspan><tspan class="fa-gd" dx="7">/ filament_busy = 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="12"><rect class="fa-hit" x="521" y="877" width="234" height="17"/><text x="531" y="889.5"><tspan class="fa-ev">filament-end</tspan><tspan class="fa-gd" dx="7">/ filament_busy = 0</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="13"><rect class="fa-hit" x="521" y="894" width="234" height="17"/><text x="531" y="906.5"><tspan class="fa-ev">home</tspan><tspan class="fa-gd" dx="7">[filament_busy]</tspan></text></g>
+<g class="fa-state fa-choice" data-state="home-page">
+<path d="M493,1039 H605 V1083 H483 V1049 Z"/>
+<text x="544" y="1066" text-anchor="middle">Home button</text>
+</g>
+<g class="fa-state fa-sub-machine" data-state="printing" data-child="printer-print-job">
+<path d="M493,1189 H635 V1251 H483 V1199 Z"/>
+<text x="559" y="1216" text-anchor="middle">Print job</text>
+<text class="fa-child" x="559" y="1235" text-anchor="middle">has its own machine</text>
+</g>
 <g class="fa-state fa-sub-machine" data-state="calibrating" data-child="printer-leveling">
-<path d="M336,954 H478 V1016 H326 V964 Z"/>
-<text x="402" y="981" text-anchor="middle">Calibration</text>
-<text class="fa-child" x="402" y="1000" text-anchor="middle">has its own machine</text>
+<path d="M130,792 H272 V854 H120 V802 Z"/>
+<text x="196" y="819" text-anchor="middle">Calibration</text>
+<text class="fa-child" x="196" y="838" text-anchor="middle">has its own machine</text>
 </g>
 </g></svg>

@@ -4,13 +4,13 @@ Generated from [`data/printer/printer-print-mesh.json`](../../data/printer/print
 
 [Atlas](../../README.md) / [Printing and motion control](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Printer control](printer-overview.md) / [Print job](printer-print-job.md) / [Preparing a print](printer-print-start.md)
 
-With the option for leveling before every print, the probe measures 25 points three times each. Afterwards the Z position is shifted by 0.25 mm. An error skips the shift, but the matched code still goes on to preheating.
+With the option for leveling before every print, the probe measures 25 points three times each. Afterwards the Z position is shifted by 0.25 mm. If the probe or the measurement fails, the print is cancelled.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/printer-print-mesh)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
-| sequence | 4 (flag or counter) | 7 | 12 |  |
+| sequence | 4 (flag or counter) | 8 | 12 |  |
 
 ![State diagram: Bed measurement before a print](../../svg/printer/printer-print-mesh.svg)
 
@@ -23,6 +23,7 @@ stateDiagram-v2
     state "Any error?" as s4
     state "Shift Z" as s5
     state "To preheating" as s6
+    state "Print cancelled" as s7
     [*] --> s0
     s0 --> s1: begin
     s1 --> s2: two-seconds
@@ -33,10 +34,11 @@ stateDiagram-v2
     s3 --> s3: sample
     s3 --> s4: mesh-reply [probe_error]
     s3 --> s4: mesh-reply
-    s4 --> s6: [pin_failed || mesh_failed]
+    s4 --> s7: [pin_failed || mesh_failed]
     s4 --> s5
     s5 --> s6
     s6 --> [*]
+    s7 --> [*]
 ```
 
 ## States
@@ -48,8 +50,9 @@ stateDiagram-v2
 | Probe clear? |  | choice | The application clears the level probe before it is used. |  |
 | Probing |  | normal | The probe touches the bed 75 times: 25 points with three samples each. |  |
 | Any error? |  | choice | Three error flags are checked together. |  |
-| Shift Z |  | normal | The position is read, and G92 declares it 0.25 mm higher than it was. On entry: `z_shift = 25`. |  |
+| Shift Z |  | normal | The position is read, and G92 declares it 0.25 mm lower than it was. On entry: `z_shift = -25`. |  |
 | To preheating |  | final | The view closes and the bed is heated for the print. |  |
+| Print cancelled |  | final | The page runs the same function as its cancel button. |  |
 
 ## Transitions
 
@@ -64,7 +67,7 @@ stateDiagram-v2
 | 6 | Probing | sample |  | Probing | All 25 points are full. Further samples are ignored. |  |  | [`print_w24.cpp:184`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp#L184) |
 | 7 | Probing | mesh-reply | `probe_error` | Any error? | The error is noted. The rest runs as usual: Z moves to 200, the axes home and the bed heater stops. | `mesh_failed = 1`<br>`bed_target = 0` |  | [`print_w24.cpp:133`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp#L133) |
 | 8 | Probing | mesh-reply |  | Any error? | The measured mesh is loaded, Z moves to 200, the axes home and the bed heater stops. | `bed_target = 0` |  | [`print_w24.cpp:136`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp#L136) |
-| 9 | Any error? | automatic | `pin_failed \|\| mesh_failed` | To preheating | An error flag is set. The view closes and preheating follows without the Z shift. |  |  | [`print_ui.cpp:1148`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp#L1148) |
+| 9 | Any error? | automatic | `pin_failed \|\| mesh_failed` | Print cancelled | An error flag is set. The Z shift is skipped and the print is cancelled. |  | `Print::on_dataCancel_clicked` | [`print_methods_w5.cpp:175`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w5.cpp#L175) |
 | 10 | Any error? | automatic |  | Shift Z | There is no error, and the Z position is corrected. |  | `Print::resetZcheck` | [`print_ui.cpp:1150`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp#L1150) |
 | 11 | Shift Z | automatic |  | To preheating | The view closes and preheating follows. |  |  | [`print_w24.cpp:240`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp#L240) |
 
@@ -105,11 +108,10 @@ stateDiagram-v2
 
 ## Findings
 
-- In the matched code a level probe that cannot be cleared or a failed measurement does not stop the print. Both paths end in preheating.
 - The start resets the point counter but not the sample counter. A measurement that stops in the middle of a point would shift the samples of the next one on the same page.
 
 ## Open questions and notes
 
 - A third error flag belongs to the check of the finished mesh: a spread above 1.5 mm or a lowest point above 5 mm sets it (print_w7.cpp:85 and :88). Its caller is not matched.
-- The measurement command itself is a placeholder in the reconstruction. The reverse engineering notes name BED_MESH_CALIBRATE.
+- The measurement command is BED_MESH_CALIBRATE.
 - Two buttons on the measurement view, one to go on and one to cancel, are left out because the code that shows them is not matched.

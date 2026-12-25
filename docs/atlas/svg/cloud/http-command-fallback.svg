@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 627 921" width="627" height="921" role="img" aria-labelledby="t d" data-machine="http-command-fallback" data-body="0 82 627 839">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 681 873" width="681" height="873" role="img" aria-labelledby="t d" data-machine="http-command-fallback" data-body="0 82 681 791">
 <title id="t">HTTP command polling</title><desc id="d">When the MQTT link drops, HttpCmdManager asks the cloud for commands over HTTP. The server sets the poll interval, and the thread stays alive after MQTT returns.</desc>
 <style>
+svg{text-rendering:geometricPrecision}
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
 .fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
@@ -25,80 +26,80 @@
 .fa-head{fill:#8d7a80}
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<path class="fa-bg" d="M16,0 H627 V921 H0 V16 Z"/>
+<path class="fa-bg" d="M16,0 H681 V873 H0 V16 Z"/>
 <g class="fa-header"><text class="fa-title" x="24" y="38">HTTP command polling</text>
 <text class="fa-sub" x="24" y="58">Lifecycle, level 2, cloud: 4 states, 16 transitions</text>
-<line class="fa-rule" x1="24" y1="72" x2="603" y2="72"/></g>
+<line class="fa-rule" x1="24" y1="72" x2="657" y2="72"/></g>
 <g class="fa-body" transform="translate(0.0,82)">
 <g class="fa-edge" data-init="1">
-<path class="fa-line" d="M458,40 L458,84" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M458,40 L458,84"/>
+<path class="fa-line" d="M303,40 L303,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M303,40 L303,68"/>
 </g>
 <g class="fa-edge" data-edge="2">
-<path class="fa-line" d="M385,208 L385,221 L376,230 L328,230 L319,239 L319,330" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M385,208 L385,221 L376,230 L328,230 L319,239 L319,330"/>
-<rect class="fa-lbg" x="262" y="252" width="114" height="34"/>
-<text class="fa-ev" x="319" y="266" text-anchor="middle">mqtt-up</text>
-<text class="fa-ac" x="319" y="280" text-anchor="middle">/ mqttOnline = 1</text>
+<path class="fa-line" d="M375,192 L375,205 L384,214 L591,214 L600,223 L600,527 L591,536 L341,536 L332,545 L332,558" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M375,192 L375,205 L384,214 L591,214 L600,223 L600,527 L591,536 L341,536 L332,545 L332,558"/>
+<rect class="fa-lbg" x="543" y="343" width="114" height="34"/>
+<text class="fa-ev" x="600" y="357" text-anchor="middle">mqtt-up</text>
+<text class="fa-ac" x="600" y="371" text-anchor="middle">/ mqttOnline = 1</text>
 </g>
 <g class="fa-edge" data-edge="5">
-<path class="fa-line" d="M458,208 L458,494 L449,503 L349,503 L340,512 L340,539" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M458,208 L458,494 L449,503 L349,503 L340,512 L340,539"/>
-<rect class="fa-lbg" x="401" y="349.5" width="114" height="34"/>
-<text class="fa-ev" x="458" y="363.5" text-anchor="middle">mqtt-lost</text>
-<text class="fa-ac" x="458" y="377.5" text-anchor="middle">/ mqttOnline = 0</text>
+<path class="fa-line" d="M303,192 L303,298" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M303,192 L303,298"/>
+<rect class="fa-lbg" x="246" y="236" width="114" height="34"/>
+<text class="fa-ev" x="303" y="250" text-anchor="middle">mqtt-lost</text>
+<text class="fa-ac" x="303" y="264" text-anchor="middle">/ mqttOnline = 0</text>
 </g>
 <g class="fa-edge" data-edge="6">
-<path class="fa-line" d="M293,403 L293,416 L284,425 L138,425 L129,434 L129,539" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M293,403 L293,416 L284,425 L138,425 L129,434 L129,539"/>
-<rect class="fa-lbg" x="72" y="447" width="114" height="34"/>
-<text class="fa-ev" x="129" y="461" text-anchor="middle">mqtt-lost</text>
-<text class="fa-ac" x="129" y="475" text-anchor="middle">/ mqttOnline = 0</text>
+<path class="fa-line" d="M306,558 L306,531 L315,522 L399,522 L408,513 L408,422" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M306,558 L306,531 L315,522 L399,522 L408,513 L408,422"/>
+<rect class="fa-lbg" x="351" y="466" width="114" height="34"/>
+<text class="fa-ev" x="408" y="480" text-anchor="middle">mqtt-lost</text>
+<text class="fa-ac" x="408" y="494" text-anchor="middle">/ mqttOnline = 0</text>
 </g>
 <g class="fa-edge" data-edge="7">
-<path class="fa-line" d="M235,539 L235,512 L244,503 L310,503 L319,494 L319,403" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M235,539 L235,512 L244,503 L310,503 L319,494 L319,403"/>
-<rect class="fa-lbg" x="262" y="447" width="114" height="34"/>
-<text class="fa-ev" x="319" y="461" text-anchor="middle">mqtt-up</text>
-<text class="fa-ac" x="319" y="475" text-anchor="middle">/ mqttOnline = 1</text>
+<path class="fa-line" d="M303,422 L303,435 L294,444 L289,444 L280,453 L280,558" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M303,422 L303,435 L294,444 L289,444 L280,453 L280,558"/>
+<rect class="fa-lbg" x="223" y="466" width="114" height="34"/>
+<text class="fa-ev" x="280" y="480" text-anchor="middle">mqtt-up</text>
+<text class="fa-ac" x="280" y="494" text-anchor="middle">/ mqttOnline = 1</text>
 </g>
 <g class="fa-edge" data-edge="13">
-<path class="fa-line" d="M345,403 L345,416 L354,425 L434,425 L443,434 L443,508 L452,517 L486,517 L495,526 L495,771" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M345,403 L345,416 L354,425 L434,425 L443,434 L443,508 L452,517 L486,517 L495,526 L495,771"/>
-<rect class="fa-lbg" x="475" y="591" width="40" height="20"/>
-<text class="fa-ev" x="495" y="605" text-anchor="middle">stop</text>
+<path class="fa-line" d="M306,631 L306,692 L297,701 L232,701 L223,710 L223,723" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M306,631 L306,692 L297,701 L232,701 L223,710 L223,723"/>
+<rect class="fa-lbg" x="286" y="659" width="40" height="20"/>
+<text class="fa-ev" x="306" y="673" text-anchor="middle">stop</text>
 </g>
 <g class="fa-edge" data-edge="14">
-<path class="fa-line" d="M235,663 L235,740 L244,749 L460,749 L469,758 L469,771" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M235,663 L235,740 L244,749 L460,749 L469,758 L469,771"/>
-<rect class="fa-lbg" x="215" y="707" width="40" height="20"/>
-<text class="fa-ev" x="235" y="721" text-anchor="middle">stop</text>
+<path class="fa-line" d="M197,422 L197,723" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M197,422 L197,723"/>
+<rect class="fa-lbg" x="177" y="584.5" width="40" height="20"/>
+<text class="fa-ev" x="197" y="598.5" text-anchor="middle">stop</text>
 </g>
 <g class="fa-edge" data-edge="15">
-<path class="fa-line" d="M521,771 L521,757 L529,749 L529,749 L537,741 L537,233.5 L533.5,230 L533.5,230 L530,226.5 L530,208" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M521,771 L521,757 L529,749 L529,749 L537,741 L537,233.5 L533.5,230 L533.5,230 L530,226.5 L530,208"/>
-<rect class="fa-lbg" x="492" y="454" width="90" height="20"/>
-<text class="fa-ev" x="537" y="468" text-anchor="middle">thread-ended</text>
+<path class="fa-line" d="M171,723 L171,710 L162,701 L78,701 L69,692 L69,223 L78,214 L221,214 L230,205 L230,192" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M171,723 L171,710 L162,701 L78,701 L69,692 L69,223 L78,214 L221,214 L230,205 L230,192"/>
+<rect class="fa-lbg" x="24" y="473" width="90" height="20"/>
+<text class="fa-ev" x="69" y="487" text-anchor="middle">thread-ended</text>
 </g>
-<rect class="fa-dot" x="453" y="27" width="10" height="10"/>
+<rect class="fa-dot" x="298" y="27" width="10" height="10"/>
 <g class="fa-state fa-initial" data-state="stopped">
-<path d="M322,84 H603 V208 H312 V94 Z"/>
-<text x="457.5" y="111" text-anchor="middle">Stopped</text>
+<path d="M167,68 H448 V192 H157 V78 Z"/>
+<text x="302.5" y="95" text-anchor="middle">Stopped</text>
 </g>
-<line class="fa-split" x1="312" y1="128" x2="603" y2="128"/>
-<g class="fa-edge fa-stay" data-edge="0"><rect class="fa-hit" x="316" y="134" width="283" height="17"/><text x="326" y="146.5"><tspan class="fa-ev">mqtt-up</tspan><tspan class="fa-gd" dx="7">[!haveToken] / mqttOnline = 1</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="1"><rect class="fa-hit" x="316" y="151" width="283" height="17"/><text x="326" y="163.5"><tspan class="fa-ev">mqtt-up</tspan><tspan class="fa-gd" dx="7">[!threadStarts] / mqttOnline = 1</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="3"><rect class="fa-hit" x="316" y="168" width="283" height="17"/><text x="326" y="180.5"><tspan class="fa-ev">mqtt-lost</tspan><tspan class="fa-gd" dx="7">[!haveToken] / mqttOnline = 0</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="4"><rect class="fa-hit" x="316" y="185" width="283" height="17"/><text x="326" y="197.5"><tspan class="fa-ev">mqtt-lost</tspan><tspan class="fa-gd" dx="7">[!threadStarts] / mqttOnline = 0</tspan></text></g>
-<g class="fa-state" data-state="standby">
-<path d="M277,330 H371 V403 H267 V340 Z"/>
-<text x="319" y="357" text-anchor="middle">Standby</text>
-</g>
-<line class="fa-split" x1="267" y1="374" x2="371" y2="374"/>
-<g class="fa-edge fa-stay" data-edge="8"><rect class="fa-hit" x="271" y="380" width="96" height="17"/><text x="281" y="392.5"><tspan class="fa-ev">mqtt-up</tspan></text></g>
+<line class="fa-split" x1="157" y1="112" x2="448" y2="112"/>
+<g class="fa-edge fa-stay" data-edge="0"><rect class="fa-hit" x="161" y="118" width="283" height="17"/><text x="171" y="130.5"><tspan class="fa-ev">mqtt-up</tspan><tspan class="fa-gd" dx="7">[!haveToken] / mqttOnline = 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="1"><rect class="fa-hit" x="161" y="135" width="283" height="17"/><text x="171" y="147.5"><tspan class="fa-ev">mqtt-up</tspan><tspan class="fa-gd" dx="7">[!threadStarts] / mqttOnline = 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="3"><rect class="fa-hit" x="161" y="152" width="283" height="17"/><text x="171" y="164.5"><tspan class="fa-ev">mqtt-lost</tspan><tspan class="fa-gd" dx="7">[!haveToken] / mqttOnline = 0</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="4"><rect class="fa-hit" x="161" y="169" width="283" height="17"/><text x="171" y="181.5"><tspan class="fa-ev">mqtt-lost</tspan><tspan class="fa-gd" dx="7">[!threadStarts] / mqttOnline = 0</tspan></text></g>
 <g class="fa-state" data-state="polling">
-<path d="M34,539 H445 V663 H24 V549 Z"/>
-<text x="234.5" y="566" text-anchor="middle">Polling</text>
+<path d="M102,298 H513 V422 H92 V308 Z"/>
+<text x="302.5" y="325" text-anchor="middle">Polling</text>
 </g>
-<line class="fa-split" x1="24" y1="583" x2="445" y2="583"/>
-<g class="fa-edge fa-stay" data-edge="9"><rect class="fa-hit" x="28" y="589" width="413" height="17"/><text x="38" y="601.5"><tspan class="fa-ev">mqtt-lost</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="10"><rect class="fa-hit" x="28" y="606" width="413" height="17"/><text x="38" y="618.5"><tspan class="fa-ev">heartbeat</tspan><tspan class="fa-gd" dx="7">[!heartbeatOk] / return false</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="11"><rect class="fa-hit" x="28" y="623" width="413" height="17"/><text x="38" y="635.5"><tspan class="fa-ev">heartbeat</tspan><tspan class="fa-gd" dx="7">[serverInterval &lt; 1 || serverInter…] / interval = 3 …</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="12"><rect class="fa-hit" x="28" y="640" width="413" height="17"/><text x="38" y="652.5"><tspan class="fa-ev">heartbeat</tspan><tspan class="fa-gd" dx="7">/ interval = serverInterval …</tspan></text></g>
+<line class="fa-split" x1="92" y1="342" x2="513" y2="342"/>
+<g class="fa-edge fa-stay" data-edge="9"><rect class="fa-hit" x="96" y="348" width="413" height="17"/><text x="106" y="360.5"><tspan class="fa-ev">mqtt-lost</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="10"><rect class="fa-hit" x="96" y="365" width="413" height="17"/><text x="106" y="377.5"><tspan class="fa-ev">heartbeat</tspan><tspan class="fa-gd" dx="7">[!heartbeatOk] / return false</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="11"><rect class="fa-hit" x="96" y="382" width="413" height="17"/><text x="106" y="394.5"><tspan class="fa-ev">heartbeat</tspan><tspan class="fa-gd" dx="7">[serverInterval &lt; 1 || serverInter…] / interval = 3 …</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="12"><rect class="fa-hit" x="96" y="399" width="413" height="17"/><text x="106" y="411.5"><tspan class="fa-ev">heartbeat</tspan><tspan class="fa-gd" dx="7">/ interval = serverInterval …</tspan></text></g>
+<g class="fa-state" data-state="standby">
+<path d="M264,558 H358 V631 H254 V568 Z"/>
+<text x="306" y="585" text-anchor="middle">Standby</text>
+</g>
+<line class="fa-split" x1="254" y1="602" x2="358" y2="602"/>
+<g class="fa-edge fa-stay" data-edge="8"><rect class="fa-hit" x="258" y="608" width="96" height="17"/><text x="268" y="620.5"><tspan class="fa-ev">mqtt-up</tspan></text></g>
 <g class="fa-state" data-state="stopping">
-<path d="M453,771 H547 V815 H443 V781 Z"/>
-<text x="495" y="798" text-anchor="middle">Stopping</text>
+<path d="M155,723 H249 V767 H145 V733 Z"/>
+<text x="197" y="750" text-anchor="middle">Stopping</text>
 </g>
 </g></svg>

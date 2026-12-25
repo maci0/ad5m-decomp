@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 697 1016" width="697" height="1016" role="img" aria-labelledby="t d" data-machine="mcu-config" data-body="0 82 697 934">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 993 821" width="993" height="821" role="img" aria-labelledby="t d" data-machine="mcu-config" data-body="0 82 993 739">
 <title id="t">Configuration and move pool</title><desc id="d">The host names every motor, heater and sensor as a numbered object, then freezes the setup. Only a restart opens it again.</desc>
 <style>
+svg{text-rendering:geometricPrecision}
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
 .fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
@@ -25,97 +26,97 @@
 .fa-head{fill:#8d7a80}
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<path class="fa-bg" d="M16,0 H697 V1016 H0 V16 Z"/>
+<path class="fa-bg" d="M16,0 H993 V821 H0 V16 Z"/>
 <g class="fa-header"><text class="fa-title" x="24" y="38">Configuration and move pool</text>
 <text class="fa-sub" x="24" y="58">Lifecycle, level 2, mcu: 4 states, 16 transitions</text>
-<line class="fa-rule" x1="24" y1="72" x2="673" y2="72"/></g>
+<line class="fa-rule" x1="24" y1="72" x2="969" y2="72"/></g>
 <g class="fa-body" transform="translate(0.0,82)">
 <g class="fa-edge" data-init="1">
-<path class="fa-line" d="M657,613 L657,640 L648,649 L559,649 L550,658 L550,671" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M657,613 L657,640 L648,649 L559,649 L550,658 L550,671"/>
+<path class="fa-line" d="M552,175 L552,188 L543,197 L510,197 L501,206 L501,219" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M552,175 L552,188 L543,197 L510,197 L501,206 L501,219"/>
 </g>
 <g class="fa-edge" data-edge="1">
-<path class="fa-line" d="M519,83 L519,96 L528,105 L617,105 L626,114 L626,626 L617,635 L533,635 L524,644 L524,671" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M519,83 L519,96 L528,105 L617,105 L626,114 L626,626 L617,635 L533,635 L524,644 L524,671"/>
-<rect class="fa-lbg" x="578" y="336" width="95" height="34"/>
-<text class="fa-ev" x="625.5" y="350" text-anchor="middle">reset</text>
-<text class="fa-ac" x="625.5" y="364" text-anchor="middle">/ table = 0 …</text>
+<path class="fa-line" d="M467,83 L467,219" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M467,83 L467,219"/>
+<rect class="fa-lbg" x="419" y="141" width="95" height="34"/>
+<text class="fa-ev" x="466.5" y="155" text-anchor="middle">reset</text>
+<text class="fa-ac" x="466.5" y="169" text-anchor="middle">/ table = 0 …</text>
 </g>
 <g class="fa-edge" data-edge="5">
-<path class="fa-line" d="M337,83 L337,96 L328,105 L82,105 L73,114 L73,411 L82,420 L364,420 L373,429 L373,442" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M337,83 L337,96 L328,105 L82,105 L73,114 L73,411 L82,420 L364,420 L373,429 L373,442"/>
-<rect class="fa-lbg" x="24" y="238.5" width="97" height="34"/>
-<text class="fa-ev" x="72.5" y="252.5" text-anchor="middle">allocate-oids</text>
-<text class="fa-gd" x="72.5" y="266.5" text-anchor="middle">[table]</text>
+<path class="fa-line" d="M376,83 L376,96 L367,105 L82,105 L73,114 L73,577 L82,586 L450,586 L459,595 L459,608" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M376,83 L376,96 L367,105 L82,105 L73,114 L73,577 L82,586 L450,586 L459,595 L459,608"/>
+<rect class="fa-lbg" x="24" y="307" width="97" height="34"/>
+<text class="fa-ev" x="72.5" y="321" text-anchor="middle">allocate-oids</text>
+<text class="fa-gd" x="72.5" y="335" text-anchor="middle">[table]</text>
 </g>
 <g class="fa-edge" data-edge="6">
-<path class="fa-line" d="M524,715 L524,728 L515,737 L508,737 L499,746 L499,837" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M524,715 L524,728 L515,737 L508,737 L499,746 L499,837"/>
-<rect class="fa-lbg" x="450" y="759" width="97" height="34"/>
-<text class="fa-ev" x="498.5" y="773" text-anchor="middle">allocate-oids</text>
-<text class="fa-ac" x="498.5" y="787" text-anchor="middle">/ table = 1 …</text>
+<path class="fa-line" d="M501,263 L501,385" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M501,263 L501,385"/>
+<rect class="fa-lbg" x="452" y="307" width="97" height="34"/>
+<text class="fa-ev" x="500.5" y="321" text-anchor="middle">allocate-oids</text>
+<text class="fa-ac" x="500.5" y="335" text-anchor="middle">/ table = 1 …</text>
 </g>
 <g class="fa-edge" data-edge="9">
-<path class="fa-line" d="M428,83 L428,442" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M428,83 L428,442"/>
-<rect class="fa-lbg" x="379" y="245.5" width="97" height="20"/>
-<text class="fa-ev" x="427.5" y="259.5" text-anchor="middle">create-object</text>
+<path class="fa-line" d="M422,83 L422,110 L413,119 L193,119 L184,128 L184,563 L193,572 L464,572 L473,581 L473,608" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M422,83 L422,110 L413,119 L193,119 L184,128 L184,563 L193,572 L464,572 L473,581 L473,608"/>
+<rect class="fa-lbg" x="135" y="314" width="97" height="20"/>
+<text class="fa-ev" x="183.5" y="328" text-anchor="middle">create-object</text>
 </g>
 <g class="fa-edge" data-edge="10">
-<path class="fa-line" d="M283,292 L283,305 L292,314 L312,314 L321,323 L321,383 L330,392 L401,392 L410,401 L410,442" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M283,292 L283,305 L292,314 L312,314 L321,323 L321,383 L330,392 L401,392 L410,401 L410,442"/>
-<rect class="fa-lbg" x="288" y="343" width="65" height="20"/>
-<text class="fa-ev" x="320.5" y="357" text-anchor="middle">finalize</text>
+<path class="fa-line" d="M758,458 L758,471 L749,480 L730,480 L721,489 L721,549 L712,558 L523,558 L514,567 L514,608" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M758,458 L758,471 L749,480 L730,480 L721,489 L721,549 L712,558 L523,558 L514,567 L514,608"/>
+<rect class="fa-lbg" x="688" y="509" width="65" height="20"/>
+<text class="fa-ev" x="720.5" y="523" text-anchor="middle">finalize</text>
 </g>
 <g class="fa-edge" data-edge="11">
-<path class="fa-line" d="M473,83 L473,110 L482,119 L538,119 L547,128 L547,383 L538,392 L456,392 L447,401 L447,442" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M473,83 L473,110 L482,119 L538,119 L547,128 L547,383 L538,392 L456,392 L447,401 L447,442"/>
-<rect class="fa-lbg" x="490" y="238.5" width="114" height="34"/>
-<text class="fa-ev" x="547" y="252.5" text-anchor="middle">finalize</text>
-<text class="fa-gd" x="547" y="266.5" text-anchor="middle">[free_slots &lt; 1]</text>
+<path class="fa-line" d="M558,83 L558,96 L567,105 L903,105 L912,114 L912,577 L903,586 L551,586 L542,595 L542,608" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M558,83 L558,96 L567,105 L903,105 L912,114 L912,577 L903,586 L551,586 L542,595 L542,608"/>
+<rect class="fa-lbg" x="855" y="307" width="114" height="34"/>
+<text class="fa-ev" x="912" y="321" text-anchor="middle">finalize</text>
+<text class="fa-gd" x="912" y="335" text-anchor="middle">[free_slots &lt; 1]</text>
 </g>
 <g class="fa-edge" data-edge="12">
-<path class="fa-line" d="M383,83 L383,110 L374,119 L259,119 L250,128 L250,219" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M383,83 L383,110 L374,119 L259,119 L250,128 L250,219"/>
-<rect class="fa-lbg" x="137" y="141" width="225" height="34"/>
-<text class="fa-ev" x="249.5" y="155" text-anchor="middle">finalize</text>
-<text class="fa-ac" x="249.5" y="169" text-anchor="middle">/ move_count = min(free_slots, … …</text>
+<path class="fa-line" d="M512,83 L512,110 L521,119 L769,119 L778,128 L778,356.5 L784.5,363 L784.5,363 L791,369.5 L791,385" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M512,83 L512,110 L521,119 L769,119 L778,128 L778,356.5 L784.5,363 L784.5,363 L791,369.5 L791,385"/>
+<rect class="fa-lbg" x="665" y="224" width="225" height="34"/>
+<text class="fa-ev" x="777.5" y="238" text-anchor="middle">finalize</text>
+<text class="fa-ac" x="777.5" y="252" text-anchor="middle">/ move_count = min(free_slots, … …</text>
 </g>
 <g class="fa-edge" data-edge="13">
-<path class="fa-line" d="M391,442 L391,415 L382,406 L226,406 L217,397 L217,292" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M391,442 L391,415 L382,406 L226,406 L217,397 L217,292"/>
-<rect class="fa-lbg" x="160" y="336" width="114" height="34"/>
-<text class="fa-ev" x="217" y="350" text-anchor="middle">clear-shutdown</text>
-<text class="fa-gd" x="217" y="364" text-anchor="middle">[move_count &gt; 0]</text>
+<path class="fa-line" d="M528,608 L528,581 L537,572 L815,572 L824,563 L824,458" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M528,608 L528,581 L537,572 L815,572 L824,563 L824,458"/>
+<rect class="fa-lbg" x="767" y="502" width="114" height="34"/>
+<text class="fa-ev" x="824" y="516" text-anchor="middle">clear-shutdown</text>
+<text class="fa-gd" x="824" y="530" text-anchor="middle">[move_count &gt; 0]</text>
 </g>
 <g class="fa-edge" data-edge="14">
-<path class="fa-line" d="M391,549 L391,837" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M391,549 L391,837"/>
-<rect class="fa-lbg" x="339" y="676" width="103" height="34"/>
-<text class="fa-ev" x="390.5" y="690" text-anchor="middle">clear-shutdown</text>
-<text class="fa-gd" x="390.5" y="704" text-anchor="middle">[table]</text>
+<path class="fa-line" d="M501,608 L501,458" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M501,608 L501,458"/>
+<rect class="fa-lbg" x="449" y="502" width="103" height="34"/>
+<text class="fa-ev" x="500.5" y="516" text-anchor="middle">clear-shutdown</text>
+<text class="fa-gd" x="500.5" y="530" text-anchor="middle">[table]</text>
 </g>
 <g class="fa-edge" data-edge="15">
-<path class="fa-line" d="M428,549 L428,562 L437,571 L489,571 L498,580 L498,671" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M428,549 L428,562 L437,571 L489,571 L498,580 L498,671"/>
-<rect class="fa-lbg" x="446" y="593" width="103" height="20"/>
-<text class="fa-ev" x="497.5" y="607" text-anchor="middle">clear-shutdown</text>
+<path class="fa-line" d="M487,608 L487,567 L478,558 L268,558 L259,549 L259,294 L268,285 L458,285 L467,276 L467,263" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M487,608 L487,567 L478,558 L268,558 L259,549 L259,294 L268,285 L458,285 L467,276 L467,263"/>
+<rect class="fa-lbg" x="207" y="411.5" width="103" height="20"/>
+<text class="fa-ev" x="258.5" y="425.5" text-anchor="middle">clear-shutdown</text>
 </g>
-<rect class="fa-dot" x="652" y="600" width="10" height="10"/>
-<g class="fa-any"><path d="M300,24 H564 V83 H292 V32 Z"/><text x="428" y="43" text-anchor="middle">any state</text></g>
-<line class="fa-split" x1="292" y1="54" x2="564" y2="54"/>
-<g class="fa-edge fa-stay" data-edge="0"><rect class="fa-hit" x="296" y="60" width="264" height="17"/><text x="306" y="72.5"><tspan class="fa-ev">get-config</tspan><tspan class="fa-gd" dx="7">/ reported = move_count != 0</tspan></text></g>
+<rect class="fa-dot" x="547" y="162" width="10" height="10"/>
+<g class="fa-any"><path d="M339,24 H603 V83 H331 V32 Z"/><text x="467" y="43" text-anchor="middle">any state</text></g>
+<line class="fa-split" x1="331" y1="54" x2="603" y2="54"/>
+<g class="fa-edge fa-stay" data-edge="0"><rect class="fa-hit" x="335" y="60" width="264" height="17"/><text x="345" y="72.5"><tspan class="fa-ev">get-config</tspan><tspan class="fa-gd" dx="7">/ reported = move_count != 0</tspan></text></g>
 <g class="fa-state fa-initial" data-state="blank">
-<path d="M482,671 H576 V715 H472 V681 Z"/>
-<text x="524" y="698" text-anchor="middle">Blank</text>
+<path d="M442,219 H536 V263 H432 V229 Z"/>
+<text x="484" y="246" text-anchor="middle">Blank</text>
 </g>
 <g class="fa-state" data-state="creating">
-<path d="M294,837 H606 V910 H284 V847 Z"/>
-<text x="445" y="864" text-anchor="middle">Creating objects</text>
+<path d="M350,385 H662 V458 H340 V395 Z"/>
+<text x="501" y="412" text-anchor="middle">Creating objects</text>
 </g>
-<line class="fa-split" x1="284" y1="881" x2="606" y2="881"/>
-<g class="fa-edge fa-stay" data-edge="8"><rect class="fa-hit" x="288" y="887" width="314" height="17"/><text x="298" y="899.5"><tspan class="fa-ev">create-object</tspan><tspan class="fa-gd" dx="7">[objects &lt; oid_count] / objects++</tspan></text></g>
+<line class="fa-split" x1="340" y1="429" x2="662" y2="429"/>
+<g class="fa-edge fa-stay" data-edge="8"><rect class="fa-hit" x="344" y="435" width="314" height="17"/><text x="354" y="447.5"><tspan class="fa-ev">create-object</tspan><tspan class="fa-gd" dx="7">[objects &lt; oid_count] / objects++</tspan></text></g>
 <g class="fa-state" data-state="frozen">
-<path d="M161,219 H349 V292 H151 V229 Z"/>
-<text x="250" y="246" text-anchor="middle">Frozen</text>
+<path d="M702,385 H890 V458 H692 V395 Z"/>
+<text x="791" y="412" text-anchor="middle">Frozen</text>
 </g>
-<line class="fa-split" x1="151" y1="263" x2="349" y2="263"/>
-<g class="fa-edge fa-stay" data-edge="7"><rect class="fa-hit" x="155" y="269" width="190" height="17"/><text x="165" y="281.5"><tspan class="fa-ev">allocate-oids</tspan><tspan class="fa-gd" dx="7">/ table = 1 …</tspan></text></g>
+<line class="fa-split" x1="692" y1="429" x2="890" y2="429"/>
+<g class="fa-edge fa-stay" data-edge="7"><rect class="fa-hit" x="696" y="435" width="190" height="17"/><text x="706" y="447.5"><tspan class="fa-ev">allocate-oids</tspan><tspan class="fa-gd" dx="7">/ table = 1 …</tspan></text></g>
 <g class="fa-state" data-state="stopped">
-<path d="M364,442 H465 V549 H354 V452 Z"/>
-<text x="409.5" y="469" text-anchor="middle">Shut down</text>
+<path d="M455,608 H556 V715 H445 V618 Z"/>
+<text x="500.5" y="635" text-anchor="middle">Shut down</text>
 </g>
-<line class="fa-split" x1="354" y1="486" x2="465" y2="486"/>
-<g class="fa-edge fa-stay" data-edge="2"><rect class="fa-hit" x="358" y="492" width="103" height="17"/><text x="368" y="504.5"><tspan class="fa-ev">allocate-oids</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="3"><rect class="fa-hit" x="358" y="509" width="103" height="17"/><text x="368" y="521.5"><tspan class="fa-ev">create-object</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="4"><rect class="fa-hit" x="358" y="526" width="103" height="17"/><text x="368" y="538.5"><tspan class="fa-ev">finalize</tspan></text></g>
+<line class="fa-split" x1="445" y1="652" x2="556" y2="652"/>
+<g class="fa-edge fa-stay" data-edge="2"><rect class="fa-hit" x="449" y="658" width="103" height="17"/><text x="459" y="670.5"><tspan class="fa-ev">allocate-oids</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="3"><rect class="fa-hit" x="449" y="675" width="103" height="17"/><text x="459" y="687.5"><tspan class="fa-ev">create-object</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="4"><rect class="fa-hit" x="449" y="692" width="103" height="17"/><text x="459" y="704.5"><tspan class="fa-ev">finalize</tspan></text></g>
 </g></svg>

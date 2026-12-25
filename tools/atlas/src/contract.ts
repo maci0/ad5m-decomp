@@ -119,8 +119,8 @@ export type Storage = { emmc: Region[]; host: Region[]; mcu: Region[] };
  * graph.json: node ids are `m:<machine>` and `f:<function index>`, and links hold node positions. The `slice` of a
  * function node is its module id and its `kind` is `function`. `parent` runs from parent to child, `state` from a
  * machine to the machine one of its states opens, `models` from a machine to a function it cites, `calls` from
- * caller to callee. Calls are read from the reconstructed sources, so the target of a call is verified only when
- * the caller's status is `exact`; `note` says so in a sentence for readers.
+ * caller to callee. Calls are read from the reconstructed sources, and `note` says in a sentence for
+ * readers how far their targets are verified.
  */
 export type Graph = {
   note: string;

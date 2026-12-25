@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 691 749" width="691" height="749" role="img" aria-labelledby="t d" data-machine="printer-messages" data-body="0 82 691 667">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 819 773" width="819" height="773" role="img" aria-labelledby="t d" data-machine="printer-messages" data-body="0 82 819 691">
 <title id="t">Klipper messages</title><desc id="d">Klipper sends JSON texts that end with the byte 0x03. The client collects bytes until it sees that byte and then sorts each message by its id: status, console text or reply to a command.</desc>
 <style>
+svg{text-rendering:geometricPrecision}
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
 .fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
@@ -25,96 +26,96 @@
 .fa-head{fill:#8d7a80}
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<path class="fa-bg" d="M16,0 H691 V749 H0 V16 Z"/>
+<path class="fa-bg" d="M16,0 H819 V773 H0 V16 Z"/>
 <g class="fa-header"><text class="fa-title" x="24" y="38">Klipper messages</text>
 <text class="fa-sub" x="24" y="58">Protocol, level 3, printer: 6 states, 14 transitions</text>
-<line class="fa-rule" x1="24" y1="72" x2="667" y2="72"/></g>
+<line class="fa-rule" x1="24" y1="72" x2="795" y2="72"/></g>
 <g class="fa-body" transform="translate(0.0,82)">
 <g class="fa-edge" data-init="1">
-<path class="fa-line" d="M307,146 L307,159 L316,168 L322,168 L331,177 L331,190" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M307,146 L307,159 L316,168 L322,168 L331,177 L331,190"/>
+<path class="fa-line" d="M355,40 L355,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M355,40 L355,68"/>
 </g>
 <g class="fa-edge" data-edge="2">
-<path class="fa-line" d="M260,297 L260,310 L251,319 L192,319 L183,328 L183,433" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M260,297 L260,310 L251,319 L192,319 L183,328 L183,433"/>
-<rect class="fa-lbg" x="117" y="355" width="132" height="34"/>
-<text class="fa-ev" x="183" y="369" text-anchor="middle">readable</text>
-<text class="fa-ac" x="183" y="383" text-anchor="middle">/ buffered += chunk</text>
+<path class="fa-line" d="M411,175 L411,216 L420,225 L549,225 L558,234 L558,339" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M411,175 L411,216 L420,225 L549,225 L558,234 L558,339"/>
+<rect class="fa-lbg" x="492" y="261" width="132" height="34"/>
+<text class="fa-ev" x="558" y="275" text-anchor="middle">readable</text>
+<text class="fa-ac" x="558" y="289" text-anchor="middle">/ buffered += chunk</text>
 </g>
 <g class="fa-edge" data-edge="3">
-<path class="fa-line" d="M201,477 L201,568 L192,577 L139,577 L130,586 L130,599" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M201,477 L201,568 L192,577 L139,577 L130,586 L130,599"/>
-<rect class="fa-lbg" x="141" y="521" width="120" height="34"/>
-<text class="fa-gd" x="201" y="535" text-anchor="middle">[has_end]</text>
-<text class="fa-ac" x="201" y="549" text-anchor="middle">/ buffered = tail</text>
+<path class="fa-line" d="M541,383 L541,473" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M541,383 L541,473"/>
+<rect class="fa-lbg" x="481" y="411" width="120" height="34"/>
+<text class="fa-gd" x="541" y="425" text-anchor="middle">[has_end]</text>
+<text class="fa-ac" x="541" y="439" text-anchor="middle">/ buffered = tail</text>
 </g>
 <g class="fa-edge" data-edge="4">
-<path class="fa-line" d="M218,433 L218,420 L227,411 L262,411 L271,402 L271,328 L280,319 L290,319 L299,310 L299,297" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M218,433 L218,420 L227,411 L262,411 L271,402 L271,328 L280,319 L290,319 L299,310 L299,297"/>
+<path class="fa-line" d="M523,339 L523,326 L514,317 L392,317 L383,308 L383,175" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M523,339 L523,326 L514,317 L392,317 L383,308 L383,175"/>
 </g>
 <g class="fa-edge" data-edge="5">
-<path class="fa-line" d="M339,297 L339,433" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M339,297 L339,433"/>
-<rect class="fa-lbg" x="294" y="355" width="89" height="34"/>
-<text class="fa-ev" x="338.5" y="369" text-anchor="middle">timeout</text>
-<text class="fa-ac" x="338.5" y="383" text-anchor="middle">/ dumps += 1</text>
+<path class="fa-line" d="M327,175 L327,230 L318,239 L298,239 L289,248 L289,308 L280,317 L274,317 L265,326 L265,339" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M327,175 L327,230 L318,239 L298,239 L289,248 L289,308 L280,317 L274,317 L265,326 L265,339"/>
+<rect class="fa-lbg" x="244" y="261" width="89" height="34"/>
+<text class="fa-ev" x="288.5" y="275" text-anchor="middle">timeout</text>
+<text class="fa-ac" x="288.5" y="289" text-anchor="middle">/ dumps += 1</text>
 </g>
 <g class="fa-edge" data-edge="6">
-<path class="fa-line" d="M383,433 L383,420 L392,411 L396,411 L405,402 L405,328 L396,319 L388,319 L379,310 L379,297" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M383,433 L383,420 L392,411 L396,411 L405,402 L405,328 L396,319 L388,319 L379,310 L379,297"/>
+<path class="fa-line" d="M221,339 L221,234 L230,225 L290,225 L299,216 L299,175" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M221,339 L221,234 L230,225 L290,225 L299,216 L299,175"/>
 </g>
 <g class="fa-edge" data-edge="8">
-<path class="fa-line" d="M419,297 L419,324 L428,333 L461,333 L470,342 L470,402 L479,411 L488,411 L497,420 L497,433" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M419,297 L419,324 L428,333 L461,333 L470,342 L470,402 L479,411 L488,411 L497,420 L497,433"/>
-<rect class="fa-lbg" x="428" y="355" width="83" height="34"/>
-<text class="fa-ev" x="469.5" y="369" text-anchor="middle">recv-error</text>
-<text class="fa-ac" x="469.5" y="383" text-anchor="middle">/ return -1</text>
+<path class="fa-line" d="M272,175 L272,202 L263,211 L167,211 L158,220 L158,308 L149,317 L116,317 L107,326 L107,339" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M272,175 L272,202 L263,211 L167,211 L158,220 L158,308 L149,317 L116,317 L107,326 L107,339"/>
+<rect class="fa-lbg" x="116" y="261" width="83" height="34"/>
+<text class="fa-ev" x="157.5" y="275" text-anchor="middle">recv-error</text>
+<text class="fa-ac" x="157.5" y="289" text-anchor="middle">/ return -1</text>
 </g>
 <g class="fa-edge" data-edge="9">
-<path class="fa-line" d="M537,433 L537,420 L546,411 L555,411 L564,402 L564,328 L555,319 L467,319 L458,310 L458,297" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M537,433 L537,420 L546,411 L555,411 L564,402 L564,328 L555,319 L467,319 L458,310 L458,297"/>
-<rect class="fa-lbg" x="525" y="362" width="78" height="20"/>
-<text class="fa-ev" x="564" y="376" text-anchor="middle">call-again</text>
+<path class="fa-line" d="M67,339 L67,319 L65,317 L65,317 L63,315 L63,206 L72,197 L235,197 L244,188 L244,175" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M67,339 L67,319 L65,317 L65,317 L63,315 L63,206 L72,197 L235,197 L244,188 L244,175"/>
+<rect class="fa-lbg" x="24" y="268" width="78" height="20"/>
+<text class="fa-ev" x="63" y="282" text-anchor="middle">call-again</text>
 </g>
 <g class="fa-edge" data-edge="10">
-<path class="fa-line" d="M77,599 L77,99 L86,90 L196,90 L205,81 L205,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M77,599 L77,99 L86,90 L196,90 L205,81 L205,68"/>
-<rect class="fa-lbg" x="51" y="362" width="52" height="20"/>
-<text class="fa-ev" x="77" y="376" text-anchor="middle">handle</text>
+<path class="fa-line" d="M541,517 L541,623" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M541,517 L541,623"/>
+<rect class="fa-lbg" x="515" y="545" width="52" height="20"/>
+<text class="fa-ev" x="541" y="559" text-anchor="middle">handle</text>
 </g>
 <g class="fa-edge" data-edge="11">
-<path class="fa-line" d="M228,68 L228,159 L237,168 L267,168 L276,177 L276,190" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M228,68 L228,159 L237,168 L267,168 L276,177 L276,190"/>
-<rect class="fa-lbg" x="186" y="126" width="83" height="20"/>
-<text class="fa-gd" x="227.5" y="140" text-anchor="middle">[kind == 1]</text>
+<path class="fa-line" d="M564,623 L564,596 L573,587 L648,587 L657,578 L657,220 L648,211 L447,211 L438,202 L438,175" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M564,623 L564,596 L573,587 L648,587 L657,578 L657,220 L648,211 L447,211 L438,202 L438,175"/>
+<rect class="fa-lbg" x="615" y="418" width="83" height="20"/>
+<text class="fa-gd" x="656.5" y="432" text-anchor="middle">[kind == 1]</text>
 </g>
 <g class="fa-edge" data-edge="12">
-<path class="fa-line" d="M251,68 L251,95 L260,104 L378,104 L387,113 L387,190" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M251,68 L251,95 L260,104 L378,104 L387,113 L387,190"/>
-<rect class="fa-lbg" x="345" y="126" width="83" height="20"/>
-<text class="fa-gd" x="386.5" y="140" text-anchor="middle">[kind == 2]</text>
+<path class="fa-line" d="M587,623 L587,610 L596,601 L745,601 L754,592 L754,206 L745,197 L475,197 L466,188 L466,175" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M587,623 L587,610 L596,601 L745,601 L754,592 L754,206 L745,197 L475,197 L466,188 L466,175"/>
+<rect class="fa-lbg" x="712" y="418" width="83" height="20"/>
+<text class="fa-gd" x="753.5" y="432" text-anchor="middle">[kind == 2]</text>
 </g>
 <g class="fa-edge" data-edge="13">
-<path class="fa-line" d="M274,68 L274,81 L283,90 L546,90 L555,99 L555,159 L546,168 L451,168 L442,177 L442,190" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M274,68 L274,81 L283,90 L546,90 L555,99 L555,159 L546,168 L451,168 L442,177 L442,190"/>
-<rect class="fa-lbg" x="442" y="126" width="225" height="20"/>
-<text class="fa-ac" x="554.5" y="140" text-anchor="middle">/ waiting_replies = max(0, waitin…</text>
+<path class="fa-line" d="M518,623 L518,596 L509,587 L364,587 L355,578 L355,175" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M518,623 L518,596 L509,587 L364,587 L355,578 L355,175"/>
+<rect class="fa-lbg" x="242" y="418" width="225" height="20"/>
+<text class="fa-ac" x="354.5" y="432" text-anchor="middle">/ waiting_replies = max(0, waitin…</text>
 </g>
-<rect class="fa-dot" x="302" y="133" width="10" height="10"/>
+<rect class="fa-dot" x="350" y="27" width="10" height="10"/>
 <g class="fa-state fa-initial" data-state="waiting">
-<path d="M230,190 H498 V297 H220 V200 Z"/>
-<text x="359" y="217" text-anchor="middle">Waiting</text>
+<path d="M226,68 H494 V175 H216 V78 Z"/>
+<text x="355" y="95" text-anchor="middle">Waiting</text>
 </g>
-<line class="fa-split" x1="220" y1="234" x2="498" y2="234"/>
-<g class="fa-edge fa-stay" data-edge="0"><rect class="fa-hit" x="224" y="240" width="270" height="17"/><text x="234" y="252.5"><tspan class="fa-ev">send-command</tspan><tspan class="fa-gd" dx="7">/ next_id += 1 …</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="1"><rect class="fa-hit" x="224" y="257" width="270" height="17"/><text x="234" y="269.5"><tspan class="fa-ev">readable</tspan><tspan class="fa-gd" dx="7">[chunk == 0] / empty_reads += 1</tspan></text></g>
-<g class="fa-edge fa-stay" data-edge="7"><rect class="fa-hit" x="224" y="274" width="270" height="17"/><text x="234" y="286.5"><tspan class="fa-ev">select-error</tspan></text></g>
-<g class="fa-state" data-state="dump">
-<path d="M306,433 H426 V477 H296 V443 Z"/>
-<text x="361" y="460" text-anchor="middle">Collect logs</text>
-</g>
+<line class="fa-split" x1="216" y1="112" x2="494" y2="112"/>
+<g class="fa-edge fa-stay" data-edge="0"><rect class="fa-hit" x="220" y="118" width="270" height="17"/><text x="230" y="130.5"><tspan class="fa-ev">send-command</tspan><tspan class="fa-gd" dx="7">/ next_id += 1 …</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="1"><rect class="fa-hit" x="220" y="135" width="270" height="17"/><text x="230" y="147.5"><tspan class="fa-ev">readable</tspan><tspan class="fa-gd" dx="7">[chunk == 0] / empty_reads += 1</tspan></text></g>
+<g class="fa-edge fa-stay" data-edge="7"><rect class="fa-hit" x="220" y="152" width="270" height="17"/><text x="230" y="164.5"><tspan class="fa-ev">select-error</tspan></text></g>
 <g class="fa-state fa-choice" data-state="received">
-<path d="M157,433 H254 V477 H147 V443 Z"/>
-<text x="200.5" y="460" text-anchor="middle">End byte?</text>
+<path d="M497,339 H594 V383 H487 V349 Z"/>
+<text x="540.5" y="366" text-anchor="middle">End byte?</text>
 </g>
 <g class="fa-state" data-state="message">
-<path d="M34,599 H183 V643 H24 V609 Z"/>
-<text x="103.5" y="626" text-anchor="middle">Message complete</text>
+<path d="M471,473 H620 V517 H461 V483 Z"/>
+<text x="540.5" y="500" text-anchor="middle">Message complete</text>
 </g>
 <g class="fa-state fa-choice" data-state="sort">
-<path d="M192,24 H297 V68 H182 V34 Z"/>
-<text x="239.5" y="51" text-anchor="middle">Sort by id</text>
+<path d="M505,623 H610 V667 H495 V633 Z"/>
+<text x="552.5" y="650" text-anchor="middle">Sort by id</text>
+</g>
+<g class="fa-state" data-state="dump">
+<path d="M188,339 H308 V383 H178 V349 Z"/>
+<text x="243" y="366" text-anchor="middle">Collect logs</text>
 </g>
 <g class="fa-state" data-state="failed">
-<path d="M466,433 H578 V477 H456 V443 Z"/>
-<text x="517" y="460" text-anchor="middle">Read failed</text>
+<path d="M36,339 H148 V383 H26 V349 Z"/>
+<text x="87" y="366" text-anchor="middle">Read failed</text>
 </g>
 </g></svg>

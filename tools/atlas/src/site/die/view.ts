@@ -1,6 +1,6 @@
 import type { Library, ModuleGroup } from "../../contract";
 import { type Firmware, GROUP_LABEL, STATUS_TEXT, bareName, isMatched } from "../data";
-import { bytes, h, hex, num, percent, reducedMotion } from "../dom";
+import { bytes, h, hex, num, onResize, percent, reducedMotion } from "../dom";
 import { easeOut, flight, frame } from "./camera";
 import { type Camera, type Renderer, createGl } from "./gl";
 import { Ink, type Marks } from "./ink";
@@ -12,10 +12,16 @@ export type Focus = { module: ModuleBlock | null; block: ClassBlock | null; fn: 
 export type DieEvents = {
   /** A function was chosen, or the choice was cleared with -1. */
   select: (fn: number) => void;
-  /** The camera moved: what is in the middle of the view, and pixels per unit. */
-  move: (at: Focus, k: number, zoom: number) => void;
+  /** A block or one of its classes was opened, or the whole chip. */
+  open: (at: Focus) => void;
+  /** The camera moved: where it is, and pixels per unit. */
+  move: (at: Focus, k: number) => void;
+  /** The camera came to rest after the reader moved it by hand. */
+  rest: (at: Focus) => void;
 };
 
+/** The whole chip. */
+export const NOWHERE: Focus = { module: null, block: null, fn: -1 };
 const MAX_SCALE = 30;
 const EASE_MS = 90;
 
@@ -46,10 +52,14 @@ export class DieView {
   private cursor: Focus = { module: null, block: null, fn: -1 };
   private inset = { top: 0, right: 0, bottom: 0, left: 0 };
   private covered: Parameters<DieView["setInset"]>[0] = () => ({});
+  private numbers: Map<number, number> | null = null;
   private readonly pointers = new Map<number, { x: number; y: number }>();
   private lastWheel = 0;
   private active = true;
   private waiting: (() => void)[] = [];
+  /** The place that was asked for. It holds until the reader moves the camera. */
+  private aim: Focus | null = NOWHERE;
+  private roaming = false;
 
   constructor(
     private readonly fw: Firmware,
@@ -72,7 +82,7 @@ export class DieView {
       this.live,
     );
     this.listen();
-    new ResizeObserver(() => this.resize()).observe(this.el);
+    onResize(() => this.resize()).observe(this.el);
   }
 
   /** Runs now, or after the first layout when the page was opened on a link into the chip. */
@@ -92,11 +102,13 @@ export class DieView {
     this.W = W;
     this.H = H;
     this.setInset(this.covered);
+    const place = first ? null : this.at();
     const margin = Math.min(28, W * 0.025);
     const aspect = Math.min(2.3, Math.max(0.58, (W - 2 * margin) / (H - 2 * margin)));
     // First guess of the scale, to size the block titles for reading at chip scale.
     const k = Math.min((W - 2 * margin) / Math.sqrt(5.6e6 * aspect), (H - 2 * margin) / Math.sqrt(5.6e6 / aspect));
-    if (first || Math.abs(Math.log(aspect / this.aspect)) > 0.1 || Math.abs(Math.log(k / this.planned)) > 0.12) {
+    const fresh = first || Math.abs(Math.log(aspect / this.aspect)) > 0.1 || Math.abs(Math.log(k / this.planned)) > 0.12;
+    if (fresh) {
       this.aspect = aspect;
       this.planned = k;
       const keep = this.marks.selected;
@@ -105,13 +117,27 @@ export class DieView {
       this.renderer?.dispose();
       this.renderer = this.createRenderer();
       this.ink = new Ink(this.top, this.fw, this.plan);
+      this.ink.numbers = this.numbers;
       this.cursor = { module: null, block: null, fn: -1 };
       this.marks.cursor = null;
       this.marks.selected = keep;
     }
     this.home = frame(this.plan.die, W, H, { top: margin, right: margin, bottom: margin, left: margin }, MAX_SCALE);
-    if (this.marks.selected >= 0) this.showFunction(this.marks.selected, true);
-    else if (wasHome) this.jump(this.home);
+    if (this.marks.selected >= 0) {
+      this.holdFunction(this.marks.selected);
+      this.showFunction(this.marks.selected, true);
+    } else if (wasHome) this.jump(this.home);
+    else if (place?.module && (fresh || this.aim)) {
+      // The plan may be a new one: find the same place in it.
+      const { module, block } = place;
+      const id = this.fw.modules[module.id].id;
+      if (block) this.showClass(id, block.name);
+      else this.showModule(id);
+      if (this.flying) this.jump(this.flying.to);
+    } else {
+      this.limit(this.goal);
+      this.jump(this.goal);
+    }
     if (first && !reducedMotion() && this.marks.selected < 0 && !this.waiting.length) {
       // The opening move: pull back from the blocks to the whole chip.
       this.cam = { x: this.home.x - this.plan.die.w * 0.07, y: this.home.y, k: this.home.k * 1.9 };
@@ -202,6 +228,10 @@ export class DieView {
     }
     this.draw(busy ? this.quality : 1);
     if (busy) this.wake();
+    else if (this.roaming && !this.pointers.size) {
+      this.roaming = false;
+      this.on.rest(this.at());
+    }
   };
 
   private draw(quality = 1): void {
@@ -209,16 +239,46 @@ export class DieView {
     const ratio = Math.min(2, devicePixelRatio || 1);
     this.renderer.draw(this.cam, this.W, this.H, ratio * quality);
     this.ink.draw(this.cam, this.W, this.H, ratio, this.marks);
-    this.on.move(this.at(), this.cam.k, this.cam.k / this.home.k);
+    this.on.move(this.at(), this.cam.k);
   }
 
-  /** Block, class and function in the middle of the view, as far as they fill it. */
-  private at(): Focus {
+  /** The place that was opened, or else the block and class in the middle of the view, as far as they fill it. */
+  at(): Focus {
+    if (this.aim) return this.aim;
     const hit = hitTest(this.plan, this.cam.x - (this.inset.right - this.inset.left) / 2 / this.cam.k, this.cam.y);
     const fills = (r: Rect | null): boolean => !!r && (r.w * this.cam.k > this.W * 0.45 || r.h * this.cam.k > this.H * 0.6);
     const module = fills(hit.module) ? hit.module : null;
     const block = module && fills(hit.block) ? hit.block : null;
-    return { module, block, fn: block && hit.fn >= 0 && fills(cellRect(this.plan, hit.fn)) ? hit.fn : -1 };
+    return { module, block, fn: -1 };
+  }
+
+  /** The reader takes the camera: from now on the place is what the camera shows, unless a function is open. */
+  private roam(): void {
+    if (this.marks.selected >= 0) return;
+    this.aim = null;
+    this.roaming = true;
+  }
+
+  private hold(at: Focus): void {
+    this.aim = at;
+    this.roaming = false;
+    // The breadcrumb takes room at the top, so it is written before the camera looks for its place.
+    this.on.move(at, this.cam.k);
+    this.setInset(this.covered);
+  }
+
+  private holdFunction(i: number): Focus {
+    const block = this.plan.blocks[this.plan.blockOf[i]];
+    const at = { module: this.plan.modules.find((m) => m.id === block.module) ?? null, block, fn: i };
+    this.hold(at);
+    return at;
+  }
+
+  /** Numbers for the blocks, by module index, or null to write names only. */
+  setNumbers(numbers: Map<number, number> | null): void {
+    this.numbers = numbers;
+    if (this.ink) this.ink.numbers = numbers;
+    this.wake();
   }
 
   // ---------- camera ----------
@@ -245,15 +305,19 @@ export class DieView {
       return;
     }
     const path = flight(this.cam, to, this.W);
-    if (path.length < 1e-3) return;
+    if (path.length < 1e-3) {
+      this.jump(to);
+      return;
+    }
     this.spin = null;
+    this.wake();
     this.flying = { path, to, start: performance.now(), ms: ms ?? Math.min(600, 260 + path.length * 90) };
     this.goal = { ...to };
-    this.wake();
   }
 
   /** Zooms by a factor around a point of the stage, by default its middle. */
   zoomBy(factor: number, px = this.W / 2, py = this.H / 2): void {
+    this.roam();
     if (this.flying) {
       this.goal = { ...this.cam };
       this.flying = null;
@@ -268,7 +332,8 @@ export class DieView {
   }
 
   fit(): void {
-    this.fly(this.home);
+    this.hold(NOWHERE);
+    if (this.W) this.fly(this.home);
   }
 
   get isHome(): boolean {
@@ -289,7 +354,10 @@ export class DieView {
   showModule(id: string): boolean {
     const m = this.plan.modules.find((q) => this.fw.modules[q.id].id === id);
     if (m) {
-      this.setCursor({ module: m, block: null, fn: -1 }, false);
+      const at = { module: m, block: null, fn: -1 };
+      this.hold(at);
+      // After Enter the keyboard is already on a class of the block.
+      if (this.cursor.module !== m || this.cursor.fn >= 0) this.setCursor(at, false);
       this.showRect(m, 16);
     }
     return !!m;
@@ -299,7 +367,9 @@ export class DieView {
     const m = this.plan.modules.find((q) => this.fw.modules[q.id].id === module);
     const b = m?.classes.find((c) => c.name === name);
     if (m && b) {
-      this.setCursor({ module: m, block: b, fn: -1 }, false);
+      const at = { module: m, block: b, fn: -1 };
+      this.hold(at);
+      if (this.cursor.block !== b) this.setCursor(at, false);
       this.showRect(b, 40, 14);
     }
     return !!b;
@@ -310,6 +380,7 @@ export class DieView {
     if (!list.length) return;
     const x = Math.min(...list.map((m) => m.x));
     const y = Math.min(...list.map((m) => m.y));
+    this.roam();
     this.showRect({ x, y, w: Math.max(...list.map((m) => m.x + m.w)) - x, h: Math.max(...list.map((m) => m.y + m.h)) - y }, 16);
   }
 
@@ -323,17 +394,28 @@ export class DieView {
     else this.fly(to);
   }
 
-  /** Marks a function and flies to it; -1 clears the mark. */
+  /** Marks a function and flies to it; -1 clears the mark and leaves the camera where it is. */
   select(i: number, travel = true): void {
     this.marks.selected = i;
     this.marks.traces = [];
     if (i >= 0 && this.W) {
-      const block = this.plan.blocks[this.plan.blockOf[i]];
-      this.cursor = { module: this.plan.modules.find((m) => m.id === block.module) ?? null, block, fn: i };
+      this.cursor = this.holdFunction(i);
       this.marks.cursor = null;
       if (travel) this.showFunction(i);
     }
     this.wake();
+  }
+
+  /** Takes the class of the open function as the place, without moving the camera. */
+  leaveFunction(): Focus {
+    const { module, block } = this.at();
+    this.hold({ module, block, fn: -1 });
+    return this.at();
+  }
+
+  /** Speaks a sentence to screen readers. */
+  say(text: string): void {
+    this.live.textContent = text;
   }
 
   setTraces(list: number[]): void {
@@ -433,6 +515,7 @@ export class DieView {
       if (!down.moved && Math.hypot(m.x - down.x, m.y - down.y) < 5) return;
       if (!down.moved) {
         down.moved = true;
+        this.roam();
         el.setPointerCapture(ev.pointerId);
         el.classList.add("dragging");
       }
@@ -462,6 +545,7 @@ export class DieView {
       }
       const was = down;
       down = null;
+      if (this.roaming) this.wake();
       if (!was || ev.type === "pointercancel") return;
       if (was.moved) {
         const a = trail[0];
@@ -537,8 +621,8 @@ export class DieView {
     const finger = ev.pointerType === "touch" ? 22 : 7;
     const big = c && Math.min(c.w, c.h) * this.cam.k >= finger && c.w * c.h * this.cam.k ** 2 >= finger * finger * 1.4;
     if (hit.fn >= 0 && big) this.on.select(hit.fn);
-    else if (hit.block && (Math.min(hit.block.w, hit.block.h) * this.cam.k > 34 || contains(this.framed(), hit.block.x, hit.block.y))) this.showRect(hit.block, 40);
-    else this.showRect(hit.module, 16);
+    else if (hit.block && (Math.min(hit.block.w, hit.block.h) * this.cam.k > 34 || contains(this.framed(), hit.block.x, hit.block.y))) this.on.open({ module: hit.module, block: hit.block, fn: -1 });
+    else this.on.open({ module: hit.module, block: null, fn: -1 });
     this.touchMode();
   }
   private framed(): Rect {
@@ -595,7 +679,10 @@ export class DieView {
     const k = this.goal.k;
     const x = (r.x + r.w / 2 - this.goal.x) * k;
     const y = (r.y + r.h / 2 - this.goal.y) * k;
-    if (Math.abs(x) > this.W / 2 - 60 - this.inset.right || Math.abs(y) > this.H / 2 - 40) this.fly({ ...this.goal, x: r.x + r.w / 2 + this.inset.right / 2 / k, y: r.y + r.h / 2 });
+    if (Math.abs(x) > this.W / 2 - 60 - this.inset.right || Math.abs(y) > this.H / 2 - 40) {
+      this.roam();
+      this.fly({ ...this.goal, x: r.x + r.w / 2 + this.inset.right / 2 / k, y: r.y + r.h / 2 });
+    }
   }
 
   private key(ev: KeyboardEvent): void {
@@ -606,6 +693,7 @@ export class DieView {
     if (d) {
       ev.preventDefault();
       if (ev.shiftKey) {
+        this.roam();
         this.goal.x += (d[0] * this.W * 0.2) / this.goal.k;
         this.goal.y += (d[1] * this.H * 0.2) / this.goal.k;
         this.limit(this.goal);
@@ -622,28 +710,28 @@ export class DieView {
     }
     if (ev.key === "+" || ev.key === "=") this.zoomBy(1.6);
     else if (ev.key === "-" || ev.key === "_") this.zoomBy(1 / 1.6);
-    else if (ev.key === "0" || ev.key === "Home") this.fit();
+    else if (ev.key === "0" || ev.key === "Home") this.on.open(NOWHERE);
     else if (ev.key === "Enter" || ev.key === " ") {
       const { module, block, fn } = this.cursor;
       if (fn >= 0) this.on.select(fn);
       else if (block) {
         const first = [...block.fns].sort((a, b) => this.fw.size[b] - this.fw.size[a])[0];
         this.setCursor({ module, block, fn: first });
-        this.showRect(block, 40);
+        this.on.open({ module, block, fn: -1 });
       } else if (module) {
         this.setCursor({ module, block: module.classes[0], fn: -1 });
-        this.showRect(module, 16);
+        this.on.open({ module, block: null, fn: -1 });
       } else this.setCursor({ module: this.plan.modules[0], block: null, fn: -1 });
     } else if (ev.key === "Escape" || ev.key === "Backspace") {
       const { module, block, fn } = this.cursor;
       if (this.marks.selected >= 0) this.on.select(-1);
       else if (fn >= 0 && module) {
         this.setCursor({ module, block, fn: -1 });
-        this.showRect(module, 16);
+        this.on.open({ module, block: null, fn: -1 });
       } else if (block) {
         this.setCursor({ module, block: null, fn: -1 });
-        this.fit();
-      } else if (!this.isHome) this.fit();
+        this.on.open(NOWHERE);
+      } else if (!this.isHome) this.on.open(NOWHERE);
       else return;
     } else return;
     ev.preventDefault();

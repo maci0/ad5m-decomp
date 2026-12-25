@@ -1,7 +1,7 @@
 import type { LoadError } from "./data";
-import { type IconName, h, icon } from "./dom";
+import { type IconName, REPO, h, icon } from "./dom";
 import { palette } from "./search";
-import { NotFound, type Render, type View, empty } from "./ui";
+import { NotFound, type Render, type View, empty, parse, setTitle } from "./ui";
 import { classPage, classes } from "./views/classes";
 import { coverage } from "./views/coverage";
 import { functions } from "./views/functions";
@@ -54,7 +54,7 @@ const sheet = h(
   "dialog",
   { class: "sheet", "aria-label": "Menu" },
   h("div", { class: "sheet-top" }, h("b", {}, "AD5M Atlas"), h("button", { type: "button", class: "btn square", "aria-label": "Close menu", onclick: () => sheet.close() }, icon("close"))),
-  h("nav", { "aria-label": "All pages" }, ...PAGES.map((p) => h("a", { href: href(p.id), "data-page": p.id }, icon(p.icon), h("b", {}, p.title), h("span", {}, p.note)))),
+  h("nav", { "aria-label": "All pages" }, ...PAGES.map((p) => h("a", { href: href(p.id), "data-page": p.id }, icon(p.icon), h("b", {}, p.title), h("span", {}, p.note))), h("a", { href: REPO, rel: "noopener" }, icon("out"), h("b", {}, "GitHub"), h("span", {}, "Repository of the project"))),
 );
 document.body.append(sheet);
 sheet.addEventListener("click", (ev) => {
@@ -110,18 +110,6 @@ document.addEventListener("keydown", (ev) => {
 
 // ---------- router ----------
 
-export function parse(hash: string): { name: string; params: string[]; query: URLSearchParams } {
-  const [path, query = ""] = hash.replace(/^#\/?/, "").split("?");
-  const params = path.split("/").filter(Boolean).map((p) => {
-    try {
-      return decodeURIComponent(p);
-    } catch {
-      return p;
-    }
-  });
-  return { name: params[0] ?? "", params, query: new URLSearchParams(query) };
-}
-
 let current: View | undefined;
 let turn = 0;
 let shown = "";
@@ -169,7 +157,7 @@ async function route(force = false): Promise<void> {
   current = view;
   main.dataset.ready = "true";
   if (main.firstChild !== view.node || main.childNodes.length !== 1) main.replaceChildren(view.node);
-  document.title = view.title ? `${view.title} | AD5M Atlas` : "AD5M Atlas: a 3D printer's firmware, drawn as a chip";
+  setTitle(view.title);
   document.body.dataset.page = name || "home";
   const entry = PARENT[name] ?? name;
   for (const a of document.querySelectorAll<HTMLElement>("[data-page]:not(body)")) {

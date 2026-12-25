@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 610" width="680" height="610" role="img" aria-labelledby="t d" data-machine="mcu-endstop-homing" data-body="0 82 680 528">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 760" width="520" height="760" role="img" aria-labelledby="t d" data-machine="mcu-endstop-homing" data-body="0 82 520 678">
 <title id="t">Endstop homing</title><desc id="d">While an axis homes, the board polls the endstop pin on a timer. Several equal readings in a row are needed before the motors are told to stop.</desc>
 <style>
+svg{text-rendering:geometricPrecision}
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
 .fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
@@ -25,75 +26,75 @@
 .fa-head{fill:#8d7a80}
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<path class="fa-bg" d="M16,0 H680 V610 H0 V16 Z"/>
+<path class="fa-bg" d="M16,0 H520 V760 H0 V16 Z"/>
 <g class="fa-header"><text class="fa-title" x="24" y="38">Endstop homing</text>
 <text class="fa-sub" x="24" y="58">State machine, level 2, mcu: 4 states, 8 transitions</text>
-<line class="fa-rule" x1="24" y1="72" x2="656" y2="72"/></g>
-<g class="fa-body" transform="translate(0.0,82)">
+<line class="fa-rule" x1="24" y1="72" x2="496" y2="72"/></g>
+<g class="fa-body" transform="translate(59.0,82)">
 <g class="fa-edge" data-init="1">
-<path class="fa-line" d="M486,189 L486,202 L495,211 L542,211 L551,220 L551,233" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M486,189 L486,202 L495,211 L542,211 L551,220 L551,233"/>
+<path class="fa-line" d="M194,146 L194,159 L185,168 L138,168 L129,177 L129,190" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M194,146 L194,159 L185,168 L138,168 L129,177 L129,190"/>
 </g>
 <g class="fa-edge" data-edge="0">
-<path class="fa-line" d="M426,97 L426,110 L435,119 L581,119 L590,128 L590,233" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M426,97 L426,110 L435,119 L581,119 L590,128 L590,233"/>
-<rect class="fa-lbg" x="524" y="141" width="132" height="48"/>
-<text class="fa-ev" x="590" y="155" text-anchor="middle">home</text>
-<text class="fa-gd" x="590" y="169" text-anchor="middle">[sample_count == 0]</text>
-<text class="fa-ac" x="590" y="183" text-anchor="middle">/ homing = 0</text>
+<path class="fa-line" d="M90,54 L90,190" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M90,54 L90,190"/>
+<rect class="fa-lbg" x="24" y="98" width="132" height="48"/>
+<text class="fa-ev" x="90" y="112" text-anchor="middle">home</text>
+<text class="fa-gd" x="90" y="126" text-anchor="middle">[sample_count == 0]</text>
+<text class="fa-ac" x="90" y="140" text-anchor="middle">/ homing = 0</text>
 </g>
 <g class="fa-edge" data-edge="1">
-<path class="fa-line" d="M398,97 L398,202 L389,211 L345,211 L336,220 L336,233" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M398,97 L398,202 L389,211 L345,211 L336,220 L336,233"/>
-<rect class="fa-lbg" x="347" y="148" width="101" height="34"/>
-<text class="fa-ev" x="397.5" y="162" text-anchor="middle">home</text>
-<text class="fa-ac" x="397.5" y="176" text-anchor="middle">/ homing = 1 …</text>
+<path class="fa-line" d="M118,54 L118,67 L127,76 L274,76 L283,85 L283,190" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M118,54 L118,67 L127,76 L274,76 L283,85 L283,190"/>
+<rect class="fa-lbg" x="232" y="105" width="101" height="34"/>
+<text class="fa-ev" x="282.5" y="119" text-anchor="middle">home</text>
+<text class="fa-ac" x="282.5" y="133" text-anchor="middle">/ homing = 1 …</text>
 </g>
 <g class="fa-edge" data-edge="3">
-<path class="fa-line" d="M301,306 L301,411 L292,420 L134,420 L125,429 L125,442" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M301,306 L301,411 L292,420 L134,420 L125,429 L125,442"/>
-<rect class="fa-lbg" x="259" y="350" width="83" height="48"/>
-<text class="fa-ev" x="300.5" y="364" text-anchor="middle">poll</text>
-<text class="fa-gd" x="300.5" y="378" text-anchor="middle">[left == 1]</text>
-<text class="fa-ac" x="300.5" y="392" text-anchor="middle">/ left = 0</text>
+<path class="fa-line" d="M318,263 L318,276 L327,285 L328,285 L337,294 L337,563.5 L330.5,570 L330.5,570 L324,576.5 L324,592" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M318,263 L318,276 L327,285 L328,285 L337,294 L337,563.5 L330.5,570 L330.5,570 L324,576.5 L324,592"/>
+<rect class="fa-lbg" x="295" y="411.5" width="83" height="48"/>
+<text class="fa-ev" x="336.5" y="425.5" text-anchor="middle">poll</text>
+<text class="fa-gd" x="336.5" y="439.5" text-anchor="middle">[left == 1]</text>
+<text class="fa-ac" x="336.5" y="453.5" text-anchor="middle">/ left = 0</text>
 </g>
 <g class="fa-edge" data-edge="4">
-<path class="fa-line" d="M301,233 L301,128 L292,119 L214,119 L205,110 L205,97" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M301,233 L301,128 L292,119 L214,119 L205,110 L205,97"/>
-<rect class="fa-lbg" x="269" y="148" width="64" height="34"/>
-<text class="fa-ev" x="301" y="162" text-anchor="middle">poll</text>
-<text class="fa-ac" x="301" y="176" text-anchor="middle">/ left--</text>
+<path class="fa-line" d="M283,263 L283,368 L274,377 L236,377 L227,386 L227,399" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M283,263 L283,368 L274,377 L236,377 L227,386 L227,399"/>
+<rect class="fa-lbg" x="251" y="314" width="64" height="34"/>
+<text class="fa-ev" x="283" y="328" text-anchor="middle">poll</text>
+<text class="fa-ac" x="283" y="342" text-anchor="middle">/ left--</text>
 </g>
 <g class="fa-edge" data-edge="5">
-<path class="fa-line" d="M177,97 L177,202 L186,211 L256,211 L265,220 L265,233" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M177,97 L177,202 L186,211 L256,211 L265,220 L265,233"/>
-<rect class="fa-lbg" x="98" y="141" width="157" height="48"/>
-<text class="fa-ev" x="176.5" y="155" text-anchor="middle">poll</text>
-<text class="fa-gd" x="176.5" y="169" text-anchor="middle">[!at_trigger]</text>
-<text class="fa-ac" x="176.5" y="183" text-anchor="middle">/ left = sample_count …</text>
+<path class="fa-line" d="M188,399 L188,386 L179,377 L168,377 L159,368 L159,294 L168,285 L238,285 L247,276 L247,263" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M188,399 L188,386 L179,377 L168,377 L159,368 L159,294 L168,285 L238,285 L247,276 L247,263"/>
+<rect class="fa-lbg" x="80" y="307" width="157" height="48"/>
+<text class="fa-ev" x="158.5" y="321" text-anchor="middle">poll</text>
+<text class="fa-gd" x="158.5" y="335" text-anchor="middle">[!at_trigger]</text>
+<text class="fa-ac" x="158.5" y="349" text-anchor="middle">/ left = sample_count …</text>
 </g>
 <g class="fa-edge" data-edge="6">
-<path class="fa-line" d="M148,97 L148,110 L139,119 L84,119 L75,128 L75,442" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M148,97 L148,110 L139,119 L84,119 L75,128 L75,442"/>
-<rect class="fa-lbg" x="33" y="245.5" width="83" height="48"/>
-<text class="fa-ev" x="74.5" y="259.5" text-anchor="middle">poll</text>
-<text class="fa-gd" x="74.5" y="273.5" text-anchor="middle">[left == 1]</text>
-<text class="fa-ac" x="74.5" y="287.5" text-anchor="middle">/ left = 0</text>
+<path class="fa-line" d="M208,472 L208,561 L217,570 L265,570 L274,579 L274,592" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M208,472 L208,561 L217,570 L265,570 L274,579 L274,592"/>
+<rect class="fa-lbg" x="166" y="500" width="83" height="48"/>
+<text class="fa-ev" x="207.5" y="514" text-anchor="middle">poll</text>
+<text class="fa-gd" x="207.5" y="528" text-anchor="middle">[left == 1]</text>
+<text class="fa-ac" x="207.5" y="542" text-anchor="middle">/ left = 0</text>
 </g>
-<rect class="fa-dot" x="481" y="176" width="10" height="10"/>
-<g class="fa-any"><path d="M378,67 H454 V97 H370 V75 Z"/><text x="412" y="86" text-anchor="middle">any state</text></g>
+<rect class="fa-dot" x="189" y="133" width="10" height="10"/>
+<g class="fa-any"><path d="M70,24 H146 V54 H62 V32 Z"/><text x="104" y="43" text-anchor="middle">any state</text></g>
 <g class="fa-state fa-initial" data-state="off">
-<path d="M523,233 H628 V277 H513 V243 Z"/>
-<text x="570.5" y="260" text-anchor="middle">Not homing</text>
+<path d="M62,190 H167 V234 H52 V200 Z"/>
+<text x="109.5" y="217" text-anchor="middle">Not homing</text>
 </g>
 <g class="fa-state" data-state="resting">
-<path d="M240,233 H371 V306 H230 V243 Z"/>
-<text x="300.5" y="260" text-anchor="middle">Slow polling</text>
+<path d="M222,190 H353 V263 H212 V200 Z"/>
+<text x="282.5" y="217" text-anchor="middle">Slow polling</text>
 </g>
-<line class="fa-split" x1="230" y1="277" x2="371" y2="277"/>
-<g class="fa-edge fa-stay" data-edge="2"><rect class="fa-hit" x="234" y="283" width="133" height="17"/><text x="244" y="295.5"><tspan class="fa-ev">poll</tspan><tspan class="fa-gd" dx="7">[!at_trigger]</tspan></text></g>
+<line class="fa-split" x1="212" y1="234" x2="353" y2="234"/>
+<g class="fa-edge fa-stay" data-edge="2"><rect class="fa-hit" x="216" y="240" width="133" height="17"/><text x="226" y="252.5"><tspan class="fa-ev">poll</tspan><tspan class="fa-gd" dx="7">[!at_trigger]</tspan></text></g>
 <g class="fa-state" data-state="confirming">
-<path d="M129,24 H234 V97 H119 V34 Z"/>
-<text x="176.5" y="51" text-anchor="middle">Confirming</text>
+<path d="M160,399 H265 V472 H150 V409 Z"/>
+<text x="207.5" y="426" text-anchor="middle">Confirming</text>
 </g>
-<line class="fa-split" x1="119" y1="68" x2="234" y2="68"/>
-<g class="fa-edge fa-stay" data-edge="7"><rect class="fa-hit" x="123" y="74" width="107" height="17"/><text x="133" y="86.5"><tspan class="fa-ev">poll</tspan><tspan class="fa-gd" dx="7">/ left--</tspan></text></g>
+<line class="fa-split" x1="150" y1="443" x2="265" y2="443"/>
+<g class="fa-edge fa-stay" data-edge="7"><rect class="fa-hit" x="154" y="449" width="107" height="17"/><text x="164" y="461.5"><tspan class="fa-ev">poll</tspan><tspan class="fa-gd" dx="7">/ left--</tspan></text></g>
 <g class="fa-state fa-sub-machine" data-state="triggered" data-child="mcu-trsync">
-<path d="M34,442 H176 V504 H24 V452 Z"/>
-<text x="100" y="469" text-anchor="middle">Triggered</text>
-<text class="fa-child" x="100" y="488" text-anchor="middle">has its own machine</text>
+<path d="M233,592 H375 V654 H223 V602 Z"/>
+<text x="299" y="619" text-anchor="middle">Triggered</text>
+<text class="fa-child" x="299" y="638" text-anchor="middle">has its own machine</text>
 </g>
 </g></svg>

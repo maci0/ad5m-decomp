@@ -1,7 +1,7 @@
 import type { Component } from "../../contract";
 import { loadStack } from "../data";
 import { h, icon, num, plural, repoUrl } from "../dom";
-import { LAYER_COLOR, layerIndex, layerName, proofText, shareOf, sizeText, thickness } from "../strata";
+import { LAYER_COLOR, layerIndex, layerName, proofText, shareOf, sizeText } from "../strata";
 import { NotFound, type View, bar, external, iconButton, lead } from "../ui";
 
 // The storage of the printer cut open like a wafer: programs are metal lines, the boot side is at the bottom,
@@ -34,7 +34,7 @@ function line(c: Component): HTMLElement {
   const share = shareOf(c);
   return h(
     "a",
-    { class: `line ${c.proof}${c.used ? "" : " idle"}`, href: `#/stack/${c.id}`, "data-id": c.id, style: `--grow:${thickness(c, 10, 26)};--share:${(share * 100).toFixed(1)}%` },
+    { class: `line ${c.proof}${c.used ? "" : " idle"}`, href: `#/stack/${c.id}`, "data-id": c.id, style: `--share:${(share * 100).toFixed(1)}%` },
     h("strong", {}, c.name),
     h("span", { class: "size" }, sizeText(c)),
     h("span", { class: "proof" }, c.proof === "identical" ? "Identical" : c.proof === "source-built" ? "Built from source" : proofText(c), c.used ? "" : ", not used"),
@@ -75,9 +75,10 @@ function build(all: Component[]): Page {
   );
   const order = [...byLayer[0], ...byLayer[1], ...byLayer[2], ...byLayer[3], ...byLayer[4]];
 
+  const sizes = all.map((c) => c.bytes).filter(Boolean);
   const legend = (): Node[] => [
     h("h2", {}, "How to read the blocks"),
-    h("p", {}, "Each block is one file or partition of the stock firmware. Wider blocks are larger, on a logarithmic scale. The stripe at the foot of a block shows how much of it the rebuild reproduces."),
+    h("p", {}, `Each block is one file or partition of the stock firmware, with its size. The blocks are equally wide, because the largest is about ${num(Math.round(Math.max(...sizes) / Math.min(...sizes) / 1e6))} million times the size of the smallest. The stripe at the foot of a block shows how much of it the rebuild reproduces.`),
     h(
       "dl",
       { class: "proofs" },

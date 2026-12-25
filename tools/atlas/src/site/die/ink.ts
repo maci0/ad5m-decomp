@@ -45,45 +45,80 @@ const SHORT: Record<string, string> = {
   "C++ standard library": "C++ library",
 };
 
-const widths = new Map<string, number>();
+/** A style of lettering, with the width of each text it has drawn, measured at 100 px and scaled to one. */
+type Face = { weight: number; family: string; stretch: CanvasFontStretch; widths: Map<string, number> };
+const face = (weight: number, family: string, stretch: CanvasFontStretch = "normal"): Face => ({ weight, family, stretch, widths: new Map() });
+const TITLE = face(650, SANS);
+const NUMBER = face(700, SANS);
+const PAD = face(500, SANS);
+const CODE = face(500, MONO, "condensed");
+const ETCH = face(700, MONO);
 // Widths measured with a fallback font are wrong once the real one arrives.
-document.fonts.addEventListener("loadingdone", () => widths.clear());
+document.fonts.addEventListener("loadingdone", () => {
+  for (const f of [TITLE, NUMBER, PAD, CODE, ETCH]) f.widths.clear();
+});
+
+/** What a cell says, worked out once: names are taken apart by pattern, which is too slow for every frame. */
+type Label = { name: string; words: string[]; size: string };
+const WORDS = /::|[_~]*(?:[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+|[^A-Za-z\d_]+)_*|_+/g;
 
 export class Ink {
   private readonly ctx: CanvasRenderingContext2D;
   private px = 10;
-  private face: { weight: number; family: string; stretch: CanvasFontStretch } = { weight: 500, family: SANS, stretch: "normal" };
+  private face = PAD;
+  private font = "";
+  private readonly labels = new Map<number, Label>();
+  private readonly shares: string[];
+  /** Numbers for the blocks, by module, where a key beside the chip explains them. */
+  numbers: Map<number, number> | null = null;
   constructor(
     readonly canvas: HTMLCanvasElement,
     private readonly fw: Firmware,
     public plan: Floorplan,
   ) {
     this.ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
+    this.shares = [];
+    for (const m of plan.modules) this.shares[m.id] = percent(m.matched, m.bytes, 0);
   }
 
-  /** Sets the lettering for the next texts. */
-  private type(weight: number, px: number, family: string, stretch: CanvasFontStretch = "normal"): void {
-    this.ctx.font = `${weight} ${px}px ${family}`;
-    this.ctx.fontStretch = stretch;
-    this.px = px;
-    this.face = { weight, family, stretch };
+  /** Sets the lettering for the next texts. Whole and half pixel sizes let the browser reuse the glyphs it has drawn. */
+  private type(f: Face, size: number): number {
+    const px = Math.round(size * 2) / 2;
+    const font = `${f.weight} ${px}px ${f.family}`;
+    if (font !== this.font || f !== this.face) {
+      this.ctx.font = font;
+      this.ctx.fontStretch = f.stretch;
+      this.font = font;
+      this.face = f;
+      this.px = px;
+    }
+    return px;
   }
 
-  /** Measured once per text at 100 px, then scaled: the size changes with every frame of a zoom. */
   private width(text: string): number {
-    const { ctx, face, px } = this;
-    const key = `${face.weight}${face.stretch}${text}`;
-    let w = widths.get(key);
+    const { ctx, face } = this;
+    let w = face.widths.get(text);
     if (w === undefined) {
       ctx.save();
       ctx.font = `${face.weight} 100px ${face.family}`;
       ctx.fontStretch = face.stretch;
       w = ctx.measureText(text).width / 100;
       ctx.restore();
-      if (widths.size > 6000) widths.clear();
-      widths.set(key, w);
+      if (face.widths.size > 9000) face.widths.clear();
+      face.widths.set(text, w);
     }
-    return w * px;
+    return w * this.px;
+  }
+
+  private label(f: number): Label {
+    let l = this.labels.get(f);
+    if (!l) {
+      const name = shortName(this.fw.name[f]);
+      const words = name.match(WORDS) ?? [];
+      l = { name, words: words.join("") === name ? words : [name], size: bytes(this.fw.size[f]) };
+      this.labels.set(f, l);
+    }
+    return l;
   }
 
   /** The first of these texts that fits, or an empty string. A cut name says less than no name. */
@@ -92,20 +127,25 @@ export class Ink {
   }
 
   /** Breaks a function name between its words. Empty when a word is too wide or there are too many lines. */
-  private wrap(name: string, max: number, lines: number): string[] {
+  private wrap({ name, words }: Label, max: number, lines: number): string[] {
     if (this.width(name) <= max) return [name];
     const out: string[] = [];
     let line = "";
-    for (const word of name.match(/::|[_~]*(?:[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+|[^A-Za-z\d_]+)_*|_+/g) ?? []) {
-      if (line && this.width(line + word) > max) {
+    let used = 0;
+    for (const word of words) {
+      const w = this.width(word);
+      if (w > max) return [];
+      if (line && used + w > max) {
         out.push(line);
+        if (out.length >= lines) return [];
         line = "";
+        used = 0;
       }
       line += word;
-      if (out.length >= lines || this.width(line) > max) return [];
+      used += w;
     }
     if (line) out.push(line);
-    return out.join("") === name ? out : [];
+    return out;
   }
 
   draw(cam: Camera, W: number, H: number, ratio: number, marks: Marks): void {
@@ -116,6 +156,7 @@ export class Ink {
       this.canvas.width = w;
       this.canvas.height = h;
     }
+    this.font = "";
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, W, H);
     ctx.textBaseline = "middle";
@@ -216,9 +257,9 @@ export class Ink {
       ctx.lineTo(X(36.5 + i * 7.1), Y(h - 70 + long));
     }
     ctx.stroke();
-    const px = 13 * k;
-    if (px > 5) {
-      this.type(700, px, MONO);
+    if (13 * k > 5) {
+      ctx.fillStyle = "#ad8496";
+      this.type(ETCH, 13 * k);
       ctx.fillText("AD5M", X(58), Y(98));
       ctx.fillText("5.2.0", X(58), Y(116));
     }
@@ -228,7 +269,7 @@ export class Ink {
     const { ctx, plan } = this;
     const px = Math.min(15, Math.max(10, 24 * k));
     if (RING * k < 34) return;
-    this.type(500, px, SANS);
+    this.type(PAD, px);
     ctx.fillStyle = DIM;
     const count = [0, 0, 0, 0];
     for (const p of plan.pads) count[p.side]++;
@@ -251,24 +292,28 @@ export class Ink {
   }
 
   private module(m: ModuleBlock, X: (n: number) => number, Y: (n: number) => number, k: number, W: number, visible: (r: Rect) => boolean): void {
-    const { ctx, fw, plan } = this;
+    const { ctx, plan } = this;
     const head = (m.head + 5) * k;
     const x0 = X(m.x + 6);
     const x1 = X(m.x + m.w - 6);
+    const n = this.numbers?.get(m.id);
     if (head >= 11) {
-      const px = Math.min(24, Math.max(10.5, head * 0.62));
-      this.type(650, px, SANS);
+      this.type(TITLE, Math.min(24, Math.max(10.5, head * 0.62)));
       // The title stays on screen while its strip is.
-      const left = Math.max(x0 + 1, 10);
+      let left = Math.max(x0 + 1, 10);
       const right = Math.min(x1, W - 10);
       const y = Y(m.y + 6) + (head - 5 * k) / 2 + 0.5;
-      const share = percent(m.matched, m.bytes, 0);
+      if (n) {
+        ctx.fillStyle = GROUP_COLOR[m.group];
+        ctx.fillText(String(n), left, y);
+        left += this.width(String(n)) + this.px * 0.4;
+      }
+      const share = this.shares[m.id];
       const shareWidth = this.width(share) + 14;
       const title = this.fit(right - left, m.label, SHORT[m.label]);
-      const both = title && this.width(title) + shareWidth < right - left;
       ctx.fillStyle = INK;
       if (title) ctx.fillText(title, left, y);
-      if (both) {
+      if (title && this.width(title) + shareWidth < right - left) {
         ctx.fillStyle = GROUP_COLOR[m.group];
         ctx.fillText(share, right - shareWidth + 14, y);
       }
@@ -278,8 +323,7 @@ export class Ink {
       const strip = b.head * k;
       const bw = b.w * k;
       if (strip >= 11 && bw > 46) {
-        const px = Math.min(15, Math.max(9.5, strip * 0.62));
-        this.type(500, px, MONO, "condensed");
+        this.type(CODE, Math.min(15, Math.max(9.5, strip * 0.62)));
         const left = Math.max(X(b.x + 2.2) + 4, 8);
         const right = Math.min(X(b.x + b.w - 2.2) - 4, W - 8);
         const text = this.fit(right - left, b.name, b.name.split("::").pop());
@@ -297,23 +341,31 @@ export class Ink {
         // A cell larger than the view keeps its label inside the view.
         const x = Math.max(X(c.x), -4);
         const y = Math.max(Y(c.y), -4);
-        this.cell(f, x, y, X(c.x) + cw - x, Y(c.y) + ch - y, fw);
+        this.cell(f, x, y, X(c.x) + cw - x, Y(c.y) + ch - y);
       }
+    }
+    // A block without a title strip carries its number on a plate.
+    if (n && head < 11) {
+      this.type(NUMBER, 10.5);
+      const w = this.width(String(n)) + 6;
+      ctx.fillStyle = "rgb(17 8 13 / 0.9)";
+      ctx.fillRect(X(m.x) + 1, Y(m.y) + 1, w, 13);
+      ctx.fillStyle = INK;
+      ctx.fillText(String(n), X(m.x) + 4, Y(m.y) + 8);
     }
   }
 
-  private cell(f: number, x: number, y: number, w: number, h: number, fw: Firmware): void {
+  private cell(f: number, x: number, y: number, w: number, h: number): void {
     const { ctx } = this;
-    const px = Math.min(17, Math.max(9.5, Math.min(w / 11, h / 3)));
+    const px = this.type(CODE, Math.min(17, Math.max(9.5, Math.min(w / 11, h / 3))));
     const pad = px * 0.5;
-    this.type(500, px, MONO, "condensed");
     const line = px * 1.5;
-    const full = fw.name[f];
+    const label = this.label(f);
+    const full = this.fw.name[f];
     const room = w - 4 * pad;
-    const names = w > 420 && this.width(full) <= room ? [full] : this.wrap(shortName(full), room, Math.min(3, Math.floor((h - 2 * pad) / line)));
+    const names = w > 420 && this.width(full) <= room ? [full] : this.wrap(label, room, Math.min(3, Math.floor((h - 2 * pad) / line)));
     if (!names.length) return;
-    const size = bytes(fw.size[f]);
-    const second = h > line * (names.length + 1.6) && w > 90 && this.width(size) <= room ? size : "";
+    const second = h > line * (names.length + 1.6) && w > 90 && this.width(label.size) <= room ? label.size : "";
     const tw = Math.max(...names.map((n) => this.width(n)), second ? this.width(second) : 0);
     ctx.fillStyle = "rgb(17 8 13 / 0.86)";
     ctx.fillRect(x + pad, y + pad, tw + 2 * pad, line * (names.length + (second ? 1 : 0)) + pad * 0.5);

@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 837 828" width="837" height="828" role="img" aria-labelledby="t d" data-machine="dram-geometry-scan" data-body="0 82 837 746">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 846 1066" width="846" height="1066" role="img" aria-labelledby="t d" data-machine="dram-geometry-scan" data-body="0 82 846 984">
 <title id="t">Memory layout scan</title><desc id="d">Finds the size of an unknown memory chip by looking for the address where it starts to repeat itself. The scan tries row counts, then banks, then columns. The stock header switches this scan off, so it only runs with other boot0 parameters.</desc>
 <style>
+svg{text-rendering:geometricPrecision}
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
 .fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
@@ -25,115 +26,115 @@
 .fa-head{fill:#8d7a80}
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<path class="fa-bg" d="M16,0 H837 V828 H0 V16 Z"/>
+<path class="fa-bg" d="M16,0 H846 V1066 H0 V16 Z"/>
 <g class="fa-header"><text class="fa-title" x="24" y="38">Memory layout scan</text>
 <text class="fa-sub" x="24" y="58">State machine, level 4, boot: 7 states, 13 transitions</text>
-<line class="fa-rule" x1="24" y1="72" x2="813" y2="72"/></g>
+<line class="fa-rule" x1="24" y1="72" x2="822" y2="72"/></g>
 <g class="fa-body" transform="translate(0.0,82)">
 <g class="fa-edge" data-init="1">
-<path class="fa-line" d="M103,203 L103,244 L112,253 L208,253 L217,262 L217,275" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M103,203 L103,244 L112,253 L208,253 L217,262 L217,275"/>
+<path class="fa-line" d="M135,40 L135,68" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M135,40 L135,68"/>
 </g>
 <g class="fa-edge" data-edge="0">
-<path class="fa-line" d="M190,319 L190,455" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M190,319 L190,455"/>
-<rect class="fa-lbg" x="133" y="370" width="114" height="34"/>
-<text class="fa-ev" x="190" y="384" text-anchor="middle">probe</text>
-<text class="fa-gd" x="190" y="398" text-anchor="middle">[!controller_ok]</text>
+<path class="fa-line" d="M108,112 L108,218" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M108,112 L108,218"/>
+<rect class="fa-lbg" x="51" y="156" width="114" height="34"/>
+<text class="fa-ev" x="108" y="170" text-anchor="middle">probe</text>
+<text class="fa-gd" x="108" y="184" text-anchor="middle">[!controller_ok]</text>
 </g>
 <g class="fa-edge" data-edge="1">
-<path class="fa-line" d="M243,319 L243,332 L252,341 L294,341 L303,350 L303,424 L312,433 L373,433 L382,442 L382,455" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M243,319 L243,332 L252,341 L294,341 L303,350 L303,424 L312,433 L373,433 L382,442 L382,455"/>
-<rect class="fa-lbg" x="261" y="370" width="83" height="34"/>
-<text class="fa-ev" x="302.5" y="384" text-anchor="middle">probe</text>
-<text class="fa-ac" x="302.5" y="398" text-anchor="middle">/ rows = 11</text>
+<path class="fa-line" d="M161,112 L161,125 L170,134 L271,134 L280,143 L280,218" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M161,112 L161,125 L170,134 L271,134 L280,143 L280,218"/>
+<rect class="fa-lbg" x="238" y="156" width="83" height="34"/>
+<text class="fa-ev" x="279.5" y="170" text-anchor="middle">probe</text>
+<text class="fa-ac" x="279.5" y="184" text-anchor="middle">/ rows = 11</text>
 </g>
 <g class="fa-edge" data-edge="2">
-<path class="fa-line" d="M382,528 L382,541 L373,550 L305,550 L296,559 L296,678" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M382,528 L382,541 L373,550 L305,550 L296,559 L296,678"/>
-<rect class="fa-lbg" x="230" y="579" width="132" height="34"/>
-<text class="fa-ev" x="296" y="593" text-anchor="middle">probe</text>
-<text class="fa-gd" x="296" y="607" text-anchor="middle">[rows &gt;= chip_rows]</text>
+<path class="fa-line" d="M309,291 L309,304 L318,313 L395,313 L404,322 L404,427" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M309,291 L309,304 L318,313 L395,313 L404,322 L404,427"/>
+<rect class="fa-lbg" x="338" y="342" width="132" height="34"/>
+<text class="fa-ev" x="404" y="356" text-anchor="middle">probe</text>
+<text class="fa-gd" x="404" y="370" text-anchor="middle">[rows &gt;= chip_rows]</text>
 </g>
 <g class="fa-edge" data-edge="3">
-<path class="fa-line" d="M421,528 L421,633 L412,642 L326,642 L317,651 L317,678" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M421,528 L421,633 L412,642 L326,642 L317,651 L317,678"/>
-<rect class="fa-lbg" x="376" y="572" width="89" height="48"/>
-<text class="fa-ev" x="420.5" y="586" text-anchor="middle">probe</text>
-<text class="fa-gd" x="420.5" y="600" text-anchor="middle">[rows &gt;= 16]</text>
-<text class="fa-ac" x="420.5" y="614" text-anchor="middle">/ rows = 16</text>
+<path class="fa-line" d="M280,291 L280,396 L289,405 L360,405 L369,414 L369,427" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M280,291 L280,396 L289,405 L360,405 L369,414 L369,427"/>
+<rect class="fa-lbg" x="235" y="335" width="89" height="48"/>
+<text class="fa-ev" x="279.5" y="349" text-anchor="middle">probe</text>
+<text class="fa-gd" x="279.5" y="363" text-anchor="middle">[rows &gt;= 16]</text>
+<text class="fa-ac" x="279.5" y="377" text-anchor="middle">/ rows = 16</text>
 </g>
 <g class="fa-edge" data-edge="5">
-<path class="fa-line" d="M339,678 L339,665 L348,656 L741,656 L750,647 L750,128 L741,119 L427,119 L418,110 L418,97" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M339,678 L339,665 L348,656 L741,656 L750,647 L750,128 L741,119 L427,119 L418,110 L418,97"/>
-<rect class="fa-lbg" x="687" y="363" width="126" height="48"/>
-<text class="fa-ev" x="750" y="377" text-anchor="middle">probe</text>
-<text class="fa-gd" x="750" y="391" text-anchor="middle">[chip_has_8_banks]</text>
-<text class="fa-ac" x="750" y="405" text-anchor="middle">/ banks = 8 …</text>
+<path class="fa-line" d="M404,471 L404,484 L413,493 L484,493 L493,502 L493,607" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M404,471 L404,484 L413,493 L484,493 L493,502 L493,607"/>
+<rect class="fa-lbg" x="430" y="515" width="126" height="48"/>
+<text class="fa-ev" x="493" y="529" text-anchor="middle">probe</text>
+<text class="fa-gd" x="493" y="543" text-anchor="middle">[chip_has_8_banks]</text>
+<text class="fa-ac" x="493" y="557" text-anchor="middle">/ banks = 8 …</text>
 </g>
 <g class="fa-edge" data-edge="6">
-<path class="fa-line" d="M274,678 L274,651 L265,642 L81,642 L72,633 L72,128 L81,119 L319,119 L328,110 L328,97" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M274,678 L274,651 L265,642 L81,642 L72,633 L72,128 L81,119 L319,119 L328,110 L328,97"/>
-<rect class="fa-lbg" x="24" y="370" width="95" height="34"/>
-<text class="fa-ev" x="71.5" y="384" text-anchor="middle">probe</text>
-<text class="fa-ac" x="71.5" y="398" text-anchor="middle">/ banks = 4 …</text>
+<path class="fa-line" d="M369,471 L369,576 L378,585 L439,585 L448,594 L448,607" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M369,471 L369,576 L378,585 L439,585 L448,594 L448,607"/>
+<rect class="fa-lbg" x="321" y="522" width="95" height="34"/>
+<text class="fa-ev" x="368.5" y="536" text-anchor="middle">probe</text>
+<text class="fa-ac" x="368.5" y="550" text-anchor="middle">/ banks = 4 …</text>
 </g>
 <g class="fa-edge" data-edge="7">
-<path class="fa-line" d="M395,97 L395,124 L404,133 L600,133 L609,142 L609,216 L600,225 L481,225 L472,234 L472,275" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M395,97 L395,124 L404,133 L600,133 L609,142 L609,216 L600,225 L481,225 L472,234 L472,275"/>
-<rect class="fa-lbg" x="490" y="155" width="238" height="48"/>
-<text class="fa-ev" x="609" y="169" text-anchor="middle">probe</text>
-<text class="fa-gd" x="609" y="183" text-anchor="middle">[columns &gt;= chip_columns &amp;&amp; column…]</text>
-<text class="fa-ac" x="609" y="197" text-anchor="middle">/ page_kb = 0</text>
+<path class="fa-line" d="M437,680 L437,693 L428,702 L363,702 L354,711 L354,844" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M437,680 L437,693 L428,702 L363,702 L354,711 L354,844"/>
+<rect class="fa-lbg" x="235" y="738" width="238" height="48"/>
+<text class="fa-ev" x="354" y="752" text-anchor="middle">probe</text>
+<text class="fa-gd" x="354" y="766" text-anchor="middle">[columns &gt;= chip_columns &amp;&amp; column…]</text>
+<text class="fa-ac" x="354" y="780" text-anchor="middle">/ page_kb = 0</text>
 </g>
 <g class="fa-edge" data-edge="8">
-<path class="fa-line" d="M373,97 L373,216 L382,225 L432,225 L441,234 L441,275" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M373,97 L373,216 L382,225 L432,225 L441,234 L441,275"/>
-<rect class="fa-lbg" x="269" y="155" width="207" height="48"/>
-<text class="fa-ev" x="372.5" y="169" text-anchor="middle">probe</text>
-<text class="fa-gd" x="372.5" y="183" text-anchor="middle">[columns &gt;= chip_columns]</text>
-<text class="fa-ac" x="372.5" y="197" text-anchor="middle">/ page_kb = 1 &lt;&lt; (columns - 10)</text>
+<path class="fa-line" d="M471,680 L471,707 L480,716 L582,716 L591,725 L591,799 L582,808 L387,808 L378,817 L378,844" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M471,680 L471,707 L480,716 L582,716 L591,725 L591,799 L582,808 L387,808 L378,817 L378,844"/>
+<rect class="fa-lbg" x="487" y="738" width="207" height="48"/>
+<text class="fa-ev" x="590.5" y="752" text-anchor="middle">probe</text>
+<text class="fa-gd" x="590.5" y="766" text-anchor="middle">[columns &gt;= chip_columns]</text>
+<text class="fa-ac" x="590.5" y="780" text-anchor="middle">/ page_kb = 1 &lt;&lt; (columns - 10)</text>
 </g>
 <g class="fa-edge" data-edge="9">
-<path class="fa-line" d="M350,97 L350,124 L341,133 L207,133 L198,142 L198,230 L207,239 L402,239 L411,248 L411,275" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M350,97 L350,124 L341,133 L207,133 L198,142 L198,230 L207,239 L402,239 L411,248 L411,275"/>
-<rect class="fa-lbg" x="141" y="155" width="114" height="48"/>
-<text class="fa-ev" x="198" y="169" text-anchor="middle">probe</text>
-<text class="fa-gd" x="198" y="183" text-anchor="middle">[columns &gt;= 13]</text>
-<text class="fa-ac" x="198" y="197" text-anchor="middle">/ columns = 13 …</text>
+<path class="fa-line" d="M504,680 L504,693 L513,702 L756,702 L765,711 L765,813 L756,822 L412,822 L403,831 L403,844" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M504,680 L504,693 L513,702 L756,702 L765,711 L765,813 L756,822 L412,822 L403,831 L403,844"/>
+<rect class="fa-lbg" x="708" y="738" width="114" height="48"/>
+<text class="fa-ev" x="765" y="752" text-anchor="middle">probe</text>
+<text class="fa-gd" x="765" y="766" text-anchor="middle">[columns &gt;= 13]</text>
+<text class="fa-ac" x="765" y="780" text-anchor="middle">/ columns = 13 …</text>
 </g>
 <g class="fa-edge" data-edge="11">
-<path class="fa-line" d="M421,319 L421,455" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M421,319 L421,455"/>
-<rect class="fa-lbg" x="358" y="370" width="126" height="34"/>
-<text class="fa-gd" x="421" y="384" text-anchor="middle">[rank + 1 &lt; ranks]</text>
-<text class="fa-ac" x="421" y="398" text-anchor="middle">/ rank++ …</text>
+<path class="fa-line" d="M329,844 L329,817 L320,808 L221,808 L212,799 L212,322 L221,313 L241,313 L250,304 L250,291" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M329,844 L329,817 L320,808 L221,808 L212,799 L212,322 L221,313 L241,313 L250,304 L250,291"/>
+<rect class="fa-lbg" x="149" y="522" width="126" height="34"/>
+<text class="fa-gd" x="212" y="536" text-anchor="middle">[rank + 1 &lt; ranks]</text>
+<text class="fa-ac" x="212" y="550" text-anchor="middle">/ rank++ …</text>
 </g>
 <g class="fa-edge" data-edge="12">
-<path class="fa-line" d="M461,319 L461,332 L470,341 L574,341 L583,350 L583,363" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M461,319 L461,332 L470,341 L574,341 L583,350 L583,363"/>
+<path class="fa-line" d="M366,888 L366,916" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M366,888 L366,916"/>
 </g>
-<rect class="fa-dot" x="98" y="190" width="10" height="10"/>
+<rect class="fa-dot" x="130" y="27" width="10" height="10"/>
 <g class="fa-state fa-initial" data-state="start-controller">
-<path d="M147,275 H296 V319 H137 V285 Z"/>
-<text x="216.5" y="302" text-anchor="middle">Start controller</text>
-</g>
-<g class="fa-state" data-state="try-rows">
-<path d="M353,455 H460 V528 H343 V465 Z"/>
-<text x="401.5" y="482" text-anchor="middle">Try rows</text>
-</g>
-<line class="fa-split" x1="343" y1="499" x2="460" y2="499"/>
-<g class="fa-edge fa-stay" data-edge="4"><rect class="fa-hit" x="347" y="505" width="109" height="17"/><text x="357" y="517.5"><tspan class="fa-ev">probe</tspan><tspan class="fa-gd" dx="7">/ rows++</tspan></text></g>
-<g class="fa-state" data-state="try-banks">
-<path d="M263,678 H360 V722 H253 V688 Z"/>
-<text x="306.5" y="705" text-anchor="middle">Try banks</text>
-</g>
-<g class="fa-state" data-state="try-columns">
-<path d="M315,24 H440 V97 H305 V34 Z"/>
-<text x="372.5" y="51" text-anchor="middle">Try columns</text>
-</g>
-<line class="fa-split" x1="305" y1="68" x2="440" y2="68"/>
-<g class="fa-edge fa-stay" data-edge="10"><rect class="fa-hit" x="309" y="74" width="127" height="17"/><text x="319" y="86.5"><tspan class="fa-ev">probe</tspan><tspan class="fa-gd" dx="7">/ columns++</tspan></text></g>
-<g class="fa-state fa-choice" data-state="rank-done">
-<path d="M390,275 H502 V319 H380 V285 Z"/>
-<text x="441" y="302" text-anchor="middle">More ranks?</text>
-</g>
-<g class="fa-state fa-final" data-state="found">
-<path d="M524,363 H651 V407 H514 V373 Z"/>
-<path class="fa-inner" d="M526,366.5 H647.5 V403.5 H517.5 V375 Z"/>
-<text x="582.5" y="390" text-anchor="middle">Layout stored</text>
+<path d="M65,68 H214 V112 H55 V78 Z"/>
+<text x="134.5" y="95" text-anchor="middle">Start controller</text>
 </g>
 <g class="fa-state fa-final" data-state="failed">
-<path d="M116,455 H273 V499 H106 V465 Z"/>
-<path class="fa-inner" d="M118,458.5 H269.5 V495.5 H109.5 V467 Z"/>
-<text x="189.5" y="482" text-anchor="middle">Controller failed</text>
+<path d="M34,218 H191 V262 H24 V228 Z"/>
+<path class="fa-inner" d="M36,221.5 H187.5 V258.5 H27.5 V230 Z"/>
+<text x="107.5" y="245" text-anchor="middle">Controller failed</text>
+</g>
+<g class="fa-state" data-state="try-rows">
+<path d="M231,218 H338 V291 H221 V228 Z"/>
+<text x="279.5" y="245" text-anchor="middle">Try rows</text>
+</g>
+<line class="fa-split" x1="221" y1="262" x2="338" y2="262"/>
+<g class="fa-edge fa-stay" data-edge="4"><rect class="fa-hit" x="225" y="268" width="109" height="17"/><text x="235" y="280.5"><tspan class="fa-ev">probe</tspan><tspan class="fa-gd" dx="7">/ rows++</tspan></text></g>
+<g class="fa-state" data-state="try-banks">
+<path d="M343,427 H440 V471 H333 V437 Z"/>
+<text x="386.5" y="454" text-anchor="middle">Try banks</text>
+</g>
+<g class="fa-state" data-state="try-columns">
+<path d="M413,607 H538 V680 H403 V617 Z"/>
+<text x="470.5" y="634" text-anchor="middle">Try columns</text>
+</g>
+<line class="fa-split" x1="403" y1="651" x2="538" y2="651"/>
+<g class="fa-edge fa-stay" data-edge="10"><rect class="fa-hit" x="407" y="657" width="127" height="17"/><text x="417" y="669.5"><tspan class="fa-ev">probe</tspan><tspan class="fa-gd" dx="7">/ columns++</tspan></text></g>
+<g class="fa-state fa-choice" data-state="rank-done">
+<path d="M315,844 H427 V888 H305 V854 Z"/>
+<text x="366" y="871" text-anchor="middle">More ranks?</text>
+</g>
+<g class="fa-state fa-final" data-state="found">
+<path d="M307,916 H434 V960 H297 V926 Z"/>
+<path class="fa-inner" d="M309,919.5 H430.5 V956.5 H300.5 V928 Z"/>
+<text x="365.5" y="943" text-anchor="middle">Layout stored</text>
 </g>
 </g></svg>

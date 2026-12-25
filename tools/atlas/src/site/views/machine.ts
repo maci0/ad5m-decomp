@@ -1,7 +1,7 @@
 import type { Curiosity, Machine, State, Transition, Variable } from "../../schema";
 import { Sim, type Step } from "../../sim";
 import { type MachineEntry, SLICE_COLOR, SLICE_LABEL, loadCuriosities, loadDrawing, loadIndex, loadMachine } from "../data";
-import { type Child, type IconName, breakable, copyText, h, icon, num, plural, reducedMotion, repoUrl, s } from "../dom";
+import { type Child, type IconName, breakable, copyText, h, icon, num, onResize, plural, reducedMotion, repoUrl, s } from "../dom";
 import { NotFound, type View, button, iconButton, trail } from "../ui";
 
 export const KIND_TEXT: Record<Machine["kind"], string> = { fsm: "State machine", sequence: "Sequence", dispatcher: "Dispatcher", lifecycle: "Lifecycle", protocol: "Protocol", flags: "Flags" };
@@ -36,7 +36,7 @@ export async function machine(params: string[], query: URLSearchParams): Promise
       "header",
       { class: "lead" },
       h("h1", {}, m.title),
-      h("p", { class: "facts" }, h("span", {}, icon(m.kind as IconName), KIND_TEXT[m.kind]), h("span", {}, SLICE_LABEL[m.subsystem] ?? m.subsystem), m.states.length ? h("span", {}, `${plural(m.states.length, "state")}, ${plural(m.transitions.length, "transition")}`) : null),
+      h("p", { class: "facts" }, h("span", {}, icon(m.kind as IconName), KIND_TEXT[m.kind]), h("span", {}, SLICE_LABEL[m.subsystem] ?? m.subsystem), m.states.length ? h("span", {}, `${plural(m.states.length, "state")}, ${plural(m.transitions.length, "transition")}`) : null, h("a", { href: `#/graph?at=${id}` }, icon("protocol"), "View in graph")),
       h("p", { class: "intro" }, m.summary),
     ),
     bench?.node,
@@ -70,27 +70,28 @@ function tables(m: Machine, known: Map<string, MachineEntry>, revision: string):
   const events = new Map(m.events.map((e) => [e.id, e.label]));
   return h(
     "section",
-    { class: "part" },
+    { class: "part wide" },
     h("h2", { class: "block-title" }, "All transitions"),
     h(
       "div",
       { class: "scroll-x", tabindex: 0, role: "region", "aria-label": "Transitions" },
       h(
         "table",
-        { class: "rows transitions" },
-        h("thead", {}, h("tr", {}, ...["From", "Trigger", "To", "What happens", "Line"].map((t) => h("th", { scope: "col" }, t)))),
+        // The rows turn into blocks on a phone; the roles keep them a table for screen readers.
+        { class: "rows transitions", role: "table", "aria-label": "Transitions" },
+        h("thead", { role: "rowgroup" }, h("tr", { role: "row" }, ...["From", "Trigger", "To", "What happens", "Line"].map((t) => h("th", { scope: "col", role: "columnheader" }, t)))),
         h(
           "tbody",
-          {},
+          { role: "rowgroup" },
           ...m.transitions.map((t) =>
             h(
               "tr",
-              {},
-              h("td", {}, t.from === "*" ? "Any state" : label.get(t.from)),
-              h("td", {}, t.event ? events.get(t.event) : "Immediately", t.guard ? h("code", { class: "guard" }, `if ${t.guard}`) : null),
-              h("td", {}, t.to === "*" ? "Stays" : label.get(t.to)),
-              h("td", {}, t.doc ?? "", t.calls?.length ? h("small", {}, "Calls ", h("code", {}, t.calls.join(", "))) : null),
-              h("td", {}, t.src ? cite(t.src, revision) : null),
+              { role: "row" },
+              h("td", { role: "cell" }, t.from === "*" ? "Any state" : label.get(t.from)),
+              h("td", { role: "cell" }, t.event ? events.get(t.event) : "Immediately", t.guard ? h("code", { class: "guard" }, `if ${t.guard}`) : null),
+              h("td", { role: "cell" }, t.to === "*" ? "Stays" : label.get(t.to)),
+              h("td", { role: "cell" }, t.doc ?? "", t.calls?.length ? h("small", {}, "Calls ", h("code", {}, breakable(t.calls.join(", ")))) : null),
+              h("td", { role: "cell" }, t.src ? cite(t.src, revision) : null),
             ),
           ),
         ),
@@ -115,6 +116,7 @@ function workbench(m: Machine, drawing: string, known: Map<string, MachineEntry>
   let timer = 0;
   let changed = new Set<string>();
 
+  const after = (state: string): string[] => m.transitions.filter((t) => t.from === state).map((t) => t.to);
   const snapshot = (token: string, steps: Step[] = [], error?: string): Frame => ({ state: sim.state, env: { ...sim.env }, token, steps, error });
   const restore = (): void => {
     sim.state = frames[at].state;
@@ -251,10 +253,10 @@ function workbench(m: Machine, drawing: string, known: Map<string, MachineEntry>
   const eventButtons = new Map(
     m.events.map((e, i) => [
       e.id,
-      h("button", { type: "button", class: "event", title: e.doc ?? "", onclick: () => { stop(); fire(e.id); } }, i < 9 ? h("kbd", {}, String(i + 1)) : h("span"), h("span", {}, e.label), h("small", {})),
+      h("button", { type: "button", class: "event", title: e.doc ?? "", "aria-keyshortcuts": i < 9 ? String(i + 1) : undefined, onclick: () => { stop(); fire(e.id); } }, i < 9 ? h("kbd", { "aria-hidden": "true" }, String(i + 1)) : h("span"), h("span", {}, e.label), " ", h("small", {})),
     ]),
   );
-  const autoButton = h("button", { type: "button", class: "event auto", onclick: () => fire(undefined) }, icon("right"), h("span", {}, "Continue"), h("small", {}, "follows immediately"));
+  const autoButton = h("button", { type: "button", class: "event auto", hidden: true, onclick: () => fire(undefined) }, icon("right"), h("span", {}, "Continue"), h("small", {}, "follows immediately"));
   eventBox.append(autoButton, ...eventButtons.values());
   if (!m.events.length) eventBox.append(h("p", { class: "note" }, "This machine has no outside events. Each step follows the one before it."));
 
@@ -288,7 +290,8 @@ function workbench(m: Machine, drawing: string, known: Map<string, MachineEntry>
       }
       cell.classList.add("input");
     } else {
-      const out = h("output", {});
+      // An output speaks up on every change; the panel above already says what happened.
+      const out = h("output", { "aria-live": "off" });
       cell.append(out);
       readouts.set(v.name, (n) => {
         out.textContent = valueText(v, n);
@@ -310,7 +313,9 @@ function workbench(m: Machine, drawing: string, known: Map<string, MachineEntry>
 
   const update = (follow = false): void => {
     const f = frames[at];
-    now.replaceChildren(...(describe().filter(Boolean) as Node[]), ...(f.error ? [h("p", { class: "error" }, f.error)] : []));
+    // A screen reader speaks this panel when it changes, so it is only written when it says something new.
+    const says = h("div", {}, ...describe(), f.error ? h("p", { class: "error" }, f.error) : null);
+    if (says.innerHTML !== now.innerHTML) now.replaceChildren(...says.childNodes);
     const available = new Map(sim.availableEvents().map((e) => [e.id, e.enabled]));
     for (const [id, b] of eventButtons) {
       const state = available.get(id);
@@ -327,8 +332,8 @@ function workbench(m: Machine, drawing: string, known: Map<string, MachineEntry>
       const i = sim.enabled(e);
       if (i >= 0) can.add(i);
     }
-    pan.mark(sim.state, seen, can, new Set(f.steps.map((x) => x.index)), pick);
-    if (follow) pan.follow(sim.state);
+    pan.mark(sim.state, seen, can, new Set(sim.blocked()), new Set(f.steps.map((x) => x.index)), pick);
+    if (follow) pan.follow(sim.state, after(sim.state));
     drawWave(wave, m, frames, at, label, tokenText, go);
     log.replaceChildren(
       ...frames
@@ -349,9 +354,9 @@ function workbench(m: Machine, drawing: string, known: Map<string, MachineEntry>
   };
 
   const share = (): void => {
-    const tokens = frames.slice(1, at + 1).map((x) => x.token);
-    const run = tokens.join(".");
-    history.replaceState(null, "", `#/m/${m.id}${run ? `?run=${encodeURIComponent(run).replace(/%3A/g, ":").replace(/%40/g, "@")}` : ""}`);
+    const run = frames.slice(1, at + 1).map((x) => x.token).join(".");
+    const parts = [run && `run=${encodeURIComponent(run).replace(/%3A/g, ":").replace(/%40/g, "@")}`, pick && "state" in pick && `state=${pick.state}`].filter(Boolean);
+    history.replaceState(null, "", `#/m/${m.id}${parts.length ? `?${parts.join("&")}` : ""}`);
   };
 
   const logBox = h("section", { class: "logbox" }, h("h2", {}, "History"), log);
@@ -385,9 +390,16 @@ function workbench(m: Machine, drawing: string, known: Map<string, MachineEntry>
     ev.preventDefault();
   };
   document.addEventListener("keydown", keys);
+  // A link can point to a state, or to an event: then the first transition that answers it is shown.
+  const wanted = query.get("state") ?? "";
+  const edge = m.transitions.findIndex((t) => t.event && t.event === query.get("event"));
+  if (states.has(wanted) && wanted !== sim.state) pick = { state: wanted };
+  else if (edge >= 0) pick = { edge };
   requestAnimationFrame(() => {
-    pan.open(sim.state);
+    const first = pick ? ("state" in pick ? pick.state : m.transitions[pick.edge].from) : sim.state;
+    pan.open(first, after(first));
     update();
+    if (pick) canvas.scrollIntoView({ block: "center" });
   });
   return {
     node,
@@ -413,9 +425,10 @@ function stepLine(t: Transition, step: Step, label: (id: string) => string, revi
 
 type Box = { x: number; y: number; w: number; h: number };
 type Pan = {
-  open: (state: string) => void;
-  follow: (state: string) => void;
-  mark: (now: string, seen: Set<string>, can: Set<number>, took: Set<number>, pick: Pick) => void;
+  /** `next` lists the states that can follow: the view shows them too where it can. */
+  open: (state: string, next: string[]) => void;
+  follow: (state: string, next: string[]) => void;
+  mark: (now: string, seen: Set<string>, can: Set<number>, blocked: Set<number>, took: Set<number>, pick: Pick) => void;
   done: () => void;
 };
 
@@ -477,12 +490,37 @@ function diagram(canvas: HTMLElement, drawing: string, label: (id: string) => st
     ease();
   };
   const group = (id: string): SVGGraphicsElement | null => svg.querySelector(`.fa-state[data-state="${CSS.escape(id)}"]`);
-  const centre = (id: string): { x: number; y: number } | null => {
-    const g = group(id);
-    if (!g) return null;
+  const boxOf = (g: SVGGraphicsElement): Box => {
     const b = g.getBBox();
     const t = (svg.querySelector(".fa-body") as SVGGElement).transform.baseVal.consolidate()?.matrix;
-    return { x: b.x + b.width / 2 + (t?.e ?? 0), y: b.y + b.height / 2 + (t?.f ?? 0) };
+    return { x: b.x + (t?.e ?? 0), y: b.y + (t?.f ?? 0), w: b.width, h: b.height };
+  };
+  /** The view at scale k that holds a state and, beside it, the most states. The next ones count more. */
+  const around = (id: string, next: string[], k: number): Box | null => {
+    const g = group(id);
+    if (!g) return null;
+    const own = boxOf(g);
+    const w = canvas.clientWidth / k;
+    const hh = canvas.clientHeight / k;
+    const clamp = (v: number, from: number, size: number, span: number): number => (size <= span ? from + (size - span) / 2 : Math.min(Math.max(v, from), from + size - span));
+    const y = clamp(own.y + own.h / 2 - hh / 2, home.y, home.h, hh);
+    const gap = 14 / k;
+    const row = [...svg.querySelectorAll<SVGGraphicsElement>(".fa-state")]
+      .map((el) => ({ ...boxOf(el), worth: el === g ? 0 : next.includes(el.getAttribute("data-state") as string) ? 4 : 1 }))
+      .filter((b) => b.y >= y && b.y + b.h <= y + hh);
+    let best = clamp(own.x + own.w / 2 - w / 2, home.x, home.w, w);
+    let most = -1;
+    for (const at of [best, ...row.flatMap((b) => [b.x - gap, b.x + b.w + gap - w])]) {
+      const x = clamp(at, home.x, home.w, w);
+      const inside = row.filter((b) => b.x >= x && b.x + b.w <= x + w);
+      const worth = inside.reduce((a, b) => a + b.worth, 0);
+      if (worth <= most || own.x < x || own.x + own.w > x + w) continue;
+      most = worth;
+      const from = Math.min(own.x, ...inside.map((b) => b.x));
+      const to = Math.max(own.x + own.w, ...inside.map((b) => b.x + b.w));
+      best = clamp((from + to - w) / 2, home.x, home.w, w);
+    }
+    return { x: best, y, w, h: hh };
   };
 
   canvas.addEventListener(
@@ -569,8 +607,15 @@ function diagram(canvas: HTMLElement, drawing: string, label: (id: string) => st
       onpick({ state: id });
     });
   }
+  canvas.append(
+    h(
+      "ul",
+      { class: "diagram-key", "aria-label": "Lines in the diagram" },
+      ...(["can", "blocked", "took"] as const).map((k) => h("li", {}, s("svg", { class: "icon", viewBox: "0 0 26 8", "aria-hidden": "true" }, s("g", { class: `fa-edge ${k}` }, s("path", { class: "fa-line", d: "M0,4 H26" }))), { can: "Possible now", blocked: "Condition not met", took: "Taken in the last step" }[k])),
+    ),
+  );
   canvas.append(h("div", { class: "diagram-tools" }, iconButton("Zoom in", "plus", () => zoom(1.3)), iconButton("Zoom out", "minus", () => zoom(1 / 1.3)), iconButton("Show the whole diagram", "fit", fit)));
-  const watch = new ResizeObserver(() => {
+  const watch = onResize(() => {
     const k = scaleOf(goal);
     if (canvas.clientWidth && Number.isFinite(k)) {
       goal = boxAt(view.w === home.w ? fitScale() : canvas.clientWidth / goal.w, goal.x + goal.w / 2, goal.y + goal.h / 2);
@@ -583,32 +628,25 @@ function diagram(canvas: HTMLElement, drawing: string, label: (id: string) => st
   const onPrint = (): void => svg.setAttribute("viewBox", `${home.x} ${home.y} ${home.w} ${home.h}`);
   addEventListener("beforeprint", onPrint);
   addEventListener("afterprint", apply);
-  const open = (state: string): void => {
-    // A drawing too large to read as a whole opens at reading size on its current state.
-    const k = fitScale();
-    const c = k < 0.8 ? centre(state) : null;
-    const read = Math.max(0.92, k);
-    if (c) {
-      const clamp = (v: number, from: number, size: number, span: number): number => (size <= span ? from + size / 2 : Math.min(Math.max(v, from + span / 2), from + size - span / 2));
-      goal = boxAt(read, clamp(c.x, home.x, home.w, canvas.clientWidth / read), clamp(c.y, home.y, home.h, canvas.clientHeight / read));
-    } else goal = boxAt(k, home.x + home.w / 2, home.y + home.h / 2);
-    view = { ...goal };
-    apply();
-    watch.observe(canvas);
-  };
   return {
-    open,
-    follow: (id) => {
-      const c = centre(id);
-      if (!c) return;
-      const mx = goal.w * 0.14;
-      const my = goal.h * 0.14;
-      if (c.x < goal.x + mx || c.x > goal.x + goal.w - mx || c.y < goal.y + my || c.y > goal.y + goal.h - my) {
-        goal = { ...goal, x: c.x - goal.w / 2, y: c.y - goal.h / 2 };
-        ease();
-      }
+    open: (state, next) => {
+      // A drawing too large to read as a whole opens at reading size on its current state.
+      const k = fitScale();
+      goal = (k < 0.8 && around(state, next, Math.max(0.92, k))) || boxAt(k, home.x + home.w / 2, home.y + home.h / 2);
+      view = { ...goal };
+      apply();
+      watch.observe(canvas);
     },
-    mark: (now, seen, can, took, pick) => {
+    follow: (id, next) => {
+      const g = group(id);
+      if (!g) return;
+      const b = boxOf(g);
+      const gap = 14 / scaleOf(goal);
+      if (b.x >= goal.x + gap && b.x + b.w <= goal.x + goal.w - gap && b.y >= goal.y + gap && b.y + b.h <= goal.y + goal.h - gap) return;
+      goal = around(id, next, scaleOf(goal)) ?? goal;
+      ease();
+    },
+    mark: (now, seen, can, blocked, took, pick) => {
       for (const g of svg.querySelectorAll(".fa-state")) {
         const id = g.getAttribute("data-state") as string;
         g.classList.toggle("now", id === now);
@@ -620,6 +658,7 @@ function diagram(canvas: HTMLElement, drawing: string, label: (id: string) => st
       for (const g of svg.querySelectorAll(".fa-edge[data-edge]")) {
         const i = Number(g.getAttribute("data-edge"));
         g.classList.toggle("can", can.has(i));
+        g.classList.toggle("blocked", blocked.has(i));
         g.classList.toggle("took", took.has(i));
         g.classList.toggle("sel", !!pick && "edge" in pick && pick.edge === i);
       }

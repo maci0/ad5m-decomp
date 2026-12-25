@@ -1,26 +1,46 @@
-import { GROUP_COLOR, SLICE_COLOR, SLICE_LABEL, bareName, loadClasses, loadFirmware, loadGlossary, loadIndex, loadStack } from "./data";
+import type { Region } from "../contract";
+import { GROUP_COLOR, SLICE_COLOR, SLICE_LABEL, bareName, loadClasses, loadCuriosities, loadFirmware, loadGlossary, loadIndex, loadMachines, loadStack, loadStorage } from "./data";
 import { bytes, h, hex, icon } from "./dom";
-import { swatch } from "./ui";
+import { slug, swatch } from "./ui";
+import { MAP_TITLE, regionHref } from "./views/memory";
 
-// The search dialog: one field over pages, machines, components, classes, glossary and functions.
+// The search dialog: one field over everything in the atlas that has a name or an address.
 
 type Entry = { title: string; note: string; href: string; key: string; color?: string; code?: boolean };
 type Section = { name: string; entries: Entry[]; limit: number };
+type Place = { map: keyof typeof MAP_TITLE; region: Region };
 
 let sections: Promise<Section[]> | undefined;
+let places: Place[] = [];
 
 async function build(pages: Entry[]): Promise<Section[]> {
   // A source that fails to load only leaves its section out.
   const or = <T>(p: Promise<T>, none: T): Promise<T> => p.catch(() => none);
-  const [index, stack, classes, terms] = await Promise.all([or(loadIndex(), null), or(loadStack(), []), or(loadClasses(), []), or(loadGlossary(), [])]);
+  const [index, stack, classes, terms, storage, curiosities, machines] = await Promise.all([or(loadIndex(), null), or(loadStack(), []), or(loadClasses(), []), or(loadGlossary(), []), or(loadStorage(), null), or(loadCuriosities(), []), or(loadMachines(), [])]);
+  places = storage ? (Object.keys(MAP_TITLE) as (keyof typeof MAP_TITLE)[]).flatMap((map) => storage[map].map((region) => ({ map, region }))) : [];
   const entry = (e: Omit<Entry, "key">, more = ""): Entry => ({ ...e, key: `${e.title} ${more}`.toLowerCase() });
   return [
     { name: "Pages", limit: 4, entries: pages },
     { name: "State machines", limit: 7, entries: (index?.machines ?? []).map((m) => entry({ title: m.title, note: SLICE_LABEL[m.subsystem] ?? m.subsystem, href: `#/m/${m.id}`, color: SLICE_COLOR[m.subsystem] }, `${m.id} ${m.summary}`)) },
+    { name: "Memory", limit: 4, entries: places.map((p) => placeEntry(p)) },
+    {
+      name: "States and events",
+      limit: 6,
+      entries: machines.flatMap((m) => [
+        ...m.states.map((x) => entry({ title: x.label, note: `State in ${m.title}`, href: `#/m/${m.id}?state=${x.id}`, color: SLICE_COLOR[m.subsystem] }, x.value)),
+        ...m.events.map((x) => entry({ title: x.label, note: `Event in ${m.title}`, href: `#/m/${m.id}?event=${x.id}`, color: SLICE_COLOR[m.subsystem] }, x.id)),
+      ]),
+    },
     { name: "Stack", limit: 4, entries: stack.map((c) => entry({ title: c.name, note: c.layer.replace(/^L\d /, ""), href: `#/stack/${c.id}` }, `${c.file} ${c.id}`)) },
     { name: "Classes", limit: 5, entries: classes.map((c) => entry({ title: c.name, note: `${c.functions} functions`, href: `#/class/${encodeURIComponent(c.name)}`, code: true })) },
+    { name: "Curiosities", limit: 4, entries: curiosities.map((c) => entry({ title: c.title, note: "", href: `#/curiosities?at=${slug(c.title)}` }, c.text)) },
     { name: "Glossary", limit: 3, entries: terms.map((t) => entry({ title: t.term, note: t.meaning, href: `#/glossary?q=${encodeURIComponent(t.term)}` })) },
   ];
+}
+
+function placeEntry({ map, region }: Place): Entry {
+  const at = hex(region.start);
+  return { title: region.name, note: `${MAP_TITLE[map]}, ${at}`, href: regionHref(map, region), key: `${region.name} ${at}`.toLowerCase() };
 }
 
 /** Lower is better; -1 means no match. */
@@ -36,7 +56,7 @@ function score(key: string, title: number, words: string[]): number {
 }
 
 export function palette(pages: { title: string; note: string; href: string }[]): { open: () => void } {
-  const input = h("input", { type: "search", placeholder: "Function, address, machine, class", "aria-label": "Search the atlas", autocomplete: "off", spellcheck: "false", role: "combobox", "aria-expanded": "true", "aria-controls": "hits", "aria-autocomplete": "list" });
+  const input = h("input", { type: "search", placeholder: "Function, address, state, class", "aria-label": "Search the atlas", autocomplete: "off", spellcheck: "false", role: "combobox", "aria-expanded": "true", "aria-controls": "hits", "aria-autocomplete": "list" });
   const hits = h("div", { id: "hits", class: "hits", role: "listbox", "aria-label": "Results" });
   const note = h("p", { class: "hits-note", "aria-live": "polite" });
   const dialog = h(
@@ -87,17 +107,23 @@ export function palette(pages: { title: string; note: string; href: string }[]):
     };
     if (!text) {
       group("Pages", asPages, asPages.length);
-      note.textContent = "Type a name such as startCameraCmd, or an address such as 0x4914c.";
+      note.textContent = "Type a name such as startCameraCmd, or an address such as 0x4914c or 0x02500400.";
     } else {
       const words = text.split(/\s+/);
+      const va = /^(?:0x[0-9a-f]{1,9}|[0-9a-f]{4,9})$/.test(text) ? Number.parseInt(text.replace(/^0x/, ""), 16) : -1;
       for (const s of all) {
+        if (s.name === "Memory" && va >= 0) {
+          // An address finds the regions around it, the smallest first.
+          const around = places.filter((p) => va === p.region.start || (va > p.region.start && va < p.region.start + p.region.size)).sort((a, b) => a.region.size - b.region.size);
+          group(s.name, around.slice(0, s.limit).map(placeEntry), around.length);
+          continue;
+        }
         const found = s.entries.map((e) => [score(e.key, e.title.length, words), e] as const).filter(([v]) => v >= 0).sort((a, b) => a[0] - b[0]);
         group(s.name, found.slice(0, s.limit).map(([, e]) => e), found.length);
       }
       try {
         const fw = await loadFirmware();
         if (mine !== run) return;
-        const va = /^(?:0x)?[0-9a-f]{4,8}$/.test(text) ? Number.parseInt(text.replace(/^0x/, ""), 16) : -1;
         const found: [number, number][] = [];
         for (let i = 0; i < fw.count; i++) {
           if (va >= fw.va[i] && va < fw.va[i] + fw.size[i]) {

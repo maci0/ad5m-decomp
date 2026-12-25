@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 935" width="880" height="935" role="img" aria-labelledby="t d" data-machine="cloud-overview" data-body="0 82 880 853">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 585 1515" width="585" height="1515" role="img" aria-labelledby="t d" data-machine="cloud-overview" data-body="0 82 585 1433">
 <title id="t">Cloud services</title><desc id="d">How the touchscreen application joins the FlashForge cloud: it finds the service address, registers the printer, opens a message link, and falls back to HTTP polling when that link drops. LAN-only mode keeps all of it off.</desc>
 <style>
+svg{text-rendering:geometricPrecision}
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
 .fa-sub{font:500 12px 'Instrument Sans Variable','Instrument Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}
@@ -25,139 +26,139 @@
 .fa-head{fill:#8d7a80}
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<path class="fa-bg" d="M16,0 H880 V935 H0 V16 Z"/>
+<path class="fa-bg" d="M16,0 H585 V1515 H0 V16 Z"/>
 <g class="fa-header"><text class="fa-title" x="24" y="38">Cloud services</text>
 <text class="fa-sub" x="24" y="58">State machine, level 1, cloud: 9 states, 16 transitions</text>
-<line class="fa-rule" x1="24" y1="72" x2="856" y2="72"/></g>
+<line class="fa-rule" x1="24" y1="72" x2="561" y2="72"/></g>
 <g class="fa-body" transform="translate(0.0,82)">
 <g class="fa-edge" data-init="1">
-<path class="fa-line" d="M249,132 L249,176" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M249,132 L249,176"/>
+<path class="fa-line" d="M229,132 L229,176" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M229,132 L229,176"/>
 </g>
 <g class="fa-edge" data-edge="0">
-<path class="fa-line" d="M269,249 L269,262 L260,271 L194,271 L185,280 L185,385.4" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M269,249 L269,262 L260,271 L194,271 L185,280 L185,385.4"/>
-<rect class="fa-lbg" x="136" y="300" width="97" height="20"/>
-<text class="fa-ev" x="184.5" y="314" text-anchor="middle">network-ready</text>
+<path class="fa-line" d="M210,249 L210,324 L219,333 L246,333 L255,342 L255,355" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M210,249 L210,324 L219,333 L246,333 L255,342 L255,355"/>
+<rect class="fa-lbg" x="161" y="284" width="97" height="20"/>
+<text class="fa-ev" x="209.5" y="298" text-anchor="middle">network-ready</text>
 </g>
 <g class="fa-edge" data-edge="1">
-<path class="fa-line" d="M195,429.4 L195,460 L204,469 L224,469 L233,478 L233,538 L242,547 L295,547 L304,556 L304,569" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M195,429.4 L195,460 L204,469 L224,469 L233,478 L233,538 L242,547 L295,547 L304,556 L304,569"/>
-<rect class="fa-lbg" x="198" y="498" width="70" height="20"/>
-<text class="fa-gd" x="233" y="512" text-anchor="middle">[lanOnly]</text>
+<path class="fa-line" d="M245,399 L245,504 L236,513 L184,513 L175,522 L175,535" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M245,399 L245,504 L236,513 L184,513 L175,522 L175,535"/>
+<rect class="fa-lbg" x="210" y="464" width="70" height="20"/>
+<text class="fa-gd" x="245" y="478" text-anchor="middle">[lanOnly]</text>
 </g>
 <g class="fa-edge" data-edge="2">
-<path class="fa-line" d="M154,429.4 L154,446 L145,455 L109,455 L100,464 L100,569" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M154,429.4 L154,446 L145,455 L109,455 L100,464 L100,569"/>
-<rect class="fa-lbg" x="46" y="498" width="107" height="20"/>
-<text class="fa-gd" x="99.5" y="512" text-anchor="middle">[!addressKnown]</text>
+<path class="fa-line" d="M265,399 L265,426 L274,435 L339,435 L348,444 L348,535" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M265,399 L265,426 L274,435 L339,435 L348,444 L348,535"/>
+<rect class="fa-lbg" x="294" y="464" width="107" height="20"/>
+<text class="fa-gd" x="347.5" y="478" text-anchor="middle">[!addressKnown]</text>
 </g>
 <g class="fa-edge" data-edge="3">
-<path class="fa-line" d="M175,429.4 L175,538 L184,547 L189,547 L198,556 L198,767" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M175,429.4 L175,538 L184,547 L189,547 L198,556 L198,767"/>
+<path class="fa-line" d="M286,399 L286,412 L295,421 L437,421 L446,430 L446,672 L437,681 L407,681 L398,690 L398,703" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M286,399 L286,412 L295,421 L437,421 L446,430 L446,672 L437,681 L407,681 L398,690 L398,703"/>
 </g>
 <g class="fa-edge" data-edge="4">
-<path class="fa-line" d="M100,631 L100,722 L109,731 L158,731 L167,740 L167,767" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M100,631 L100,722 L109,731 L158,731 L167,740 L167,767"/>
-<rect class="fa-lbg" x="37" y="675" width="126" height="34"/>
-<text class="fa-ev" x="100" y="689" text-anchor="middle">address-found</text>
-<text class="fa-ac" x="100" y="703" text-anchor="middle">/ addressKnown = 1</text>
+<path class="fa-line" d="M348,597 L348,703" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M348,597 L348,703"/>
+<rect class="fa-lbg" x="285" y="625" width="126" height="34"/>
+<text class="fa-ev" x="348" y="639" text-anchor="middle">address-found</text>
+<text class="fa-ac" x="348" y="653" text-anchor="middle">/ addressKnown = 1</text>
 </g>
 <g class="fa-edge" data-edge="5">
-<path class="fa-line" d="M259,767 L259,754 L268,745 L808,745 L817,736 L817,279 L809,271 L809,271 L801,263 L801,249" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M259,767 L259,754 L268,745 L808,745 L817,736 L817,279 L809,271 L809,271 L801,263 L801,249"/>
-<rect class="fa-lbg" x="778" y="498" width="78" height="20"/>
-<text class="fa-ev" x="817" y="512" text-anchor="middle">registered</text>
+<path class="fa-line" d="M398,765 L398,857" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M398,765 L398,857"/>
+<rect class="fa-lbg" x="359" y="809" width="78" height="20"/>
+<text class="fa-ev" x="398" y="823" text-anchor="middle">registered</text>
 </g>
 <g class="fa-edge" data-edge="6">
-<path class="fa-line" d="M751,249 L751,340 L742,349 L695,349 L686,358 L686,371" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M751,249 L751,340 L742,349 L695,349 L686,358 L686,371"/>
-<rect class="fa-lbg" x="706" y="293" width="89" height="34"/>
-<text class="fa-ev" x="750.5" y="307" text-anchor="middle">link-up</text>
-<text class="fa-ac" x="750.5" y="321" text-anchor="middle">/ online = 1</text>
+<path class="fa-line" d="M398,919 L398,1009" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M398,919 L398,1009"/>
+<rect class="fa-lbg" x="353" y="947" width="89" height="34"/>
+<text class="fa-ev" x="397.5" y="961" text-anchor="middle">link-up</text>
+<text class="fa-ac" x="397.5" y="975" text-anchor="middle">/ online = 1</text>
 </g>
 <g class="fa-edge" data-edge="7">
-<path class="fa-line" d="M610,371 L610,358 L601,349 L554,349 L545,340 L545,249" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M610,371 L610,358 L601,349 L554,349 L545,340 L545,249"/>
-<rect class="fa-lbg" x="500" y="293" width="89" height="34"/>
-<text class="fa-ev" x="544.5" y="307" text-anchor="middle">link-lost</text>
-<text class="fa-ac" x="544.5" y="321" text-anchor="middle">/ online = 0</text>
+<path class="fa-line" d="M398,1071 L398,1084 L407,1093 L415,1093 L424,1102 L424,1162 L415,1171 L380,1171 L371,1180 L371,1193" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M398,1071 L398,1084 L407,1093 L415,1093 L424,1102 L424,1162 L415,1171 L380,1171 L371,1180 L371,1193"/>
+<rect class="fa-lbg" x="379" y="1115" width="89" height="34"/>
+<text class="fa-ev" x="423.5" y="1129" text-anchor="middle">link-lost</text>
+<text class="fa-ac" x="423.5" y="1143" text-anchor="middle">/ online = 0</text>
 </g>
 <g class="fa-edge" data-edge="8">
-<path class="fa-line" d="M583,249 L583,262 L592,271 L639,271 L648,280 L648,371" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M583,249 L583,262 L592,271 L639,271 L648,280 L648,371"/>
-<rect class="fa-lbg" x="603" y="293" width="89" height="34"/>
-<text class="fa-ev" x="647.5" y="307" text-anchor="middle">link-up</text>
-<text class="fa-ac" x="647.5" y="321" text-anchor="middle">/ online = 1</text>
+<path class="fa-line" d="M321,1193 L321,1102 L330,1093 L351,1093 L360,1084 L360,1071" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M321,1193 L321,1102 L330,1093 L351,1093 L360,1084 L360,1071"/>
+<rect class="fa-lbg" x="276" y="1115" width="89" height="34"/>
+<text class="fa-ev" x="320.5" y="1129" text-anchor="middle">link-up</text>
+<text class="fa-ac" x="320.5" y="1143" text-anchor="middle">/ online = 1</text>
 </g>
 <g class="fa-edge" data-edge="9">
-<path class="fa-line" d="M648,433 L648,538 L639,547 L536,547 L527,556 L527,569" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M648,433 L648,538 L639,547 L536,547 L527,556 L527,569"/>
-<rect class="fa-lbg" x="593" y="491" width="109" height="34"/>
-<text class="fa-ev" x="647.5" y="505" text-anchor="middle">account-removed</text>
-<text class="fa-ac" x="647.5" y="519" text-anchor="middle">/ online = 0</text>
+<path class="fa-line" d="M436,1071 L436,1084 L445,1093 L498,1093 L507,1102 L507,1316 L498,1325 L393,1325 L384,1334 L384,1347" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M436,1071 L436,1084 L445,1093 L498,1093 L507,1102 L507,1316 L498,1325 L393,1325 L384,1334 L384,1347"/>
+<rect class="fa-lbg" x="452" y="1207" width="109" height="34"/>
+<text class="fa-ev" x="506.5" y="1221" text-anchor="middle">account-removed</text>
+<text class="fa-ac" x="506.5" y="1235" text-anchor="middle">/ online = 0</text>
 </g>
 <g class="fa-edge" data-edge="10">
-<path class="fa-line" d="M507,249 L507,262 L498,271 L486,271 L477,280 L477,569" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M507,249 L507,262 L498,271 L486,271 L477,280 L477,569"/>
-<rect class="fa-lbg" x="422" y="392" width="109" height="20"/>
-<text class="fa-ev" x="476.5" y="406" text-anchor="middle">account-removed</text>
+<path class="fa-line" d="M346,1255 L346,1347" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M346,1255 L346,1347"/>
+<rect class="fa-lbg" x="291" y="1283" width="109" height="20"/>
+<text class="fa-ev" x="345.5" y="1297" text-anchor="middle">account-removed</text>
 </g>
 <g class="fa-edge" data-edge="11">
-<path class="fa-line" d="M502,631 L502,722 L493,731 L237,731 L228,740 L228,767" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M502,631 L502,722 L493,731 L237,731 L228,740 L228,767"/>
-<rect class="fa-lbg" x="457" y="682" width="90" height="20"/>
-<text class="fa-ev" x="502" y="696" text-anchor="middle">removal-done</text>
+<path class="fa-line" d="M308,1347 L308,1334 L299,1325 L256,1325 L247,1316 L247,796 L256,787 L339,787 L348,778 L348,765" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M308,1347 L308,1334 L299,1325 L256,1325 L247,1316 L247,796 L256,787 L339,787 L348,778 L348,765"/>
+<rect class="fa-lbg" x="202" y="1030" width="90" height="20"/>
+<text class="fa-ev" x="247" y="1044" text-anchor="middle">removal-done</text>
 </g>
 <g class="fa-edge" data-edge="13">
-<path class="fa-line" d="M360,54 L360,67 L369,76 L390,76 L399,85 L399,538 L390,547 L365,547 L356,556 L356,569" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M360,54 L360,67 L369,76 L390,76 L399,85 L399,538 L390,547 L365,547 L356,556 L356,569"/>
-<rect class="fa-lbg" x="345" y="293" width="107" height="34"/>
-<text class="fa-ev" x="398.5" y="307" text-anchor="middle">lan-mode-on</text>
-<text class="fa-ac" x="398.5" y="321" text-anchor="middle">/ lanOnly = 1 …</text>
+<path class="fa-line" d="M78,54 L78,504 L87,513 L114,513 L123,522 L123,535" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M78,54 L78,504 L87,513 L114,513 L123,522 L123,535"/>
+<rect class="fa-lbg" x="24" y="277" width="107" height="34"/>
+<text class="fa-ev" x="77.5" y="291" text-anchor="middle">lan-mode-on</text>
+<text class="fa-ac" x="77.5" y="305" text-anchor="middle">/ lanOnly = 1 …</text>
 </g>
 <g class="fa-edge" data-edge="14">
-<path class="fa-line" d="M330,569 L330,464 L321,455 L225,455 L216,446 L216,429.4" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M330,569 L330,464 L321,455 L225,455 L216,446 L216,429.4"/>
-<rect class="fa-lbg" x="282" y="491" width="95" height="34"/>
-<text class="fa-ev" x="329.5" y="505" text-anchor="middle">lan-mode-off</text>
-<text class="fa-ac" x="329.5" y="519" text-anchor="middle">/ lanOnly = 0</text>
+<path class="fa-line" d="M149,535 L149,430 L158,421 L215,421 L224,412 L224,399" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M149,535 L149,430 L158,421 L215,421 L224,412 L224,399"/>
+<rect class="fa-lbg" x="101" y="457" width="95" height="34"/>
+<text class="fa-ev" x="148.5" y="471" text-anchor="middle">lan-mode-off</text>
+<text class="fa-ac" x="148.5" y="485" text-anchor="middle">/ lanOnly = 0</text>
 </g>
 <g class="fa-edge" data-edge="15">
-<path class="fa-line" d="M332,54 L332,145 L323,154 L297,154 L288,163 L288,176" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M332,54 L332,145 L323,154 L297,154 L288,163 L288,176"/>
-<rect class="fa-lbg" x="287" y="98" width="90" height="34"/>
-<text class="fa-ev" x="332" y="112" text-anchor="middle">network-lost</text>
-<text class="fa-ac" x="332" y="126" text-anchor="middle">/ online = 0</text>
+<path class="fa-line" d="M106,54 L106,67 L115,76 L137,76 L146,85 L146,145 L155,154 L181,154 L190,163 L190,176" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M106,54 L106,67 L115,76 L137,76 L146,85 L146,145 L155,154 L181,154 L190,163 L190,176"/>
+<rect class="fa-lbg" x="101" y="98" width="90" height="34"/>
+<text class="fa-ev" x="146" y="112" text-anchor="middle">network-lost</text>
+<text class="fa-ac" x="146" y="126" text-anchor="middle">/ online = 0</text>
 </g>
-<rect class="fa-dot" x="244" y="119" width="10" height="10"/>
-<g class="fa-any"><path d="M312,24 H388 V54 H304 V32 Z"/><text x="346" y="43" text-anchor="middle">any state</text></g>
+<rect class="fa-dot" x="224" y="119" width="10" height="10"/>
+<g class="fa-any"><path d="M58,24 H134 V54 H50 V32 Z"/><text x="92" y="43" text-anchor="middle">any state</text></g>
 <g class="fa-state fa-initial" data-state="no-network">
-<path d="M221,176 H326 V249 H211 V186 Z"/>
-<text x="268.5" y="203" text-anchor="middle">No network</text>
+<path d="M162,176 H267 V249 H152 V186 Z"/>
+<text x="209.5" y="203" text-anchor="middle">No network</text>
 </g>
-<line class="fa-split" x1="211" y1="220" x2="326" y2="220"/>
-<g class="fa-edge fa-stay" data-edge="12"><rect class="fa-hit" x="215" y="226" width="107" height="17"/><text x="225" y="238.5"><tspan class="fa-ev">lan-mode-on</tspan></text></g>
+<line class="fa-split" x1="152" y1="220" x2="267" y2="220"/>
+<g class="fa-edge fa-stay" data-edge="12"><rect class="fa-hit" x="156" y="226" width="107" height="17"/><text x="166" y="238.5"><tspan class="fa-ev">lan-mode-on</tspan></text></g>
 <g class="fa-state fa-choice" data-state="start">
-<path d="M143,385.4 H237 V429.4 H133 V395.4 Z"/>
-<text x="185" y="412.4" text-anchor="middle">Start</text>
+<path d="M213,355 H307 V399 H203 V365 Z"/>
+<text x="255" y="382" text-anchor="middle">Start</text>
 </g>
 <g class="fa-state" data-state="lan-only">
-<path d="M288,569 H382 V613 H278 V579 Z"/>
-<text x="330" y="596" text-anchor="middle">LAN only</text>
+<path d="M107,535 H201 V579 H97 V545 Z"/>
+<text x="149" y="562" text-anchor="middle">LAN only</text>
 </g>
 <g class="fa-state fa-sub-machine" data-state="finding-address" data-child="domain-refresh">
-<path d="M34,569 H176 V631 H24 V579 Z"/>
-<text x="100" y="596" text-anchor="middle">Finding address</text>
-<text class="fa-child" x="100" y="615" text-anchor="middle">has its own machine</text>
+<path d="M282,535 H424 V597 H272 V545 Z"/>
+<text x="348" y="562" text-anchor="middle">Finding address</text>
+<text class="fa-child" x="348" y="581" text-anchor="middle">has its own machine</text>
 </g>
 <g class="fa-state fa-sub-machine" data-state="registering" data-child="app-registration">
-<path d="M147,767 H289 V829 H137 V777 Z"/>
-<text x="213" y="794" text-anchor="middle">Registering</text>
-<text class="fa-child" x="213" y="813" text-anchor="middle">has its own machine</text>
+<path d="M307,703 H449 V765 H297 V713 Z"/>
+<text x="373" y="730" text-anchor="middle">Registering</text>
+<text class="fa-child" x="373" y="749" text-anchor="middle">has its own machine</text>
 </g>
 <g class="fa-state fa-sub-machine" data-state="connecting" data-child="mqtt-connection">
-<path d="M710,187 H852 V249 H700 V197 Z"/>
-<text x="776" y="214" text-anchor="middle">Connecting</text>
-<text class="fa-child" x="776" y="233" text-anchor="middle">has its own machine</text>
+<path d="M332,857 H474 V919 H322 V867 Z"/>
+<text x="398" y="884" text-anchor="middle">Connecting</text>
+<text class="fa-child" x="398" y="903" text-anchor="middle">has its own machine</text>
 </g>
 <g class="fa-state fa-sub-machine" data-state="online" data-child="app-command-dispatch">
-<path d="M582,371 H724 V433 H572 V381 Z"/>
-<text x="648" y="398" text-anchor="middle">Online</text>
-<text class="fa-child" x="648" y="417" text-anchor="middle">has its own machine</text>
+<path d="M332,1009 H474 V1071 H322 V1019 Z"/>
+<text x="398" y="1036" text-anchor="middle">Online</text>
+<text class="fa-child" x="398" y="1055" text-anchor="middle">has its own machine</text>
 </g>
 <g class="fa-state fa-sub-machine" data-state="fallback" data-child="http-command-fallback">
-<path d="M479,187 H621 V249 H469 V197 Z"/>
-<text x="545" y="214" text-anchor="middle">HTTP fallback</text>
-<text class="fa-child" x="545" y="233" text-anchor="middle">has its own machine</text>
+<path d="M280,1193 H422 V1255 H270 V1203 Z"/>
+<text x="346" y="1220" text-anchor="middle">HTTP fallback</text>
+<text class="fa-child" x="346" y="1239" text-anchor="middle">has its own machine</text>
 </g>
 <g class="fa-state fa-sub-machine" data-state="removing" data-child="app-unbind">
-<path d="M436,569 H578 V631 H426 V579 Z"/>
-<text x="502" y="596" text-anchor="middle">Removing</text>
-<text class="fa-child" x="502" y="615" text-anchor="middle">has its own machine</text>
+<path d="M280,1347 H422 V1409 H270 V1357 Z"/>
+<text x="346" y="1374" text-anchor="middle">Removing</text>
+<text class="fa-child" x="346" y="1393" text-anchor="middle">has its own machine</text>
 </g>
 </g></svg>

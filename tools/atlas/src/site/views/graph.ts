@@ -1,9 +1,9 @@
 import type { Graph } from "../../contract";
-import { type Firmware, GROUP_COLOR, SLICE_COLOR, SLICE_LABEL, bareName, loadFirmware, loadGraph, shortName } from "../data";
+import { type Firmware, GROUP_COLOR, SLICE_COLOR, SLICE_LABEL, bareName, connected, loadFirmware, loadGraph, shortName } from "../data";
 import { easeOut, flight } from "../die/camera";
 import type { Camera } from "../die/gl";
-import { breakable, h, hex, icon, num, plural, reducedMotion } from "../dom";
-import { type View, empty, field, iconButton, lead, swatch } from "../ui";
+import { breakable, h, hex, icon, num, onResize, plural, reducedMotion, toast } from "../dom";
+import { type View, button, empty, field, iconButton, lead, swatch } from "../ui";
 
 // Machines and the functions they cite, laid out like a board: machines are packages, functions are small
 // parts beside them, and connections run as traces at right angles and 45 degrees.
@@ -30,29 +30,6 @@ const LINK: Record<Kind, { text: string; color: string; note: string }> = {
 const SLICES = ["boot", "mcu", "printer", "ui", "network", "cloud"];
 
 let net: Net | undefined;
-
-/** The part of the graph that hangs together with a machine. Pairs of calls far from any machine say nothing here. */
-let cut: Graph | undefined;
-function reachable(g: Graph): Graph {
-  if (cut) return cut;
-  const near: number[][] = g.nodes.map(() => []);
-  for (const l of g.links) {
-    near[l.from].push(l.to);
-    near[l.to].push(l.from);
-  }
-  const todo = g.nodes.map((_, i) => i).filter((i) => g.nodes[i].kind !== "function");
-  const seen = new Set(todo);
-  for (let i = todo.pop(); i !== undefined; i = todo.pop())
-    for (const o of near[i])
-      if (!seen.has(o)) {
-        seen.add(o);
-        todo.push(o);
-      }
-  const order = [...seen].sort((a, b) => a - b);
-  const at = new Map(order.map((i, k) => [i, k]));
-  cut = { note: g.note, nodes: order.map((i) => g.nodes[i]), links: g.links.flatMap((l) => (at.has(l.from) && at.has(l.to) ? [{ kind: l.kind, from: at.get(l.from) as number, to: at.get(l.to) as number }] : [])) };
-  return cut;
-}
 
 /** Force layout with a fixed seed: the same data always gives the same picture. */
 async function layout(g: Graph, fw: Firmware, live: () => boolean): Promise<Net | null> {
@@ -210,12 +187,43 @@ async function layout(g: Graph, fw: Firmware, live: () => boolean): Promise<Net 
   return { n, x, y, r, color, isMachine, near, regions, box: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } };
 }
 
+const relation = (kind: Kind, out: boolean): string => ({ parent: out ? "Contains" : "Part of", state: out ? "Opens" : "Opened by", models: out ? "Cites" : "Cited by", calls: out ? "Calls" : "Called by" })[kind];
+
+/** Links of a shortest path between two nodes, or none. `near` lists the links of each node. */
+export function shortest(g: Graph, near: Map<number, number[]>, from: number, to: number, usable: (link: number) => boolean, forward: boolean): number[] {
+  const came = new Map<number, number>([[from, -1]]);
+  const queue = [from];
+  for (const i of queue) {
+    if (i === to) break;
+    for (const li of near.get(i) ?? []) {
+      const l = g.links[li];
+      if (!usable(li) || (forward && l.from !== i)) continue;
+      const next = l.from === i ? l.to : l.from;
+      if (came.has(next)) continue;
+      came.set(next, li);
+      queue.push(next);
+    }
+  }
+  const out: number[] = [];
+  for (let i = to, li = came.get(i); li !== undefined && li >= 0; li = came.get(i)) {
+    out.unshift(li);
+    i = g.links[li].from === i ? g.links[li].to : g.links[li].from;
+  }
+  return out;
+}
+
 export async function graph(_params: string[], query: URLSearchParams): Promise<View> {
   const [full, fw] = await Promise.all([loadGraph(), loadFirmware()]);
-  const g = reachable(full);
+  const g = connected(full);
   if (!g.nodes.length) return { title: "Graph", node: h("div", { class: "page" }, lead("Graph"), empty("No connections yet", "The graph is built from the machines and the functions they cite.")) };
   let alive = true;
   let picked = -1;
+  /** The functions of a class, when a class page led here. */
+  let group: { name: string; nodes: number[] } | null = null;
+  /** The other end of a path, and the links between the two ends. */
+  let target = -1;
+  let route: number[] = [];
+  let arrows = false;
   let hover = -1;
   let cam: Camera = { x: 0, y: 0, k: 1 };
   let from: Camera | null = null;
@@ -274,10 +282,18 @@ export async function graph(_params: string[], query: URLSearchParams): Promise<
     ctx.fillStyle = "#11080d";
     ctx.fillRect(0, 0, W, H);
     const focus = picked >= 0 ? picked : hover;
-    const lit = new Set<number>();
-    if (focus >= 0) {
+    const lit = new Set<number>(group?.nodes);
+    const dim = focus >= 0 || !!group;
+    if (target >= 0) {
+      lit.add(picked);
+      lit.add(target);
+      for (const li of route) lit.add(g.links[li].from).add(g.links[li].to);
+    } else if (focus >= 0) {
       lit.add(focus);
       for (const li of near.get(focus) ?? []) if (shown(g.links[li])) lit.add(g.links[li].from === focus ? g.links[li].to : g.links[li].from);
+    } else if (group) {
+      // The machines that cite the class say what its functions are for.
+      for (const i of group.nodes) for (const li of near.get(i) ?? []) if (g.links[li].kind === "models" && on.models) lit.add(g.links[li].from);
     }
     const off = (a: number, b: number): boolean => Math.max(a, b) < 0;
     for (const kind of ["calls", "models", "state", "parent"] as const) {
@@ -296,12 +312,13 @@ export async function graph(_params: string[], query: URLSearchParams): Promise<
       ctx.strokeStyle = LINK[kind].color;
       ctx.lineWidth = kind === "parent" ? Math.max(1.2, 3 * k) : kind === "state" ? Math.max(1, 1.8 * k) : 1;
       ctx.setLineDash(kind === "state" ? [6, 4] : []);
-      ctx.globalAlpha = (kind === "parent" ? 0.62 : kind === "state" ? 0.6 : kind === "models" ? 0.34 : 0.42) * (focus >= 0 ? 0.35 : 1);
+      ctx.globalAlpha = (kind === "parent" ? 0.62 : kind === "state" ? 0.6 : kind === "models" ? 0.34 : 0.42) * (dim ? 0.35 : 1);
       ctx.stroke();
     }
     ctx.setLineDash([]);
-    if (focus >= 0)
-      for (const li of near.get(focus) ?? []) {
+    const strong = target >= 0 ? route : focus >= 0 ? (near.get(focus) ?? []) : (group?.nodes.flatMap((i) => near.get(i) ?? []) ?? []);
+    if (dim)
+      for (const li of strong) {
         const l = g.links[li];
         if (!shown(l)) continue;
         ctx.beginPath();
@@ -310,9 +327,9 @@ export async function graph(_params: string[], query: URLSearchParams): Promise<
           ctx.moveTo(sx(l.from), sy(l.from));
           ctx.lineTo(sx(l.to), sy(l.to));
         }
-        ctx.strokeStyle = l.kind === "calls" ? "#fbeef0" : LINK[l.kind].color;
-        ctx.globalAlpha = 0.95;
-        ctx.lineWidth = l.kind === "parent" ? 3 : 1.6;
+        ctx.strokeStyle = target >= 0 ? "#f2bd4b" : l.kind === "calls" ? "#fbeef0" : LINK[l.kind].color;
+        ctx.globalAlpha = group && focus < 0 ? 0.6 : 0.95;
+        ctx.lineWidth = target >= 0 || l.kind === "parent" ? 3 : 1.6;
         ctx.stroke();
       }
     // Functions, one path per color.
@@ -322,7 +339,7 @@ export async function graph(_params: string[], query: URLSearchParams): Promise<
       const px = sx(i);
       const py = sy(i);
       if (px < -20 || py < -20 || px > W + 20 || py > H + 20) continue;
-      const key = `${color[i]}${focus < 0 || lit.has(i) ? "" : "!"}`;
+      const key = `${color[i]}${!dim || lit.has(i) ? "" : "!"}`;
       const l = byColor.get(key);
       if (l) l.push(i);
       else byColor.set(key, [i]);
@@ -343,7 +360,7 @@ export async function graph(_params: string[], query: URLSearchParams): Promise<
       const px = sx(i);
       const py = sy(i);
       if (px + s < 0 || py + s < 0 || px - s > W || py - s > H) continue;
-      ctx.globalAlpha = focus < 0 || lit.has(i) ? 1 : 0.3;
+      ctx.globalAlpha = !dim || lit.has(i) ? 1 : 0.3;
       const cut = s * 0.42;
       ctx.beginPath();
       ctx.moveTo(px - s + cut, py - s);
@@ -364,8 +381,10 @@ export async function graph(_params: string[], query: URLSearchParams): Promise<
     ctx.globalAlpha = 1;
     // Labels: machines first, larger ones first, and only where nothing is written yet.
     const taken: [number, number, number, number][] = [];
-    const put = (text: string, px: number, py: number, size: number, tone: string, force = false): void => {
+    const put = (text: string, at: number, py: number, size: number, tone: string, force = false): void => {
       const w = ctx.measureText(text).width;
+      // The name of a node close to the side stays whole.
+      const px = at < 0 || at > W ? at : Math.min(W - w / 2 - 6, Math.max(w / 2 + 6, at));
       const b: [number, number, number, number] = [px - w / 2 - 5, py - size, px + w / 2 + 5, py + 5];
       if (!force && taken.some((t) => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1])) return;
       if (b[2] < 0 || b[0] > W || b[3] < 0 || b[1] > H) return;
@@ -376,7 +395,7 @@ export async function graph(_params: string[], query: URLSearchParams): Promise<
       ctx.fillText(text, px, py);
     };
     ctx.textAlign = "center";
-    if (focus < 0 && k < 0.55) {
+    if (!dim && k < 0.55) {
       ctx.font = `800 ${W < 600 ? 13 : 21}px "Anybody Variable", sans-serif`;
       ctx.fontStretch = "expanded";
       ctx.lineJoin = "round";
@@ -397,22 +416,27 @@ export async function graph(_params: string[], query: URLSearchParams): Promise<
     }
     ctx.font = '600 13px "Instrument Sans Variable", sans-serif';
     const order = g.nodes.map((_, i) => i).filter((i) => net?.isMachine[i]).sort((a, b) => r[b] - r[a]);
-    if (focus >= 0) for (const i of order) if (lit.has(i)) put(name(i), sx(i), sy(i) + Math.max(4, r[i] * k) + 17, 13, "#fbeef0", i === focus);
-    if (k > 0.3) for (const i of order) if (!lit.has(i)) put(name(i), sx(i), sy(i) + Math.max(4, r[i] * k) + 17, 13, focus < 0 ? "#fbeef0" : "#a3909a");
+    const ends = new Set([focus, target]);
+    // Below the node, and below its frame where it has one.
+    const under = (i: number, size: number): number => sy(i) + (i === picked || i === target ? Math.max(6, r[i] * k) + 10 : isMachine[i] ? Math.max(4, r[i] * k) + 4 : Math.max(2, r[i] * k) + 3) + size;
+    if (dim) for (const i of order) if (lit.has(i)) put(name(i), sx(i), under(i, 13), 13, "#fbeef0", ends.has(i));
+    if (k > 0.3) for (const i of order) if (!lit.has(i)) put(name(i), sx(i), under(i, 13), 13, dim ? "#a3909a" : "#fbeef0");
     ctx.font = '500 11px "Martian Mono Variable", monospace';
     const few = lit.size <= 60;
-    for (let i = 0; i < net.n; i++) {
-      if (isMachine[i] || !(k > 1.5 || (few && lit.has(i) && k > 0.35))) continue;
+    // The two ends of a path come first, so that no other name stands in their place.
+    for (const i of [...[...ends].filter((e) => e >= 0), ...g.nodes.keys()]) {
+      if (isMachine[i] || !(k > 1.5 || ends.has(i) || (few && lit.has(i) && (target >= 0 || k > 0.35)))) continue;
       const px = sx(i);
       const py = sy(i);
       if (px < 0 || py < 0 || px > W || py > H) continue;
-      put(shortName(fw.name[fn(i)] ?? g.nodes[i].label), px, py + Math.max(2, r[i] * k) + 14, 11, lit.has(i) ? "#fbeef0" : "#cfb0ba", i === focus);
+      put(shortName(fw.name[fn(i)] ?? g.nodes[i].label), px, under(i, 11), 11, lit.has(i) ? "#fbeef0" : "#cfb0ba", ends.has(i));
     }
-    if (picked >= 0) {
-      const s = Math.max(6, r[picked] * k) + 7;
-      ctx.strokeStyle = "#f2bd4b";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(sx(picked) - s, sy(picked) - s, s * 2, s * 2);
+    ctx.strokeStyle = "#f2bd4b";
+    ctx.lineWidth = 2;
+    for (const i of [picked, target]) {
+      if (i < 0) continue;
+      const s = Math.max(6, r[i] * k) + 7;
+      ctx.strokeRect(sx(i) - s, sy(i) - s, s * 2, s * 2);
     }
   };
   const redraw = (): void => {
@@ -445,13 +469,11 @@ export async function graph(_params: string[], query: URLSearchParams): Promise<
       redraw();
     } else fly(to);
   };
-  const show = (i: number): void => {
-    if (!net) return;
-    let [x0, y0, x1, y1] = [net.x[i], net.y[i], net.x[i], net.y[i]];
-    for (const li of net.near.get(i) ?? []) {
-      const l = g.links[li];
-      if (!shown(l)) continue;
-      const o = l.from === i ? l.to : l.from;
+  /** Brings some nodes into view. */
+  const showAll = (nodes: number[]): void => {
+    if (!net || !nodes.length) return;
+    let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const o of nodes) {
       x0 = Math.min(x0, net.x[o]);
       x1 = Math.max(x1, net.x[o]);
       y0 = Math.min(y0, net.y[o]);
@@ -461,22 +483,79 @@ export async function graph(_params: string[], query: URLSearchParams): Promise<
     moved = true;
     fly({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, k });
   };
+  const show = (i: number): void => showAll([i, ...(net?.near.get(i) ?? []).map((li) => g.links[li]).filter(shown).map((l) => (l.from === i ? l.to : l.from))]);
+  const nodesOf = (links: number[]): number[] => [...new Set([picked, target, ...links.flatMap((li) => [g.links[li].from, g.links[li].to])])];
 
   // ---------- selection ----------
 
+  const idOf = (i: number): string => (g.nodes[i].kind === "function" ? hex(fw.va[fn(i)]) : g.nodes[i].id.slice(2));
+  const nodeOf = (id: string): number => (id.startsWith("0x") ? g.nodes.findIndex((v) => v.kind === "function" && fw.va[Number(v.id.slice(2))] === Number(id)) : g.nodes.findIndex((v) => v.id === `m:${id}`));
+  const share = (): void => {
+    const q = [group && `class=${encodeURIComponent(group.name)}`, picked >= 0 && `at=${idOf(picked)}`, target >= 0 && `to=${idOf(target)}`, target >= 0 && arrows && "arrows=1"].filter(Boolean);
+    history.replaceState(null, "", q.length ? `#/graph?${q.join("&")}` : "#/graph");
+  };
+  /** The shortest path over the connections that are switched on. */
+  const findRoute = (): void => {
+    route = target >= 0 && net ? shortest(g, net.near, picked, target, (li) => shown(g.links[li]), arrows) : [];
+  };
+  const aimFor = (i: number): void => {
+    target = i;
+    group = null;
+    findRoute();
+    fill();
+    if (i >= 0) showAll(nodesOf(route));
+    else redraw();
+    share();
+  };
   const pick = (i: number, go = false): void => {
     picked = i;
+    target = -1;
+    route = [];
+    if (i >= 0) group = null;
     hover = -1;
     tip.hidden = true;
     fill();
     if (go && i >= 0) show(i);
     else redraw();
-    history.replaceState(null, "", i >= 0 ? `#/graph?at=${encodeURIComponent(g.nodes[i].id.startsWith("f:") ? hex(fw.va[fn(i)]) : g.nodes[i].id.slice(2))}` : "#/graph");
+    share();
   };
-  const item = (i: number): HTMLElement =>
-    h("li", {}, h("button", { type: "button", onclick: () => pick(i, true) }, swatch(net?.color[i] ?? "#cfb0ba"), g.nodes[i].kind === "function" ? h("code", {}, breakable(name(i))) : h("span", {}, name(i))));
+  const item = (i: number, then: (i: number) => void = (k) => pick(k, true)): HTMLElement =>
+    h("li", {}, h("button", { type: "button", onclick: () => then(i) }, swatch(net?.color[i] ?? "#cfb0ba"), g.nodes[i].kind === "function" ? h("code", {}, breakable(name(i))) : h("span", {}, name(i))));
+  const clearButton = (): HTMLElement => iconButton("Clear the selection", "close", () => { group = null; pick(-1); });
+  /** The path between two nodes, one line for each step. */
+  const pathPanel = (): Node[] => {
+    let here = picked;
+    const steps = route.map((li) => {
+      const l = g.links[li];
+      const out = l.from === here;
+      here = out ? l.to : l.from;
+      return h("li", {}, h("small", {}, relation(l.kind, out)), item(here).firstChild as HTMLElement);
+    });
+    const follow = h("input", { type: "checkbox", checked: arrows });
+    follow.addEventListener("change", () => {
+      arrows = follow.checked;
+      aimFor(target);
+    });
+    return [
+      h("header", {}, h("h2", {}, "Path"), clearButton()),
+      h("ol", { class: "links nodes route" }, item(picked), ...steps, ...(route.length ? [] : [h("li", { class: "note" }, `No path with these connections. ${arrows ? "Clear the box below, or switch" : "Switch"} on more kinds of connection above.`), item(target)])),
+      ...(route.length ? [h("p", { class: "note" }, `${plural(route.length, "step")}. No other path is shorter.`)] : []),
+      h("label", { class: "follow" }, follow, "Follow the connections only forward, for example from caller to callee"),
+      h("p", { class: "row" }, button("Swap the ends", "reset", () => { const from = target; target = picked; picked = from; aimFor(target); }), button("Remove the path", "close", () => aimFor(-1))),
+    ];
+  };
   const fill = (): void => {
     if (!net) return;
+    if (target >= 0) {
+      panel.replaceChildren(...pathPanel());
+      panel.scrollTop = 0;
+      return;
+    }
+    if (group) {
+      panel.replaceChildren(h("header", {}, h("h2", {}, h("code", {}, breakable(group.name))), clearButton()), h("p", { class: "facts" }, h("span", {}, `${plural(group.nodes.length, "function")} of this class in the graph`)), h("p", {}, h("a", { class: "btn", href: `#/class/${encodeURIComponent(group.name)}` }, icon("dispatcher"), "Open the class")), h("ul", { class: "links nodes" }, ...group.nodes.map((i) => item(i))));
+      panel.scrollTop = 0;
+      return;
+    }
     if (picked < 0) {
       const top = g.nodes
         .map((_, i) => i)
@@ -484,7 +563,7 @@ export async function graph(_params: string[], query: URLSearchParams): Promise<
         .sort((a, b) => (net?.near.get(b)?.length ?? 0) - (net?.near.get(a)?.length ?? 0));
       panel.replaceChildren(
         h("h2", {}, "Most connected machines"),
-        h("ul", { class: "links nodes" }, ...top.slice(0, 16).map(item)),
+        h("ul", { class: "links nodes" }, ...top.slice(0, 16).map((i) => item(i))),
         h("p", { class: "note" }, "Select a machine or function to list its connections. ", g.note),
       );
       return;
@@ -497,19 +576,21 @@ export async function graph(_params: string[], query: URLSearchParams): Promise<
       const l = g.links[li];
       const out = l.from === picked;
       const o = out ? l.to : l.from;
-      add({ parent: out ? "Contains" : "Part of", state: out ? "Opens" : "Opened by", models: out ? "Cites" : "Cited by", calls: out ? "Calls" : "Called by" }[l.kind], o);
+      add(relation(l.kind, out), o);
     }
     const isFn = g.nodes[picked].kind === "function";
     const LIMIT = 14;
     panel.replaceChildren(
-      h("header", {}, h("h2", {}, isFn ? h("code", {}, breakable(name(picked))) : name(picked)), iconButton("Clear the selection", "close", () => pick(-1))),
+      h("header", {}, h("h2", {}, isFn ? h("code", {}, breakable(name(picked))) : name(picked)), clearButton()),
       h("p", { class: "facts" }, h("span", {}, swatch(net.color[picked]), isFn ? "Function" : (SLICE_LABEL[g.nodes[picked].slice] ?? "Machine"))),
       h("p", {}, h("a", { class: "btn", href: hrefOf(picked) }, icon(isFn ? "chip" : "fsm"), isFn ? "Show on the chip" : "Open the machine")),
+      h("h3", {}, "Find a path from here"),
+      finderFor("The other end of the path", "Another machine or function", "path-hits", aimFor),
       ...["Part of", "Contains", "Opens", "Opened by", "Cited by", "Cites", "Called by", "Calls"].flatMap((k) => {
         const all = [...new Set(lists.get(k) ?? [])].sort((a, b) => name(a).localeCompare(name(b)));
         if (!all.length) return [];
-        const ul = h("ul", { class: "links nodes" }, ...all.slice(0, LIMIT).map(item));
-        const more = all.length > LIMIT ? h("button", { type: "button", class: "textlink", onclick: () => { ul.append(...all.slice(LIMIT).map(item)); more?.remove(); } }, `Show ${num(all.length - LIMIT)} more`) : null;
+        const ul = h("ul", { class: "links nodes" }, ...all.slice(0, LIMIT).map((i) => item(i)));
+        const more = all.length > LIMIT ? h("button", { type: "button", class: "textlink", onclick: () => { ul.append(...all.slice(LIMIT).map((i) => item(i))); more?.remove(); } }, `Show ${num(all.length - LIMIT)} more`) : null;
         const parts: Node[] = [h("h3", {}, `${k} (${num(all.length)})`), ul];
         if (more) parts.push(more);
         return parts;
@@ -617,50 +698,60 @@ export async function graph(_params: string[], query: URLSearchParams): Promise<
     else if (ev.key === "-") zoom(1 / 1.5);
     else if (ev.key === "0" && net) fly(whole());
     else if (ev.key === "Enter" && picked >= 0) location.hash = hrefOf(picked);
-    else if (ev.key === "Escape" && picked >= 0) pick(-1);
+    else if (ev.key === "Escape" && (picked >= 0 || group)) {
+      group = null;
+      pick(-1);
+    }
     else return;
     ev.preventDefault();
   });
 
   // ---------- find ----------
 
-  const input = h("input", { type: "search", placeholder: "Find a machine or function", spellcheck: "false", role: "combobox", "aria-expanded": "false", "aria-controls": "graph-hits" });
-  const hits = h("ul", { class: "links nodes graph-hits", id: "graph-hits", hidden: true });
-  const close = (): void => {
-    hits.hidden = true;
-    input.setAttribute("aria-expanded", "false");
-  };
-  input.addEventListener("input", () => {
-    const q = input.value.trim().toLowerCase();
-    if (!q || !net) {
+  /** A field that lists the nodes with a matching name. */
+  function finderFor(label: string, placeholder: string, id: string, then: (i: number) => void): HTMLElement {
+    const input = h("input", { type: "search", placeholder, spellcheck: "false", role: "combobox", "aria-expanded": "false", "aria-controls": id });
+    const hits = h("ul", { class: "links nodes graph-hits", id, hidden: true });
+    const close = (): void => {
+      hits.hidden = true;
+      input.setAttribute("aria-expanded", "false");
+    };
+    const choose = (i: number): void => {
       close();
-      return;
-    }
-    const found = g.nodes
-      .map((_, i) => ({ i, t: name(i).toLowerCase() }))
-      .filter((v) => v.t.includes(q))
-      .sort((a, b) => Number(net?.isMachine[b.i]) - Number(net?.isMachine[a.i]) || Number(b.t.startsWith(q)) - Number(a.t.startsWith(q)) || a.t.length - b.t.length)
-      .slice(0, 8);
-    hits.replaceChildren(...(found.length ? found.map((v) => item(v.i)) : [h("li", { class: "note" }, "Nothing in the graph has that name. Functions without a path to a machine are left out.")]));
-    hits.hidden = false;
-    input.setAttribute("aria-expanded", "true");
-  });
-  hits.addEventListener("click", (ev) => {
-    if (!(ev.target as Element).closest("button")) return;
-    close();
-    input.value = "";
-    stage.focus({ preventScroll: true });
-  });
-  const finder = h("div", { class: "finder" }, field("Find in the graph", input), hits);
-  finder.addEventListener("keydown", (ev) => {
-    if (ev.key === "Escape") close();
-    else if (ev.key === "Enter" && ev.target === input) hits.querySelector("button")?.click();
-    else if (ev.key === "ArrowDown") {
-      const all = [...hits.querySelectorAll("button")];
-      (all[all.indexOf(document.activeElement as HTMLButtonElement) + 1] ?? all[0])?.focus();
-      ev.preventDefault();
-    }
-  });
+      input.value = "";
+      stage.focus({ preventScroll: true });
+      then(i);
+    };
+    input.addEventListener("input", () => {
+      const q = input.value.trim().toLowerCase();
+      if (!q || !net) {
+        close();
+        return;
+      }
+      const found = g.nodes
+        .map((_, i) => ({ i, t: name(i).toLowerCase() }))
+        .filter((v) => v.t.includes(q))
+        .sort((a, b) => Number(net?.isMachine[b.i]) - Number(net?.isMachine[a.i]) || Number(b.t.startsWith(q)) - Number(a.t.startsWith(q)) || a.t.length - b.t.length)
+        .slice(0, 8);
+      hits.replaceChildren(...(found.length ? found.map((v) => item(v.i, choose)) : [h("li", { class: "note" }, "Nothing in the graph has that name. Functions without a path to a machine are left out.")]));
+      hits.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+    });
+    const box = h("div", { class: "finder" }, field(label, input), hits);
+    box.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") close();
+      else if (ev.key === "Enter" && ev.target === input) hits.querySelector("button")?.click();
+      else if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+        const all = [...hits.querySelectorAll("button")];
+        const to = all.indexOf(document.activeElement as HTMLButtonElement) + (ev.key === "ArrowDown" ? 1 : -1);
+        if (to < 0) input.focus();
+        else (all[to] ?? all[0])?.focus();
+        ev.preventDefault();
+      }
+    });
+    return box;
+  }
+  const finder = finderFor("Find in the graph", "Find a machine or function", "graph-hits", (i) => pick(i, true));
 
   const kinds = h(
     "div",
@@ -670,12 +761,13 @@ export async function graph(_params: string[], query: URLSearchParams): Promise<
       b.addEventListener("click", () => {
         on[k] = !on[k];
         b.setAttribute("aria-pressed", String(on[k]));
+        if (target >= 0) aimFor(target);
         redraw();
       });
       return b;
     }),
   );
-  const watch = new ResizeObserver(() => {
+  const watch = onResize(() => {
     if (net && !moved) cam = whole();
     redraw();
   });
@@ -686,11 +778,19 @@ export async function graph(_params: string[], query: URLSearchParams): Promise<
     cam = whole();
     watch.observe(stage);
     fill();
-    const want = query.get("at");
-    if (want) {
-      const i = want.startsWith("0x") ? g.nodes.findIndex((v) => v.kind === "function" && fw.va[Number(v.id.slice(2))] === Number(want)) : g.nodes.findIndex((v) => v.id === `m:${want}`);
-      if (i >= 0) pick(i, true);
-    }
+    const cls = query.get("class");
+    const [start, end] = [nodeOf(query.get("at") ?? ""), nodeOf(query.get("to") ?? "")];
+    const ofClass = g.nodes.flatMap((v, i) => (cls && v.kind === "function" && fw.classes[fw.cls[fn(i)]] === cls ? [i] : []));
+    arrows = query.has("arrows");
+    if (start >= 0 && end >= 0 && start !== end) {
+      picked = start;
+      aimFor(end);
+    } else if (start >= 0) pick(start, true);
+    else if (cls && ofClass.length) {
+      group = { name: cls, nodes: ofClass };
+      fill();
+      showAll(ofClass);
+    } else if (query.has("at") || cls) toast(`The graph has nothing named ${query.get("at") ?? cls}.`);
     redraw();
   };
   requestAnimationFrame(() => void ready());

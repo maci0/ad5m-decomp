@@ -590,6 +590,16 @@ kbd {
 .find-icon {
   display: flex;
 }
+.repo {
+  align-self: center;
+  color: var(--dim);
+  font-size: 0.9688rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.repo:hover {
+  color: var(--ink);
+}
 .burger {
   display: none;
   place-items: center;
@@ -600,7 +610,8 @@ kbd {
   background: var(--substrate);
 }
 @media (max-width: 1080px) {
-  .nav {
+  .nav,
+  .repo {
     display: none;
   }
   .burger {
@@ -618,6 +629,29 @@ kbd {
   .find kbd {
     display: none;
   }
+}
+
+/* ---------- footer ---------- */
+
+.foot {
+  display: grid;
+  gap: 10px;
+  padding: 26px var(--gutter) 30px;
+  border-top: 1px solid var(--trace);
+  background: var(--deep);
+  color: var(--dim);
+  font-size: 0.9375rem;
+}
+.foot nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+}
+.foot p {
+  max-width: 92ch;
+}
+.foot p a {
+  color: inherit;
 }
 
 dialog {
@@ -897,21 +931,55 @@ dialog::backdrop {
   overflow: auto;
 }
 .die-list {
-  max-width: 980px;
+  display: grid;
+  gap: 30px;
+}
+.die-list h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.25rem;
+}
+.die-list section > p {
+  margin: 2px 0 8px;
+}
+/* An open branch takes the whole row, so that its own branches get the width. */
+.die-list ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 0 24px;
+}
+.die-list li {
+  min-width: 0;
+}
+.die-list li:has(> details[open]) {
+  grid-column: 1 / -1;
 }
 .die-list ul ul {
-  margin-left: 9px;
-  padding-left: 18px;
+  margin: 0 0 14px 7px;
+  padding-left: 20px;
   border-left: 1px solid var(--trace);
 }
 .die-list summary {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 7px minmax(0, 1fr);
   align-items: center;
-  gap: 4px 12px;
+  gap: 0 13px;
   padding: 7px 4px;
   cursor: pointer;
   list-style: none;
+}
+.die-list summary::-webkit-details-marker {
+  display: none;
+}
+.die-list summary b {
+  font-weight: 550;
+}
+.die-list summary code {
+  overflow-wrap: anywhere;
+}
+.die-list summary small {
+  grid-column: 2;
 }
 .die-list summary::before {
   content: "";
@@ -1002,16 +1070,22 @@ dialog::backdrop {
   gap: 10px;
   width: 268px;
 }
-.controls {
+.controls,
+.zoom {
   display: flex;
   gap: 6px;
+}
+.as-list + .databar .ruler {
+  visibility: hidden;
+}
+.blockkey {
+  display: none;
 }
 .path {
   position: absolute;
   z-index: 2;
   top: 0;
   left: 0;
-  display: flex;
   max-width: min(100%, 720px);
   padding: 8px 16px 9px var(--gutter);
   overflow: hidden;
@@ -1019,38 +1093,38 @@ dialog::backdrop {
   border: solid var(--trace);
   border-width: 0 1px 1px 0;
   font-size: 0.9063rem;
-  white-space: nowrap;
 }
-.path > * {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.path ol {
+  display: flex;
+  flex-wrap: wrap;
 }
-.path > :last-child {
-  flex-shrink: 0.4;
+.path li {
+  overflow-wrap: anywhere;
 }
-.path > * + *::before {
-  content: "/";
+/* The separator belongs to the item before it, so that no line starts with one. */
+.path li:not(:last-child)::after {
+  content: "/" / "";
   margin: 0 7px;
-  color: var(--trace);
-}
-.path button {
-  padding: 0;
-  border: 0;
-  background: none;
   color: var(--dim);
 }
-.path button:hover {
+.path a {
+  color: var(--dim);
+  text-decoration: none;
+}
+.path a:hover {
   color: var(--gold);
 }
 .as-list .path {
   display: none;
 }
+/* Its size is fixed, so that the changing scale does not lay out the page in every frame. */
 .ruler {
   display: flex;
   align-items: center;
   gap: 10px;
+  width: 200px;
   height: 32px;
+  contain: strict;
   color: var(--dim);
   white-space: nowrap;
   font: 450 0.75rem / 1 var(--mono);
@@ -1058,6 +1132,7 @@ dialog::backdrop {
 }
 .ruler i {
   flex: none;
+  aspect-ratio: 1;
   border: 1.5px solid var(--gold);
 }
 
@@ -1105,7 +1180,12 @@ dialog::backdrop {
   padding: 10px 0;
   border-block: 1px solid var(--metal-2);
 }
-.verdict span + span {
+.verdict b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.verdict b + span {
+  flex-basis: 100%;
   color: var(--dim);
   font-size: 0.9375rem;
 }
@@ -1184,20 +1264,92 @@ dialog::backdrop {
   .legend {
     grid-column: auto;
     grid-row: auto;
-    grid-template-rows: repeat(5, auto);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .legend button,
   .legend a {
     min-height: 40px;
   }
+  /* The details panel names the function. */
+  .path li:has(+ .fn)::after,
+  .path .fn {
+    display: none;
+  }
+  .legend .group {
+    display: none;
+  }
+  .legend {
+    grid-template-rows: none;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    grid-auto-flow: row;
+  }
+  .blockkey {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+    gap: 14px 32px;
+  }
+  .blockkey > p {
+    grid-column: 1 / -1;
+    font-size: 0.9688rem;
+    line-height: 1.45;
+  }
+  .blockkey h2 {
+    margin: 0;
+    font-size: 1rem;
+    letter-spacing: 0;
+  }
+  .blockkey h2 button {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 36px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+  }
+  .blockkey h2 span {
+    flex: 1;
+  }
+  .blockkey h2 b {
+    color: var(--dim);
+    font: 500 0.9688rem var(--body);
+    font-variant-numeric: tabular-nums;
+  }
+  .blockkey ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 16px;
+  }
+  .blockkey a {
+    display: inline-block;
+    padding: 5px 0;
+    color: var(--ink);
+    font-size: 0.9688rem;
+    text-decoration: none;
+  }
+  .blockkey li b {
+    color: var(--c);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
   .inspector {
-    top: auto;
-    left: 0;
+    position: static;
     width: auto;
-    max-height: 62%;
     border-left: 0;
     border-top: 1px solid var(--trace);
+  }
+  .inspect > header,
+  .inspect > footer {
+    position: static;
+  }
+  .inspect > header {
+    padding: 14px var(--gutter) 6px;
+  }
+  .inspect > :not(header, footer) {
+    margin: 0 var(--gutter) 14px;
   }
 }
 @media (max-width: 420px) {
@@ -1460,10 +1612,11 @@ dialog::backdrop {
   margin-bottom: 14px;
   font-size: 0.9375rem;
 }
-.trail li + li::before {
-  content: "/";
+/* The separator belongs to the item before it, so that no line starts with one. */
+.trail li:not(:last-child)::after {
+  content: "/" / "";
   margin: 0 9px;
-  color: var(--trace);
+  color: var(--dim);
 }
 .empty {
   display: flex;
@@ -1514,16 +1667,20 @@ dialog::backdrop {
 .part {
   max-width: 1120px;
 }
+.part.wide {
+  max-width: none;
+}
 .part > .note {
   max-width: 70ch;
   margin-bottom: 14px;
 }
 .tabs {
   display: flex;
-  flex-wrap: wrap;
   gap: 0 4px;
   margin-bottom: 22px;
-  border-bottom: 1px solid var(--trace);
+  overflow-x: auto;
+  box-shadow: inset 0 -1px var(--trace);
+  scrollbar-width: none;
 }
 .tabs a {
   position: relative;
@@ -1531,6 +1688,7 @@ dialog::backdrop {
   color: var(--dim);
   font-weight: 550;
   text-decoration: none;
+  white-space: nowrap;
 }
 .tabs a:hover {
   color: var(--ink);
@@ -1543,7 +1701,7 @@ dialog::backdrop {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -1px;
+  bottom: 0;
   height: 3px;
   background: var(--gold);
 }
@@ -1555,6 +1713,12 @@ dialog::backdrop {
   color: var(--dim);
 }
 .facts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.facts a,
+.to-graph a {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1673,6 +1837,78 @@ dialog::backdrop {
 .transitions td:nth-child(4) {
   min-width: 260px;
   color: var(--dim);
+}
+@media (min-width: 1200px) {
+  .transitions td:nth-child(1),
+  .transitions td:nth-child(3),
+  .transitions td:nth-child(5) {
+    white-space: nowrap;
+  }
+  /* A file name is one word here, also where it may break on narrow screens. */
+  .transitions td:nth-child(5) wbr {
+    display: none;
+  }
+  .transitions td:nth-child(2) {
+    min-width: 190px;
+    max-width: 380px;
+  }
+  .transitions .guard {
+    overflow-wrap: break-word;
+  }
+}
+/* On a phone each transition is a block: "from" and "to" on one line, the rest below. */
+@media (max-width: 640px) {
+  .transitions,
+  .transitions tbody {
+    display: block;
+    min-width: 0;
+  }
+  .transitions thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .transitions tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--metal-2);
+  }
+  .transitions tr:first-child {
+    border-top: 1px solid var(--trace);
+  }
+  .transitions td {
+    flex-basis: 100%;
+    padding: 0;
+    border: 0;
+  }
+  .transitions td:nth-child(1),
+  .transitions td:nth-child(3) {
+    flex: 0 1 auto;
+    font-weight: 600;
+  }
+  .transitions td:nth-child(3) {
+    order: 1;
+  }
+  .transitions td:nth-child(3)::before {
+    content: "to ";
+    color: var(--dim);
+    font-weight: 400;
+  }
+  .transitions td:nth-child(2) {
+    order: 2;
+  }
+  .transitions td:nth-child(4) {
+    order: 3;
+    min-width: 0;
+  }
+  .transitions td:nth-child(5) {
+    order: 4;
+  }
 }
 .guard {
   display: block;
@@ -1797,6 +2033,21 @@ dialog::backdrop {
   background: var(--metal-2);
   outline-offset: -2px;
 }
+.vt.narrow {
+  --row: 60px;
+}
+.vt-row .name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vt-row .under {
+  display: none;
+}
+.narrow .vt-row .under {
+  display: block;
+  font-size: 0.875rem;
+}
 .with-swatch {
   display: flex;
   align-items: center;
@@ -1818,7 +2069,7 @@ dialog::backdrop {
     flex: none;
     height: 78dvh;
   }
-  .vt {
+  .vt:not(.narrow) {
     --row: 44px;
   }
   .count {
@@ -1951,12 +2202,38 @@ dialog::backdrop {
   touch-action: none;
 }
 .diagram svg:not(.icon) {
+  /* Letters keep their exact widths, which the boxes were measured for. */
+  text-rendering: geometricprecision;
   display: block;
   width: 100%;
   height: 100%;
 }
 .diagram > .note {
   padding: 24px;
+}
+.diagram-key {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  max-width: calc(100% - 156px);
+  padding: 8px 12px 9px 14px;
+  background: var(--substrate);
+  color: var(--dim);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  pointer-events: none;
+}
+.diagram-key li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.diagram-key .icon {
+  width: 26px;
+  height: 8px;
 }
 .diagram-tools {
   position: absolute;
@@ -2000,10 +2277,12 @@ dialog::backdrop {
 }
 .fa-any path {
   fill: none;
+  stroke: var(--bare);
   stroke-dasharray: 3 3;
 }
 .fa-any text {
   fill: var(--dim);
+  font: 500 12px var(--body);
 }
 .fa-dot {
   fill: var(--c);
@@ -2082,6 +2361,18 @@ dialog::backdrop {
 }
 .fa-edge.can .fa-ev {
   fill: var(--gold);
+}
+.fa-edge.blocked .fa-line {
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 5;
+}
+.fa-stay.blocked .fa-hit {
+  stroke: currentcolor;
+  stroke-dasharray: 5 5;
+}
+.fa-stay.blocked.held .fa-hit {
+  stroke: var(--deep);
 }
 .fa-edge.took .fa-line {
   stroke: var(--gold);
@@ -2543,18 +2834,15 @@ dialog::backdrop {
 }
 /* Etched metal lines: slanted walls, standing on the layer below. */
 .lines {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 172px), 1fr));
   gap: 8px 3px;
 }
 .line {
   position: relative;
   display: flex;
-  flex: 0 1 calc(var(--grow) * 9.6px);
   flex-direction: column;
   gap: 1px;
-  min-width: 166px;
   min-height: 84px;
   padding: 11px 14px 18px 20px;
   background: color-mix(in oklab, var(--c) 30%, var(--substrate));
@@ -2625,12 +2913,17 @@ dialog::backdrop {
 }
 .island {
   position: relative;
+  display: flex;
+  flex-direction: column;
   padding: 14px 18px 0;
   border-bottom: 8px solid var(--metal-2);
   background: color-mix(in oklab, var(--c) 8%, var(--substrate));
 }
 .island h3 {
   margin-bottom: 10px;
+}
+.island .lines {
+  margin-top: auto;
 }
 /* The bond wire down to the main processor. */
 .wire {
@@ -2848,6 +3141,9 @@ dialog::backdrop {
   outline: 1px solid var(--c);
   outline-offset: -1px;
 }
+.region[aria-current] {
+  outline-offset: -2px;
+}
 .region.point .block {
   align-self: center;
   width: 12px;
@@ -2876,8 +3172,39 @@ dialog::backdrop {
   font-variant-numeric: tabular-nums;
 }
 .region .kind small {
-  display: block;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
   color: var(--ink);
+}
+.risk .icon,
+.risks .icon {
+  position: relative;
+  top: 0.15em;
+  flex: none;
+}
+.risks {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 24px;
+  margin: 16px 0;
+}
+.risks dt {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  color: var(--ink);
+}
+.risks dd {
+  max-width: 70ch;
+}
+.region[aria-current],
+.curios > li[aria-current] {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+.curios h2:focus-visible {
+  outline: none;
 }
 .region .zoom-to {
   border-color: transparent;
@@ -3339,6 +3666,7 @@ dialog::backdrop {
 .graph-panel > * + p {
   margin-top: 14px;
 }
+.graph-panel > p + ul,
 .graph-panel > h2 + ul {
   margin-top: 10px;
 }
@@ -3357,6 +3685,37 @@ dialog::backdrop {
   font-size: 0.9688rem;
   line-height: 1.35;
   text-align: left;
+}
+.graph-panel .finder {
+  margin: 6px 0 4px;
+}
+.graph-panel .graph-hits {
+  position: static;
+  max-height: none;
+}
+.route {
+  margin-top: 12px;
+}
+.route > li {
+  padding: 0;
+}
+.route small {
+  display: block;
+  margin-left: 8px;
+  padding: 3px 0 3px 16px;
+  border-left: 1px solid var(--gold);
+}
+.follow {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 16px 0;
+  line-height: 1.4;
+}
+.graph-panel .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 .nodes button:hover {
   background: var(--metal-2);
@@ -3384,10 +3743,23 @@ dialog::backdrop {
 /* ---------- coverage and notes ---------- */
 
 .verdicts {
-  display: grid;
-  grid-template-columns: 0.8fr 1.6fr 0.8fr;
-  gap: 0 34px;
   margin-bottom: clamp(40px, 5vw, 70px);
+}
+.whole {
+  display: flex;
+  gap: 3px;
+  height: 44px;
+  margin-bottom: 20px;
+}
+.whole .fill {
+  flex: 0 1 auto;
+  min-width: 3px;
+  height: 100%;
+}
+.verdicts ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px 34px;
 }
 .verdicts a {
   display: grid;
@@ -3397,11 +3769,10 @@ dialog::backdrop {
   color: var(--ink);
   text-decoration: none;
 }
-.verdicts .fill {
-  grid-column: 1 / -1;
-  width: 100%;
-  height: 40px;
-  margin-bottom: 14px;
+.verdicts a span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
 }
 .verdicts strong {
   font: 800 clamp(1.7rem, 1.1rem + 2vw, 3rem) / 1 var(--display);
@@ -3414,12 +3785,12 @@ dialog::backdrop {
 .verdicts small {
   grid-column: 1 / -1;
   margin-top: 6px;
-  color: var(--dim);
+  font-size: 1rem;
   font-variant-numeric: tabular-nums;
 }
 .verdicts p {
   max-width: 46ch;
-  margin-top: 8px;
+  margin-top: 6px;
   color: var(--dim);
   font-size: 0.9688rem;
 }
@@ -3469,10 +3840,10 @@ dialog::backdrop {
   margin-right: 6px;
 }
 @media (max-width: 860px) {
-  .verdicts,
+  .verdicts ul,
   .two {
     grid-template-columns: minmax(0, 1fr);
-    gap: 30px;
+    gap: 26px;
   }
   .cover a {
     grid-template-columns: minmax(0, 1fr) max-content max-content;
@@ -3582,10 +3953,12 @@ dialog::backdrop {
   }
   .top,
   .skip,
+  .foot,
   .toasts,
   .trail,
   .drive,
   .diagram-tools,
+  .diagram-key,
   .graph-tools,
   .toolbar,
   .event kbd,

@@ -14,22 +14,6 @@
     "basis": "source"
   },
   {
-    "title": "A failed measurement does not stop the print",
-    "category": "bug",
-    "machine": "printer-print-mesh",
-    "machines": [
-      "printer-print-start"
-    ],
-    "text": "If the level probe cannot be cleared or the bed measurement returns an error, the page sets an error flag. The flag skips the correction of Z. The next function sees the same flag and starts preheating anyway.",
-    "evidence": [
-      "lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp:124",
-      "lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp:133",
-      "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp:1146",
-      "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w5.cpp:175"
-    ],
-    "basis": "source"
-  },
-  {
     "title": "A lost line leaves the nozzle hot forever",
     "category": "bug",
     "machine": "printer-leveling",

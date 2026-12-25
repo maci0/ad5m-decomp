@@ -1,8 +1,11 @@
-import { h, icon, num } from "./dom";
+import { h, icon, num, onResize } from "./dom";
 
 // A table that only builds the rows in view, so that 19,000 rows scroll like twenty.
 
 export type Column<T> = { id: string; title: string; width: string; cell: (row: T) => Node | string; compare?: (a: T, b: T) => number; numeric?: boolean; /** Hidden below this table width. */ from?: number };
+
+/** Table width below which a row has two lines. */
+export const NARROW = 460;
 
 export class RowTable<T> {
   readonly el: HTMLElement;
@@ -28,7 +31,7 @@ export class RowTable<T> {
     this.el = h("div", { class: "vt" }, this.scroller);
     this.scroller.addEventListener("scroll", () => this.draw(), { passive: true });
     this.scroller.addEventListener("keydown", (ev) => this.key(ev));
-    new ResizeObserver(() => this.layout()).observe(this.scroller);
+    onResize(() => this.layout()).observe(this.scroller);
   }
 
   set(rows: T[]): void {
@@ -47,6 +50,8 @@ export class RowTable<T> {
   private layout(): void {
     const w = this.scroller.clientWidth;
     if (!w) return;
+    // Without room for its own column, the status stands under the name, in a taller row.
+    this.el.classList.toggle("narrow", w < NARROW);
     this.height = Number.parseFloat(getComputedStyle(this.scroller).getPropertyValue("--row")) || 40;
     this.shown = this.columns.filter((c) => !c.from || w >= c.from);
     this.scroller.style.setProperty("--cols", this.shown.map((c) => c.width).join(" "));

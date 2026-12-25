@@ -37,7 +37,6 @@ Findings and unverified parts recorded with each machine.
 - [Saving the Klipper config](machines/printer/printer-save-config.md): The save button of the debug page opens the connection once and ignores the result.
 - [Skipping single objects](machines/printer/printer-exclude-objects.md): An object whose name contains a comma or a line break is skipped now, but it is missing from the power-loss file and would be printed after a restart.
 - [Unloading filament](machines/printer/printer-filament-unload.md): The 15 second sleep blocks the interface thread. During that time the screen ignores every touch, the temperature display stands still and Cancel does not work.
-- [Bed measurement before a print](machines/printer/printer-print-mesh.md): In the matched code a level probe that cannot be cleared or a failed measurement does not stop the print. Both paths end in preheating.
 - [Bed measurement before a print](machines/printer/printer-print-mesh.md): The start resets the point counter but not the sample counter. A measurement that stops in the middle of a point would shift the samples of the next one on the same page.
 - [Cloud registration](machines/cloud/app-registration.md): After a failed login the request to register again has no direct effect, because doNimLoginFailed leaves m_isCnt set.
 - [Cloud slicing dialogs](machines/cloud/cloud-slicing.md): A second queue message leaves the old number on the screen, because the number is set only when the dialog is created.
@@ -54,7 +53,7 @@ Findings and unverified parts recorded with each machine.
 - [Polar Cloud connection](machines/cloud/polar-connection.md): A cancel or resume message is carried out even if its serial number does not match this printer.
 - [Remote command dispatch](machines/cloud/app-command-dispatch.md): The documented command path has no signature or permission check per command, and the MQTT link is not encrypted.
 - [Remote command dispatch](machines/cloud/app-command-dispatch.md): The temperature handler checks only for negative values. Any upper limit must come from the layer below.
-- [Leaving a cloud account](machines/cloud/app-unbind.md): After three failed attempts the account still holds the printer, but the printer has already closed its cloud links.
+- [Leaving a cloud account](machines/cloud/app-unbind.md): After three failed attempts the account still holds the printer. This function closes no cloud link before it asks.
 - [Status upload thread](machines/cloud/status-upload.md): A reconnect within five seconds of a stop can leave two upload threads running.
 - [Status upload thread](machines/cloud/status-upload.md): When the thread ends by itself after a failed upload, the stored handle blocks a restart until the next stop.
 - [Network connection](machines/network/network-overview.md): Pulling an unused Ethernet cable clears the printer address even while Wi-Fi is in use, because the cable check runs every second and does not look at the network type.
@@ -263,11 +262,6 @@ Findings and unverified parts recorded with each machine.
 - Set diff before each event: the firmware reads it from the timer list, which this model does not hold.
 - The time that passed before an earlier timer was inserted is not subtracted from the window.
 
-### [ffstartup](machines/mcu/ffstartup.md)
-
-- The library and software folders have their own fallback versions. The model uses one count for both.
-- This page belongs to the tools of this slice. ffstartup runs on the Linux side and does not talk to the motion boards.
-
 ### [serial-test](machines/mcu/serial-test.md)
 
 - That the number stands for free buffer places follows from the names in the code (parse_result, wait_buf). The printer side is not part of this tool.
@@ -370,7 +364,7 @@ Findings and unverified parts recorded with each machine.
 ### [Bed measurement before a print](machines/printer/printer-print-mesh.md)
 
 - A third error flag belongs to the check of the finished mesh: a spread above 1.5 mm or a lowest point above 5 mm sets it (print_w7.cpp:85 and :88). Its caller is not matched.
-- The measurement command itself is a placeholder in the reconstruction. The reverse engineering notes name BED_MESH_CALIBRATE.
+- The measurement command is BED_MESH_CALIBRATE.
 - Two buttons on the measurement view, one to go on and one to cancel, are left out because the code that shows them is not matched.
 
 ### [Touchscreen application](machines/ui/ui-overview.md)
@@ -506,7 +500,6 @@ Findings and unverified parts recorded with each machine.
 
 ### [Firmware update](machines/cloud/update-process.md)
 
-- The matched code names errorOccured as the callback for a finished download. That name cannot be confirmed from the comparison, and downloadFinishedCB has the same parameters. The model uses downloadFinishedCB.
 - The 36 hours are 43200 rounds of three seconds and leave out the time spent in the checks.
 
 ### [FlashCloud print status](machines/cloud/flash-client-status.md)
@@ -553,8 +546,7 @@ Findings and unverified parts recorded with each machine.
 ### [Leaving a cloud account](machines/cloud/app-unbind.md)
 
 - The request itself (appExistOut) is not matched, so its address and answer format are not described here.
-- The matched code names the delayed call doExistOut() without the slot marker that Qt needs, and the slot table of AppClient does not list it. Whether the delay works as written is not verified.
-- After a confirmed logout, slotCheckExistFromServer registers the printer again. The signal that calls it is not in the matched code.
+- When the logout is confirmed in time, doExistOut returns without a signal and without a new registration. What follows is not in the matched code.
 
 ### [Status upload thread](machines/cloud/status-upload.md)
 

@@ -57,7 +57,7 @@ stateDiagram-v2
 | Connecting |  | normal | Registration delivered message credentials and MQTT is connecting. | [MQTT connection](mqtt-connection.md) |
 | Online |  | normal | Status goes up and commands come down over the message link. | [Remote command dispatch](app-command-dispatch.md) |
 | HTTP fallback |  | normal | The message link is down, so the printer polls for commands over HTTP. | [HTTP command polling](http-command-fallback.md) |
-| Removing |  | normal | The printer closes its links and tells the server it is leaving the account. | [Leaving a cloud account](app-unbind.md) |
+| Removing |  | normal | The printer leaves its cloud account, because the user unbinds it on the screen or the server removed it. | [Leaving a cloud account](app-unbind.md) |
 
 ## Transitions
 

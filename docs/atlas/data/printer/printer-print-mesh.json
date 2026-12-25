@@ -5,7 +5,7 @@
   "parent": "printer-print-start",
   "subsystem": "printer",
   "kind": "sequence",
-  "summary": "With the option for leveling before every print, the probe measures 25 points three times each. Afterwards the Z position is shifted by 0.25 mm. An error skips the shift, but the matched code still goes on to preheating.",
+  "summary": "With the option for leveling before every print, the probe measures 25 points three times each. Afterwards the Z position is shifted by 0.25 mm. If the probe or the measurement fails, the print is cancelled.",
   "sources": [
     {
       "function": "Print::startAutoCalibrationThread",
@@ -176,15 +176,21 @@
       "id": "shift",
       "label": "Shift Z",
       "entry": [
-        "z_shift = 25"
+        "z_shift = -25"
       ],
-      "doc": "The position is read, and G92 declares it 0.25 mm higher than it was."
+      "doc": "The position is read, and G92 declares it 0.25 mm lower than it was."
     },
     {
       "id": "done",
       "label": "To preheating",
       "kind": "final",
       "doc": "The view closes and the bed is heated for the print."
+    },
+    {
+      "id": "cancelled",
+      "label": "Print cancelled",
+      "kind": "final",
+      "doc": "The page runs the same function as its cancel button."
     }
   ],
   "transitions": [
@@ -280,10 +286,13 @@
     },
     {
       "from": "evaluate",
-      "to": "done",
+      "to": "cancelled",
       "guard": "pin_failed || mesh_failed",
-      "doc": "An error flag is set. The view closes and preheating follows without the Z shift.",
-      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp:1148"
+      "calls": [
+        "Print::on_dataCancel_clicked"
+      ],
+      "doc": "An error flag is set. The Z shift is skipped and the print is cancelled.",
+      "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w5.cpp:175"
     },
     {
       "from": "evaluate",
@@ -303,11 +312,10 @@
   ],
   "notes": [
     "A third error flag belongs to the check of the finished mesh: a spread above 1.5 mm or a lowest point above 5 mm sets it (print_w7.cpp:85 and :88). Its caller is not matched.",
-    "The measurement command itself is a placeholder in the reconstruction. The reverse engineering notes name BED_MESH_CALIBRATE.",
+    "The measurement command is BED_MESH_CALIBRATE.",
     "Two buttons on the measurement view, one to go on and one to cancel, are left out because the code that shows them is not matched."
   ],
   "findings": [
-    "In the matched code a level probe that cannot be cleared or a failed measurement does not stop the print. Both paths end in preheating.",
     "The start resets the point counter but not the sample counter. A measurement that stops in the middle of a point would shift the samples of the next one on the same page."
   ]
 }

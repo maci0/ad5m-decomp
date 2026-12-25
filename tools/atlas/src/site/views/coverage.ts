@@ -1,5 +1,5 @@
 import type { Component } from "../../contract";
-import { type Firmware, GROUP_COLOR, STATUS_DOC, STATUS_TEXT, bareName, isMatched, loadFirmware, loadStack } from "../data";
+import { type Firmware, GROUP_COLOR, STATUS_DOC, bareName, isMatched, loadFirmware, loadStack } from "../data";
 import { breakable, bytes, h, hex, icon, num, percent } from "../dom";
 import { proofText, shareOf, sizeText } from "../strata";
 import { type View, bar, chips, lead, levels, swatch } from "../ui";
@@ -60,11 +60,28 @@ export async function coverage(): Promise<View> {
     const list = [...fw.va.keys()].filter((i) => fw.status[i] === s);
     return { count: list.length, bytes: list.reduce((a, i) => a + fw.size[i], 0) };
   });
+  const rest = { count: sums[2].count + sums[3].count, bytes: sums[2].bytes + sums[3].bytes };
+  const parts = [
+    { status: 0, name: "exact", href: "exact", ...sums[0] },
+    { status: 1, name: "relocated", href: "reloc", ...sums[1] },
+    { status: 3, name: "not matched", href: "unmatched", ...rest },
+  ];
+  const share = (n: number): string => percent(n, t.functionBytes);
   const three = h(
-    "ul",
+    "div",
     { class: "verdicts" },
-    ...([0, 1, 3] as const).map((s) =>
-      h("li", {}, h("a", { href: `#/functions?status=${["exact", "reloc", "", "unmatched"][s]}` }, h("i", { class: `fill f${s}`, "aria-hidden": "true" }), h("strong", {}, num(s === 3 ? sums[2].count + sums[3].count : sums[s].count)), h("span", {}, s === 3 ? "not matched" : STATUS_TEXT[s].toLowerCase()), h("small", {}, `${num(s === 3 ? sums[2].bytes + sums[3].bytes : sums[s].bytes)} bytes`)), h("p", {}, STATUS_DOC[s])),
+    h("div", { class: "whole", role: "img", "aria-label": `Share of the bytes: ${parts.map((p) => `${share(p.bytes)} ${p.name}`).join(", ")}` }, ...parts.map((p) => h("i", { class: `fill f${p.status}`, style: `width:${((p.bytes / t.functionBytes) * 100).toFixed(3)}%` }))),
+    h(
+      "ul",
+      {},
+      ...parts.map((p) =>
+        h(
+          "li",
+          {},
+          h("a", { href: `#/functions?status=${p.href}` }, h("strong", {}, share(p.bytes)), h("span", {}, h("i", { class: `fill f${p.status}`, "aria-hidden": "true" }), p.name), h("small", {}, `${num(p.count)} functions, ${num(p.bytes)} bytes`)),
+          h("p", {}, STATUS_DOC[p.status]),
+        ),
+      ),
     ),
   );
 
@@ -85,13 +102,13 @@ export async function coverage(): Promise<View> {
           "section",
           {},
           h("h2", {}, "Original files with the most unmatched code"),
-          h("table", { class: "rows" }, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "File"), h("th", { scope: "col", class: "numeric" }, "Not matched"), h("th", { scope: "col", class: "numeric" }, "Bytes left"))), h("tbody", {}, ...units.sort((a, b) => left(b) - left(a)).slice(0, 14).map((r) => h("tr", {}, h("td", {}, swatch(r.color), " ", h("code", {}, breakable(r.label))), h("td", { class: "numeric" }, num(r.count - r.matched)), h("td", { class: "numeric" }, num(left(r))))))),
+          h("table", { class: "rows", "aria-label": "Original files with the most unmatched code" }, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "File"), h("th", { scope: "col", class: "numeric" }, "Not matched"), h("th", { scope: "col", class: "numeric" }, "Bytes left"))), h("tbody", {}, ...units.sort((a, b) => left(b) - left(a)).slice(0, 14).map((r) => h("tr", {}, h("td", {}, swatch(r.color), " ", h("code", {}, breakable(r.label))), h("td", { class: "numeric" }, num(r.count - r.matched)), h("td", { class: "numeric" }, num(left(r))))))),
         ),
         h(
           "section",
           {},
           h("h2", {}, "Smallest unmatched functions"),
-          h("table", { class: "rows" }, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Function"), h("th", { scope: "col", class: "numeric" }, "Bytes"))), h("tbody", {}, ...small.map((i) => h("tr", {}, h("td", {}, h("a", { href: `#/fn/${hex(fw.va[i])}` }, h("code", {}, breakable(bareName(fw.name[i]))))), h("td", { class: "numeric" }, num(fw.size[i])))))),
+          h("table", { class: "rows", "aria-label": "Smallest unmatched functions" }, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Function"), h("th", { scope: "col", class: "numeric" }, "Bytes"))), h("tbody", {}, ...small.map((i) => h("tr", {}, h("td", {}, h("a", { href: `#/fn/${hex(fw.va[i])}` }, h("code", {}, breakable(bareName(fw.name[i]))))), h("td", { class: "numeric" }, num(fw.size[i])))))),
           h("p", { class: "after" }, h("a", { class: "go", href: "#/functions?status=unmatched&sort=size&order=down" }, `See all ${num(open.length)} unmatched functions`, icon("right"))),
         ),
       ),
@@ -101,7 +118,7 @@ export async function coverage(): Promise<View> {
         { class: "scroll-x", tabindex: 0, role: "region", "aria-label": "Components" },
         h(
           "table",
-          { class: "rows" },
+          { class: "rows", "aria-label": "Components" },
           h("thead", {}, h("tr", {}, ...["Component", "Size", "Matched", "Result"].map((x) => h("th", { scope: "col" }, x)))),
           h("tbody", {}, ...stack.map((c: Component) => h("tr", {}, h("td", {}, h("a", { href: `#/stack/${c.id}` }, c.name)), h("td", { class: "nowrap" }, sizeText(c)), h("td", { class: "barcell" }, c.proof === "source-built" ? "Not compared" : bar(shareOf(c), "#4fd6a0", proofText(c))), h("td", {}, proofText(c))))),
         ),

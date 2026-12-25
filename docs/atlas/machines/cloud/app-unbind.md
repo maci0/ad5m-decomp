@@ -4,13 +4,13 @@ Generated from [`data/cloud/app-unbind.json`](../../data/cloud/app-unbind.json) 
 
 [Atlas](../../README.md) / [Cloud services](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Cloud services](cloud-overview.md) / [Cloud registration](app-registration.md)
 
-Removing the printer from its cloud account closes every link first. The printer then tries the server up to three times and waits up to five seconds for the messaging logout.
+A printer can leave its cloud account from either side. On the printer, a thread asks the server up to three times and waits up to five seconds for the messaging logout. If the server removes the printer, it closes its links and registers again one second later.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/app-unbind)
 
 | Kind | Level | States | Transitions | State variable |
 | --- | --- | ---: | ---: | --- |
-| sequence | 3 (component) | 7 | 9 |  |
+| sequence | 3 (component) | 7 | 11 |  |
 
 ![State diagram: Leaving a cloud account](../../svg/cloud/app-unbind.svg)
 
@@ -24,9 +24,11 @@ stateDiagram-v2
     state "Left the account" as s5
     state "Registering again" as s6
     [*] --> s0
-    s0 --> s1: remove
-    s4 --> s1: remove
-    s1 --> s2: one-second
+    s0 --> s2: remove-here
+    s4 --> s2: remove-here
+    s0 --> s1: remove-there
+    s4 --> s1: remove-there
+    s1 --> s6: one-second
     s2 --> s3: request-done [serverAnswers]
     s2 --> s2: request-done [triesLeft ＞ 1]
     s2 --> s4: request-done
@@ -42,34 +44,37 @@ stateDiagram-v2
 | State | Value | Kind | Meaning | Machine |
 | --- | --- | --- | --- | --- |
 | Bound |  | initial | The printer belongs to a cloud account. |  |
-| Closing links |  | normal | NIM, MQTT and HTTP polling are stopped and the pages are told. |  |
+| Closing links |  | normal | The server removed the printer. Its messaging session and HTTP polling stop, and the pages are told. |  |
 | Asking server |  | normal | A request to remove this printer is on its way to the server. |  |
 | Waiting for logout |  | normal | The server agreed. The printer waits for the messaging logout. |  |
 | Failed |  | normal | The server did not answer three times, and the screen reports the failure. |  |
 | Left the account |  | final | The messaging service confirmed the logout and the thread ends. |  |
-| Registering again |  | final | No logout came in time. The printer acts as removed and registers anew. |  |
+| Registering again |  | final | The screen shows the printer as removed, and the printer registers anew. |  |
 
 ## Transitions
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Bound | remove |  | Closing links | All cloud links are stopped before the server is asked. |  |  | [`ff_batch8_ui_dialogs.cpp:1107`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp#L1107) |
-| 1 | Failed | remove |  | Closing links | The user tries again. The links are stopped once more. |  |  | [`ff_batch8_ui_dialogs.cpp:1107`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp#L1107) |
-| 2 | Closing links | one-second |  | Asking server | One second after the links closed, the removal request goes out. | `triesLeft = 3` |  | [`ff_batch8_ui_dialogs.cpp:1113`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp#L1113) |
-| 3 | Asking server | request-done | `serverAnswers` | Waiting for logout | The server removed the printer from the account. | `waitLeft = 5` |  | [`small_fp_c_w32.cpp:332`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/small_fp_c_w32.cpp#L332) |
-| 4 | Asking server | request-done | `triesLeft > 1` | Asking server | The request failed. The printer waits five seconds and tries again. | `triesLeft--` |  | [`small_fp_c_w32.cpp:334`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/small_fp_c_w32.cpp#L334) |
-| 5 | Asking server | request-done |  | Failed | The third attempt failed. The screen says so, and the cloud links stay closed. | `triesLeft = 0` |  | [`small_fp_c_w32.cpp:338`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/small_fp_c_w32.cpp#L338) |
-| 6 | Waiting for logout | logout-seen |  | Left the account | The logout flag is set, so the wait ends without further messages. |  |  | [`small_fp_c_w32.cpp:342`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/small_fp_c_w32.cpp#L342) |
-| 7 | Waiting for logout | one-second | `waitLeft > 1` | Waiting for logout | The printer keeps waiting for the logout flag. | `waitLeft--` |  | [`small_fp_c_w32.cpp:343`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/small_fp_c_w32.cpp#L343) |
-| 8 | Waiting for logout | one-second |  | Registering again | Five seconds passed without a logout. The printer reports the removal as done and registers again. | `waitLeft = 0` |  | [`small_fp_c_w32.cpp:350`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/small_fp_c_w32.cpp#L350) |
+| 0 | Bound | remove-here |  | Asking server | A thread starts and asks the server to remove this printer. | `triesLeft = 3` |  | [`main_window.cpp:931`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window.cpp#L931) |
+| 1 | Failed | remove-here |  | Asking server | The user tries again. | `triesLeft = 3` |  | [`main_window.cpp:931`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window.cpp#L931) |
+| 2 | Bound | remove-there |  | Closing links | The printer stops its messaging session and tells the screen. |  |  | [`ff_batch8_ui_dialogs.cpp:1107`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp#L1107) |
+| 3 | Failed | remove-there |  | Closing links | The server removed the printer after all. |  |  | [`ff_batch8_ui_dialogs.cpp:1107`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp#L1107) |
+| 4 | Closing links | one-second |  | Registering again | One second after the links closed, the printer reports the removal as done and registers again. |  |  | [`ff_batch8_ui_dialogs.cpp:1113`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp#L1113) |
+| 5 | Asking server | request-done | `serverAnswers` | Waiting for logout | The server removed the printer from the account. | `waitLeft = 5` |  | [`small_fp_c_w32.cpp:332`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/small_fp_c_w32.cpp#L332) |
+| 6 | Asking server | request-done | `triesLeft > 1` | Asking server | The request failed. The printer waits five seconds and tries again. | `triesLeft--` |  | [`small_fp_c_w32.cpp:334`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/small_fp_c_w32.cpp#L334) |
+| 7 | Asking server | request-done |  | Failed | The third attempt failed, and the screen says so. | `triesLeft = 0` |  | [`small_fp_c_w32.cpp:338`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/small_fp_c_w32.cpp#L338) |
+| 8 | Waiting for logout | logout-seen |  | Left the account | The logout flag is set, so the wait ends without further messages. |  |  | [`small_fp_c_w32.cpp:342`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/small_fp_c_w32.cpp#L342) |
+| 9 | Waiting for logout | one-second | `waitLeft > 1` | Waiting for logout | The printer keeps waiting for the logout flag. | `waitLeft--` |  | [`small_fp_c_w32.cpp:343`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/small_fp_c_w32.cpp#L343) |
+| 10 | Waiting for logout | one-second |  | Registering again | Five seconds passed without a logout. The printer reports the removal as done and registers again. | `waitLeft = 0` |  | [`small_fp_c_w32.cpp:350`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/small_fp_c_w32.cpp#L350) |
 
 ## Events
 
 | Event | Label | Meaning |
 | --- | --- | --- |
-| `remove` | Remove | The owner removes the printer from the account. |
+| `remove-here` | Unbind on the printer | The user confirms on the screen that the printer should leave the account. |
+| `remove-there` | Removed by the server | The cloud tells the printer that it no longer belongs to the account. |
 | `request-done` | Request done | The removal request returned with success or failure. |
-| `one-second` | 1 s passes | One second passes, before the removal request or in the wait for the logout. |
+| `one-second` | 1 s passes | One second passes, after the links closed or in the wait for the logout. |
 | `logout-seen` | Logout seen | The messaging service confirms the logout. |
 
 ## Variables
@@ -84,6 +89,7 @@ stateDiagram-v2
 
 | Function | Address | Evidence | File |
 | --- | --- | --- | --- |
+| `MainWindow::mainAppCloseFromQrencode` | `0x45628` | code | [`main_window.cpp`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window.cpp) |
 | `AppClient::doRemoveFromServer` | `0x1b8fe0` | code | [`ff_batch8_ui_dialogs.cpp`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp) |
 | `AppClient::doExistOut` | `0x1b97a4` | code | [`small_fp_c_w32.cpp`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/small_fp_c_w32.cpp) |
 | `AppClient::existOut` | `0x1b9090` | code | [`app_client_w4.cpp`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp) |
@@ -93,10 +99,9 @@ stateDiagram-v2
 
 ## Findings
 
-- After three failed attempts the account still holds the printer, but the printer has already closed its cloud links.
+- After three failed attempts the account still holds the printer. This function closes no cloud link before it asks.
 
 ## Open questions and notes
 
 - The request itself (appExistOut) is not matched, so its address and answer format are not described here.
-- The matched code names the delayed call doExistOut() without the slot marker that Qt needs, and the slot table of AppClient does not list it. Whether the delay works as written is not verified.
-- After a confirmed logout, slotCheckExistFromServer registers the printer again. The signal that calls it is not in the matched code.
+- When the logout is confirmed in time, doExistOut returns without a signal and without a new registration. What follows is not in the matched code.
