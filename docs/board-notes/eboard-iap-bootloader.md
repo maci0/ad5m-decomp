@@ -25,9 +25,9 @@ Research dossier for the AD5M / AD5M Pro Extruder Board (Eboard) resident 64-KiB
 | **Target MCU** | Nationstech **N32G455** (`N32G455xC` / `N32G455xE`, ARM Cortex-M4F, 144 MHz, 12 MHz HSE, 512 KiB Flash, 144 KiB SRAM) | Stock `Eboard-20231012.hex` + PCB scans (`g992`) |
 | **Bootloader Region** | `0x08000000 .. 0x0800FFFF` (64 KiB, Flash pages 0–31 @ 2 KiB/page) | `Eboard-20231012.hex` load address + `kiln-os` |
 | **Application Region** | `0x08010000 .. 0x0807FFFF` (up to 448 KiB; `SCB->VTOR = 0x08010000`) | [`lab/mcu-rebrew/linker/eboard.ld`](../../lab/mcu-rebrew/linker/eboard.ld) |
-| **App Validation Check** | `(initial_SP & 0x2FFE0000) == 0x20000000` (valid SRAM stack pointer at `0x08010000`) | `djvalic/kiln-os` (`docs/mcu-flashing.md`) |
+| **App Validation Check** | Factory: `(initial_SP & 0x2FFE0000) == 0x20020000` (stack pointer at `0x08010000`). `kiln-os` documents `0x20000000`. | [`main.c`](../../lab/eboard-iap-rebrew/src/main.c#L18) (byte-identical); `djvalic/kiln-os` (`docs/mcu-flashing.md`) |
 | **Host UART Link (AD5M)** | MCU `USART1` (`PA9` TX / `PA10` RX) ↔ Allwinner T113-S3 **`/dev/ttyS1`** (`uart1`, `PG6`/`PG7`) | Stock `kernel.dts` + `xblax` `boot_eboard_mcu.c` |
-| **Serial Framing** | **`115200 8E1`** (even parity, `INPCK` clear) in IAP mode; **`230400 8N1`** once Klipper runs | `sterling5241/free-ad5x` `IAPCommand.c` + `kiln-os` `tools/flash_iap.py` |
+| **Serial Framing** | **`115200 8E1`** (even parity, `INPCK` clear) in IAP mode; **`230400 8N1`** once Klipper runs | `sterling5241/free-ad5x` `IAPCommand.c` + `kiln-os` `tools/flash_iap.py`. **Unresolved:** the byte-identical factory source sets `USART_PE_NO` (8N1, [`bsp_uart.c`](../../lab/eboard-iap-rebrew/src/bsp_uart.c#L131)); keep `8E1`, the hardware-tested host setting, until this is measured. |
 | **Warm-Reset Bypass Flag** | **`BKP_DAT1` (`BKP_DR1`) @ `0x40006C04` == `0x1234`** | **Directly verified in our own Eboard decomp**: [`armcm_reset()`](../../lab/mcu-rebrew/src/mcu_boot/cmsis_irq.c#L74-L84) enables `RCC_APB1_PERIPH_PWR \| RCC_APB1_PERIPH_BKP` (`0x18000000`), calls `PWR_BackupAccessEnable(ENABLE)`, writes `BKP_WriteBkpData(4, 0x1234U)`, and triggers `SCB->AIRCR = 0x05FA0004`. |
 
 ### Reset vs. Power-On Decision Tree

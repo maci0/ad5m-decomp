@@ -44,7 +44,7 @@ Klipper started by `/opt/klipper/start.sh &`; API socket `/tmp/uds`; `/tmp/print
 | `PG2`/`PG3`/`PG4` / `PD10` | `[output_pin level_h1/h2/h3]` / `level_clear` (assisted bed level) |
 | `!PE0` | `[gcode_button check_level_pin]` |
 | `!PB14` / `PE1` | `[filament_switch_sensor e0_sensor]` / `e1_sensor` (e1 unused, single extruder) |
-| `PC9` | `[servo my_servo]` (probe deploy) |
+| `PC9` | `[servo my_servo]` (moved with the air filter fans: angle 165 for the external loop, 115 for the internal loop; [`serial_object.cpp`](../../lab/firmwareexe-rebrew/src/firmwareexe/serial_object.cpp#L757)) |
 | `PD5`+`PD6/7/8` | `weightValue` MAX31856 + sw SPI |
 | `PD4`+`PE3/4/5` | `tvocValue` MAX31865 + sw SPI |
 

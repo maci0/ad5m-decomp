@@ -1,11 +1,11 @@
 # Rebuilding the Official AD5M Firmware from Source
 
-Walkthrough from fresh `ad5m-decomp` checkout to a verified **7.8 GiB (`7,818,182,656` B / `15,269,888` sectors) sparse eMMC image** for FlashForge Adventurer 5M / 5M Pro (Allwinner T113-S3 / R528 / `sun8iw20`), plus verification of the Rebrew labs.
+Walkthrough from fresh `ad5m-decomp` checkout to a verified **7.8 GB (`7,818,182,656` B / `15,269,888` sectors) sparse eMMC image** for FlashForge Adventurer 5M / 5M Pro (Allwinner T113-S3 / R528 / `sun8iw20`), plus verification of the Rebrew labs.
 
 > [!CAUTION]
 > All build scripts are **host-only** and never write to flash or attached hardware. Flashing, UART/FEL/SWD pinouts, and unbrick playbooks: [`docs/FLASHING-AND-RECOVERY.md`](FLASHING-AND-RECOVERY.md). On-hardware boot verification: [`docs/board-notes/full-firmware-rebuild-tracker.md`](board-notes/full-firmware-rebuild-tracker.md).
 
-![7.8 GiB eMMC & External N32G455 MCU Firmware Layout](assets/emmc-partition-map.svg)
+![7.8 GB eMMC & External N32G455 MCU Firmware Layout](assets/emmc-partition-map.svg)
 
 ---
 
@@ -300,7 +300,7 @@ Outputs:
 
 ---
 
-### 3.3 Layer 3 — `p6` Stock-ABI Rootfs, `p7` `UDISK`, and Whole-Disk 7.8 GiB Sparse eMMC Image
+### 3.3 Layer 3 — `p6` Stock-ABI Rootfs, `p7` `UDISK`, and Whole-Disk 7.8 GB Sparse eMMC Image
 
 #### Step 1 — Build `p6` `rootfs.ext4` (1,342,177,280 B) & `p7` `udisk.ext4` (6,363,784,704 B)
 
@@ -331,7 +331,7 @@ python3 tools/build/build-stock-ext4-parts.py \
 
 Both `rootfs.ext4` and `udisk.ext4` are built rootlessly with Linux 5.4.61-safe ext4 flags (`^metadata_csum_seed,^orphan_file`) and automatically verified with `e2fsck -fn`.
 
-#### Step 2 — Assemble & Verify the Complete 7.8 GiB eMMC Image + Backup GPT
+#### Step 2 — Assemble & Verify the Complete 7.8 GB eMMC Image + Backup GPT
 
 ```bash
 python3 tools/build/build-stock-disk-image.py \

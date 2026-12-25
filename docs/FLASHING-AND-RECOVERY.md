@@ -10,7 +10,7 @@ Hardware reference for flashing, debugging, and unbricking the **FlashForge Adve
 
 ![Hardware Debug Interfaces & Unbrick Recovery Flow](assets/debug-and-recovery-flow.svg)
 
-![7.8 GiB eMMC & External N32G455 MCU Firmware Layout](assets/emmc-partition-map.svg)
+![7.8 GB eMMC & External N32G455 MCU Firmware Layout](assets/emmc-partition-map.svg)
 
 ---
 
@@ -145,7 +145,7 @@ Canonical 8 GB eMMC geometry (`15,269,888` sectors × `512` B = `7,818,182,656` 
 | **`p1`** | `boot-resource` | `73,728` / `0x012000` | `68,876` / `0x010d0c` | `35,264,512 B` (33.6 MiB) | FAT16 (`vfat`) | **Active kernel (`uImage`) + `sunxi.dtb`** + splash BMPs (`boot_uImage`). ⚠ Boot-critical |
 | **`p2`** | `env` | `142,604` / `0x022d0c` | `2,048` / `0x000800` | `1,048,576 B` (1.0 MiB) | Raw U-Boot env | Primary U-Boot env (`0x20000` CRC32 slot). ⛔ Hard-brick tier without UART/FEL |
 | **`p3`** | `env-redund` | `144,652` / `0x02350c` | `2,048` / `0x000800` | `1,048,576 B` (1.0 MiB) | Raw U-Boot env | Redundant U-Boot env copy. ⛔ Hard-brick tier without UART/FEL |
-| **`p4`** | `boot` | `146,700` / `0x023d0c` | `70,400` / `0x011300` | `36,044,800 B` (34.4 MiB) | Android `boot.img` | **Inactive** under stock `bootcmd` (`boot_uImage` boots `p1`). ⚠ Medium |
+| **`p4`** | `boot` | `146,700` / `0x023d0c` | `70,400` / `0x011300` | `36,044,800 B` (36.0 MB) | Android `boot.img` | **Inactive** under stock `bootcmd` (`boot_uImage` boots `p1`). ⚠ Medium |
 | **`p5`** | `dsp0` | `217,100` / `0x03500c` | `2,048` / `0x000800` | `1,048,576 B` (1.0 MiB) | Raw HiFi4 ELF/bin | HiFi4 FreeRTOS DSP (`dsp0.part`). ⚠ Medium (AP still boots if bad) |
 | **`p6`** | `rootfs` | `219,148` / `0x03580c` | `2,621,440` / `0x280000` | `1,342,177,280 B` (1,280 MiB) | `ext4` (`/`) | Stock Buildroot rootfs (`rootfs.ext4`). ⚠ Conditional |
 | **`p7`** | `UDISK` | `2,840,588` / `0x2b580c` | `12,429,267` / `0xbda7d3` | `6,363,784,704 B` (6,069 MiB) | `ext4` (`/data`) | User data, G-code, logs, mod chroots (`udisk.ext4`). ✅ Safe tier |
@@ -180,7 +180,7 @@ dd if=dsp0.part          of="${TARGET}p5" bs=1M conv=fsync   # or seek=217100 bs
 dd if=rootfs.ext4        of="${TARGET}p6" bs=4M conv=fsync status=progress
 dd if=udisk.ext4         of="${TARGET}p7" bs=4M conv=fsync status=progress
 
-# --- Full 7.8 GiB rebuilt sparse image (from docs/REBUILDING-FROM-SOURCE.md) ---
+# --- Full 7.8 GB rebuilt sparse image (from docs/REBUILDING-FROM-SOURCE.md) ---
 # (Only on an external eMMC reader or U-Boot UMS — overwrites p7 user data too!)
 dd if=build/stock-os/ad5m-stock-emmc.img of="$TARGET" bs=4M conv=fsync status=progress
 ```
@@ -217,7 +217,7 @@ From a U-Boot prompt (UART3, `115200 8N1`), load a file from a FAT32 USB stick i
 ```
 
 > [!TIP]
-> On a stock 128 MB T113-S3, DRAM cannot hold the entire 1.28 GiB `rootfs.ext4` at once. To flash `p6` (`rootfs.ext4`) or the whole disk from U-Boot, use `ums 0 mmc 0` (if enabled in your U-Boot build) over USB0, or boot into a Linux/USB rescue environment and use `dd`.
+> On a stock 128 MB T113-S3, DRAM cannot hold the entire 1.34 GB `rootfs.ext4` at once. To flash `p6` (`rootfs.ext4`) or the whole disk from U-Boot, use `ums 0 mmc 0` (if enabled in your U-Boot build) over USB0, or boot into a Linux/USB rescue environment and use `dd`.
 
 ---
 
@@ -644,7 +644,7 @@ First, **check whether the Eboard is actually bricked or simply waiting in its I
 
 ## See Also
 
-- [`REBUILDING-FROM-SOURCE.md`](REBUILDING-FROM-SOURCE.md) — Building every L0–L4 component and the 7.8 GiB eMMC image from source
+- [`REBUILDING-FROM-SOURCE.md`](REBUILDING-FROM-SOURCE.md) — Building every L0–L4 component and the 7.8 GB eMMC image from source
 - [`board-notes/partition-map.md`](board-notes/partition-map.md) — Canonical eMMC partition map and brick-safety boundary
 - [`board-notes/fw-upgrade-mechanisms.md`](board-notes/fw-upgrade-mechanisms.md) — Detailed teardown of all 5 stock upgrade paths
 - [`board-notes/t113-s4-256mb-ram-upgrade.md`](board-notes/t113-s4-256mb-ram-upgrade.md) — T113-S4 256 MB SoC swap, USB0/FEL wiring, and `xfel_t113_ds` flashing
