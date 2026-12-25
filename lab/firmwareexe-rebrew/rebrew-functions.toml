@@ -343930,3 +343930,123 @@ similarity = 71.270718
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-24T23:58:59+00:00"
+
+["FIRMWAREEXE.0x001307fc"]
+size = 584
+updated_by = "test"
+updated_at = "2026-12-25T01:26:11+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork --param large-unit-insns=100 --param inline-unit-growth=38"
+status = "RELOC"
+similarity = 81.5
+
+["FIRMWAREEXE.0x001307fc".verification]
+source_hash = "a7576286924ccee9f22e9c2dc05f7309cc6294500565cefce8a38872efd28c7b"
+reference_hash = "62872ca1f9d47b2151b8fe27e73fb885c9dbb2a4f43545ceb1600f444cfc174e"
+reference_size = "584"
+headers_hash = "b201090a001a035bfe0a966ac321dc40f1941809ae09b9f06a5e3278d0bf76fc"
+compiler_hash = "41892f4260565814d243c17c5a7cdec703ae7e015ed08047edddb0bbf28ba92d"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork --param large-unit-insns=100 --param inline-unit-growth=38"
+module = "FIRMWAREEXE"
+va = "0x1307fc"
+context_hash = ""
+defines = "(none)"
+input_hash = "0cce270c3bc42c72553267472cdbbb5c148ae5f585424b48c295d1309e65d4de"
+aligned_pairs = 163
+target_instructions = 200
+candidate_instructions = 200
+hunks = 31
+similarity = 81.5
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-25T01:26:11+00:00"
+
+["FIRMWAREEXE.0x00056464"]
+size = 134
+updated_by = "test"
+updated_at = "2026-12-25T01:26:19+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -DQT_NO_EXCEPTIONS -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui --param large-unit-insns=100 --param inline-unit-growth=35"
+status = "RELOC"
+similarity = 78.723404
+
+["FIRMWAREEXE.0x00056464".verification]
+source_hash = "d5635fe3cc667e5a647b8fe02491a26e384a7049488cfc1d1e08666e6f75b70f"
+reference_hash = "d20eb7666294bc5e43d0f01c679eb44d6d234ccc411208e07850f14d03cb3c05"
+reference_size = "134"
+headers_hash = "ea2dde6b528786cee4c33706a056cc0883b3ddab71d8e571b22a5c773a220b91"
+compiler_hash = "41892f4260565814d243c17c5a7cdec703ae7e015ed08047edddb0bbf28ba92d"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -DQT_NO_EXCEPTIONS -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui --param large-unit-insns=100 --param inline-unit-growth=35"
+module = "FIRMWAREEXE"
+va = "0x56464"
+context_hash = ""
+defines = "(none)"
+input_hash = "8575a47c54cae5f2fed75f2974d33163516b2cc1d2aeaddd64d139142ddd730d"
+aligned_pairs = 37
+target_instructions = 47
+candidate_instructions = 47
+hunks = 9
+similarity = 78.723404
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-25T01:26:19+00:00"
+
+["FIRMWAREEXE.0x000a4b90"]
+size = 544
+updated_by = "test"
+updated_at = "2026-12-25T01:26:28+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -DQT_NO_EXCEPTIONS -I../../build/upstream-libs/qt-4.8.6/include"
+status = "RELOC"
+similarity = 74.479166
+
+["FIRMWAREEXE.0x000a4b90".verification]
+source_hash = "8f08f782f046b21b325bf59b23362f7f8f66399e27afd0d9578c74b43fef5544"
+reference_hash = "c5c6ad78b185def610ac215018e16a260c52ac540e018c10a86d89c5210b0500"
+reference_size = "544"
+headers_hash = "26f9ace04eb8a2ab11c0f5901ead0b25fec13f1e1cb00e10cd6b0b090911628f"
+compiler_hash = "41892f4260565814d243c17c5a7cdec703ae7e015ed08047edddb0bbf28ba92d"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -DQT_NO_EXCEPTIONS -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0xa4b90"
+context_hash = ""
+defines = "(none)"
+input_hash = "29af54be5c0c66157785dfb869709e8446bafd166f0144d6728755343ad433ce"
+aligned_pairs = 143
+target_instructions = 192
+candidate_instructions = 192
+hunks = 43
+similarity = 74.479166
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-25T01:26:28+00:00"
+
+["FIRMWAREEXE.0x000e1be4"]
+size = 1000
+updated_by = "test"
+updated_at = "2026-12-25T01:26:37+00:00"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -DQT_NO_EXCEPTIONS -I../../build/upstream-libs/qt-4.8.6/include --param large-unit-insns=100 --param inline-unit-growth=74"
+status = "RELOC"
+similarity = 78.571428
+
+["FIRMWAREEXE.0x000e1be4".verification]
+source_hash = "25aac4c4b5637dee87c9f7783e10513504900d930afd254f29cc2691e96827c6"
+reference_hash = "650341e9178229f63dddcddb7b1a8adc15f6149b5fab636390f37203f49abb67"
+reference_size = "1000"
+headers_hash = "102703ce45ea709c6ada68da734ba65dee23da09305c6108e5288ef5cc193c99"
+compiler_hash = "41892f4260565814d243c17c5a7cdec703ae7e015ed08047edddb0bbf28ba92d"
+toolchain = "(default)"
+cflags = "-march=armv7-a -mtune=cortex-a9 -mfloat-abi=soft -mfpu=vfpv3-d16 -mthumb -mtls-dialect=gnu -O2 -std=gnu++11 -ffunction-sections -DQT_NO_EXCEPTIONS -I../../build/upstream-libs/qt-4.8.6/include --param large-unit-insns=100 --param inline-unit-growth=74"
+module = "FIRMWAREEXE"
+va = "0xe1be4"
+context_hash = ""
+defines = "(none)"
+input_hash = "c2802c9d3bc9f44bad1f6f1243fc9c428bbd45a0489d550c62287a43510d586c"
+aligned_pairs = 286
+target_instructions = 364
+candidate_instructions = 364
+hunks = 63
+similarity = 78.571428
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-25T01:26:37+00:00"
