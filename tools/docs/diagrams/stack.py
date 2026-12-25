@@ -42,6 +42,7 @@ class Part:
     share: float
     unused: bool = False
     done: float = 100.0
+    tag: str = "100%"  # "100%" only when every byte was compared with stock
 
 
 @dataclass(frozen=True)
@@ -101,18 +102,20 @@ def layers() -> list[Layer]:
                 ),
                 Part(
                     "First-party ELF tools (×5)",
-                    ("play, serial-test, NationsCmd, ffstartup, IAPCmd", "271/271 funcs EXACT", "5/5 binaries"),
+                    ("play, serial-test, NationsCmd, ffstartup, IAPCmd", "271/271 functions identical", "ffstartup file: +53 B path string"),
                     LIME,
                     1,
+                    tag="",
                 ),
                 Part(
                     "/opt/ and OTA libs (×15)",
                     (
                         "Qt4, tslib, OpenSSL, cURL, Boost, socketio, FFmpeg, x264, mencoder, mjpg, nim, zip, hostapd",
-                        "33/33",
+                        "33/33 files, same binary interface",
                     ),
                     LIBRARY,
                     1.12,
+                    tag="built",
                 ),
             ),
         ),
@@ -126,12 +129,14 @@ def layers() -> list[Layer]:
                     ("Buildroot + Klipper v0.11 + stock overlay", "Rootless deterministic ext4 image"),
                     LIME,
                     1,
+                    tag="built",
                 ),
                 Part(
                     "p7 UDISK and disk assembler",
                     ("/data/ factory skeleton (6.36 GB)", "7.8 GB sparse image + backup GPT"),
                     LIME,
                     1,
+                    tag="built",
                 ),
             ),
         ),
@@ -141,10 +146,10 @@ def layers() -> list[Layer]:
             "eMMC partitions p1..p5",
             (
                 Part("Linux 5.4.61", ("BSP uImage + sunxi.dtb", "8821cu.ko Wi-Fi module"), LIME, 1),
-                Part("p1 FAT16", ("boot-resource, 35.3 MB", "Active payloads"), BOOT, 1),
+                Part("p1 FAT16", ("boot-resource, 35.3 MB", "All live files identical"), BOOT, 1, tag="96.7%"),
                 Part("p2 / p3 env", ("U-Boot env and redund", "1 MiB ×2 · CRC32"), BOOT, 1),
                 Part(
-                    "p4 boot.img", (f"Android boot.img (inactive), 36.0{NBSP}MB", "Never booted"), BOOT, 1, unused=True
+                    "p4 boot.img", (f"Android boot.img (inactive), 36.0{NBSP}MB", "Never booted"), BOOT, 1, unused=True, tag="built"
                 ),
                 Part(
                     "p5 HiFi4 DSP0",
@@ -191,7 +196,7 @@ PAD, NAME, BODY, LEAD = 13, 15, 13, 17.5
 def part_lines(part: Part, w: float) -> tuple[list[str], list[str]]:
     """Wrapped name and body for a cell of width w. Text stays on the matched share."""
     room = w * part.done / 100 - 2 * PAD
-    name = wrap(part.name, BOLD, NAME, room - (46 if part.done == 100 else 0))
+    name = wrap(part.name, BOLD, NAME, room - (10 + 8 * len(part.tag) if part.done == 100 else 0))
     return name, [piece for line in part.lines for piece in wrap(line, TEXT, BODY, room)]
 
 
@@ -216,7 +221,7 @@ def draw_part(c: Canvas, part: Part, x: float, y: float, w: float, h: float) -> 
     for i, line in enumerate(name):
         c.text(x + PAD, ty + i * 18, line, BOLD, NAME, ink)
     if part.done == 100:
-        c.text(x + w - PAD, ty, "100%", MONO, 13, DIM if part.unused else DEEP, anchor="end")
+        c.text(x + w - PAD, ty, part.tag, MONO, 13, DIM if part.unused else DEEP, anchor="end")
     ty += (len(name) - 1) * 18 + LEAD + 2
     for line in body:
         c.text(x + PAD, ty, line, TEXT, BODY, DIM if part.unused else DEEP)
@@ -285,7 +290,7 @@ def render() -> str:
     c.text(
         LEFT,
         base + 58,
-        "Stock AD5M MCUs run Klipper v0.11. ReForge's Klipper 13 is a separate replacement OS upgrade.",
+        "100%: every byte is identical to stock. built: made from source, bytes not compared. ReForge's Klipper 13 is a separate upgrade.",
         TEXT,
         13,
         DIM,
