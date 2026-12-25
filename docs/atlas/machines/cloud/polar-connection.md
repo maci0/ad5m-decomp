@@ -4,7 +4,7 @@ Generated from [`data/cloud/polar-connection.json`](../../data/cloud/polar-conne
 
 [Atlas](../../README.md) / [Cloud services](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Cloud services](cloud-overview.md)
 
-The optional Polar Cloud client opens a socket.io connection three seconds after it is asked to, gives up quietly if an old socket does not close, and starts over by itself after a drop.
+The optional Polar Cloud client opens a socket.io connection three seconds after it is asked to. If an old socket does not close, it gives up without a message. After a drop it starts over by itself.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/polar-connection)
 
@@ -55,7 +55,7 @@ stateDiagram-v2
 | Off |  | initial | No connection exists. |  |
 | Waiting for old socket |  | normal | A previous socket is still open. The client checks once a second. |  |
 | Delay |  | normal | The client waits three seconds before it connects. |  |
-| Connecting |  | normal | The library tries to reach the Polar server. |  |
+| Connecting |  | normal | The library tries to reach the Polar Cloud server. |  |
 | Open |  | normal | The socket is open and messages are handled. |  |
 | Closing |  | normal | The client asked the library to close the connection. |  |
 | Unlinking |  | normal | The unlink request was sent and the answer is awaited. |  |
@@ -65,7 +65,7 @@ stateDiagram-v2
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Off | start | `socketOpen` | Waiting for old socket | The old socket is still marked open, so the client waits for it. | `tries = 0` |  | [`polar_client_w4.cpp:498`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp#L498) |
-| 1 | Off | start |  | Delay | Account data is read from the configuration and the connection is planned. |  |  | [`polar_client_w4.cpp:511`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp#L511) |
+| 1 | Off | start |  | Delay | Account data is read from the settings file and the connection is planned. |  |  | [`polar_client_w4.cpp:511`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp#L511) |
 | 2 | Closing | start | `socketOpen` | Waiting for old socket | The old socket is still closing, so the client waits for it. | `tries = 0` |  | [`polar_client_w4.cpp:498`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp#L498) |
 | 3 | Closing | start |  | Delay | The old socket is already closed and the connection is planned. |  |  | [`polar_client_w4.cpp:511`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp#L511) |
 | 4 | Waiting for old socket | one-second | `!socketOpen` | Delay | The old socket is gone and the connection is planned. |  |  | [`polar_client_w4.cpp:500`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp#L500) |
@@ -91,8 +91,8 @@ stateDiagram-v2
 | Event | Label | Meaning |
 | --- | --- | --- |
 | `start` | Start | The network is ready and Polar Cloud is enabled, or the user links an account. |
-| `one-second` | 1 s | One second of the wait for the old socket passes. |
-| `three-seconds` | 3 s | The delay before the connection attempt ends. |
+| `one-second` | 1 s passes | One second of the wait for the old socket passes. |
+| `three-seconds` | 3 s pass | The delay before the connection attempt ends. |
 | `socket-opened` | Socket opened | The connection is established. |
 | `connect-failed` | Connect failed | The library reports a failed connection. |
 | `socket-closed` | Socket closed | The library reports that the socket is closed. |
@@ -101,7 +101,7 @@ stateDiagram-v2
 | `delete-command` | Delete command | Polar Cloud deletes this printer from the account. |
 | `unregister` | Unregister | The user unlinks the printer on the screen. |
 | `unregister-reply` | Unregister reply | Polar Cloud answers the unlink request. |
-| `stop` | Stop | The application closes the Polar client. |
+| `stop` | Stop | The application closes the Polar Cloud client. |
 
 ## Variables
 
@@ -111,7 +111,7 @@ stateDiagram-v2
 | `statusThread` | input | bool | 1 |  | The thread that reports print progress is running. |
 | `socketOpen` | internal | bool | 0 |  | PolarClient flag m_stopFlag. Despite its name it is true while the socket is open. |
 | `tries` | internal | int | 0 | 0 to 5 | Checks of the old socket so far. |
-| `linked` | output | bool | 1 |  | Polar Cloud is enabled and has a serial number in the configuration. |
+| `linked` | output | bool | 1 |  | Polar Cloud is enabled and has a serial number in the settings file. |
 
 ## Sources
 

@@ -82,8 +82,8 @@ stateDiagram-v2
 | `frame` | Camera picture | The capture thread has a new picture. |
 | `close` | Close command | The cloud closes the live picture. |
 | `cloud-gone` | Cloud disconnected | The printer leaves its cloud account. |
-| `three-seconds` | 3 s | The wait for the last picture ends. |
-| `two-seconds` | 2 s | The wait after closing ends. |
+| `three-seconds` | 3 s pass | The wait for the last picture ends. |
+| `two-seconds` | 2 s pass | The wait after closing ends. |
 
 ## Variables
 

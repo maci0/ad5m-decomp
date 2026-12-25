@@ -59,7 +59,7 @@ stateDiagram-v2
 | Load device tree |  | normal | The file sunxi.dtb is read from the first partition and given room to grow. |  |
 | Linux runs |  | final | The kernel has control and U-Boot is gone. |  |
 | Linux does not start |  | normal | The kernel does not get control or stops early. The USB update path needs Linux, so it cannot help. |  |
-| FEL mode |  | final | The ROM waits for a computer on the internal USB pads. |  |
+| FEL mode |  | final | The boot ROM waits for a computer on the internal USB pads. |  |
 
 ## Transitions
 
@@ -71,10 +71,10 @@ stateDiagram-v2
 | 3 | Countdown | key |  | Prompt | The countdown stops and the prompt appears. |  |  | [`FLASHING-AND-RECOVERY.md:327`](../../../../docs/FLASHING-AND-RECOVERY.md#L327) |
 | 4 | Prompt | run-bootcmd |  | Build command line | The normal start continues from the prompt. |  |  | [`environment.txt:26`](../../../../br-external/board/ad5m/stock/environment.txt#L26) |
 | 5 | Prompt | reset |  | Read settings | The printer starts again, now with any settings that were saved at the prompt. |  |  | [`FLASHING-AND-RECOVERY.md:509`](../../../../docs/FLASHING-AND-RECOVERY.md#L509) |
-| 6 | Prompt | efex |  | FEL mode | U-Boot hands over to the USB recovery mode. |  |  | [`FLASHING-AND-RECOVERY.md:343`](../../../../docs/FLASHING-AND-RECOVERY.md#L343) |
+| 6 | Prompt | efex |  | FEL mode | U-Boot hands over to FEL mode. |  |  | [`FLASHING-AND-RECOVERY.md:343`](../../../../docs/FLASHING-AND-RECOVERY.md#L343) |
 | 7 | Build command line | step |  | Start signal processor | The kernel will use partition 6 as its root and UART3 as its console. |  |  | [`environment.txt:19`](../../../../br-external/board/ad5m/stock/environment.txt#L19) |
 | 8 | Start signal processor | step | `dsp_ok` | Load kernel | The signal processor starts. | `dsp_running = 1` |  | [`environment.txt:20`](../../../../br-external/board/ad5m/stock/environment.txt#L20) |
-| 9 | Start signal processor | step |  | Load kernel | The signal processor stays silent. The main processor still boots. |  |  | [`partition-map.md:22`](../../../../docs/board-notes/partition-map.md#L22) |
+| 9 | Start signal processor | step |  | Load kernel | The signal processor stays silent, but the main processor still boots. |  |  | [`partition-map.md:22`](../../../../docs/board-notes/partition-map.md#L22) |
 | 10 | Load kernel | step | `uimage_ok` | Load device tree | The kernel is in memory. |  |  | [`environment.txt:24`](../../../../br-external/board/ad5m/stock/environment.txt#L24) |
 | 11 | Load kernel | step |  | Linux does not start | The kernel file is missing or damaged. |  |  | [`FLASHING-AND-RECOVERY.md:459`](../../../../docs/FLASHING-AND-RECOVERY.md#L459) |
 | 12 | Load device tree | step | `dtb_ok` | Linux runs | U-Boot starts the kernel with this device tree. |  |  | [`environment.txt:24`](../../../../br-external/board/ad5m/stock/environment.txt#L24) |
@@ -86,11 +86,11 @@ stateDiagram-v2
 | Event | Label | Meaning |
 | --- | --- | --- |
 | `step` | Step | The current command finishes. |
-| `second` | One second | One second of the countdown passes. |
+| `second` | 1 s passes | One second of the countdown passes. |
 | `key` | Press Enter or s | A key arrives on the serial console. |
 | `run-bootcmd` | Run boot command | The user starts the stored command by hand. |
 | `reset` | Reset | The processor is reset from the prompt or by a power cycle. |
-| `efex` | Type efex | The user asks for the USB recovery mode of the processor. |
+| `efex` | Type efex | The user asks for FEL, the USB recovery mode of the processor. |
 
 ## Variables
 

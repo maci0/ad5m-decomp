@@ -1,11 +1,11 @@
 {
   "id": "ui-serial-error",
-  "title": "Printer error dialog and its latch",
+  "title": "Printer error dialog and its flag",
   "level": 2,
   "parent": "ui-overview",
   "subsystem": "ui",
   "kind": "fsm",
-  "summary": "Errors from the motion software open one dialog and set a flag that blocks every later error. Only the cleanup of a failed print clears the flag, so an error on an idle printer keeps it set.",
+  "summary": "An error from Klipper opens one dialog and sets a flag that blocks every later error. Only the cleanup of a failed print clears the flag, so an error on an idle printer keeps it set.",
   "stateVar": "m_isError",
   "sources": [
     {"function": "MainWindow::doShowSerialError", "file": "lab/firmwareexe-rebrew/src/firmwareexe/mw_w30.cpp", "va": "0x4b484", "basis": "source"},
@@ -25,7 +25,7 @@
   ],
   "events": [
     {"id": "error-report", "label": "Error report", "doc": "The serial object sends message, code and force flag."},
-    {"id": "tap-ok", "label": "OK", "doc": "The owner closes the error dialog."},
+    {"id": "tap-ok", "label": "OK", "doc": "The user closes the error dialog."},
     {"id": "print-opens", "label": "Print starts", "doc": "A print page is created."},
     {"id": "print-failed", "label": "Print cleanup", "doc": "The print job reports its failure and the print page cleans up."},
     {"id": "serial-init", "label": "Serial start", "doc": "The application sets up the serial connection during start-up."}
@@ -34,7 +34,7 @@
   "states": [
     {"id": "starting", "label": "Application starting", "doc": "The serial object is not connected to the main window yet."},
     {"id": "armed", "label": "Armed", "value": "false", "doc": "The next error opens the dialog."},
-    {"id": "latched", "label": "Latched", "value": "true", "doc": "One error was shown. Every further report returns at the first check."}
+    {"id": "latched", "label": "Blocked", "value": "true", "doc": "One error was shown. Every further report returns at the first check."}
   ],
   "transitions": [
     {"from": "starting", "to": "armed", "event": "serial-init", "calls": ["connect showSerialError"], "doc": "The flag and the stored error code are cleared and the error signal is connected.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:789"},

@@ -5,7 +5,7 @@
   "parent": "mcu-overview",
   "subsystem": "mcu",
   "kind": "fsm",
-  "summary": "How a board stops everything after a fault, keeps the first reason, and gets back to work by a clear command or a chip restart.",
+  "summary": "How a board stops everything after a fault, keeps the first reason, and gets back to work through a clear command or a chip restart.",
   "stateVar": "SchedStatus.shutdown_status",
   "sources": [
     {
@@ -96,7 +96,7 @@
       "role": "output",
       "type": "bool",
       "init": 0,
-      "doc": "Backup register holds 0x1234, so the extruder board bootloader starts the application by itself."
+      "doc": "Backup register holds 0x1234, so the extruder board bootloader starts the firmware by itself."
     }
   ],
   "events": [
@@ -141,7 +141,7 @@
     {
       "id": "running",
       "label": "Running",
-      "doc": "Normal operation. All commands are accepted.",
+      "doc": "The board works normally and accepts all commands.",
       "value": "0"
     },
     {

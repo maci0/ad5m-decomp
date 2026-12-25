@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 956" width="576" height="956" role="img" aria-labelledby="t d" data-machine="app-unbind" data-body="0 82 576 874">
-<title id="t">Leaving a cloud account</title><desc id="d">Removing the printer from its cloud account closes every link first, then tries the server three times, then waits up to five seconds for the messaging logout.</desc>
+<title id="t">Leaving a cloud account</title><desc id="d">Removing the printer from its cloud account closes every link first. The printer then tries the server up to three times and waits up to five seconds for the messaging logout.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

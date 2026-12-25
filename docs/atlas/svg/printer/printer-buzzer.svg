@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 785" width="520" height="785" role="img" aria-labelledby="t d" data-machine="printer-buzzer" data-body="0 82 520 703">
-<title id="t">Buzzer</title><desc id="d">One object plays tunes on the buzzer. A thread takes tune numbers from a queue. A failed print starts the thread and queues the first tune.</desc>
+<title id="t">Buzzer</title><desc id="d">One object plays tunes on the buzzer. Its thread takes tune numbers from a queue. A failed print starts the thread and queues the first tune.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

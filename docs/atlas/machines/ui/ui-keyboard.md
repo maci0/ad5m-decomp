@@ -4,7 +4,7 @@ Generated from [`data/ui/ui-keyboard.json`](../../data/ui/ui-keyboard.json) by `
 
 [Atlas](../../README.md) / [Touchscreen](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Touchscreen application](ui-overview.md)
 
-One dialog with four key sets serves names and Wi-Fi passwords. Enter checks for empty text and length only when the caller asked for it.
+One dialog with four key sets serves names and Wi-Fi passwords. Enter checks for empty text and for the length only when the caller asked for it.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/ui-keyboard)
 
@@ -53,9 +53,9 @@ stateDiagram-v2
 | State | Value | Kind | Meaning | Machine |
 | --- | --- | --- | --- | --- |
 | Digit keys | `0` | initial | The keyboard opens in this mode. |  |
-| Upper case | `1` | normal | Twenty-six capital letters. |  |
-| Lower case | `2` | normal | Twenty-six small letters. |  |
-| Signs | `3` | normal | Three pages of nine signs. Opening this mode returns to the first page. On entry: `signPage = 0`. |  |
+| Upper case | `1` | normal | The keys show twenty-six capital letters. |  |
+| Lower case | `2` | normal | The keys show twenty-six small letters. |  |
+| Signs | `3` | normal | The keyboard has three pages of nine signs. Opening this mode returns to the first page. On entry: `signPage = 0`. |  |
 | Closed |  | final | The dialog deletes itself. The caller has the text only after Enter. |  |
 
 ## Transitions
@@ -80,7 +80,7 @@ stateDiagram-v2
 | 15 | any state | delete-key | `length > 0` | same state | The character before the cursor is removed. | `length -= 1` |  | [`ff_batch11_kb_temp.cpp:1263`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp#L1263) |
 | 16 | any state | mask-key | `masked` | same state | The text is shown in clear. | `masked = 0` |  | [`ff_batch11_kb_temp.cpp:1284`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp#L1284) |
 | 17 | any state | mask-key |  | same state | The text is replaced with stars on the screen. | `masked = 1` |  | [`ff_batch11_kb_temp.cpp:1291`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp#L1291) |
-| 18 | any state | enter | `mustHaveText && length == 0` | same state | A message "Can not is empty." appears and the keyboard stays open. | `refused = 1` | `ConfirmDialog::show` | [`kb_enter_w52.cpp:77`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/kb_enter_w52.cpp#L77) |
+| 18 | any state | enter | `mustHaveText && length == 0` | same state | The message "Can not is empty." appears and the keyboard stays open. | `refused = 1` | `ConfirmDialog::show` | [`kb_enter_w52.cpp:77`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/kb_enter_w52.cpp#L77) |
 | 19 | any state | enter | `checkLength && (length < minLength \|\| length > maxLength)` | same state | A message names the allowed range and the keyboard stays open. | `refused = 2` | `ConfirmDialog::show` | [`kb_enter_w52.cpp:92`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/kb_enter_w52.cpp#L92) |
 | 20 | any state | enter |  | Closed | The text is sent to the caller by signal and the keyboard closes. | `refused = 0` | `sendData`<br>`close` | [`kb_enter_w52.cpp:95`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/kb_enter_w52.cpp#L95) |
 | 21 | any state | back |  | Closed | The keyboard closes without sending the text. |  | `backDialog`<br>`close` | [`keyboard_ui.cpp:692`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/keyboard_ui.cpp#L692) |
@@ -138,5 +138,5 @@ stateDiagram-v2
 ## Open questions and notes
 
 - The page keys belong to the sign keys. They are shown for every state here because the code checks only the page number.
-- The constructor has no reconstructed body. The starting mode 0 was read from the stock program.
+- The constructor is not matched. The starting mode 0 was read from the stock binary.
 - The empty check ignores spaces at both ends. The model counts typed characters only.

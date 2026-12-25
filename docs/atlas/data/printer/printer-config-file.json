@@ -1,6 +1,6 @@
 {
   "id": "printer-config-file",
-  "title": "Program settings file",
+  "title": "Settings file",
   "level": 2,
   "parent": "printer-overview",
   "subsystem": "printer",
@@ -80,18 +80,18 @@
   "events": [
     {
       "id": "program-start",
-      "label": "Program starts",
+      "label": "Application starts",
       "doc": "The settings object is created."
     },
     {
       "id": "read",
       "label": "Read a setting",
-      "doc": "Any part of the program reads a setting."
+      "doc": "Any part of the application reads a setting."
     },
     {
       "id": "change",
       "label": "Change a setting",
-      "doc": "The owner, the app or the program changes a setting."
+      "doc": "The user, the phone app or the application changes a setting."
     },
     {
       "id": "written",
@@ -109,7 +109,7 @@
     {
       "id": "unread",
       "label": "Not read",
-      "doc": "The program has just started."
+      "doc": "The application has just started."
     },
     {
       "id": "section",
@@ -194,7 +194,7 @@
       "actions": [
         "has_key = 1"
       ],
-      "doc": "The default is stored as if the owner had chosen it, which writes the file.",
+      "doc": "The default is stored as if the user had chosen it, which writes the file.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_config_get.cpp:1194"
     },
     {
@@ -238,13 +238,13 @@
       "actions": [
         "lost += 1"
       ],
-      "doc": "The new text was not complete yet and the old text is gone.",
+      "doc": "The new text was not complete yet, and the old text is gone.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/config_w10.cpp:108"
     }
   ],
   "notes": [
     "The display option lcdProtect stands for all settings of the type yes or no. Other setters follow the same pattern.",
-    "getBrightness may add one more write when the section is missing. readFromConfig has no matched body, so its reaction to a damaged file is not shown."
+    "getBrightness may add one more write when the section is missing. readFromConfig is not matched, so its reaction to a damaged file is not shown."
   ],
   "findings": [
     "The file is not written to a temporary name and renamed. A power cut between opening and writing can lose all settings, not only the changed one.",

@@ -4,7 +4,7 @@ Generated from [`data/printer/printer-overview.json`](../../data/printer/printer
 
 [Atlas](../../README.md) / [Printing and motion control](README.md) / [Adventurer 5M firmware](../root/ad5m.md)
 
-How the touchscreen program takes the printer from power on to a finished job. It talks to Klipper, the motion software, and hands each activity to one of the machines below.
+How the touchscreen application takes the printer from power on to a finished job. It talks to Klipper, the program that moves the motors, and hands each activity to one of the machines below.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/printer-overview)
 
@@ -22,7 +22,7 @@ stateDiagram-v2
     state "Setup guide" as s3
     state "Home button" as s4
     state "Idle" as s5
-    state "File page" as s6
+    state "File preview" as s6
     state "Print job" as s7
     state "Filament page" as s8
     state "Calibration" as s9
@@ -52,15 +52,15 @@ stateDiagram-v2
 
 | State | Value | Kind | Meaning | Machine |
 | --- | --- | --- | --- | --- |
-| Waiting for Klipper |  | initial | A thread sleeps ten seconds before the program tries to connect. The screen shows "Initialization...". |  |
-| Connecting |  | normal | The program opens the Klipper socket and repeats once a second until that works. | [Connection to Klipper](printer-connection.md) |
-| First page |  | choice | The heaters report, the clouds and timers are started, and the first page is chosen. |  |
-| Setup guide |  | normal | The first-run guide levels the printer and loads filament. |  |
+| Waiting for Klipper |  | initial | A thread sleeps ten seconds before the application tries to connect. The screen shows "Initialization...". |  |
+| Connecting |  | normal | The application opens the Klipper socket and repeats once a second until that works. | [Connection to Klipper](printer-connection.md) |
+| First page |  | choice | The heaters report, the cloud services and timers are started, and the first page is chosen. |  |
+| Setup guide |  | normal | The setup guide levels the printer and loads filament. |  |
 | Home button |  | choice | The home button returns to the print page while a job exists, otherwise to the idle page. |  |
-| Idle |  | normal | No job exists. The home page shows temperatures and waits for the owner. |  |
-| File page |  | normal | The chosen file is unpacked and checked before printing. | [File page before a print](printer-precheck.md) |
+| Idle |  | normal | No job exists. The home page shows temperatures and waits for the user. |  |
+| File preview |  | normal | The chosen file is unpacked and checked before printing. | [File preview before a print](printer-precheck.md) |
 | Print job |  | normal | One print job owns the printer. | [Print job](printer-print-job.md) |
-| Filament page |  | normal | The owner loads or changes filament. A paused print can stay open behind this page. | [Loading and changing filament](printer-filament-load.md) |
+| Filament page |  | normal | The user loads or changes filament. A paused print can stay open behind this page. | [Loading and changing filament](printer-filament-load.md) |
 | Calibration |  | normal | The printer measures its bed or its vibration, or tunes a heater. | [Probe height and bed mesh](printer-leveling.md) |
 
 ## Transitions
@@ -68,14 +68,14 @@ stateDiagram-v2
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Waiting for Klipper | wait-over |  | Connecting | The thread reports Klipper as ready after a fixed ten second sleep. It does not ask Klipper. |  | `MainWindow::readyKlipper` | [`ff_batch7_controllers.cpp:393`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_controllers.cpp#L393) |
-| 1 | Connecting | klipper-ready |  | First page | The connection object exists. One second later the program sends its first commands. |  | `MainWindow::checkSendCmd` | [`ff_batch11_mainwindow.cpp:1202`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp#L1202) |
+| 1 | Connecting | klipper-ready |  | First page | The connection object exists. One second later the application sends its first commands. |  | `MainWindow::checkSendCmd` | [`ff_batch11_mainwindow.cpp:1202`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp#L1202) |
 | 2 | First page | automatic | `guide_pending` | Setup guide | A printer that has not finished its guide opens the guide first. |  |  | [`main_window_methods_w4.cpp:1167`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp#L1167) |
-| 3 | First page | automatic |  | Idle | The home page opens. One second later the program looks for a print that lost power. |  | `MainWindow::checkRocoveryPrint` | [`main_window_methods_w4.cpp:1169`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp#L1169) |
-| 4 | Setup guide | guide-done |  | Idle | The guide is marked as done in the config file and the home page opens. | `guide_pending = 0` |  | [`ff_batch11_mainwindow.cpp:1976`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp#L1976) |
-| 5 | Idle | choose-file |  | File page | The file list page opens and the owner picks a file. |  |  | [`ff_batch10_ui_core.cpp:1940`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp#L1940) |
-| 6 | File page | confirm-print |  | Print job | The file page sends the path, the leveling choice and the plate number to the file list, which starts the job. | `print_open = 1` |  | [`pre_build.cpp:198`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/pre_build.cpp#L198) |
-| 7 | File page | leave-file |  | Idle | The page closes and nothing is printed. |  |  | [`flashforge_app_extra.cpp:652`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/flashforge_app_extra.cpp#L652) |
-| 8 | Print job | job-closed |  | Idle | The unpacked model folder is deleted and the job page closes. | `print_open = 0` |  | [`print_methods_w4.cpp:420`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp#L420) |
+| 3 | First page | automatic |  | Idle | The home page opens. One second later the application looks for a print that lost power. |  | `MainWindow::checkRocoveryPrint` | [`main_window_methods_w4.cpp:1169`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp#L1169) |
+| 4 | Setup guide | guide-done |  | Idle | The guide is marked as done in the settings file and the home page opens. | `guide_pending = 0` |  | [`ff_batch11_mainwindow.cpp:1976`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp#L1976) |
+| 5 | Idle | choose-file |  | File preview | The file list page opens and the user picks a file. |  |  | [`ff_batch10_ui_core.cpp:1940`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp#L1940) |
+| 6 | File preview | confirm-print |  | Print job | The file preview sends the path, the leveling choice and the plate number to the file list, which starts the job. | `print_open = 1` |  | [`pre_build.cpp:198`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/pre_build.cpp#L198) |
+| 7 | File preview | leave-file |  | Idle | The page closes and nothing is printed. |  |  | [`flashforge_app_extra.cpp:652`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/flashforge_app_extra.cpp#L652) |
+| 8 | Print job | job-closed |  | Idle | The unpacked model folder is deleted, and the print page closes. | `print_open = 0` |  | [`print_methods_w4.cpp:420`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp#L420) |
 | 9 | Idle | open-filament |  | Filament page | The filament page replaces the home page. |  |  | [`ff_batch10_ui_core.cpp:1968`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp#L1968) |
 | 10 | Print job | open-filament |  | Filament page | The print page is hidden, not closed, and the filament page opens in front of it. |  |  | [`ff_batch10_ui_core.cpp:1961`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp#L1961) |
 | 11 | Filament page | filament-start |  | Filament page | The main window remembers that a filament run is active. | `filament_busy = 1` |  | [`main_window.cpp:1124`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window.cpp#L1124) |
@@ -91,25 +91,25 @@ stateDiagram-v2
 
 | Event | Label | Meaning |
 | --- | --- | --- |
-| `wait-over` | Ten seconds pass | The start thread finishes its fixed sleep. |
+| `wait-over` | 10 s pass | The start thread finishes its fixed sleep. |
 | `klipper-ready` | Socket connected | The connection to Klipper is open and one more second has passed. |
-| `guide-done` | Guide finished | The owner completes or drops the setup guide. |
-| `choose-file` | Pick a file | The owner opens a print file from the file list. |
-| `confirm-print` | Press Print | The owner confirms the job on the file page. |
-| `leave-file` | Close the file page | The owner closes the file page without printing. |
-| `job-closed` | Job page closed | The owner closes the page of a finished job. |
-| `open-filament` | Open Filament | The owner opens the filament page. |
-| `filament-start` | Filament run starts | The owner presses Start on the load or change panel. |
+| `guide-done` | Guide finished | The user completes or drops the setup guide. |
+| `choose-file` | Pick a file | The user opens a print file from the file list. |
+| `confirm-print` | Tap Print | The user confirms the job on the file preview. |
+| `leave-file` | Close the preview | The user closes the file preview without printing. |
+| `job-closed` | Print page closed | The user closes the page of a finished job. |
+| `open-filament` | Open Filament | The user opens the filament page. |
+| `filament-start` | Filament run starts | The user taps Start on the load or change panel. |
 | `filament-end` | Filament run ends | The run finishes or is cancelled. |
-| `home` | Press Home | The owner presses the home button. |
-| `start-calibration` | Start calibration | The owner starts leveling, the vibration test or PID tuning. |
+| `home` | Tap Home | The user taps the home button. |
+| `start-calibration` | Start calibration | The user starts leveling, the vibration test or PID tuning. |
 | `calibration-saved` | Calibration saved | The results are stored and Klipper is connected again. |
 
 ## Variables
 
 | Variable | Role | Type | Initial | Range or values | Meaning |
 | --- | --- | --- | ---: | --- | --- |
-| `guide_pending` | input | bool | 0 |  | The setup guide has not been completed yet (guideStatus in the config file). |
+| `guide_pending` | input | bool | 0 |  | The setup guide has not been completed yet (guideStatus in the settings file). |
 | `print_open` | internal | bool | 0 |  | A print page exists. The main window keeps it until the job is closed. |
 | `filament_busy` | internal | bool | 0 |  | A filament load or change is running, so the home button is refused. |
 
@@ -131,15 +131,15 @@ stateDiagram-v2
 
 ## Machines inside this one
 
-- [Buzzer](printer-buzzer.md): One object plays tunes on the buzzer. A thread takes tune numbers from a queue. A failed print starts the thread and queues the first tune.
-- [Connection to Klipper](printer-connection.md): One object owns the socket to Klipper, /tmp/uds. It is created at the first use, retries once a second without a limit, and then asks for the temperatures every second.
-- [File page before a print](printer-precheck.md): The page between choosing a file and starting it. It unpacks 3mf files, offers leveling, and refuses to start with a broken temperature sensor or while another job exists.
-- [Heater and air fan commands](printer-heat-fans.md): Requests from the screen and the phone app become G-code. A heater whose sensor reads below -10 degrees is switched off instead of heated. Three commands switch the air filter fans.
-- [Loading and changing filament](printer-filament-load.md): The Load and Change panels heat the nozzle to 220 degrees, push 200 or 300 mm of filament and count down. The state number advances once a second. Overheating and a limit of ten minutes stop the run.
+- [Buzzer](printer-buzzer.md): One object plays tunes on the buzzer. Its thread takes tune numbers from a queue. A failed print starts the thread and queues the first tune.
+- [Connection to Klipper](printer-connection.md): One object owns the socket to Klipper, /tmp/uds. It is created at the first use and retries once a second without a limit. Once connected, it asks for the temperatures every second.
+- [File preview before a print](printer-precheck.md): The page between choosing a file and starting it. It unpacks 3mf files, offers leveling, and refuses to start with a broken temperature sensor or while another job exists.
+- [Heater and air fan commands](printer-heat-fans.md): Requests from the touchscreen and the phone app become G-code. A heater whose sensor reads below -10 degrees is switched off instead of heated. Three commands switch the air filter fans.
+- [Loading and changing filament](printer-filament-load.md): The Load and Change panels heat the nozzle to 220 degrees, push 200 or 300 mm of filament and count down. Their state number advances once a second. Overheating and a limit of ten minutes stop the run.
 - [Print after a power cut](printer-power-loss.md): A text file, /opt/config/PowerOff, holds what is needed to continue a print: file position, temperatures, speed, Z offset and skipped objects. The file is rewritten during the print and reset for a new job.
 - [Print job](printer-print-job.md): The life of one job on the print page. The page keeps one state number and changes it when Klipper reports the start, the pause, the end or the cancel.
-- [Probe height and bed mesh](printer-leveling.md): The full leveling run of the setup guide and the calibration page. With bed and nozzle hot, Klipper finds the height of the bed. The nozzle then makes short wiping moves and cools down before 25 points are measured.
-- [Program settings file](printer-config-file.md): All settings live in one JSON file, /opt/config/Adventurer5M.json. Reading a missing setting stores its default. Every change writes the whole file again, directly over the old one.
+- [Probe height and bed mesh](printer-leveling.md): The full leveling run of the setup guide and the calibration page. With the bed and nozzle hot, Klipper finds the height of the bed. The nozzle then makes short wiping moves and cools down before 25 points are measured.
+- [Settings file](printer-config-file.md): All settings live in one JSON file, /opt/config/Adventurer5M.json. Reading a missing setting stores its default. Every change writes the whole file again, directly over the old one.
 
 ## Findings
 
@@ -147,6 +147,6 @@ stateDiagram-v2
 
 ## Open questions and notes
 
-- Matched functions are cited with RELOC or EXACT status. RELOC compares the bytes after masking addresses, so control flow, numbers and field positions are checked against the stock program, but the text of a command and the name of a called function come from the reconstruction.
+- Matched functions are cited with RELOC or EXACT status. RELOC compares the bytes after masking addresses, so control flow, numbers and field positions are checked against the stock binary, but the text of a command and the name of a called function come from the reconstruction.
 - The screen cover and the error dialog belong to the interface machines.
-- checkRocoveryPrint, which offers to continue a print after a power cut, has no matched body.
+- checkRocoveryPrint, which offers to continue a print after a power cut, is not matched.

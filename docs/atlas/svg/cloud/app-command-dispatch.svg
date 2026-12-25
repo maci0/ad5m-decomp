@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1083 1043" width="1083" height="1043" role="img" aria-labelledby="t d" data-machine="app-command-dispatch" data-body="0 82 1083 961">
-<title id="t">Remote command dispatch</title><desc id="d">Commands from the phone app, the slicer or the web arrive as JSON over MQTT or HTTP polling and share one parser. Each command name leads to one handler, and most handlers end with a fresh status upload.</desc>
+<title id="t">Remote command dispatch</title><desc id="d">Commands from the phone app, the slicer or the web arrive as JSON over MQTT or HTTP polling. One parser handles both: each command name leads to one handler, and most handlers end with a fresh status upload.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

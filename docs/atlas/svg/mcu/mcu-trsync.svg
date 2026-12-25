@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 881 813" width="881" height="813" role="img" aria-labelledby="t d" data-machine="mcu-trsync" data-body="0 82 881 731">
-<title id="t">Trigger synchronization</title><desc id="d">One shared stop signal. An endstop, a timeout or the host can fire it, only the first one counts, and every registered motor stops in the same interrupt.</desc>
+<title id="t">Trigger synchronization</title><desc id="d">One stop signal shared by several motors. An endstop, a timeout or the host can fire it. Only the first trigger counts, and every registered motor stops in the same interrupt.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

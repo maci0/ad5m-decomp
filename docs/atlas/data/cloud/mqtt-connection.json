@@ -5,7 +5,7 @@
   "parent": "cloud-overview",
   "subsystem": "cloud",
   "kind": "lifecycle",
-  "summary": "MqttManager wraps an MQTT client object: it is created once credentials exist, subscribes again after every connect, and is stopped only when the client says it is connected.",
+  "summary": "MqttManager wraps an MQTT client object. The object is created once credentials exist, subscribes again after every connect, and is stopped only when the client says it is connected.",
   "stateVar": "m_client, m_stopConnect",
   "sources": [
     {"function": "MqttManager::mqttInit", "file": "lab/firmwareexe-rebrew/src/firmwareexe/mqtt_close_w35.cpp", "va": "0x3f7d0", "basis": "source"},
@@ -60,7 +60,7 @@
     {"from": "*", "to": "stopped", "event": "region-switch", "actions": ["stopFlag = 1", "subscribed = 0"], "doc": "The client is stopped whether or not it is connected, then the printer registers at the new address.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:648"}
   ],
   "notes": [
-    "The connect thread (doConnectMqttInThread), the logout and the message handler are not matched. Retry times, and where m_stopConnect is cleared, are open. The simulator clears it on a new connect.",
+    "The connect thread (doConnectMqttInThread), the logout and the message handler are not matched. Retry times, and where m_stopConnect is cleared, are open. The model clears it on a new connect.",
     "That the library reconnects by itself is read from the log text of the connected handler."
   ],
   "findings": [

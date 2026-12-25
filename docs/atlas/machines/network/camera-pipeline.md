@@ -4,7 +4,7 @@ Generated from [`data/network/camera-pipeline.json`](../../data/network/camera-p
 
 [Atlas](../../README.md) / [Local network and camera](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Network connection](network-overview.md)
 
-Opening and closing the camera runs in a separate thread. Every five seconds the application takes a still picture, and ten failures in a row make it close and open the camera again.
+Opening and closing the camera runs in a separate thread. Every five seconds the application takes a still picture. Ten failures in a row make it close and open the camera again.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/camera-pipeline)
 
@@ -59,9 +59,9 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Closed | switch |  | Opening | The switch is locked, a wait message appears and a worker thread starts. |  |  | [`tu_settings_w66.cpp:1133`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/tu_settings_w66.cpp#L1133) |
-| 1 | Opening | switch |  | Opening | The worker is still busy, so the press is ignored. |  |  | [`tu_settings_w66.cpp:1110`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/tu_settings_w66.cpp#L1110) |
-| 2 | Closing | switch |  | Closing | The worker is still busy, so the press is ignored. |  |  | [`tu_settings_w66.cpp:1110`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/tu_settings_w66.cpp#L1110) |
+| 0 | Closed | switch |  | Opening | The switch is locked, a wait dialog appears and a worker thread starts. |  |  | [`tu_settings_w66.cpp:1133`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/tu_settings_w66.cpp#L1133) |
+| 1 | Opening | switch |  | Opening | The worker is still busy, so the tap is ignored. |  |  | [`tu_settings_w66.cpp:1110`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/tu_settings_w66.cpp#L1110) |
+| 2 | Closing | switch |  | Closing | The worker is still busy, so the tap is ignored. |  |  | [`tu_settings_w66.cpp:1110`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/tu_settings_w66.cpp#L1110) |
 | 3 | Opening | done |  | Open result | The worker looks for the camera and opens it. |  |  | [`ff_batch7_extra.cpp:761`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_extra.cpp#L761) |
 | 4 | Reopening | done |  | Open result | The camera was closed and is opened again. |  |  | [`rodata_dbg_free_w15.cpp:159`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/rodata_dbg_free_w15.cpp#L159) |
 | 5 | Open result | automatic | `!found` | Closed | No video device was found. The camera setting is turned off and an error appears. |  |  | [`main_window_w20.cpp:158`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_w20.cpp#L158) |
@@ -82,9 +82,9 @@ stateDiagram-v2
 
 | Event | Label | Meaning |
 | --- | --- | --- |
-| `switch` | Camera switch | The user presses the camera switch in the settings. |
+| `switch` | Camera switch | The user taps the camera switch in the settings. |
 | `done` | Worker done | The worker thread finished opening or closing. |
-| `five-seconds` | 5 s | The picture thread wakes up. |
+| `five-seconds` | 5 s pass | The picture thread wakes up. |
 | `plugged-in` | Camera plugged in | The application is told that a camera was connected. |
 | `unplugged` | Camera unplugged | The application is told that the camera was removed. |
 

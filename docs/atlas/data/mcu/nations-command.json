@@ -5,7 +5,7 @@
   "parent": "mcu-overview",
   "subsystem": "mcu",
   "kind": "sequence",
-  "summary": "The factory tool that loads firmware into the mainboard processor through the loader in its ROM. It holds a boot pin, restarts the chip, erases, writes 128 byte pieces and checks the result.",
+  "summary": "The factory tool that loads firmware into the mainboard processor through the loader in its ROM. It holds a boot pin, restarts the chip, erases it, writes the file in 128 byte pieces and checks the result.",
   "sources": [
     {
       "function": "main",
@@ -313,7 +313,7 @@
       "calls": [
         "flash_download"
       ],
-      "doc": "The piece is written. The next one goes out.",
+      "doc": "The piece is written, and the next one goes out.",
       "src": "lab/tools-rebrew/nationscommand/ISPCommand.cpp:490"
     },
     {

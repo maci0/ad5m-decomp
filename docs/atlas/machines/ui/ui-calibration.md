@@ -64,19 +64,19 @@ stateDiagram-v2
 
 | State | Value | Kind | Meaning | Machine |
 | --- | --- | --- | --- | --- |
-| Check boxes |  | initial | The owner selects what to calibrate. |  |
+| Check boxes |  | initial | The user selects what to calibrate. |  |
 | Homing |  | normal | The old bed mesh is cleared and all axes find their reference. |  |
 | Moving to the probe start |  | normal | The head travels to X -20, Y 111 and down to Z 5. |  |
-| Heating the bed |  | normal | The program waits for the bed to reach 60 degrees. |  |
-| Heating the nozzle |  | normal | The program waits for the nozzle to reach 230 degrees. |  |
+| Heating the bed |  | normal | The application waits for the bed to reach 60 degrees. |  |
+| Heating the nozzle |  | normal | The application waits for the nozzle to reach 230 degrees. |  |
 | Probe offset |  | normal | The command PROBE_CALIBRATE touches the bed. |  |
 | Wiping the nozzle |  | normal | The hot nozzle rubs over the rear edge of the plate and cools to 120 degrees. |  |
 | Bed mesh |  | normal | The probe measures the grid of points. |  |
 | Vibration test |  | normal | The input shaper test runs on X and Y. |  |
 | PID tuning |  | normal | The nozzle heater control is tuned. |  |
-| Saving |  | normal | SAVE_CONFIG restarts the motion software. The program sleeps 13 seconds and then tries to reconnect every second. |  |
+| Saving |  | normal | SAVE_CONFIG restarts Klipper. The application sleeps 13 seconds and then tries to reconnect every second. |  |
 | Finished |  | normal | The results are stored and the buttons work again. |  |
-| Probe error |  | normal | A dialog asks the owner to check the level sensor. |  |
+| Probe error |  | normal | A dialog asks the user to check the level probe. |  |
 
 ## Transitions
 
@@ -93,7 +93,7 @@ stateDiagram-v2
 | 8 | Homing | step-done | `levelOn` | Moving to the probe start | Leveling is checked, so the head moves to the probe start. |  | `doZCalibrationShowUI` | [`settings_methods_w4.cpp:443`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/settings_methods_w4.cpp#L443) |
 | 9 | Homing | step-done |  | Vibration test | Only the vibration test follows. |  | `preTestShaper` | [`settings_methods_w4.cpp:449`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/settings_methods_w4.cpp#L449) |
 | 10 | Moving to the probe start | step-done |  | Heating the bed | The point table is cleared and the bed starts heating. | `bedTarget = 60` | `preAutoCalibration`<br>`setPlatformHeat` | [`autocal_mesh_settings_w53.cpp:50`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/autocal_mesh_settings_w53.cpp#L50) |
-| 11 | Heating the bed | temp-reached |  | Heating the nozzle | The bed is warm. Now the nozzle heats. | `nozzleTarget = 230` | `setRightNozzleTemp` | [`autocal_mesh_settings_w53.cpp:55`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/autocal_mesh_settings_w53.cpp#L55) |
+| 11 | Heating the bed | temp-reached |  | Heating the nozzle | The bed is warm, so the nozzle heats next. | `nozzleTarget = 230` | `setRightNozzleTemp` | [`autocal_mesh_settings_w53.cpp:55`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/autocal_mesh_settings_w53.cpp#L55) |
 | 12 | Heating the nozzle | temp-reached |  | Probe offset | The hot nozzle measures its offset to the probe. |  | `checkLevelPinStatus`<br>`PROBE_CALIBRATE` | [`autocal_mesh_settings_w53.cpp:62`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/autocal_mesh_settings_w53.cpp#L62) |
 | 13 | Probe offset | step-done | `probeFault` | Probe error | The probe answered with a fault. The run ends, the heaters go off and the page unlocks. | `bedTarget = 0`<br>`nozzleTarget = 0`<br>`locked = 0` | `sig_doAutoCalibrationMesh` | [`autocal_mesh_settings_w53.cpp:64`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/autocal_mesh_settings_w53.cpp#L64) |
 | 14 | Probe offset | step-done |  | Wiping the nozzle | The offset is known. The nozzle wipes itself while its target drops to 120. | `nozzleTarget = 120` | `setRightNozzleTemp` | [`autocal_mesh_settings_w53.cpp:87`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/autocal_mesh_settings_w53.cpp#L87) |
@@ -128,9 +128,9 @@ stateDiagram-v2
 
 | Variable | Role | Type | Initial | Range or values | Meaning |
 | --- | --- | --- | ---: | --- | --- |
-| `levelOn` | internal | bool | 1 |  | Box for bed leveling. Checked each time the tab opens. |
-| `vibrationOn` | internal | bool | 1 |  | Box for the vibration test. Checked each time the tab opens. |
-| `pidOn` | internal | bool | 0 |  | Box for PID tuning. Not checked when the tab opens. |
+| `levelOn` | internal | bool | 1 |  | Check box for bed leveling. It is set each time the tab opens. |
+| `vibrationOn` | internal | bool | 1 |  | Check box for the vibration test. It is set each time the tab opens. |
+| `pidOn` | internal | bool | 0 |  | Check box for PID tuning. It is clear when the tab opens. |
 | `probeFault` | input | bool | 0 |  | The probe answers "No trigger", "Probe triggered prior to movement" or an error line. |
 | `locked` | output | bool | 0 |  | Navigation buttons, tabs and power button are disabled. |
 | `bedTarget` | output | int | 0 |  | Bed target in degrees Celsius. |
@@ -161,6 +161,6 @@ stateDiagram-v2
 
 ## Open questions and notes
 
-- on_start_clicked and slot_doAutoCalibrationMesh have no reconstructed body. The choice of the next step after Start and after the mesh, and the heaters going off after a probe fault, were read from the call list of the stock program.
+- on_start_clicked and slot_doAutoCalibrationMesh are not matched. The choice of the next step after Start and after the mesh, and the heaters going off after a probe fault, were read from the call list of the stock binary.
 - The heater targets after the mesh are not tracked here.
-- A run that hangs in the motion software has no time limit in these functions, and the page has no cancel key while it is locked.
+- A run that hangs in Klipper has no time limit in these functions, and the page has no cancel button while it is locked.

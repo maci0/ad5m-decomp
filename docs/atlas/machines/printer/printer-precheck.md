@@ -1,4 +1,4 @@
-# File page before a print
+# File preview before a print
 
 Generated from [`data/printer/printer-precheck.json`](../../data/printer/printer-precheck.json) by `make atlas`. Do not edit.
 
@@ -12,7 +12,7 @@ The page between choosing a file and starting it. It unpacks 3mf files, offers l
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (feature) | 8 | 16 |  |
 
-![State diagram: File page before a print](../../svg/printer/printer-precheck.svg)
+![State diagram: File preview before a print](../../svg/printer/printer-precheck.svg)
 
 ```mermaid
 stateDiagram-v2
@@ -53,9 +53,9 @@ stateDiagram-v2
 | --- | --- | --- | --- | --- |
 | Opening |  | initial | The page is built and looks at the file name. |  |
 | Unpacking |  | normal | A thread unpacks the 3mf file behind the dialog "Extracting file,please wait...". |  |
-| Ready |  | normal | The page shows the file and waits for the owner. |  |
-| Start checks |  | choice | Sensors first, then a running job. |  |
-| Sent to print |  | final | The job request left the page. |  |
+| Ready |  | normal | The page shows the file and waits for the user. |  |
+| Start checks |  | choice | The sensors are checked first, then whether a job is running. |  |
+| Sent to print |  | final | The job request has left the page. |  |
 | Copy requested |  | final | The file list copies the file. |  |
 | Delete requested |  | final | The file list deletes the file. |  |
 | Closed |  | final | The page is gone and nothing happens to the file. |  |
@@ -66,10 +66,10 @@ stateDiagram-v2
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Opening | open | `is_3mf` | Unpacking | A 3mf file is an archive and has to be unpacked first. |  |  | [`pre_build.cpp:207`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/pre_build.cpp#L207) |
 | 1 | Opening | open |  | Ready | Other files are read directly. | `details = 1` |  | [`pre_build.cpp:210`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/pre_build.cpp#L210) |
-| 2 | Unpacking | unpacked | `plates > 1` | Ready | The dialog closes, the details are read, and two keys select between the plates. | `plate_keys = 1`<br>`details = 1` |  | [`ff_batch7_extra.cpp:784`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_extra.cpp#L784) |
+| 2 | Unpacking | unpacked | `plates > 1` | Ready | The dialog closes, the details are read, and two buttons select between the plates. | `plate_keys = 1`<br>`details = 1` |  | [`ff_batch7_extra.cpp:784`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_extra.cpp#L784) |
 | 3 | Unpacking | unpacked |  | Ready | The dialog closes and the details are read. | `details = 1` |  | [`ff_batch7_extra.cpp:788`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_extra.cpp#L788) |
-| 4 | Unpacking | thread-fails |  | Ready | The dialog closes at once. Nothing was unpacked and no details are read. |  |  | [`pre_build_w6.cpp:77`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/pre_build_w6.cpp#L77) |
-| 5 | Unpacking | usb-removed |  | Unpacking | The close key disappears, but the page stays because the unpack thread still runs. |  |  | [`pre_build_w6.cpp:51`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/pre_build_w6.cpp#L51) |
+| 4 | Unpacking | thread-fails |  | Ready | The dialog closes at once. Nothing was unpacked, and no details are read. |  |  | [`pre_build_w6.cpp:77`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/pre_build_w6.cpp#L77) |
+| 5 | Unpacking | usb-removed |  | Unpacking | The close button disappears, but the page stays because the unpack thread still runs. |  |  | [`pre_build_w6.cpp:51`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/pre_build_w6.cpp#L51) |
 | 6 | Ready | usb-removed |  | Closed | The page closes itself after 200 milliseconds. |  |  | [`pre_build_w6.cpp:52`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/pre_build_w6.cpp#L52) |
 | 7 | Ready | toggle-leveling | `level_first` | Ready | The leveling box is cleared. | `level_first = 0` |  | [`ff_batch11_print_wifi.cpp:604`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_print_wifi.cpp#L604) |
 | 8 | Ready | toggle-leveling |  | Ready | The leveling box is checked. | `level_first = 1` |  | [`ff_batch11_print_wifi.cpp:607`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_print_wifi.cpp#L607) |
@@ -85,15 +85,15 @@ stateDiagram-v2
 
 | Event | Label | Meaning |
 | --- | --- | --- |
-| `open` | Page opens | 20 milliseconds after the page is built. |
+| `open` | Page opens | 20 milliseconds have passed since the page was built. |
 | `unpacked` | Unpacking done | The unpack thread reports its end. |
 | `thread-fails` | No thread | The unpack thread cannot be created. |
 | `usb-removed` | USB stick removed | The stick with the file is pulled out. |
-| `toggle-leveling` | Tap leveling | The owner taps the leveling box. |
-| `print` | Tap Print | The owner starts the job. |
-| `copy` | Tap Copy | The owner copies the file to the printer. |
-| `remove` | Tap Delete | The owner deletes the file. |
-| `close` | Tap Close | The owner leaves the page. |
+| `toggle-leveling` | Tap leveling | The user taps the leveling box. |
+| `print` | Tap Print | The user starts the job. |
+| `copy` | Tap Copy | The user copies the file to the printer. |
+| `remove` | Tap Delete | The user deletes the file. |
+| `close` | Tap Close | The user leaves the page. |
 
 ## Variables
 
@@ -106,7 +106,7 @@ stateDiagram-v2
 | `job_exists` | input | bool | 0 |  | A print page already exists. |
 | `level_first` | internal | bool | 0 |  | The box for leveling before this print is checked. |
 | `details` | internal | bool | 0 |  | File details were read. |
-| `plate_keys` | output | bool | 0 |  | The keys for the next and previous plate are visible. |
+| `plate_keys` | output | bool | 0 |  | The buttons for the next and previous plate are visible. |
 | `refused` | output | int | 0 | 0 = not refused, 1 = temperature sensor, 2 = printer is printing | Why the last start was refused. |
 
 ## Sources
@@ -127,4 +127,4 @@ stateDiagram-v2
 ## Open questions and notes
 
 - The code that reads the details, getFileInfo, is not shown here; it may set the leveling box.
-- Which keys are visible for a file on the printer and for a file on a stick is not modelled.
+- Which buttons are visible for a file on the printer and for a file on a stick is not modelled.

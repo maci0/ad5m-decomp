@@ -4,7 +4,7 @@ Generated from [`data/boot/linux-init.json`](../../data/boot/linux-init.json) by
 
 [Atlas](../../README.md) / [Boot, system start and recovery](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Boot chain](boot-overview.md)
 
-The first Linux process mounts the file systems, runs the system start script once and then keeps a login on the serial port alive. On shutdown it stops the services in reverse order. This is the open replacement for the stock scripts, with the same order of steps.
+The first Linux process mounts the file systems, runs the system start script once and then keeps a login on the serial port alive. On shutdown it stops the services in reverse order. The model follows the open replacement for the stock scripts, which has the same order of steps.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/linux-init)
 
@@ -57,18 +57,18 @@ stateDiagram-v2
 | Start services |  | normal | Each service script runs in the order of its number. |  |
 | Sound and links |  | normal | The sound output is routed, and links with old library names are created if they are missing. |  |
 | Printer script |  | normal | The printer's own start script takes over. | [Printer start script](auto-run.md) |
-| Console only |  | normal | Linux runs, but no printer software was started. |  |
-| Stop services |  | normal | Each service script is asked to stop, last one first. |  |
+| Console only |  | normal | Linux runs, but neither Klipper nor the touchscreen application was started. |  |
+| Stop services |  | normal | Each service script is asked to stop, the last one first. |  |
 | Unmount |  | normal | Swap is switched off and the file systems are unmounted or made read-only. |  |
-| Halted |  | final | init has finished. The kernel restarts or powers off. |  |
+| Halted |  | final | init has finished, and the kernel restarts or powers off. |  |
 
 ## Transitions
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Mount file systems | step | `has_preinit` | Optional early script | init finds the optional script and runs it. |  |  | [`inittab:13`](../../../../br-external/board/ad5m/stock/rootfs-overlay/etc/inittab#L13) |
-| 1 | Mount file systems | step |  | Ethernet port | The usual case: no early script, and the system start script begins. |  |  | [`inittab:16`](../../../../br-external/board/ad5m/stock/rootfs-overlay/etc/inittab#L16) |
-| 2 | Optional early script | step | `preinit_hangs` | Optional early script | init waits without a limit. No network, no login and no USB recovery will come up. |  |  | [`partition-map.md:38`](../../../../docs/board-notes/partition-map.md#L38) |
+| 1 | Mount file systems | step |  | Ethernet port | In the usual case there is no early script, and the system start script begins. |  |  | [`inittab:16`](../../../../br-external/board/ad5m/stock/rootfs-overlay/etc/inittab#L16) |
+| 2 | Optional early script | step | `preinit_hangs` | Optional early script | init waits without a limit. Neither the network, the login nor the recovery from a USB stick will come up. |  |  | [`partition-map.md:38`](../../../../docs/board-notes/partition-map.md#L38) |
 | 3 | Optional early script | step |  | Ethernet port | The early script is done. Its result does not matter. |  |  | [`inittab:13`](../../../../br-external/board/ad5m/stock/rootfs-overlay/etc/inittab#L13) |
 | 4 | Ethernet port | step | `has_mac` | Start services | The port gets the stored address and is switched on. |  |  | [`rcS:18`](../../../../br-external/board/ad5m/stock/rootfs-overlay/etc/init.d/rcS#L18) |
 | 5 | Ethernet port | step |  | Start services | Without a stored address the port is still switched on. |  |  | [`rcS:20`](../../../../br-external/board/ad5m/stock/rootfs-overlay/etc/init.d/rcS#L20) |
@@ -96,10 +96,10 @@ stateDiagram-v2
 
 | Variable | Role | Type | Initial | Range or values | Meaning |
 | --- | --- | --- | ---: | --- | --- |
-| `has_preinit` | input | bool | 0 |  | The optional file /etc/preinit exists. Stock does not ship it, some add-ons do. |
+| `has_preinit` | input | bool | 0 |  | The optional file /etc/preinit exists. Stock does not ship it, but some add-ons do. |
 | `preinit_hangs` | input | bool | 0 |  | The optional script never returns. |
 | `has_mac` | input | bool | 1 |  | The file /etc/MAC holds an address for the network port. |
-| `services` | input | int | 3 | 0 to 20 | Number of service scripts in /etc/init.d. An example value. |
+| `services` | input | int | 3 | 0 to 20 | Number of service scripts in /etc/init.d. This is an example value. |
 | `has_printer_script` | input | bool | 1 |  | The file /opt/auto_run.sh exists and may be run. |
 | `running` | internal | int | 0 |  | Services started so far. |
 
@@ -115,9 +115,9 @@ stateDiagram-v2
 ## Machines inside this one
 
 - [Application supervisor](ui-supervisor.md): The stock supervisor starts the newest installed version of the touchscreen application. If it fails, the supervisor tries the version before it. Once a version has run for 30 seconds, the other one is deleted, and with it the way back.
-- [Printer start script](auto-run.md): The open replacement for the stock start script. It mounts the data partition, loads the Wi-Fi driver, looks for a rescue file on a USB stick, flashes the motion controllers if asked and then starts Klipper and the supervisor.
+- [Printer start script](auto-run.md): The open replacement for the stock start script. It mounts the data partition, loads the Wi-Fi driver, looks for a rescue file on a USB stick, flashes the motion boards if asked, and then starts Klipper and the supervisor.
 
 ## Open questions and notes
 
-- A forced reboot, as the stock updater uses after it flashes the controllers, skips the stop script.
+- A forced reboot, as the stock start script uses after it flashes the motion boards, skips the stop script.
 - The stock versions of these files are not in this repository. The rootfs manifest lists the known differences.

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 641 766" width="641" height="766" role="img" aria-labelledby="t d" data-machine="psci-cpu-power" data-body="0 82 641 684">
-<title id="t">Second core power</title><desc id="d">The processor has two cores. Linux starts and stops the second one through OP-TEE, and restarts the whole system the same way. This machine follows core 1 through on, off and suspend.</desc>
+<title id="t">Second core power</title><desc id="d">The processor has two cores. Linux starts and stops the second one through OP-TEE, and restarts the whole system the same way. The model follows core 1 through on, off and suspend.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

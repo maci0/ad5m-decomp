@@ -43,7 +43,7 @@ Model only what the cited lines show. A pure value lookup is not a machine. Put 
 | `notes[]` | Open questions and unverified parts |
 | `src` | `repository/path:line`, one line, pointing at the statement that causes the transition |
 
-`doc` text says what happens on the printer in one or two plain sentences. It does not restate the guard.
+`doc` text says what happens on the printer in one or two plain sentences. It does not restate the guard. Keep state labels under about 25 characters. Use one term per thing in every slice: the user, the touchscreen application, Klipper, the motion boards (mainboard and extruder board), the boot ROM, a USB stick, a dialog, and tap for the touchscreen.
 
 ## Simulation
 
@@ -51,4 +51,4 @@ An event takes the first transition in file order whose state, event and guard m
 
 ## Curiosities and glossary
 
-`docs/atlas/curiosities/<slice>.json` holds `[{title, category, machine, text, evidence[], basis}]`; category is `bug`, `dead`, `odd` or `security`, evidence is `path:line` or an address, basis is `source` or `doc`. `docs/atlas/glossary/<slice>.json` holds `[{term, meaning}]`.
+`docs/atlas/curiosities/<slice>.json` holds `[{title, category, machine, text, evidence[], basis}]`; category is `bug`, `dead`, `odd` or `security`, evidence is `path:line` or an address, basis is `source` or `doc`. The title says what happens. `docs/atlas/glossary/<slice>.json` holds `[{term, meaning}]`.

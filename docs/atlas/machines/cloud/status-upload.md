@@ -64,7 +64,7 @@ stateDiagram-v2
 | 7 | Uploading | upload-done |  | Waiting | The status is with the cloud. The thread waits before the next one. | `waitLeft = 5` |  | [`free_funcs_w13.cpp:448`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/free_funcs_w13.cpp#L448) |
 | 8 | Waiting | one-second | `quick` | Check stop flag | A fresh upload was requested, so the wait ends early and the stored status text is cleared. | `quick = 0`<br>`waitLeft = 0` |  | [`free_funcs_w13.cpp:455`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/free_funcs_w13.cpp#L455) |
 | 9 | Waiting | one-second | `waitLeft > 1` | Waiting | The thread keeps waiting. | `waitLeft--` |  | [`free_funcs_w13.cpp:461`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/free_funcs_w13.cpp#L461) |
-| 10 | Waiting | one-second |  | Check stop flag | Five seconds passed. | `waitLeft = 0` |  | [`free_funcs_w13.cpp:464`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/free_funcs_w13.cpp#L464) |
+| 10 | Waiting | one-second |  | Check stop flag | Five seconds have passed. | `waitLeft = 0` |  | [`free_funcs_w13.cpp:464`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/free_funcs_w13.cpp#L464) |
 | 11 | Check stop flag | automatic | `stopFlag && threads > 1` | Uploading | One of two threads ends and clears the stop flag. The other one never sees it. | `stopFlag = 0`<br>`threads--` |  | [`free_funcs_w13.cpp:471`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/free_funcs_w13.cpp#L471) |
 | 12 | Check stop flag | automatic | `stopFlag` | Stopped | The thread ends as requested. | `stopFlag = 0`<br>`threads = 0` |  | [`free_funcs_w13.cpp:466`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/free_funcs_w13.cpp#L466) |
 | 13 | Check stop flag | automatic |  | Uploading | The next status upload starts. |  |  | [`free_funcs_w13.cpp:441`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/free_funcs_w13.cpp#L441) |
@@ -78,7 +78,7 @@ stateDiagram-v2
 | --- | --- | --- |
 | `start` | Start | The message link came up and the application starts the status upload. |
 | `upload-done` | Upload done | One status upload returned. |
-| `one-second` | 1 s | One second passes. |
+| `one-second` | 1 s passes | One second passes. |
 | `quick-request` | Quick request | A command or a change on the printer asks for a fresh upload. |
 | `stop` | Stop | The network goes down or the printer leaves its account. |
 

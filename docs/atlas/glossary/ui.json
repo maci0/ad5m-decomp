@@ -1,39 +1,23 @@
 [
   {
-    "term": "3mf",
-    "meaning": "A print file that is a ZIP archive. The file list unpacks it before it shows the preview."
-  },
-  {
-    "term": "Bed mesh",
-    "meaning": "A grid of measured bed heights. The motion software uses it to keep the nozzle at an even distance from the bed."
-  },
-  {
     "term": "Class description",
     "meaning": "Data that the Qt tools generate for each class: its name, base class and the numbered list of signals and slots. In the binary it is called staticMetaObject."
   },
   {
     "term": "Engineering console",
-    "meaning": "The hidden page MoreInfo with raw G-code, single motors, fans and configuration files. It opens after holding Back on the information page for ten seconds."
+    "meaning": "The hidden page MoreInfo with raw G-code, single motors, fans and Klipper config files. It opens after holding Back on the information page for ten seconds."
   },
   {
     "term": "Error flag",
     "meaning": "The member m_isError of the main window. While it is set, no further error dialog opens."
   },
   {
-    "term": "FlashCloud",
-    "meaning": "The cloud service of the vendor. Settings has a panel to switch it on and pair the printer."
-  },
-  {
     "term": "Guide flag",
-    "meaning": "A value in the configuration file. While it is set, the first-run guide opens at every start."
+    "meaning": "A value in the settings file. While it is set, the setup guide opens at every start."
   },
   {
     "term": "Idle picture",
     "meaning": "The class LcdProtect: a full-screen picture that opens after 15 minutes without a touch and closes when tapped."
-  },
-  {
-    "term": "Input shaper",
-    "meaning": "A setting of the motion software that cancels vibrations. The vibration test measures the frequencies for it."
   },
   {
     "term": "M18",
@@ -41,7 +25,7 @@
   },
   {
     "term": "M220",
-    "meaning": "G-code that sets the print speed in percent. The plus and minus keys of the print page send it."
+    "meaning": "G-code that sets the print speed in percent. The plus and minus buttons of the print page send it."
   },
   {
     "term": "M400",
@@ -64,12 +48,8 @@
     "meaning": "The member m_mainWidget. It says which page the main window shows: 0 is the home or print page, 4 is calibration."
   },
   {
-    "term": "PID tuning",
-    "meaning": "A test in which a heater swings around a target. The motion software derives from it how strongly to heat."
-  },
-  {
-    "term": "PolarCloud",
-    "meaning": "An optional cloud print service on a server of polar3d.com. The class PolarConfig is its settings panel, opened by the button named btnPrinterOs."
+    "term": "Polar Cloud panel",
+    "meaning": "The class PolarConfig: the settings panel of Polar Cloud, an optional cloud print service on a server of polar3d.com. The button named btnPrinterOs opens it."
   },
   {
     "term": "Preparation lock",
@@ -80,16 +60,8 @@
     "meaning": "The class PreBuild: picture, time and filament of a file with the Print, Copy and Delete buttons."
   },
   {
-    "term": "PROBE_CALIBRATE",
-    "meaning": "Command of the motion software that measures the height difference between nozzle and level probe."
-  },
-  {
     "term": "RELOC match",
     "meaning": "A reconstructed function whose machine code equals the stock code except for addresses. Text and the names of called functions are not covered by the comparison."
-  },
-  {
-    "term": "SAVE_CONFIG",
-    "meaning": "Command of the motion software that writes new calibration values to its configuration file and restarts it."
   },
   {
     "term": "Signal",
@@ -104,7 +76,7 @@
     "meaning": "An ordinary member function that Qt can call by number, for example when a button is tapped."
   },
   {
-    "term": "Wait box",
+    "term": "Wait dialog",
     "meaning": "The class WaitMovieDialog: a text with an animation and without a button. Only the code that opened it can close it."
   }
 ]

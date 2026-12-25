@@ -5,7 +5,7 @@
   "parent": "printer-overview",
   "subsystem": "printer",
   "kind": "lifecycle",
-  "summary": "One object owns the socket to Klipper, /tmp/uds. It is created at the first use, retries once a second without a limit, and then asks for the temperatures every second.",
+  "summary": "One object owns the socket to Klipper, /tmp/uds. It is created at the first use and retries once a second without a limit. Once connected, it asks for the temperatures every second.",
   "sources": [
     {
       "function": "SerialObject::getInstance",
@@ -110,7 +110,7 @@
     {
       "id": "first-use",
       "label": "First use",
-      "doc": "Any part of the program asks for the shared connection object."
+      "doc": "Any part of the application asks for the shared connection object."
     },
     {
       "id": "try-connect",
@@ -125,7 +125,7 @@
     {
       "id": "subscribe",
       "label": "Subscribe",
-      "doc": "The program connects its signals and sends an empty command of type 1."
+      "doc": "The application connects its signals and sends an empty command of type 1."
     },
     {
       "id": "start-timer",
@@ -134,7 +134,7 @@
     },
     {
       "id": "second",
-      "label": "One second",
+      "label": "1 s passes",
       "doc": "The background thread wakes up."
     },
     {
@@ -145,7 +145,7 @@
     {
       "id": "reopen",
       "label": "Reopen",
-      "doc": "The program asks for the connection again, for example after saving the Klipper config."
+      "doc": "The application asks for the connection again, for example after saving the Klipper config."
     }
   ],
   "initial": "none",
@@ -163,7 +163,7 @@
     {
       "id": "open",
       "label": "Connected",
-      "doc": "The socket is open but nothing listens to Klipper messages yet."
+      "doc": "The socket is open, but nothing listens to Klipper messages yet."
     },
     {
       "id": "listening",
@@ -295,12 +295,12 @@
     }
   ],
   "notes": [
-    "sendGcodeCmd, startM105 and hostHeartCheckTemperature have no matched body. What command type 1 sends is not shown; the local print API note lists a console subscription.",
+    "sendGcodeCmd, startM105 and hostHeartCheckTemperature are not matched. What command type 1 sends is not shown; the local print API note lists a console subscription.",
     "No matched function calls apiClientClose.",
     "In the model the subscribe step is needed after every new connection."
   ],
   "findings": [
-    "The connection loop has no limit and no way to cancel it. Without Klipper the program waits here until power off.",
+    "The connection loop has no limit and no way to cancel it. Without Klipper the application waits here until power off.",
     "SerialObject::serialClose, startRecvPthread and doApiAsyncRecv sound like part of this lifecycle. The first only writes a log line and the other two are empty."
   ]
 }

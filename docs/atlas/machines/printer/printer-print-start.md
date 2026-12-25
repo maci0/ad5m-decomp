@@ -4,7 +4,7 @@ Generated from [`data/printer/printer-print-start.json`](../../data/printer/prin
 
 [Atlas](../../README.md) / [Printing and motion control](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Printer control](printer-overview.md) / [Print job](printer-print-job.md)
 
-The steps between the start key and the first line of the file: a preparation thread, an optional bed measurement, bed heating with a cooling fan for a bed that is too hot, and a three second pause.
+The steps between the Start button and the first line of the file: a preparation thread, an optional bed measurement, heating the bed (with a cooling fan if it is too hot), and a three second pause.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/printer-print-start)
 
@@ -55,9 +55,9 @@ stateDiagram-v2
 | Page open |  | initial | The step list shows three steps, or four with Calibration. |  |
 | Preparing |  | normal | A thread prepares the file while the page shows the first step. |  |
 | Measuring the bed |  | normal | The probe measures a grid of points before the print. | [Bed measurement before a print](printer-print-mesh.md) |
-| Result |  | choice | A cancel counts before an error. |  |
+| Result |  | choice | A cancel is handled before an error. |  |
 | Bed heating |  | normal | The bed target is sent. The page shows "- Pre-Heating -". On entry: `time_extra = bed_target > 79 ? 25 : 0`. |  |
-| Bed too hot? |  | choice | The program checks for a cancel and compares the bed with its target. |  |
+| Bed too hot? |  | choice | The application checks for a cancel and compares the bed with its target. |  |
 | Heating |  | normal | The page waits until the temperatures are reached. |  |
 | Short pause |  | normal | The job data is reset and the nozzle temperature is stored. |  |
 | Sending the file |  | normal | A thread with an 8 MB stack gives the file to Klipper. |  |
@@ -69,7 +69,7 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Page open | start |  | Preparing | The stop and pause keys become active and the preparation thread starts. |  |  | [`print_w24.cpp:156`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp#L156) |
+| 0 | Page open | start |  | Preparing | The stop and pause buttons become active and the preparation thread starts. |  |  | [`print_w24.cpp:156`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp#L156) |
 | 1 | Preparing | measure | `level_each_print` | Measuring the bed | The bed measurement starts in its own thread. |  |  | [`print_w24.cpp:201`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp#L201) |
 | 2 | Preparing | prep-done |  | Result | The thread signals the page. |  |  | [`ff_batch7_controllers.cpp:609`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_controllers.cpp#L609) |
 | 3 | Result | automatic | `cancelled` | Cancelled | Z moves to 200 and the cancel routine runs. |  |  | [`print_w9.cpp:91`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w9.cpp#L91) |
@@ -88,11 +88,11 @@ stateDiagram-v2
 
 | Event | Label | Meaning |
 | --- | --- | --- |
-| `start` | Start | The print page has opened and the keys become active. |
+| `start` | Start | The print page has opened and the buttons become active. |
 | `measure` | Measure the bed | The step list contains Calibration. |
 | `prep-done` | Preparation done | The preparation thread reports its end. |
 | `measured` | Bed measured | The bed measurement is over, with or without an error. |
-| `wait-3s` | Three seconds | A single timer of 3000 milliseconds runs out. |
+| `wait-3s` | 3 s pass | A single timer of 3000 milliseconds runs out. |
 | `hot` | Temperatures reached | Bed and nozzle reached their targets. |
 | `file-opens` | File thread runs | The thread hands the file to Klipper. |
 
@@ -101,7 +101,7 @@ stateDiagram-v2
 | Variable | Role | Type | Initial | Range or values | Meaning |
 | --- | --- | --- | ---: | --- | --- |
 | `level_each_print` | input | bool | 1 |  | The setting to measure the bed before every print. |
-| `cancelled` | input | bool | 0 |  | The owner cancelled during the preparation. |
+| `cancelled` | input | bool | 0 |  | The user cancelled during the preparation. |
 | `prep_error` | input | bool | 0 |  | The preparation found a problem with the file. |
 | `bed_target` | input | int | 60 | 0 to 110 | Bed temperature from the file. |
 | `bed_real` | input | int | 25 | 0 to 120 | Measured bed temperature. |
@@ -135,6 +135,6 @@ stateDiagram-v2
 
 ## Open questions and notes
 
-- The order of measuring and heating follows the step list: Homing, Calibration, Move to start position, Preheating. The function that starts the measurement has no matched body.
-- doPreparation, delayStartPrint and the check that the temperatures are reached have no matched body. A cancel after the bed check is therefore not modelled.
+- The order of measuring and heating follows the step list: Homing, Calibration, Move to start position, Preheating. The function that starts the measurement is not matched.
+- doPreparation, delayStartPrint and the check that the temperatures are reached are not matched. A cancel after the bed check is therefore not modelled.
 - The unit of the added time is not named in the code. It is added for bed targets above 79 degrees.

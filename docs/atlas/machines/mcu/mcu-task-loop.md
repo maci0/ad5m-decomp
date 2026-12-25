@@ -38,7 +38,7 @@ stateDiagram-v2
 | State | Value | Kind | Meaning | Machine |
 | --- | --- | --- | --- | --- |
 | Running tasks | `1` | initial | Commands, temperature reports, button reports and sensor reads are handled one after the other. |  |
-| Idle | `-1` | normal | Nothing to do. The loop only lets interrupts through and looks for a request. |  |
+| Idle | `-1` | normal | There is nothing to do. The loop only lets interrupts through and looks for a request. |  |
 | Stuck in fault handler |  | normal | The fault handler is an endless loop, so no task runs and no command is answered. |  |
 | Watchdog restart |  | final | The watchdog restarts the extruder board. |  |
 

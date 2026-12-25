@@ -5,7 +5,7 @@
   "parent": "ui-overview",
   "subsystem": "ui",
   "kind": "fsm",
-  "summary": "One dialog with four key sets serves names and Wi-Fi passwords. Enter checks for empty text and length only when the caller asked for it.",
+  "summary": "One dialog with four key sets serves names and Wi-Fi passwords. Enter checks for empty text and for the length only when the caller asked for it.",
   "stateVar": "m_displayMode",
   "sources": [
     {"function": "Keyboard::displayMode", "file": "lab/firmwareexe-rebrew/src/firmwareexe/keyboard_display_w49.cpp", "va": "0xe50b4", "basis": "source"},
@@ -51,9 +51,9 @@
   "initial": "digits",
   "states": [
     {"id": "digits", "label": "Digit keys", "value": "0", "doc": "The keyboard opens in this mode."},
-    {"id": "upper", "label": "Upper case", "value": "1", "doc": "Twenty-six capital letters."},
-    {"id": "lower", "label": "Lower case", "value": "2", "doc": "Twenty-six small letters."},
-    {"id": "signs", "label": "Signs", "value": "3", "doc": "Three pages of nine signs. Opening this mode returns to the first page.", "entry": ["signPage = 0"]},
+    {"id": "upper", "label": "Upper case", "value": "1", "doc": "The keys show twenty-six capital letters."},
+    {"id": "lower", "label": "Lower case", "value": "2", "doc": "The keys show twenty-six small letters."},
+    {"id": "signs", "label": "Signs", "value": "3", "doc": "The keyboard has three pages of nine signs. Opening this mode returns to the first page.", "entry": ["signPage = 0"]},
     {"id": "closed", "label": "Closed", "kind": "final", "doc": "The dialog deletes itself. The caller has the text only after Enter."}
   ],
   "transitions": [
@@ -75,14 +75,14 @@
     {"from": "*", "to": "*", "event": "delete-key", "guard": "length > 0", "actions": ["length -= 1"], "doc": "The character before the cursor is removed.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:1263"},
     {"from": "*", "to": "*", "event": "mask-key", "guard": "masked", "actions": ["masked = 0"], "doc": "The text is shown in clear.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:1284"},
     {"from": "*", "to": "*", "event": "mask-key", "actions": ["masked = 1"], "doc": "The text is replaced with stars on the screen.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:1291"},
-    {"from": "*", "to": "*", "event": "enter", "guard": "mustHaveText && length == 0", "actions": ["refused = 1"], "calls": ["ConfirmDialog::show"], "doc": "A message \"Can not is empty.\" appears and the keyboard stays open.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/kb_enter_w52.cpp:77"},
+    {"from": "*", "to": "*", "event": "enter", "guard": "mustHaveText && length == 0", "actions": ["refused = 1"], "calls": ["ConfirmDialog::show"], "doc": "The message \"Can not is empty.\" appears and the keyboard stays open.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/kb_enter_w52.cpp:77"},
     {"from": "*", "to": "*", "event": "enter", "guard": "checkLength && (length < minLength || length > maxLength)", "actions": ["refused = 2"], "calls": ["ConfirmDialog::show"], "doc": "A message names the allowed range and the keyboard stays open.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/kb_enter_w52.cpp:92"},
     {"from": "*", "to": "closed", "event": "enter", "actions": ["refused = 0"], "calls": ["sendData", "close"], "doc": "The text is sent to the caller by signal and the keyboard closes.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/kb_enter_w52.cpp:95"},
     {"from": "*", "to": "closed", "event": "back", "calls": ["backDialog", "close"], "doc": "The keyboard closes without sending the text.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/keyboard_ui.cpp:692"}
   ],
   "notes": [
     "The page keys belong to the sign keys. They are shown for every state here because the code checks only the page number.",
-    "The constructor has no reconstructed body. The starting mode 0 was read from the stock program.",
+    "The constructor is not matched. The starting mode 0 was read from the stock binary.",
     "The empty check ignores spaces at both ends. The model counts typed characters only."
   ]
 }

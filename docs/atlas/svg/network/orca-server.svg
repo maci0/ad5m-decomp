@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 730" width="1160" height="730" role="img" aria-labelledby="t d" data-machine="orca-server" data-body="0 82 1160 648">
-<title id="t">LAN HTTP server</title><desc id="d">OrcaSlicer controls the printer through an HTTP server inside the application. It restarts one second after every address change and accepts requests only in LAN-only mode, with serial number and access code.</desc>
+<title id="t">LAN HTTP server</title><desc id="d">OrcaSlicer controls the printer through an HTTP server inside the application. The server restarts one second after every address change. It accepts requests only in LAN-only mode, with serial number and access code.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

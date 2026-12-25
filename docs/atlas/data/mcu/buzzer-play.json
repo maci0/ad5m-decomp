@@ -5,7 +5,7 @@
   "parent": "mcu-overview",
   "subsystem": "mcu",
   "kind": "sequence",
-  "summary": "The play tool sounds the start-up tune on a PWM buzzer: 16 entries, 3.74 seconds. The program exits 4 seconds after it queued the tune.",
+  "summary": "The play tool sounds the start-up tune on a PWM buzzer: 16 entries that last 3.74 seconds. The program exits 4 seconds after it queued the tune.",
   "sources": [
     {
       "function": "main",
@@ -104,7 +104,7 @@
     {
       "id": "created",
       "label": "Created",
-      "doc": "The player exists but the thread does not run yet."
+      "doc": "The player exists, but its thread does not run yet."
     },
     {
       "id": "waiting",
@@ -207,7 +207,7 @@
       "from": "next",
       "to": "tone",
       "guard": "freq > 0",
-      "doc": "Period and on-time are written and the buzzer is switched on.",
+      "doc": "The period and the on-time are written, and the buzzer is switched on.",
       "src": "lab/tools-rebrew/play/buzzer.cpp:196"
     },
     {

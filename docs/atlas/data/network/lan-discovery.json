@@ -5,7 +5,7 @@
   "parent": "network-overview",
   "subsystem": "network",
   "kind": "lifecycle",
-  "summary": "The printer answers search requests from slicers on the local network. The service opens a multicast and a broadcast socket and runs one thread, and a failed start can block the next one.",
+  "summary": "The printer answers search requests from slicers on the local network. The service opens a multicast and a broadcast socket and runs one thread. A failed start can block the next one.",
   "stateVar": "m_mcSock1, m_threadId",
   "sources": [
     {"function": "OrcaMulticast::start", "file": "lab/firmwareexe-rebrew/src/firmwareexe/orca_multicast.cpp", "va": "0x2164b0", "basis": "source"},
@@ -31,7 +31,7 @@
   "events": [
     {"id": "start", "label": "Start", "doc": "The main window has a new address and starts discovery on that interface."},
     {"id": "stop", "label": "Stop", "doc": "The main window has no network any more, or the printer gets a new name."},
-    {"id": "mode-change", "label": "LAN mode switch", "doc": "The user changes LAN-only mode."}
+    {"id": "mode-change", "label": "LAN-only switch", "doc": "The user changes LAN-only mode."}
   ],
   "initial": "stopped",
   "states": [

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 541 1752" width="541" height="1752" role="img" aria-labelledby="t d" data-machine="boot-overview" data-body="0 82 541 1670">
-<title id="t">Boot chain</title><desc id="d">Six programs hand the processor to each other before the home screen appears: the mask ROM, boot0, OP-TEE, U-Boot, the Linux kernel and init. Break one of the inputs to see where the chain stops and what is left to repair it with.</desc>
+<title id="t">Boot chain</title><desc id="d">Six programs hand the processor to each other before the home screen appears: the boot ROM, boot0, OP-TEE, U-Boot, the Linux kernel and init. Break one of the inputs to see where the chain stops and what is left to repair it with.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
@@ -121,7 +121,7 @@
 </g>
 <g class="fa-state fa-sub-machine" data-state="mask-rom" data-child="boot-rom-select">
 <path d="M168,1238 H310 V1300 H158 V1248 Z"/>
-<text x="234" y="1265" text-anchor="middle">Mask ROM</text>
+<text x="234" y="1265" text-anchor="middle">Boot ROM</text>
 <text class="fa-child" x="234" y="1284" text-anchor="middle">has its own machine</text>
 </g>
 <g class="fa-state fa-sub-machine" data-state="boot0" data-child="boot0-main">
@@ -154,9 +154,9 @@
 <text class="fa-child" x="258.5" y="930" text-anchor="middle">has its own machine</text>
 </g>
 <g class="fa-state fa-sub-machine" data-state="application" data-child="ui-supervisor">
-<path d="M189,1054 H338 V1116 H179 V1064 Z"/>
-<text x="258.5" y="1081" text-anchor="middle">Printer software</text>
-<text class="fa-child" x="258.5" y="1100" text-anchor="middle">has its own machine</text>
+<path d="M193,1054 H335 V1116 H183 V1064 Z"/>
+<text x="259" y="1081" text-anchor="middle">Application</text>
+<text class="fa-child" x="259" y="1100" text-anchor="middle">has its own machine</text>
 </g>
 <g class="fa-state" data-state="fel">
 <path d="M150,1422 H244 V1466 H140 V1432 Z"/>

@@ -4,7 +4,7 @@ Generated from [`data/mcu/mcu-stepper-queue.json`](../../data/mcu/mcu-stepper-qu
 
 [Atlas](../../README.md) / [Motion boards and their tools](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Motion boards](mcu-overview.md)
 
-The host sends moves as step count, interval and change per step. The board plays them back to one motor and refuses new ones after a stop until the step clock is set again.
+The host sends moves as step count, interval and change per step. The board plays them back to one motor. After a stop it refuses new ones until the step clock is set again.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/mcu-stepper-queue)
 

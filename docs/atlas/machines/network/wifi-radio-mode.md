@@ -4,7 +4,7 @@ Generated from [`data/network/wifi-radio-mode.json`](../../data/network/wifi-rad
 
 [Atlas](../../README.md) / [Local network and camera](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Network connection](network-overview.md)
 
-The Wifi class runs the radio either as a station or as an access point. It does so by calling shell commands, and it remembers the mode in two flags.
+The Wifi class runs the radio either as a station or as an access point. It calls shell commands to do so and remembers the mode in two flags.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/wifi-radio-mode)
 
@@ -78,7 +78,7 @@ stateDiagram-v2
 | `hotspot-stop` | Hotspot stop | The application closes the hotspot. |
 | `scan` | Scan | A settings page asks for the list of networks. |
 | `dhcp-start` | Address request | The Wi-Fi code asks the network for an address. |
-| `thirty-seconds` | 30 s | The time limit for the address request passes. |
+| `thirty-seconds` | 30 s pass | The time limit for the address request passes. |
 
 ## Variables
 

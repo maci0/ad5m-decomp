@@ -5,7 +5,7 @@
   "parent": "boot-overview",
   "subsystem": "boot",
   "kind": "sequence",
-  "summary": "The first program loaded from the eMMC. It opens the serial port, listens for one key, trains the memory, loads the boot package and tells U-Boot what it found. Every failure ends in one error exit.",
+  "summary": "The first program loaded from the eMMC. It opens the serial port, listens for one key, trains the memory, loads the boot package and tells U-Boot what it found. Every failure ends in the same error exit.",
   "sources": [
     { "function": "main", "file": "tools/build/patches/stock-boot0-reconstruction.patch", "basis": "source" },
     { "function": "sunxi_board_init", "file": "tools/build/patches/stock-boot0-reconstruction.patch", "basis": "source" },
@@ -13,7 +13,7 @@
     { "function": "Boot-time console keys", "file": "docs/FLASHING-AND-RECOVERY.md", "basis": "doc" }
   ],
   "variables": [
-    { "name": "fel_flag", "role": "input", "type": "bool", "init": 0, "doc": "Software left a request for USB recovery in a register that survives a reset." },
+    { "name": "fel_flag", "role": "input", "type": "bool", "init": 0, "doc": "Software left a request for FEL mode in a register that survives a reset." },
     {
       "name": "key",
       "role": "input",
@@ -41,15 +41,15 @@
   "states": [
     { "id": "serial-setup", "label": "Serial setup", "doc": "The program opens the serial console on UART3." },
     { "id": "board-setup", "label": "Clocks and voltages", "doc": "Clocks and supply voltages are set for the memory setup." },
-    { "id": "fel-check", "label": "Recovery request?", "kind": "choice", "doc": "The program looks for a request for USB recovery from before the reset." },
+    { "id": "fel-check", "label": "Recovery request?", "kind": "choice", "doc": "The program looks for a request for FEL mode from before the reset." },
     { "id": "jtag-setup", "label": "Debug pins", "doc": "The program header decides whether the JTAG pins are connected." },
-    { "id": "key-check", "label": "Console key", "doc": "One read of the serial port decides between normal start, recovery and message level." },
+    { "id": "key-check", "label": "Console key", "doc": "One read of the serial port decides between a normal start, recovery and the message level." },
     { "id": "memory-setup", "label": "Memory setup", "machine": "boot0-dram-init", "doc": "The memory controller is started and tested." },
     { "id": "package-read", "label": "Read boot package", "doc": "The boot package is read from the eMMC into memory." },
     { "id": "item-copy", "label": "Copy items", "machine": "toc1-load", "doc": "Each part of the package goes to the address where it will run." },
     { "id": "handoff", "label": "Fill handoff data", "doc": "U-Boot gets the memory size, memory settings, key and message level." },
     { "id": "jumped", "label": "Next stage runs", "kind": "final", "doc": "boot0 is finished and never gets control back." },
-    { "id": "error-exit", "label": "Error exit", "kind": "final", "doc": "The shared exit for every failure and for key 2. The flashing guide names FEL as its target." }
+    { "id": "error-exit", "label": "Error exit", "kind": "final", "doc": "Every failure and key 2 share this exit. The flashing guide names FEL as its target." }
   ],
   "transitions": [
     {
@@ -160,7 +160,7 @@
       "to": "jumped",
       "event": "step",
       "calls": ["mmu_disable"],
-      "doc": "Caches go off again and boot0 jumps away for good.",
+      "doc": "The caches go off again, and boot0 jumps away for good.",
       "src": "tools/build/patches/stock-boot0-reconstruction.patch:2643"
     }
   ],

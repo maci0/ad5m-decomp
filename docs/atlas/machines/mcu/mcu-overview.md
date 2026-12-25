@@ -4,7 +4,7 @@ Generated from [`data/mcu/mcu-overview.json`](../../data/mcu/mcu-overview.json) 
 
 [Atlas](../../README.md) / [Motion boards and their tools](README.md) / [Adventurer 5M firmware](../root/ad5m.md)
 
-Two N32G455 processors run Klipper v0.11: the mainboard moves the axes and the bed heater, the extruder board feeds filament and heats the nozzle. This page follows one of them from power on to printing, shutdown and update.
+Two N32G455 processors run Klipper v0.11. The mainboard moves the axes and heats the bed, the extruder board feeds filament and heats the nozzle. This page follows one of them from power on to printing, shutdown and update.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/mcu-overview)
 
@@ -55,7 +55,7 @@ stateDiagram-v2
 | State | Value | Kind | Meaning | Machine |
 | --- | --- | --- | --- | --- |
 | Reset |  | initial | The processor is off or in reset. |  |
-| Bootloader |  | normal | The extruder board waits for the main processor. | [Extruder board bootloader (factory)](eboard-bootloader.md) |
+| Bootloader |  | normal | The extruder board waits for the host. | [Extruder board bootloader (factory)](eboard-bootloader.md) |
 | Mainboard update |  | normal | The mainboard is loaded through its ROM loader. | [NationsCommand](nations-command.md) |
 | Extruder board update |  | normal | The extruder board receives new firmware. | [IAPCommand](iap-command.md) |
 | Starting |  | normal | The Klipper firmware sets up clocks, timers and serial ports. | [Task loop and watchdog](mcu-task-loop.md) |
@@ -96,7 +96,7 @@ stateDiagram-v2
 | Event | Label | Meaning |
 | --- | --- | --- |
 | `power-up` | Power on or restart | The processor leaves reset. |
-| `byte-a` | Host sends 'A' | The main processor tells the extruder board to start its firmware. |
+| `byte-a` | Host sends 'A' | The host, which is the main processor with Linux, tells the extruder board to start its firmware. |
 | `byte-c` | Host sends 'C' | IAPCommand calls the extruder board for an update. |
 | `isp` | Boot pin and restart | NationsCommand restarts the mainboard processor into its ROM loader. |
 | `update-done` | Update ends | The tool ends the transfer and the chip restarts. |
@@ -132,24 +132,24 @@ stateDiagram-v2
 
 ## Machines inside this one
 
-- [Command dispatch](mcu-command-dispatch.md): One checked block can hold several commands. The board looks each one up in a table of 75, reads its arguments and runs it, or refuses it in shutdown.
+- [Command dispatch](mcu-command-dispatch.md): One checked block can hold several commands. The board looks each one up in a table of 75, reads its arguments and runs it. In shutdown it refuses most of them.
 - [Configuration and move pool](mcu-config.md): The host names every motor, heater and sensor as a numbered object, then freezes the setup. Only a restart opens it again.
 - [Endstop homing](mcu-endstop-homing.md): While an axis homes, the board polls the endstop pin on a timer. Several equal readings in a row are needed before the motors are told to stop.
-- [Extruder board bootloader (clean-room)](eboard-bootloader-rebuild.md): A drop-in replacement written from scratch for the same protocol. It adds time limits, checks block numbers and flash writes, and erases only the pages it needs.
-- [Extruder board bootloader (factory)](eboard-bootloader.md): The first 64 KiB of the extruder board's flash. It waits on the serial port for 'A' (start the firmware) or 'C' (erase and receive new firmware).
-- [I2C transfer](mcu-i2c-transfer.md): Reads or writes a chip on the I2C bus. The board waits for each status flag and has 5 ms for the whole transfer; then it shuts down.
+- [Extruder board bootloader (clean-room)](eboard-bootloader-rebuild.md): A drop-in replacement for the factory bootloader, written from scratch for the same protocol. It adds time limits, checks block numbers and flash writes, and erases only the pages it needs.
+- [Extruder board bootloader (factory)](eboard-bootloader.md): The bootloader fills the first 64 KiB of the extruder board's flash. It waits on the serial port for 'A' (start the firmware) or 'C' (erase and receive new firmware).
+- [I2C transfer](mcu-i2c-transfer.md): The board reads or writes a chip on the I2C bus. It waits for each status flag and allows 5 ms for the whole transfer. When that time is over, it shuts down.
 - [IAPCommand](iap-command.md): The factory tool on the Linux side that loads new firmware into the extruder board. It wakes the bootloader with 'C', sends 1 KiB blocks and repeats each one until it gets an ACK.
-- [NationsCommand](nations-command.md): The factory tool that loads firmware into the mainboard processor through the loader in its ROM. It holds a boot pin, restarts the chip, erases, writes 128 byte pieces and checks the result.
-- [SPI device](mcu-spi-transfer.md): A sensor or driver on the SPI bus: choose the bus once, select the chip, swap bytes, release it. On shutdown the chip gets a last message if the host set one.
+- [NationsCommand](nations-command.md): The factory tool that loads firmware into the mainboard processor through the loader in its ROM. It holds a boot pin, restarts the chip, erases it, writes the file in 128 byte pieces and checks the result.
+- [SPI device](mcu-spi-transfer.md): A sensor or driver on the SPI bus. The bus is chosen once; after that, each transfer selects the chip, swaps bytes and releases the chip. On shutdown the chip gets a last message if the host set one.
 - [Serial receive and frame sync](mcu-uart-receive.md): Bytes from the host fill a 192 byte buffer. The board cuts them into checked blocks and finds its place again after noise.
-- [Shutdown and restart](mcu-shutdown.md): How a board stops everything after a fault, keeps the first reason, and gets back to work by a clear command or a chip restart.
-- [Start-up tune](buzzer-play.md): The play tool sounds the start-up tune on a PWM buzzer: 16 entries, 3.74 seconds. The program exits 4 seconds after it queued the tune.
-- [Stepper queue](mcu-stepper-queue.md): The host sends moves as step count, interval and change per step. The board plays them back to one motor and refuses new ones after a stop until the step clock is set again.
+- [Shutdown and restart](mcu-shutdown.md): How a board stops everything after a fault, keeps the first reason, and gets back to work through a clear command or a chip restart.
+- [Start-up tune](buzzer-play.md): The play tool sounds the start-up tune on a PWM buzzer: 16 entries that last 3.74 seconds. The program exits 4 seconds after it queued the tune.
+- [Stepper queue](mcu-stepper-queue.md): The host sends moves as step count, interval and change per step. The board plays them back to one motor. After a stop it refuses new ones until the step clock is set again.
 - [Task loop and watchdog](mcu-task-loop.md): The endless loop that runs all work outside interrupts. On the extruder board every pass also feeds a hardware watchdog; the mainboard has none.
-- [Temperature sampling](mcu-adc-sampling.md): Reads a heater's temperature sensor several times, adds the readings up and stops the board when the sum stays out of range. The extruder board has a second check with fixed limits.
+- [Temperature sampling](mcu-adc-sampling.md): The board reads a heater's temperature sensor several times, adds the readings up and stops when the sum stays out of range. The extruder board has a second check with fixed limits.
 - [Timer dispatch](mcu-timer-dispatch.md): The SysTick interrupt runs every timed action: motor steps, sensor samples and timeouts. It must keep time without starving the rest of the firmware.
-- [ffstartup](ffstartup.md): Starts the newest version of the printer software and falls back to one older version if it fails. A version that runs for 30 seconds makes the tool delete the other one.
-- [serial-test](serial-test.md): A developer tool that talks G-code to a printer on /dev/ttyUSB0: by hand, from a file, or the same line over and over.
+- [ffstartup](ffstartup.md): The stock tool that starts the newest version of the touchscreen application and falls back to one older version if it fails. Once a version has run for 30 seconds, the tool deletes the other one.
+- [serial-test](serial-test.md): A developer tool that talks G-code to a printer on /dev/ttyUSB0. It takes lines typed by hand, lines from a file, or one line that it repeats over and over.
 
 ## Open questions and notes
 

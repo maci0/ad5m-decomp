@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1684 560" width="1684" height="560" role="img" aria-labelledby="t d" data-machine="firmware-update-paths" data-body="0 82 1684 478">
-<title id="t">Firmware update paths</title><desc id="d">Stock firmware can be replaced in six ways: a USB package, a plain USB script, the controller update flag, the software and the kernel or library installers inside a package, and a cloud download. All of them end in a script that runs with full rights.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1699 560" width="1699" height="560" role="img" aria-labelledby="t d" data-machine="firmware-update-paths" data-body="0 82 1699 478">
+<title id="t">Firmware update paths</title><desc id="d">Stock firmware can be replaced in six ways: a USB package, a plain USB script, the Update flag for the motion boards, the software and the kernel or library installers inside a package, and a cloud download. All of them end in a script that runs with full rights.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
@@ -25,10 +25,10 @@
 .fa-head{fill:#8d7a80}
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<path class="fa-bg" d="M16,0 H1684 V560 H0 V16 Z"/>
+<path class="fa-bg" d="M16,0 H1699 V560 H0 V16 Z"/>
 <g class="fa-header"><text class="fa-title" x="24" y="38">Firmware update paths</text>
 <text class="fa-sub" x="24" y="58">Dispatcher, level 2, boot: 9 states, 15 transitions</text>
-<line class="fa-rule" x1="24" y1="72" x2="1660" y2="72"/></g>
+<line class="fa-rule" x1="24" y1="72" x2="1675" y2="72"/></g>
 <g class="fa-body" transform="translate(0.0,82)">
 <g class="fa-edge" data-init="1">
 <path class="fa-line" d="M1057,101 L1084,101 L1093,110 L1093,145 L1102,154 L1129,154" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M1057,101 L1084,101 L1093,110 L1093,145 L1102,154 L1129,154"/>
@@ -140,9 +140,9 @@
 <text x="767.7" y="239" text-anchor="middle">Parked</text>
 </g>
 <g class="fa-state fa-sub-machine" data-state="controller-update" data-child="mcu-overview">
-<path d="M1503,162 H1660 V224 H1493 V172 Z"/>
-<text x="1576.5" y="189" text-anchor="middle">Controller update</text>
-<text class="fa-child" x="1576.5" y="208" text-anchor="middle">has its own machine</text>
+<path d="M1503,162 H1675 V224 H1493 V172 Z"/>
+<text x="1584" y="189" text-anchor="middle">Motion board update</text>
+<text class="fa-child" x="1584" y="208" text-anchor="middle">has its own machine</text>
 </g>
 <g class="fa-state" data-state="application">
 <path d="M1503,380 H1652 V424 H1493 V390 Z"/>

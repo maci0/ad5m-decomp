@@ -4,7 +4,7 @@ Generated from [`data/printer/printer-filament-runout.json`](../../data/printer/
 
 [Atlas](../../README.md) / [Printing and motion control](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Printer control](printer-overview.md) / [Print job](printer-print-job.md)
 
-The runout sensor reports missing filament. The printer posts error code E0113, and a running print pauses. Another stored error code keeps E0113 from being posted.
+When the runout sensor reports missing filament, the printer posts error code E0113 and a running print pauses. If another error code is already stored, E0113 is not posted.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/printer-filament-runout)
 
@@ -57,7 +57,7 @@ stateDiagram-v2
 | 6 | Other code stored | error-reset |  | Other code stored | The flag that blocks new error dialogs is cleared. The stored code stays. |  |  | [`main_window.cpp:808`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window.cpp#L808) |
 | 7 | E0113 posted | no-filament-notice |  | Pause needed? | The notice reaches the print page. |  |  | [`print_w12.cpp:150`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w12.cpp#L150) |
 | 8 | Pause needed? | automatic | `print_state == 3 \|\| print_state == 4` | E0113 posted | The print is pausing or paused already. |  |  | [`print_w12.cpp:151`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w12.cpp#L151) |
-| 9 | Pause needed? | automatic |  | E0113 posted | The message "Not detected the filament." opens and the print pauses as if the pause key had been pressed. | `pauses += 1`<br>`print_state = 3` | `Print::on_pause_clicked` | [`print_w12.cpp:167`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w12.cpp#L167) |
+| 9 | Pause needed? | automatic |  | E0113 posted | The message "Not detected the filament." opens and the print pauses as if the Pause button had been tapped. | `pauses += 1`<br>`print_state = 3` | `Print::on_pause_clicked` | [`print_w12.cpp:167`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w12.cpp#L167) |
 | 10 | E0113 posted | resume | `print_state == 4` | E0113 posted | Resume is refused with the same message until the sensor sees filament. |  |  | [`print_w22.cpp:260`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w22.cpp#L260) |
 | 11 | No error code | resume | `print_state == 4` | No error code | The sensor sees filament, so the print resumes. | `print_state = 5` |  | [`print_w22.cpp:262`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w22.cpp#L262) |
 
@@ -70,7 +70,7 @@ stateDiagram-v2
 | `no-filament-notice` | Print is told | The print page receives the notice about missing filament. |
 | `other-error` | Another error | Klipper or the board reports a different error. |
 | `error-reset` | Error cleaned up | A failed print closes and resets the error flag. |
-| `resume` | Tap Resume | The owner continues the paused print. |
+| `resume` | Tap Resume | The user continues the paused print. |
 
 ## Variables
 
@@ -78,7 +78,7 @@ stateDiagram-v2
 | --- | --- | --- | ---: | --- | --- |
 | `print_state` | input | int | 2 | 0 = None, 2 = Play, 3 = Pause, 4 = Paused, 5 = Resuming | State number of the print page. |
 | `filament` | internal | bool | 1 |  | Last sensor report. |
-| `code` | output | int | 0 | 0 = none, 1 = E0113, 2 = another code | Error code that the clouds and the app can read. |
+| `code` | output | int | 0 | 0 = none, 1 = E0113, 2 = another code | Error code that the cloud services and the phone app can read. |
 | `pauses` | output | int | 0 | 0 to  | Pauses requested because of missing filament. |
 
 ## Sources
@@ -101,4 +101,4 @@ stateDiagram-v2
 
 ## Open questions and notes
 
-- The code that reads e0_sensor from the Klipper status and sends the notice has no matched body. In the model the notice is only sent while E0113 is posted.
+- The code that reads e0_sensor from the Klipper status and sends the notice is not matched. In the model the notice is only sent while E0113 is posted.

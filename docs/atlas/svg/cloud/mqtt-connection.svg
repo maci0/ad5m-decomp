@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 746 789" width="746" height="789" role="img" aria-labelledby="t d" data-machine="mqtt-connection" data-body="0 82 746 707">
-<title id="t">MQTT connection</title><desc id="d">MqttManager wraps an MQTT client object: it is created once credentials exist, subscribes again after every connect, and is stopped only when the client says it is connected.</desc>
+<title id="t">MQTT connection</title><desc id="d">MqttManager wraps an MQTT client object. The object is created once credentials exist, subscribes again after every connect, and is stopped only when the client says it is connected.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

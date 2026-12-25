@@ -225,7 +225,7 @@
       "calls": [
         "stm32Sync"
       ],
-      "doc": "No useful answer. The tool sends 'C' again.",
+      "doc": "No useful answer came, so the tool sends 'C' again.",
       "src": "lab/tools-rebrew/iapcommand/stm32.c:152"
     },
     {
@@ -233,7 +233,7 @@
       "to": "failed",
       "event": "reply",
       "returns": "-1",
-      "doc": "Four tries without an answer. The board keeps its old firmware.",
+      "doc": "Four tries went without an answer. The board keeps its old firmware.",
       "src": "lab/tools-rebrew/iapcommand/main.c:111"
     },
     {
@@ -272,7 +272,7 @@
       "actions": [
         "sent++"
       ],
-      "doc": "The board took the block. The next one goes out.",
+      "doc": "The board took the block, and the next one goes out.",
       "src": "lab/tools-rebrew/iapcommand/stm32.c:88"
     },
     {

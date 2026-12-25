@@ -52,7 +52,7 @@ stateDiagram-v2
 | 6 | In sync | lone-sync |  | In sync | An extra end byte is dropped without a reply. | `fill = 0`<br>returns `-1` |  | [`command.c:250`](../../../../lab/mcu-rebrew/src/mcu/command.c#L250) |
 | 7 | Looking for 0x7E | block |  | In sync | The first block after noise is thrown away even if it is good. Only its end byte is used. | `naks += !quiet`<br>`quiet = 1`<br>`fill = 0`<br>returns `-1` |  | [`command.c:258`](../../../../lab/mcu-rebrew/src/mcu/command.c#L258) |
 | 8 | Looking for 0x7E | lone-sync |  | In sync | The end byte marks the start of the next block. The next good block is accepted. | `naks += !quiet`<br>`quiet = 1`<br>`fill = 0`<br>returns `-1` |  | [`command.c:257`](../../../../lab/mcu-rebrew/src/mcu/command.c#L257) |
-| 9 | Looking for 0x7E | noise |  | Looking for 0x7E | More garbage is discarded in silence. | `naks += !quiet`<br>`quiet = 1`<br>`fill = 0`<br>returns `-1` |  | [`command.c:260`](../../../../lab/mcu-rebrew/src/mcu/command.c#L260) |
+| 9 | Looking for 0x7E | noise |  | Looking for 0x7E | More garbage is discarded without a reply. | `naks += !quiet`<br>`quiet = 1`<br>`fill = 0`<br>returns `-1` |  | [`command.c:260`](../../../../lab/mcu-rebrew/src/mcu/command.c#L260) |
 
 ## Events
 

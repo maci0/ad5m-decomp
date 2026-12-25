@@ -5,7 +5,7 @@
   "parent": "boot-overview",
   "subsystem": "boot",
   "kind": "dispatcher",
-  "summary": "Stock firmware can be replaced in six ways: a USB package, a plain USB script, the controller update flag, the software and the kernel or library installers inside a package, and a cloud download. All of them end in a script that runs with full rights.",
+  "summary": "Stock firmware can be replaced in six ways: a USB package, a plain USB script, the Update flag for the motion boards, the software and the kernel or library installers inside a package, and a cloud download. All of them end in a script that runs with full rights.",
   "sources": [
     { "function": "The five upgrade paths", "file": "docs/board-notes/fw-upgrade-mechanisms.md", "basis": "doc" },
     { "function": "USB OTA Flash", "file": "docs/FLASHING-AND-RECOVERY.md", "basis": "doc" },
@@ -19,8 +19,8 @@
     { "name": "usb_package", "role": "input", "type": "bool", "init": 1, "doc": "The stick holds a stock package for this model." },
     { "name": "usb_script", "role": "input", "type": "bool", "init": 0, "doc": "The stick holds a plain flashforge_init.sh." },
     { "name": "exit_code", "role": "input", "type": "int", "init": 0, "min": 0, "max": 255, "doc": "Result of the script from the stick. 0 means success." },
-    { "name": "update_flag", "role": "internal", "type": "bool", "init": 0, "doc": "The flag that asks for a controller update at the next start." },
-    { "name": "download_ok", "role": "input", "type": "bool", "init": 1, "doc": "The downloaded files match the checksums from the server." },
+    { "name": "update_flag", "role": "internal", "type": "bool", "init": 0, "doc": "The flag that asks the next start to flash the motion boards." },
+    { "name": "download_ok", "role": "input", "type": "bool", "init": 1, "doc": "The downloaded files match the MD5 sums from the server." },
     { "name": "reboots", "role": "output", "type": "int", "init": 0, "doc": "Restarts since the update began." }
   ],
   "events": [
@@ -31,7 +31,7 @@
   ],
   "initial": "start-script",
   "states": [
-    { "id": "start-script", "label": "Start script", "doc": "The stock start script looks for work in a fixed order: stick first, controller flag second." },
+    { "id": "start-script", "label": "Start script", "doc": "The stock start script looks for work in a fixed order: first the stick, then the Update flag." },
     {
       "id": "usb-package",
       "label": "USB package",
@@ -40,7 +40,7 @@
     },
     { "id": "usb-script", "label": "USB script", "doc": "Path 2. A script runs straight from the stick." },
     { "id": "parked", "label": "Parked", "doc": "The start script sleeps for 100000 seconds, so the touchscreen application stays off." },
-    { "id": "controller-update", "label": "Controller update", "machine": "mcu-overview", "doc": "Path 3. The main board controller and the print head controller are flashed." },
+    { "id": "controller-update", "label": "Motion board update", "machine": "mcu-overview", "doc": "Path 3. The mainboard and the extruder board are flashed." },
     { "id": "application", "label": "Application runs", "doc": "No update was waiting, and the printer is in normal use." },
     { "id": "download", "label": "Download", "doc": "Path 6. The component archives are fetched and checked." },
     { "id": "unpack", "label": "Unpack in place", "doc": "The archives are unpacked next to the installed versions." },
@@ -68,17 +68,17 @@
       "to": "controller-update",
       "event": "step",
       "guard": "update_flag",
-      "doc": "The flag from an earlier install is found in the newest controller folder.",
+      "doc": "The Update flag from an earlier install is found in the newest folder with motion board firmware.",
       "src": "docs/board-notes/fw-upgrade-mechanisms.md:94"
     },
-    { "from": "start-script", "to": "application", "event": "step", "doc": "Nothing to update, and the supervisor starts.", "src": "docs/board-notes/fw-upgrade-mechanisms.md:10" },
+    { "from": "start-script", "to": "application", "event": "step", "doc": "There is nothing to update, and the supervisor starts.", "src": "docs/board-notes/fw-upgrade-mechanisms.md:10" },
     {
       "from": "usb-package",
       "to": "parked",
       "event": "step",
       "guard": "exit_code == 0",
       "actions": ["update_flag = 1"],
-      "doc": "The files are installed and the controller flag is set.",
+      "doc": "The files are installed, and the Update flag is set.",
       "src": "docs/board-notes/fw-upgrade-mechanisms.md:48"
     },
     {
@@ -110,7 +110,7 @@
       "to": "start-script",
       "event": "restart",
       "actions": ["usb_package = 0", "usb_script = 0", "reboots++"],
-      "doc": "With the stick removed the next start sees only the flag.",
+      "doc": "With the stick removed, the next start sees only the Update flag.",
       "src": "docs/FLASHING-AND-RECOVERY.md:113"
     },
     {
@@ -118,7 +118,7 @@
       "to": "start-script",
       "event": "step",
       "actions": ["update_flag = 0", "reboots++"],
-      "doc": "Both controllers are flashed, and the printer reboots by force.",
+      "doc": "Both motion boards are flashed, and the script forces a reboot.",
       "src": "docs/board-notes/fw-upgrade-mechanisms.md:97"
     },
     {
@@ -142,7 +142,7 @@
       "to": "application",
       "event": "step",
       "guard": "!download_ok",
-      "doc": "A checksum is wrong. The damaged file is deleted and nothing is installed.",
+      "doc": "An MD5 sum is wrong. The damaged file is deleted and nothing is installed.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_net_cloud.cpp:661"
     },
     {
@@ -163,8 +163,8 @@
     }
   ],
   "notes": [
-    "The quoted start script does not show what deletes the controller flag. The model clears it after the flash.",
-    "The cloud path runs no controller script itself. The controller package ships with its own Update file, which the next start would find.",
+    "The quoted start script does not show what deletes the Update flag. The model clears it after the flash.",
+    "The cloud path does not flash the motion boards itself. The package with their firmware ships with its own Update file, which the next start would find.",
     "The checks compare MD5 sums only. No signature is checked on any path."
   ]
 }

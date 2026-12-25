@@ -30,10 +30,10 @@
     {"function": "Print::showPrintState", "file": "lab/firmwareexe-rebrew/src/firmwareexe/print_w20.cpp", "va": "0x139204", "basis": "source"}
   ],
   "variables": [
-    {"name": "filament", "role": "input", "type": "bool", "init": 1, "doc": "The filament sensor sees filament."},
+    {"name": "filament", "role": "input", "type": "bool", "init": 1, "doc": "The runout sensor sees filament."},
     {"name": "pausedWhileHeating", "role": "internal", "type": "bool", "init": 0, "doc": "The pause came before the first line of G-code was sent."},
     {"name": "speed", "role": "internal", "type": "int", "init": 100, "min": 50, "max": 150, "doc": "Print speed in percent."},
-    {"name": "powerCut", "role": "output", "type": "bool", "init": 0, "doc": "The power-off pin command was sent."},
+    {"name": "powerCut", "role": "output", "type": "bool", "init": 0, "doc": "The command for the power-off pin was sent."},
     {"name": "refusal", "role": "output", "type": "int", "init": 0, "values": {"0": "none", "1": "still preparing", "2": "no filament"}, "doc": "Why the last tap did nothing."}
   ],
   "events": [
@@ -47,7 +47,7 @@
     {"id": "speed-up", "label": "Speed plus", "doc": "Raises the speed by 10 percent."},
     {"id": "speed-down", "label": "Speed minus", "doc": "Lowers the speed by 10 percent."},
     {"id": "tap-info", "label": "Details", "doc": "Opens the second page with settings."},
-    {"id": "cancelled", "label": "Cancelled", "doc": "The print job reports a cancel, or the owner cancels during preparation."},
+    {"id": "cancelled", "label": "Cancelled", "doc": "The print job reports a cancel, or the user cancels during preparation."},
     {"id": "completed", "label": "Completed", "doc": "The print job reports the end of the file."},
     {"id": "job-error", "label": "Job error", "doc": "The print job reports a failure."},
     {"id": "close", "label": "Close", "doc": "The close button of the result dialog."},
@@ -56,12 +56,12 @@
   ],
   "initial": "preparing",
   "states": [
-    {"id": "preparing", "label": "Preparing", "doc": "Extraction, leveling and the other steps before heating. Most buttons are refused.", "entry": ["pausedWhileHeating = 0"]},
-    {"id": "heating", "label": "Pre-heating", "value": "1", "doc": "Bed and nozzle warm up. The buttons work."},
+    {"id": "preparing", "label": "Preparing", "doc": "Extraction, leveling and the other steps before heating run. Most buttons are refused.", "entry": ["pausedWhileHeating = 0"]},
+    {"id": "heating", "label": "Pre-heating", "value": "1", "doc": "The bed and nozzle warm up, and the buttons work."},
     {"id": "printing", "label": "Printing", "value": "2", "doc": "The job sends the file."},
-    {"id": "pausing", "label": "Pausing", "value": "3", "doc": "A box \"Pause...\" covers the page."},
+    {"id": "pausing", "label": "Pausing", "value": "3", "doc": "The dialog \"Pause...\" covers the page."},
     {"id": "paused", "label": "Paused", "value": "4", "doc": "The head is parked. The filament page may be opened."},
-    {"id": "resuming", "label": "Resuming", "value": "5", "doc": "A box asks to wait while the nozzle heats."},
+    {"id": "resuming", "label": "Resuming", "value": "5", "doc": "A dialog asks the user to wait while the nozzle heats."},
     {"id": "stopped", "label": "Cancelled", "value": "6", "doc": "The cancel dialog is on the screen."},
     {"id": "finished", "label": "Finished", "value": "7", "doc": "The completion dialog shows the time used."},
     {"id": "closed", "label": "Page closed", "kind": "final", "doc": "The home page returns."}
@@ -69,23 +69,23 @@
   "transitions": [
     {"from": "preparing", "to": "heating", "event": "prepared", "doc": "The preparation lock ends and the page shows the heating step.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w7.cpp:149"},
     {"from": "heating", "to": "printing", "event": "gcode-starts", "doc": "The nozzle is hot and the first lines are on their way.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp:1008"},
-    {"from": "preparing", "to": "stopped", "event": "cancelled", "calls": ["homePrintCancel"], "doc": "The owner cancels in the preparation window.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w5.cpp:158"},
-    {"from": "heating", "to": "pausing", "event": "pause-accepted", "actions": ["pausedWhileHeating = 1"], "calls": ["delayPauseStatus"], "doc": "The \"Pause...\" box opens. The cloud services hear about it half a second later.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w25.cpp:213"},
-    {"from": "printing", "to": "pausing", "event": "pause-accepted", "actions": ["pausedWhileHeating = 0"], "calls": ["delayPauseStatus"], "doc": "The \"Pause...\" box opens. The cloud services hear about it half a second later.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w25.cpp:213"},
-    {"from": "printing", "to": "pausing", "event": "filament-out", "calls": ["ConfirmDialog::setVisible", "on_pause_clicked"], "doc": "A message \"Not detected the filament.\" opens and the program presses Pause itself.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w12.cpp:167"},
+    {"from": "preparing", "to": "stopped", "event": "cancelled", "calls": ["homePrintCancel"], "doc": "The user cancels in the preparation window.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w5.cpp:158"},
+    {"from": "heating", "to": "pausing", "event": "pause-accepted", "actions": ["pausedWhileHeating = 1"], "calls": ["delayPauseStatus"], "doc": "The dialog \"Pause...\" opens. The cloud services hear about it half a second later.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w25.cpp:213"},
+    {"from": "printing", "to": "pausing", "event": "pause-accepted", "actions": ["pausedWhileHeating = 0"], "calls": ["delayPauseStatus"], "doc": "The dialog \"Pause...\" opens. The cloud services hear about it half a second later.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w25.cpp:213"},
+    {"from": "printing", "to": "pausing", "event": "filament-out", "calls": ["ConfirmDialog::setVisible", "on_pause_clicked"], "doc": "The message \"Not detected the filament.\" opens, and the application triggers Pause itself.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w12.cpp:167"},
     {"from": "pausing", "to": "pausing", "event": "filament-out", "doc": "A pause is already running, so the report is ignored.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w12.cpp:151"},
     {"from": "paused", "to": "paused", "event": "filament-out", "doc": "The print is paused already, so the report is ignored.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w12.cpp:151"},
-    {"from": "pausing", "to": "paused", "event": "pause-finished", "calls": ["printPauseToMain"], "doc": "The box closes and the filament page is unlocked.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w10.cpp:67"},
+    {"from": "pausing", "to": "paused", "event": "pause-finished", "calls": ["printPauseToMain"], "doc": "The dialog closes and the filament page is unlocked.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w10.cpp:67"},
     {"from": "pausing", "to": "pausing", "event": "tap-resume", "doc": "Resume works only in the paused state, so the tap is dropped.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w22.cpp:248"},
-    {"from": "paused", "to": "paused", "event": "tap-resume", "guard": "!filament", "actions": ["refusal = 2"], "calls": ["ConfirmDialog::setVisible"], "doc": "A message \"Not detected the filament.\" opens and the print stays paused.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w22.cpp:260"},
+    {"from": "paused", "to": "paused", "event": "tap-resume", "guard": "!filament", "actions": ["refusal = 2"], "calls": ["ConfirmDialog::setVisible"], "doc": "The message \"Not detected the filament.\" opens and the print stays paused.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w22.cpp:260"},
     {"from": "paused", "to": "resuming", "event": "tap-resume", "guard": "pausedWhileHeating", "actions": ["refusal = 0"], "calls": ["setRightNozzleTemp", "setPlatformHeat"], "doc": "The print was paused while heating, so both heaters get their targets again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w22.cpp:283"},
-    {"from": "paused", "to": "resuming", "event": "tap-resume", "actions": ["refusal = 0"], "calls": ["resumeBuild"], "doc": "The job is told to go on. A box asks to wait for the heating.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w22.cpp:287"},
-    {"from": "resuming", "to": "printing", "event": "resume-finished", "calls": ["printBuildToMain"], "doc": "The box closes and the filament page is locked again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w15.cpp:227"},
+    {"from": "paused", "to": "resuming", "event": "tap-resume", "actions": ["refusal = 0"], "calls": ["resumeBuild"], "doc": "The job is told to go on. A dialog asks the user to wait for the heating.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w22.cpp:287"},
+    {"from": "resuming", "to": "printing", "event": "resume-finished", "calls": ["printBuildToMain"], "doc": "The dialog closes and the filament page is locked again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w15.cpp:227"},
     {"from": "*", "to": "*", "event": "speed-up", "guard": "speed + 10 >= 150", "actions": ["speed = 150"], "calls": ["M220"], "doc": "The speed is at its upper limit of 150 percent and is sent again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp:430"},
     {"from": "*", "to": "*", "event": "speed-up", "actions": ["speed += 10"], "calls": ["M220"], "doc": "The speed rises by 10 percent and M220 is sent.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp:1061"},
     {"from": "*", "to": "*", "event": "speed-down", "guard": "speed - 10 <= 50", "actions": ["speed = 50"], "calls": ["M220"], "doc": "The speed is at its lower limit of 50 percent and is sent again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp:428"},
     {"from": "*", "to": "*", "event": "speed-down", "actions": ["speed -= 10"], "calls": ["M220"], "doc": "The speed falls by 10 percent and M220 is sent.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp:1053"},
-    {"from": "preparing", "to": "preparing", "event": "tap-info", "actions": ["refusal = 1"], "calls": ["AutoCloseDialog::show"], "doc": "A notice \"Preparation. operation not allowed.\" shows for 2 seconds.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_print_wifi.cpp:1678"},
+    {"from": "preparing", "to": "preparing", "event": "tap-info", "actions": ["refusal = 1"], "calls": ["AutoCloseDialog::show"], "doc": "The notice \"Preparation. operation not allowed.\" shows for 2 seconds.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_print_wifi.cpp:1678"},
     {"from": "*", "to": "*", "event": "tap-info", "actions": ["refusal = 0"], "doc": "The second page with temperatures, speed and fans opens.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_print_wifi.cpp:1680"},
     {"from": "heating", "to": "stopped", "event": "cancelled", "calls": ["homePrintCancel"], "doc": "The job stops and the cancel dialog opens.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_print_wifi.cpp:1824"},
     {"from": "printing", "to": "stopped", "event": "cancelled", "calls": ["homePrintCancel"], "doc": "The job stops and the cancel dialog opens.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_print_wifi.cpp:1824"},
@@ -98,8 +98,8 @@
     {"from": "finished", "to": "finished", "event": "power-timer", "actions": ["powerCut = 1"], "calls": ["sendGcodeCmd"], "doc": "The command SET_PIN PIN=power_off VALUE=0 switches the printer off.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp:517"}
   ],
   "notes": [
-    "on_pause_clicked, on_stop_clicked, homePrintCancel, homePrintCompleted and continuePrint have no reconstructed body. The model uses their reported effects only.",
-    "The speed keys are offered in every state here. When the page shows them was not traced.",
+    "on_pause_clicked, on_stop_clicked, homePrintCancel, homePrintCompleted and continuePrint are not matched. The model uses their reported effects only.",
+    "The speed buttons are offered in every state here. When the page shows them was not traced.",
     "Whether the power timer runs depends on settings that were not traced.",
     "What follows a resume that only heats again is not covered."
   ]

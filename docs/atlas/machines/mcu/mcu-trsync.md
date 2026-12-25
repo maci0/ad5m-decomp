@@ -4,7 +4,7 @@ Generated from [`data/mcu/mcu-trsync.json`](../../data/mcu/mcu-trsync.json) by `
 
 [Atlas](../../README.md) / [Motion boards and their tools](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Motion boards](mcu-overview.md) / [Endstop homing](mcu-endstop-homing.md)
 
-One shared stop signal. An endstop, a timeout or the host can fire it, only the first one counts, and every registered motor stops in the same interrupt.
+One stop signal shared by several motors. An endstop, a timeout or the host can fire it. Only the first trigger counts, and every registered motor stops in the same interrupt.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/mcu-trsync)
 
@@ -47,7 +47,7 @@ stateDiagram-v2
 
 | State | Value | Kind | Meaning | Machine |
 | --- | --- | --- | --- | --- |
-| Off | `0` | initial | The signal does nothing and stops nobody. |  |
+| Off | `0` | initial | The signal does nothing and stops no motor. |  |
 | Armed | `TSF_CAN_TRIGGER` | normal | The first trigger will stop all linked motors. |  |
 | Fired | `0` | normal | The motors are stopped. Later triggers have no effect. |  |
 | Shut down |  | normal | The board stopped with "Can't add signal that is already active". |  |

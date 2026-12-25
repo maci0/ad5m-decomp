@@ -1,19 +1,19 @@
 [
   {
     "term": "3mf file",
-    "meaning": "An archive with one or more plates. The program unpacks it before it can print one of them."
+    "meaning": "A print file that is a ZIP archive with one or more plates. The application unpacks it before it shows the preview or prints a plate."
   },
   {
     "term": "Bed mesh",
-    "meaning": "Height map of the bed. The program has room for 25 points with three samples each."
+    "meaning": "A grid of measured bed heights. Klipper uses it to keep the nozzle at an even distance from the bed. The application has room for 25 points with three samples each."
   },
   {
     "term": "Console subscription",
-    "meaning": "A request after which Klipper sends every console line to the program. Each line carries the id 99999999."
+    "meaning": "A request after which Klipper sends every console line to the application. Each line carries the id 99999999."
   },
   {
     "term": "E0011",
-    "meaning": "Error code that the program ignores the first four times. The fifth report opens the error dialog, unless the caller asks for the dialog at once."
+    "meaning": "Error code that the application ignores the first four times. The fifth report opens the error dialog, unless the caller asks for the dialog at once."
   },
   {
     "term": "E0113",
@@ -37,11 +37,11 @@
   },
   {
     "term": "Input shaper",
-    "meaning": "Klipper setting against vibration. It has a type and a frequency for each axis."
+    "meaning": "A Klipper setting that cancels vibrations, with a type and a frequency for each axis. The vibration test measures the frequencies."
   },
   {
     "term": "Klipper",
-    "meaning": "The program that moves the motors and controls the heaters. firmwareExe sends it G-code and reads its status."
+    "meaning": "The program that moves the motors and controls the heaters. The touchscreen application sends it G-code and reads its status."
   },
   {
     "term": "LCD protect",
@@ -49,7 +49,7 @@
   },
   {
     "term": "Level probe",
-    "meaning": "The sensor that measures the height of the bed. The program clears it before a measurement."
+    "meaning": "The sensor that measures the height of the bed. The application clears it before a measurement."
   },
   {
     "term": "levelPrint.cfg",
@@ -64,8 +64,8 @@
     "meaning": "Name of the Klipper request for status values such as temperatures, position and print progress. Its replies carry the id 98888888."
   },
   {
-    "term": "PID calibration",
-    "meaning": "Klipper run that heats a heater several times and calculates the control values for it."
+    "term": "PID tuning",
+    "meaning": "Klipper run that lets a heater swing around a target several times and calculates its control values from that."
   },
   {
     "term": "Plate",
@@ -77,7 +77,7 @@
   },
   {
     "term": "PROBE_CALIBRATE",
-    "meaning": "Klipper command that measures the height of the bed with the probe. The program ends the manual part of it with ABORT."
+    "meaning": "Klipper command that measures the height difference between nozzle and level probe. The application ends the manual part of it with ABORT."
   },
   {
     "term": "Runout sensor",
@@ -93,6 +93,6 @@
   },
   {
     "term": "Z offset",
-    "meaning": "Small correction of the nozzle height that the owner can set during a print."
+    "meaning": "Small correction of the nozzle height that the user can set during a print."
   }
 ]

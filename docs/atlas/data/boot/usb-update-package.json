@@ -15,10 +15,10 @@
   "variables": [
     { "name": "copy_good", "role": "input", "type": "bool", "init": 1, "doc": "A copied file has the same checksum as its source." },
     { "name": "has_kernel_file", "role": "input", "type": "bool", "init": 1, "doc": "The kernel component contains the file uImage." },
-    { "name": "has_controller", "role": "input", "type": "bool", "init": 1, "doc": "The package brings new firmware for the motion controllers." },
+    { "name": "has_controller", "role": "input", "type": "bool", "init": 1, "doc": "The package brings new firmware for the motion boards." },
     { "name": "script_ok", "role": "input", "type": "bool", "init": 1, "doc": "The installer ends with a success code." },
     { "name": "copies", "role": "output", "type": "int", "init": 0, "doc": "Number of attempts to copy the start script." },
-    { "name": "update_flag", "role": "output", "type": "bool", "init": 0, "doc": "The next start will flash the motion controllers." }
+    { "name": "update_flag", "role": "output", "type": "bool", "init": 0, "doc": "The next start will flash the motion boards." }
   ],
   "events": [{ "id": "step", "label": "Step", "doc": "The current part of the installer finishes." }],
   "initial": "verify",
@@ -30,7 +30,7 @@
     { "id": "kernel-files", "label": "Kernel component", "doc": "The kernel installer looks for a kernel file." },
     { "id": "write-boot-partition", "label": "Write FAT partition", "doc": "Kernel, device tree and splash pictures on the first partition are replaced." },
     { "id": "library-files", "label": "Library component", "doc": "The encryption and helper libraries are replaced." },
-    { "id": "controller-files", "label": "Controller component", "doc": "The new controller firmware waits on the root file system." },
+    { "id": "controller-files", "label": "Motion board component", "doc": "The new motion board firmware waits on the root file system." },
     { "id": "finish", "label": "Finish", "doc": "All data is written to the eMMC before the installer ends." },
     { "id": "parked", "label": "Printer parked", "kind": "final", "doc": "The start script sleeps until the next restart." },
     { "id": "next-device", "label": "Next device", "kind": "final", "doc": "The start script unmounts the stick and tries the next device name." }
@@ -103,14 +103,14 @@
       "event": "step",
       "guard": "has_controller",
       "actions": ["update_flag = 1"],
-      "doc": "The flag is set. The controllers themselves are flashed at the next start.",
+      "doc": "The Update flag is set. The motion boards themselves are flashed at the next start.",
       "src": "docs/board-notes/fw-upgrade-mechanisms.md:60"
     },
     {
       "from": "controller-files",
       "to": "finish",
       "event": "step",
-      "doc": "Without new controller firmware the flag is not set.",
+      "doc": "Without new motion board firmware the flag is not set.",
       "src": "docs/board-notes/fw-upgrade-mechanisms.md:128"
     },
     {

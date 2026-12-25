@@ -21,11 +21,11 @@
   ],
   "events": [
     { "id": "step", "label": "Step", "doc": "The current command finishes." },
-    { "id": "second", "label": "One second", "doc": "One second of the countdown passes." },
+    { "id": "second", "label": "1 s passes", "doc": "One second of the countdown passes." },
     { "id": "key", "label": "Press Enter or s", "doc": "A key arrives on the serial console." },
     { "id": "run-bootcmd", "label": "Run boot command", "doc": "The user starts the stored command by hand." },
     { "id": "reset", "label": "Reset", "doc": "The processor is reset from the prompt or by a power cycle." },
-    { "id": "efex", "label": "Type efex", "doc": "The user asks for the USB recovery mode of the processor." }
+    { "id": "efex", "label": "Type efex", "doc": "The user asks for FEL, the USB recovery mode of the processor." }
   ],
   "initial": "read-settings",
   "states": [
@@ -38,7 +38,7 @@
     { "id": "load-device-tree", "label": "Load device tree", "doc": "The file sunxi.dtb is read from the first partition and given room to grow." },
     { "id": "linux-running", "label": "Linux runs", "kind": "final", "doc": "The kernel has control and U-Boot is gone." },
     { "id": "no-start", "label": "Linux does not start", "doc": "The kernel does not get control or stops early. The USB update path needs Linux, so it cannot help." },
-    { "id": "fel", "label": "FEL mode", "kind": "final", "doc": "The ROM waits for a computer on the internal USB pads." }
+    { "id": "fel", "label": "FEL mode", "kind": "final", "doc": "The boot ROM waits for a computer on the internal USB pads." }
   ],
   "transitions": [
     {
@@ -81,7 +81,7 @@
       "doc": "The printer starts again, now with any settings that were saved at the prompt.",
       "src": "docs/FLASHING-AND-RECOVERY.md:509"
     },
-    { "from": "shell", "to": "fel", "event": "efex", "doc": "U-Boot hands over to the USB recovery mode.", "src": "docs/FLASHING-AND-RECOVERY.md:343" },
+    { "from": "shell", "to": "fel", "event": "efex", "doc": "U-Boot hands over to FEL mode.", "src": "docs/FLASHING-AND-RECOVERY.md:343" },
     {
       "from": "set-arguments",
       "to": "start-dsp",
@@ -102,7 +102,7 @@
       "from": "start-dsp",
       "to": "load-kernel",
       "event": "step",
-      "doc": "The signal processor stays silent. The main processor still boots.",
+      "doc": "The signal processor stays silent, but the main processor still boots.",
       "src": "docs/board-notes/partition-map.md:22"
     },
     {

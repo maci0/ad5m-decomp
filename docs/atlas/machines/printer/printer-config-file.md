@@ -1,4 +1,4 @@
-# Program settings file
+# Settings file
 
 Generated from [`data/printer/printer-config-file.json`](../../data/printer/printer-config-file.json) by `make atlas`. Do not edit.
 
@@ -12,7 +12,7 @@ All settings live in one JSON file, /opt/config/Adventurer5M.json. Reading a mis
 | --- | --- | ---: | ---: | --- |
 | lifecycle | 2 (feature) | 7 | 11 |  |
 
-![State diagram: Program settings file](../../svg/printer/printer-config-file.svg)
+![State diagram: Settings file](../../svg/printer/printer-config-file.svg)
 
 ```mermaid
 stateDiagram-v2
@@ -42,7 +42,7 @@ stateDiagram-v2
 
 | State | Value | Kind | Meaning | Machine |
 | --- | --- | --- | --- | --- |
-| Not read |  | initial | The program has just started. |  |
+| Not read |  | initial | The application has just started. |  |
 | Section there? |  | choice | The code looks for the section "general" in the JSON text. |  |
 | Ready |  | normal | All settings are in memory. |  |
 | Setting there? |  | choice | The getter tests whether the setting is in the file. |  |
@@ -59,20 +59,20 @@ stateDiagram-v2
 | 2 | Section there? | automatic |  | Ready | All defaults are set one after the other. Each of the 34 setters writes the file, and the final write follows. | `writes += 35` |  | [`config_file.cpp:363`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/config_file.cpp#L363) |
 | 3 | Ready | read |  | Setting there? | A getter locks the object and looks up its setting. |  |  | [`ff_batch8_config_get.cpp:1190`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_config_get.cpp#L1190) |
 | 4 | Setting there? | automatic | `has_key` | Ready | The value from the file is returned. |  |  | [`ff_batch8_config_get.cpp:1191`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_config_get.cpp#L1191) |
-| 5 | Setting there? | automatic |  | Open for writing | The default is stored as if the owner had chosen it, which writes the file. | `has_key = 1` |  | [`ff_batch8_config_get.cpp:1194`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_config_get.cpp#L1194) |
+| 5 | Setting there? | automatic |  | Open for writing | The default is stored as if the user had chosen it, which writes the file. | `has_key = 1` |  | [`ff_batch8_config_get.cpp:1194`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_config_get.cpp#L1194) |
 | 6 | Ready | change |  | Open for writing | The new value goes into the JSON tree and the file is written at once. |  |  | [`ff_batch8_config_set.cpp:1136`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_config_set.cpp#L1136) |
 | 7 | Open for writing | automatic | `can_open` | File open and empty | The old content is gone from this moment on. |  |  | [`config_w10.cpp:103`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/config_w10.cpp#L103) |
 | 8 | Open for writing | automatic |  | Ready | The failure is logged and -1 is returned. The setter ignores it, so the change lives only in memory. | `lost += 1`<br>returns `-1` |  | [`config_w10.cpp:106`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/config_w10.cpp#L106) |
 | 9 | File open and empty | written |  | Ready | The text is written, the file is closed and the storage is flushed. | `writes += 1` |  | [`config_w10.cpp:110`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/config_w10.cpp#L110) |
-| 10 | File open and empty | power-cut |  | File damaged | The new text was not complete yet and the old text is gone. | `lost += 1` |  | [`config_w10.cpp:108`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/config_w10.cpp#L108) |
+| 10 | File open and empty | power-cut |  | File damaged | The new text was not complete yet, and the old text is gone. | `lost += 1` |  | [`config_w10.cpp:108`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/config_w10.cpp#L108) |
 
 ## Events
 
 | Event | Label | Meaning |
 | --- | --- | --- |
-| `program-start` | Program starts | The settings object is created. |
-| `read` | Read a setting | Any part of the program reads a setting. |
-| `change` | Change a setting | The owner, the app or the program changes a setting. |
+| `program-start` | Application starts | The settings object is created. |
+| `read` | Read a setting | Any part of the application reads a setting. |
+| `change` | Change a setting | The user, the phone app or the application changes a setting. |
 | `written` | Write finished | The text is in the file and flushed to storage. |
 | `power-cut` | Power cut | The power fails while the file is open. |
 
@@ -108,4 +108,4 @@ stateDiagram-v2
 ## Open questions and notes
 
 - The display option lcdProtect stands for all settings of the type yes or no. Other setters follow the same pattern.
-- getBrightness may add one more write when the section is missing. readFromConfig has no matched body, so its reaction to a damaged file is not shown.
+- getBrightness may add one more write when the section is missing. readFromConfig is not matched, so its reaction to a damaged file is not shown.

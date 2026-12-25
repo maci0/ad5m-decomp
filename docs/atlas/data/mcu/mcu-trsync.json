@@ -5,7 +5,7 @@
   "parent": "mcu-endstop-homing",
   "subsystem": "mcu",
   "kind": "fsm",
-  "summary": "One shared stop signal. An endstop, a timeout or the host can fire it, only the first one counts, and every registered motor stops in the same interrupt.",
+  "summary": "One stop signal shared by several motors. An endstop, a timeout or the host can fire it. Only the first trigger counts, and every registered motor stops in the same interrupt.",
   "stateVar": "ts->flags",
   "sources": [
     {
@@ -193,7 +193,7 @@
     {
       "id": "off",
       "label": "Off",
-      "doc": "The signal does nothing and stops nobody.",
+      "doc": "The signal does nothing and stops no motor.",
       "value": "0"
     },
     {

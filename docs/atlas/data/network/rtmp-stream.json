@@ -39,8 +39,8 @@
     {"id": "frame", "label": "Camera picture", "doc": "The capture thread has a new picture."},
     {"id": "close", "label": "Close command", "doc": "The cloud closes the live picture."},
     {"id": "cloud-gone", "label": "Cloud disconnected", "doc": "The printer leaves its cloud account."},
-    {"id": "three-seconds", "label": "3 s", "doc": "The wait for the last picture ends."},
-    {"id": "two-seconds", "label": "2 s", "doc": "The wait after closing ends."}
+    {"id": "three-seconds", "label": "3 s pass", "doc": "The wait for the last picture ends."},
+    {"id": "two-seconds", "label": "2 s pass", "doc": "The wait after closing ends."}
   ],
   "initial": "closed",
   "states": [

@@ -4,7 +4,7 @@ Generated from [`data/printer/printer-leveling.json`](../../data/printer/printer
 
 [Atlas](../../README.md) / [Printing and motion control](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Printer control](printer-overview.md)
 
-The full leveling run of the setup guide and the calibration page. With bed and nozzle hot, Klipper finds the height of the bed. The nozzle then makes short wiping moves and cools down before 25 points are measured.
+The full leveling run of the setup guide and the calibration page. With the bed and nozzle hot, Klipper finds the height of the bed. The nozzle then makes short wiping moves and cools down before 25 points are measured.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/printer-leveling)
 
@@ -53,15 +53,15 @@ stateDiagram-v2
 | State | Value | Kind | Meaning | Machine |
 | --- | --- | --- | --- | --- |
 | Head in place |  | initial | The old mesh is cleared and the axes are homed. |  |
-| Probe clear? |  | choice | The program clears the level probe before it is used. |  |
-| Sensor fault |  | normal | The message "Level probe can not clear." asks the owner to check the probe. |  |
+| Probe clear? |  | choice | The application clears the level probe before it is used. |  |
+| Sensor fault |  | normal | The message "Level probe can not clear." asks the user to check the probe. |  |
 | Heating the bed |  | normal | The bed heats to 60 degrees. The thread asks once a second. |  |
 | Heating the nozzle |  | normal | The nozzle heats to 230 degrees. The thread asks once a second. |  |
 | Probe calibration |  | normal | PROBE_CALIBRATE finds the height of the bed. |  |
 | Waiting for the height |  | normal | The thread waits for the line with the height. |  |
 | Wiping |  | normal | The hot nozzle moves in short lines from Y 111 to Y 108. |  |
 | Cooling |  | normal | The nozzle cools to 120 degrees. |  |
-| Measuring the mesh |  | normal | The probe measures the grid and every sample arrives as one line. |  |
+| Measuring the mesh |  | normal | The probe measures the grid, and every sample arrives as one line. |  |
 | Result sent |  | final | The answer of Klipper goes to the page, which decides about the next step. |  |
 | Given up |  | final | The page closes. In the guide the filament step follows. |  |
 
@@ -70,7 +70,7 @@ stateDiagram-v2
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Head in place | begin |  | Probe clear? | The level probe is cleared before anything heats up. |  |  | [`guider_autocal_w50.cpp:86`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/guider_autocal_w50.cpp#L86) |
-| 1 | Probe clear? | automatic | `!pin_ok` | Sensor fault | Z moves to 150 and the page shows the keys to repeat or stop. |  |  | [`guider_autocal_w50.cpp:105`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/guider_autocal_w50.cpp#L105) |
+| 1 | Probe clear? | automatic | `!pin_ok` | Sensor fault | Z moves to 150 and the page shows the buttons to repeat or stop. |  |  | [`guider_autocal_w50.cpp:105`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/guider_autocal_w50.cpp#L105) |
 | 2 | Probe clear? | automatic |  | Heating the bed | The measurement runs in its own thread and starts with the bed. | `bed_target = 60`<br>`samples = 0` |  | [`autocal_mesh_guider_w53.cpp:49`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/autocal_mesh_guider_w53.cpp#L49) |
 | 3 | Sensor fault | again |  | Head in place | The run starts again with homing. |  |  | [`printer_dialogs.cpp:934`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/printer_dialogs.cpp#L934) |
 | 4 | Sensor fault | stop |  | Given up | The leveling is left out and the filament step opens. |  |  | [`printer_dialogs.cpp:921`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/printer_dialogs.cpp#L921) |
@@ -96,8 +96,8 @@ stateDiagram-v2
 | `height` | Height or sample | Klipper sends a line with "z=". |
 | `wiped` | Wiping done | The moves across the rear edge are finished. |
 | `mesh-reply` | Mesh answer | Klipper answers the mesh command. |
-| `again` | Tap Again | The owner repeats the leveling. |
-| `stop` | Tap Stop | The owner gives up. |
+| `again` | Tap Again | The user repeats the leveling. |
+| `stop` | Tap Stop | The user gives up. |
 
 ## Variables
 
@@ -126,16 +126,16 @@ stateDiagram-v2
 
 ## Machines inside this one
 
-- [Saving the Klipper config](printer-save-config.md): SAVE_CONFIG makes Klipper write its config file and restart. The program sets a flag, waits with fixed pauses, opens the socket again and listens anew.
+- [Saving the Klipper config](printer-save-config.md): SAVE_CONFIG makes Klipper write its config file and restart. The application sets a flag, waits for fixed times, opens the socket again and subscribes to the messages once more.
 
 ## Findings
 
-- The wait for the height has no time limit. If the line with "z=" is lost, the thread sleeps and checks forever with bed and nozzle hot.
+- The wait for the height has no time limit. If the line with "z=" is lost, the thread keeps sleeping and checking while bed and nozzle stay hot.
 - The guide reads the recommended shaper values and builds the matching command text, but it throws the text away.
 - The countdown of the guide starts at 490 seconds, and only when the mesh measurement begins. The heating before it is not counted.
 
 ## Open questions and notes
 
 - The page for calibration runs the same function with the same numbers. The run around it, with vibration test and PID tuning, belongs to the interface machines.
-- slot_doAutoCalibrationMesh, which reads the result, has no matched body on either page. The check of the level probe is only matched for the guide.
-- The number of points and samples is the size of the table in the program. Klipper decides what it really measures.
+- slot_doAutoCalibrationMesh, which reads the result, is not matched on either page. The check of the level probe is only matched for the guide.
+- The number of points and samples is the size of the table in the application. Klipper decides what it really measures.

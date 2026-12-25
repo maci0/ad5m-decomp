@@ -111,7 +111,7 @@
       "role": "internal",
       "type": "bool",
       "init": 0,
-      "doc": "The owner confirmed a cancel. Late pause and resume reports are then ignored."
+      "doc": "The user confirmed a cancel. Late pause and resume reports are then ignored."
     },
     {
       "name": "speed",
@@ -150,7 +150,7 @@
     {
       "id": "resume",
       "label": "Tap Resume",
-      "doc": "The owner continues the print."
+      "doc": "The user continues the print."
     },
     {
       "id": "resume-done",
@@ -160,7 +160,7 @@
     {
       "id": "cancel",
       "label": "Confirm cancel",
-      "doc": "The owner confirms the question about cancelling."
+      "doc": "The user confirms the question about cancelling."
     },
     {
       "id": "file-done",
@@ -170,17 +170,17 @@
     {
       "id": "error",
       "label": "Printer error",
-      "doc": "The program is told that the print failed."
+      "doc": "The application is told that the print failed."
     },
     {
       "id": "faster",
       "label": "Tap faster",
-      "doc": "The owner taps the plus key for the speed."
+      "doc": "The user taps the plus button for the speed."
     },
     {
       "id": "slower",
       "label": "Tap slower",
-      "doc": "The owner taps the minus key for the speed."
+      "doc": "The user taps the minus button for the speed."
     },
     {
       "id": "platform-clear",
@@ -190,7 +190,7 @@
     {
       "id": "close",
       "label": "Tap Close",
-      "doc": "The owner closes the final dialog."
+      "doc": "The user closes the final dialog."
     },
     {
       "id": "switch-off",
@@ -222,7 +222,7 @@
       "id": "paused",
       "label": "Paused",
       "value": "4",
-      "doc": "The head is parked and the resume key is active."
+      "doc": "The head is parked and the Resume button is active."
     },
     {
       "id": "filament-check",
@@ -234,7 +234,7 @@
       "id": "resuming",
       "label": "Resuming",
       "value": "5",
-      "doc": "The heaters return to their targets. A dialog asks the owner to wait."
+      "doc": "The heaters return to their targets. A dialog asks the user to wait."
     },
     {
       "id": "stopped",
@@ -266,7 +266,7 @@
       "from": "starting",
       "to": "printing",
       "event": "first-line",
-      "doc": "The state becomes Play. With more than one object on the plate the key to skip objects appears.",
+      "doc": "The state becomes Play. With more than one object on the plate the button to skip objects appears.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp:1008"
     },
     {
@@ -295,7 +295,7 @@
       "from": "printing",
       "to": "pausing",
       "event": "pause-report",
-      "doc": "The state becomes Pause and the clouds are told half a second later.",
+      "doc": "The state becomes Pause and the cloud services are told half a second later.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w25.cpp:213"
     },
     {
@@ -443,46 +443,46 @@
       "from": "starting",
       "to": "closed",
       "event": "error",
-      "doc": "The state returns to None, the buzzer sounds if it is enabled, the clouds are told, and the page closes.",
+      "doc": "The state returns to None, the buzzer sounds if it is enabled, the cloud services are told, and the page closes.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp:576"
     },
     {
       "from": "printing",
       "to": "closed",
       "event": "error",
-      "doc": "The state returns to None, the buzzer sounds if it is enabled, the clouds are told, and the page closes.",
+      "doc": "The state returns to None, the buzzer sounds if it is enabled, the cloud services are told, and the page closes.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp:576"
     },
     {
       "from": "pausing",
       "to": "closed",
       "event": "error",
-      "doc": "The state returns to None, the buzzer sounds if it is enabled, the clouds are told, and the page closes.",
+      "doc": "The state returns to None, the buzzer sounds if it is enabled, the cloud services are told, and the page closes.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp:576"
     },
     {
       "from": "paused",
       "to": "closed",
       "event": "error",
-      "doc": "The state returns to None, the buzzer sounds if it is enabled, the clouds are told, and the page closes.",
+      "doc": "The state returns to None, the buzzer sounds if it is enabled, the cloud services are told, and the page closes.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp:576"
     },
     {
       "from": "resuming",
       "to": "closed",
       "event": "error",
-      "doc": "The state returns to None, the buzzer sounds if it is enabled, the clouds are told, and the page closes.",
+      "doc": "The state returns to None, the buzzer sounds if it is enabled, the cloud services are told, and the page closes.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp:576"
     }
   ],
   "notes": [
     "The state number is stored at offset 0x110 of the print page. A log function names all eight values: None, Heating, Play, Pause, Paused, Resuming, Stop, Complete.",
     "No matched function assigns Heating (1), Stop (6) or Complete (7). The cancel and the end of the file are taken from the local print API note.",
-    "The functions behind the pause and cancel keys and the wiring of the printer error signal are not matched.",
+    "The functions behind the pause and cancel buttons and the wiring of the printer error signal are not matched.",
     "Which setting triggers the automatic power off, and when, is not shown."
   ],
   "findings": [
     "homePrintResumeFinish receives a success flag and tests it, but both branches write the same text, \"- Printing -\".",
-    "The speed keys and the app share one clamp, so a value from the app outside 50 to 150 percent is limited without a message."
+    "The speed buttons and the phone app share one clamp, so a value from the app outside 50 to 150 percent is limited without a message."
   ]
 }

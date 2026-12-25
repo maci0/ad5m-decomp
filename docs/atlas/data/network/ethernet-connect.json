@@ -19,16 +19,16 @@
   ],
   "variables": [
     {"name": "hasIp", "role": "input", "type": "bool", "init": 1, "doc": "The wired interface has an address when the application looks."},
-    {"name": "dhcp", "role": "input", "type": "bool", "init": 1, "doc": "The configuration uses DHCP for the wired interface."},
+    {"name": "dhcp", "role": "input", "type": "bool", "init": 1, "doc": "The settings file selects DHCP for the wired interface."},
     {"name": "cable", "role": "internal", "type": "bool", "init": 1, "doc": "The kernel reports a link on the wired interface."},
-    {"name": "enabled", "role": "internal", "type": "bool", "init": 0, "doc": "Ethernet is switched on in the configuration."},
+    {"name": "enabled", "role": "internal", "type": "bool", "init": 0, "doc": "Ethernet is switched on in the settings file."},
     {"name": "tries", "role": "internal", "type": "int", "init": 0, "min": 0, "max": 50, "doc": "Address checks in this attempt."},
     {"name": "address", "role": "output", "type": "bool", "init": 0, "doc": "The main window stores the wired address."}
   ],
   "events": [
-    {"id": "switch", "label": "Ethernet switch", "doc": "The user presses the Ethernet switch."},
-    {"id": "one-second", "label": "1 s", "doc": "The pause between two address checks ends."},
-    {"id": "ten-seconds", "label": "10 s", "doc": "Ten address checks pass in one step, to save clicks in the simulator."},
+    {"id": "switch", "label": "Ethernet switch", "doc": "The user taps the Ethernet switch."},
+    {"id": "one-second", "label": "1 s passes", "doc": "The pause between two address checks ends."},
+    {"id": "ten-seconds", "label": "10 s pass", "doc": "Ten address checks pass in one step, to save clicks in the simulator."},
     {"id": "cable-out", "label": "Cable out", "doc": "The link state changes from up to down."},
     {"id": "cable-in", "label": "Cable in", "doc": "The link state changes from down to up."}
   ],
@@ -38,8 +38,8 @@
     {"id": "check", "label": "Check address", "doc": "The application looks for an address on the wired interface.", "kind": "choice", "entry": ["tries++"]},
     {"id": "waiting", "label": "Waiting", "doc": "The DHCP client has no address yet. The next check follows in a second."},
     {"id": "online", "label": "Online", "doc": "The printer uses the wired address."},
-    {"id": "no-address", "label": "No address", "doc": "No address arrived in time and nothing tries again."},
-    {"id": "unplugged", "label": "Unplugged", "doc": "The cable is out. Ethernet stays switched on."}
+    {"id": "no-address", "label": "No address", "doc": "No address arrived in time, and nothing tries again."},
+    {"id": "unplugged", "label": "Unplugged", "doc": "The cable is out, but Ethernet stays switched on."}
   ],
   "transitions": [
     {"from": "off", "to": "check", "event": "switch", "actions": ["enabled = 1", "tries = 0"], "doc": "Wi-Fi and hotspot are stopped, the DHCP client starts and the first check follows at once.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:1388"},
@@ -59,7 +59,7 @@
   ],
   "notes": [
     "The matched code names the same counter field m_wifiFailCount in one file and m_wifiStatus in another.",
-    "Checks that are still planned when Ethernet is switched off go on until they reach 50. The simulator leaves them out."
+    "Checks that are still planned when Ethernet is switched off go on until they reach 50. The model leaves them out."
   ],
   "findings": [
     "With a manual address, pulling and plugging the cable leaves the printer without an address until Ethernet is switched off and on."

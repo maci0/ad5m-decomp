@@ -4,7 +4,7 @@ Generated from [`data/cloud/cloud-overview.json`](../../data/cloud/cloud-overvie
 
 [Atlas](../../README.md) / [Cloud services](README.md) / [Adventurer 5M firmware](../root/ad5m.md)
 
-How the touchscreen application joins the FlashForge cloud: find the service address, register the printer, open a message link, and fall back to HTTP polling when that link drops. LAN-only mode keeps all of it off.
+How the touchscreen application joins the FlashForge cloud: it finds the service address, registers the printer, opens a message link, and falls back to HTTP polling when that link drops. LAN-only mode keeps all of it off.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/cloud-overview)
 
@@ -76,7 +76,7 @@ stateDiagram-v2
 | 10 | HTTP fallback | account-removed |  | Removing | The printer stops polling and its message links before it leaves the account. |  |  | [`ff_batch8_ui_dialogs.cpp:1107`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp#L1107) |
 | 11 | Removing | removal-done |  | Registering | The printer registers again, now without an owner. |  |  | [`app_client_w4.cpp:694`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp#L694) |
 | 12 | No network | lan-mode-on |  | No network | The screen asks the user to connect to a network first. The switch stays off. |  |  | [`ui_methods_1k_w17.cpp:185`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ui_methods_1k_w17.cpp#L185) |
-| 13 | any state | lan-mode-on |  | LAN only | The application closes the cloud links and restarts the LAN server. | `lanOnly = 1`<br>`online = 0` |  | [`ui_methods_1k_w17.cpp:197`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ui_methods_1k_w17.cpp#L197) |
+| 13 | any state | lan-mode-on |  | LAN only | The application closes the cloud links and restarts the LAN HTTP server. | `lanOnly = 1`<br>`online = 0` |  | [`ui_methods_1k_w17.cpp:197`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ui_methods_1k_w17.cpp#L197) |
 | 14 | LAN only | lan-mode-off |  | Start | The application registers with the cloud again. | `lanOnly = 0` |  | [`main_window_dbg_w12.cpp:352`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w12.cpp#L352) |
 | 15 | any state | network-lost |  | No network | The cloud links are closed. The same happens when the printer runs its own hotspot. | `online = 0` |  | [`main_window_w13.cpp:221`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_w13.cpp#L221) |
 
@@ -91,8 +91,8 @@ stateDiagram-v2
 | `link-lost` | Link lost | The MQTT client reports a broken connection. |
 | `account-removed` | Account removed | The owner removes the printer from the cloud account. |
 | `removal-done` | Removal done | The removal thread finished talking to the server. |
-| `lan-mode-on` | LAN mode on | The LAN-only switch in the network settings is turned on. |
-| `lan-mode-off` | LAN mode off | The LAN-only switch is turned off again. |
+| `lan-mode-on` | LAN-only on | The LAN-only switch in the network settings is turned on. |
+| `lan-mode-off` | LAN-only off | The LAN-only switch is turned off again. |
 | `network-lost` | Network lost | The main window clears the printer address, or only the hotspot is up. |
 
 ## Variables
@@ -122,17 +122,17 @@ stateDiagram-v2
 
 ## Machines inside this one
 
-- [Cloud registration](app-registration.md): AppClient registers the printer once, then keeps a registered flag that blocks further attempts until the link is torn down. A change of service address forces a new registration.
+- [Cloud registration](app-registration.md): AppClient registers the printer once. It then keeps a registered flag that blocks further attempts until the link is closed. A change of service address forces a new registration.
 - [Cloud slicing dialogs](cloud-slicing.md): A model can be sliced in the cloud and printed from there. The main window shows a queue dialog, a progress dialog and a loading dialog in turn, and marks the machine as occupied.
-- [Firmware update](update-process.md): UpdateManager checks for new packages, downloads them, compares MD5 sums and runs an install script per package. Two error paths leave it waiting for good until the application restarts.
+- [Firmware update](update-process.md): UpdateManager checks for new packages, downloads them, compares MD5 sums and runs an install script per package. After two of the errors it keeps waiting until the application restarts.
+- [FlashCloud print status](flash-client-status.md): The older FlashCloud client keeps a printer status and a job status. Every change is sent two seconds later. What is sent is the status at that moment, not the one that caused the message.
 - [HTTP command polling](http-command-fallback.md): When the MQTT link drops, HttpCmdManager asks the cloud for commands over HTTP. The server sets the poll interval, and the thread stays alive after MQTT returns.
-- [Legacy cloud print status](flash-client-status.md): The older FlashCloud client keeps a printer status and a job status. Every change is sent two seconds later, and what is sent is the status at that moment, not the one that caused it.
 - [Log upload](log-upload.md): On request the printer packs its log files, asks the cloud for a storage address with a signed request, uploads the archive and reports the result.
-- [MQTT connection](mqtt-connection.md): MqttManager wraps an MQTT client object: it is created once credentials exist, subscribes again after every connect, and is stopped only when the client says it is connected.
-- [NIM messaging session](nim-session.md): A second message channel uses the NetEase IM service. NimManager starts the SDK once, logs in, watches whether an app or slicer is online, and sends status only when one of them is.
-- [Polar Cloud connection](polar-connection.md): The optional Polar Cloud client opens a socket.io connection three seconds after it is asked to, gives up quietly if an old socket does not close, and starts over by itself after a drop.
-- [Remote command dispatch](app-command-dispatch.md): Commands from the phone app, the slicer or the web arrive as JSON over MQTT or HTTP polling and share one parser. Each command name leads to one handler, and most handlers end with a fresh status upload.
-- [Service address lookup](domain-refresh.md): A background thread keeps the cloud address of this region up to date. It asks every six hours, every 30 seconds while a sign-in code is on screen, and faster again after errors.
+- [MQTT connection](mqtt-connection.md): MqttManager wraps an MQTT client object. The object is created once credentials exist, subscribes again after every connect, and is stopped only when the client says it is connected.
+- [NIM messaging session](nim-session.md): A second message channel uses the NetEase IM service. NimManager starts the SDK once, logs in and watches whether the phone app or a slicer is online. It sends status only when one of them is.
+- [Polar Cloud connection](polar-connection.md): The optional Polar Cloud client opens a socket.io connection three seconds after it is asked to. If an old socket does not close, it gives up without a message. After a drop it starts over by itself.
+- [Remote command dispatch](app-command-dispatch.md): Commands from the phone app, the slicer or the web arrive as JSON over MQTT or HTTP polling. One parser handles both: each command name leads to one handler, and most handlers end with a fresh status upload.
+- [Service address lookup](domain-refresh.md): A background thread keeps the cloud address of this region up to date. It asks every six hours, every 30 seconds while a sign-in code is on the screen, and faster again after errors.
 
 ## Open questions and notes
 

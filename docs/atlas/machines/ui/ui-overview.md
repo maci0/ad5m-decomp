@@ -4,7 +4,7 @@ Generated from [`data/ui/ui-overview.json`](../../data/ui/ui-overview.json) by `
 
 [Atlas](../../README.md) / [Touchscreen](README.md) / [Adventurer 5M firmware](../root/ad5m.md)
 
-The Qt program behind the touchscreen, from its start-up box to the power-off question. A row of buttons switches between pages; dialogs, errors and the idle picture appear on top of them.
+The Qt application behind the touchscreen, from its start-up dialog to the power-off question. A row of buttons switches between pages. Dialogs, errors and the idle picture appear on top of them.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/ui-overview)
 
@@ -65,19 +65,19 @@ stateDiagram-v2
 
 | State | Value | Kind | Meaning | Machine |
 | --- | --- | --- | --- | --- |
-| Starting |  | initial | Services start one after the other behind the "Initialization..." box. | [Application start](ui-startup.md) |
+| Starting |  | initial | Services start one after the other behind the "Initialization..." dialog. | [Application start](ui-startup.md) |
 | Setup guide |  | normal | Language, Wi-Fi, self-test and filament on a new printer. | [First-run setup guide](ui-setup-guide.md) |
-| Home page |  | normal | Temperatures, light and shortcuts. | [Main pages and navigation buttons](ui-page-switch.md) |
-| File list |  | normal | Files in the memory of the printer and on a USB drive. | [File list and file preview](ui-file-list.md) |
-| Settings |  | normal | Six tabs from manual moves to the air filter. | [Settings page](ui-settings.md) |
-| Machine information |  | normal | Version, name and usage data of the printer. | [Information page and engineering console](ui-info-page.md) |
-| Print page |  | normal | Progress, pause, cancel and speed of the running job. | [Print page buttons](ui-print-buttons.md) |
-| Temperature dialog |  | normal | Number keys for a heater target. | [Temperature entry dialog](ui-set-temp.md) |
-| Keyboard |  | normal | The on-screen keyboard for text. | [On-screen keyboard](ui-keyboard.md) |
+| Home page |  | normal | The page shows temperatures, the light and shortcuts. | [Main pages and navigation buttons](ui-page-switch.md) |
+| File list |  | normal | The list shows files in printer storage and on a USB stick. | [File list and file preview](ui-file-list.md) |
+| Settings |  | normal | The page has six tabs, from manual moves to the air filter. | [Settings page](ui-settings.md) |
+| Machine information |  | normal | The page shows the version, name and usage data of the printer. | [Information page and engineering console](ui-info-page.md) |
+| Print page |  | normal | The page shows the progress of the running job, with pause, cancel and speed. | [Print page buttons](ui-print-buttons.md) |
+| Temperature dialog |  | normal | The dialog has number keys for a heater target. | [Temperature entry dialog](ui-set-temp.md) |
+| Keyboard |  | normal | The on-screen keyboard takes text. | [On-screen keyboard](ui-keyboard.md) |
 | Idle picture |  | normal | A full-screen picture protects the display. | [Idle screen protection](ui-idle-screen.md) |
-| Error dialog |  | normal | The message of the motion software with an Ok button. | [Printer error dialog and its latch](ui-serial-error.md) |
-| Turn off? |  | normal | A question with Yes and No. The caller waits for the answer. | [Dialog family](ui-dialogs.md) |
-| Power cut requested |  | normal | The motion software was told to switch the power pin. |  |
+| Error dialog |  | normal | The dialog shows the message of Klipper with an Ok button. | [Printer error dialog and its flag](ui-serial-error.md) |
+| Turn off? |  | normal | A question with Yes and No. The caller waits for the answer. | [Dialogs and notices](ui-dialogs.md) |
+| Power cut requested |  | normal | Klipper was told to switch the power pin. |  |
 
 ## Transitions
 
@@ -117,7 +117,7 @@ stateDiagram-v2
 
 | Event | Label | Meaning |
 | --- | --- | --- |
-| `started` | Start-up done | The "Initialization..." box closes. |
+| `started` | Start-up done | The "Initialization..." dialog closes. |
 | `guide-done` | Guide finished | The last page of the guide was finished or skipped. |
 | `tap-home` | Home button | The home button of the main bar. |
 | `tap-files` | File button | The file list button of the main bar. |
@@ -130,8 +130,8 @@ stateDiagram-v2
 | `dialog-done` | Dialog closes | OK, Enter, Back or Cancel in the open dialog. |
 | `minutes-pass` | 15 min without touch | The idle timer runs out. |
 | `tap-screen` | Touch | A tap anywhere on the idle picture. |
-| `error-report` | Printer error | The motion software reports an error. |
-| `power-button` | Power button | The motion software reports the power button. |
+| `error-report` | Printer error | Klipper reports an error. |
+| `power-button` | Power button | Klipper reports the power button. |
 | `tap-yes` | Yes | The Yes button of the question. |
 | `tap-no` | No | The No button of the question. |
 
@@ -139,7 +139,7 @@ stateDiagram-v2
 
 | Variable | Role | Type | Initial | Range or values | Meaning |
 | --- | --- | --- | ---: | --- | --- |
-| `guideFlag` | input | bool | 0 |  | The first-run guide has not been finished yet. |
+| `guideFlag` | input | bool | 0 |  | The setup guide has not been finished yet. |
 | `protectOn` | input | bool | 1 |  | The screen protection setting. |
 | `printOpen` | internal | bool | 0 |  | A print page exists. The home button then leads to it. |
 
@@ -163,21 +163,21 @@ stateDiagram-v2
 
 ## Machines inside this one
 
-- [Application start](ui-startup.md): From the "Initialization..." box to the first usable screen. Four fixed waits add up to 17 seconds before the box closes, however fast the motion software answers.
-- [Dialog family](ui-dialogs.md): Each dialog class keeps one global pointer. A second message replaces the text of the open box instead of adding another one. Notices and the calibration question close by themselves.
-- [File list and file preview](ui-file-list.md): Browse printer storage or a USB drive six files at a time, look at one file, then print, copy or delete it. A file on USB is always copied to the printer before it prints.
-- [First-run setup guide](ui-setup-guide.md): Language, Wi-Fi, app pairing, self-test, filament, test print. The guide opens at every start until something clears the guide flag, and any later step may be skipped.
-- [From signal to slot](ui-qt-dispatch.md): How Qt runs a method by number. Every button tap and signal passes through generated code that subtracts the methods of each class in turn. The main window alone has 149 of them.
+- [Application start](ui-startup.md): From the "Initialization..." dialog to the first usable screen. Four fixed waits add up to 17 seconds before the dialog closes, however fast Klipper answers.
+- [Dialogs and notices](ui-dialogs.md): Each dialog class keeps one global pointer. A second message replaces the text of the open dialog instead of adding another one. Notices and the calibration question close by themselves.
+- [File list and file preview](ui-file-list.md): The page shows printer storage or a USB stick, six files at a time. The user can look at one file and then print, copy or delete it. A file on a stick is always copied to the printer before it prints.
+- [First-run setup guide](ui-setup-guide.md): The guide covers language, Wi-Fi, app pairing, self-test, filament and a test print. It opens at every start until something clears the guide flag, and any later step may be skipped.
+- [From signal to slot](ui-qt-dispatch.md): How Qt runs a method by its number. Every button tap and signal passes through generated code that subtracts the methods of each class in turn. The main window alone has 149 of them.
 - [Idle screen protection](ui-idle-screen.md): After 15 minutes without a touch a full-screen picture covers the interface. Any dialog or a tap removes it. The code that shows it does not change the backlight.
 - [Information page and engineering console](ui-info-page.md): Two pages of printer data hide an engineering console. Holding the Back button for ten seconds opens it, and it sends any typed G-code to the printer without a password.
 - [Main pages and navigation buttons](ui-page-switch.md): Six numbered pages share one area of the main window. Every button first checks whether a print or a filament operation forbids the change.
-- [On-screen keyboard](ui-keyboard.md): One dialog with four key sets serves names and Wi-Fi passwords. Enter checks for empty text and length only when the caller asked for it.
+- [On-screen keyboard](ui-keyboard.md): One dialog with four key sets serves names and Wi-Fi passwords. Enter checks for empty text and for the length only when the caller asked for it.
 - [Print page buttons](ui-print-buttons.md): Most buttons wait until the preparation is over. Pausing and resuming are requests: the page changes state only when the print job answers.
-- [Printer error dialog and its latch](ui-serial-error.md): Errors from the motion software open one dialog and set a flag that blocks every later error. Only the cleanup of a failed print clears the flag, so an error on an idle printer keeps it set.
-- [Settings page](ui-settings.md): Six tabs. The network tab holds one of five panels at a time, the two filter switches exclude each other, and closing the page switches the heaters off when no print is running.
-- [Temperature entry dialog](ui-set-temp.md): The dialog behind the nozzle and bed fields. Its plus and minus keys respect both limits, the digit keys only the upper one, and OK checks nothing.
+- [Printer error dialog and its flag](ui-serial-error.md): An error from Klipper opens one dialog and sets a flag that blocks every later error. Only the cleanup of a failed print clears the flag, so an error on an idle printer keeps it set.
+- [Settings page](ui-settings.md): The settings page has six tabs. The network tab holds one of five panels at a time, and the two filter switches exclude each other. Closing the page switches the heaters off when no print is running.
+- [Temperature entry dialog](ui-set-temp.md): The dialog behind the nozzle and bed fields. Its plus and minus buttons respect both limits, the digit keys respect only the upper one, and OK checks nothing.
 
 ## Open questions and notes
 
-- Idle picture, errors and the power question can appear on top of every page. This overview shows them on the home page, and errors also on the print page.
+- The idle picture, errors and the power question can appear on top of every page. This overview shows them on the home page, and errors also on the print page.
 - The filament page and the calibration button are shown in ui-page-switch. How a tap reaches its C++ function is shown in ui-qt-dispatch.

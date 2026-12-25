@@ -122,7 +122,7 @@
     {
       "id": "idle",
       "label": "Idle",
-      "doc": "Nothing to do. The loop only lets interrupts through and looks for a request.",
+      "doc": "There is nothing to do. The loop only lets interrupts through and looks for a request.",
       "value": "-1"
     },
     {

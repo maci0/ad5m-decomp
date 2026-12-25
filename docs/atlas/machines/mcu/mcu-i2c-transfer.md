@@ -4,7 +4,7 @@ Generated from [`data/mcu/mcu-i2c-transfer.json`](../../data/mcu/mcu-i2c-transfe
 
 [Atlas](../../README.md) / [Motion boards and their tools](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Motion boards](mcu-overview.md)
 
-Reads or writes a chip on the I2C bus. The board waits for each status flag and has 5 ms for the whole transfer; then it shuts down.
+The board reads or writes a chip on the I2C bus. It waits for each status flag and allows 5 ms for the whole transfer. When that time is over, it shuts down.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/mcu-i2c-transfer)
 

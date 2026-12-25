@@ -158,7 +158,7 @@
     {
       "id": "blank",
       "label": "Blank",
-      "doc": "Fresh start. The board knows no motors, heaters or sensors."
+      "doc": "After a fresh start the board knows no motors, heaters or sensors."
     },
     {
       "id": "creating",

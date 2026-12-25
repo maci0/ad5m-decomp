@@ -28,10 +28,10 @@
     {"function": "MoreInfo::on_close_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui.cpp", "va": "0x8fd44", "basis": "source"}
   ],
   "variables": [
-    {"name": "usbPresent", "role": "input", "type": "bool", "init": 0, "doc": "A USB drive is plugged in."},
+    {"name": "usbPresent", "role": "input", "type": "bool", "init": 0, "doc": "A USB stick is plugged in."},
     {"name": "commandsSent", "role": "output", "type": "int", "init": 0, "doc": "G-code lines typed into the console and sent."},
-    {"name": "filesSaved", "role": "output", "type": "int", "init": 0, "doc": "Configuration files copied to the USB drive in one tap."},
-    {"name": "filesRestored", "role": "output", "type": "int", "init": 0, "doc": "Configuration files copied back from the USB drive in one tap."},
+    {"name": "filesSaved", "role": "output", "type": "int", "init": 0, "doc": "Klipper config files copied to the USB stick in one tap."},
+    {"name": "filesRestored", "role": "output", "type": "int", "init": 0, "doc": "Klipper config files copied back from the USB stick in one tap."},
     {"name": "pidField", "role": "internal", "type": "int", "init": 250, "doc": "Temperature shown next to the PID button."},
     {"name": "pidTarget", "role": "output", "type": "int", "init": 0, "doc": "Temperature that the PID command asks for."},
     {"name": "servoAngle", "role": "internal", "type": "int", "init": 20, "min": 10, "max": 280, "doc": "Angle for the next tap on the servo button."},
@@ -49,8 +49,8 @@
     {"id": "close", "label": "Close", "doc": "The close button of the open dialog."},
     {"id": "second", "label": "1 s passes", "doc": "The console timer runs out."},
     {"id": "send-gcode", "label": "Send", "doc": "Sends the text of the input line."},
-    {"id": "export-config", "label": "Get cfg", "doc": "Copies the printer configuration to USB."},
-    {"id": "import-config", "label": "Put cfg", "doc": "Copies the printer configuration from USB."},
+    {"id": "export-config", "label": "Get cfg", "doc": "Copies the Klipper config files to the USB stick."},
+    {"id": "import-config", "label": "Put cfg", "doc": "Copies the Klipper config files back from the USB stick."},
     {"id": "pid-plus", "label": "PID plus", "doc": "Raises the number beside the PID button."},
     {"id": "pid-start", "label": "PID start", "doc": "Starts heater tuning."},
     {"id": "servo-step", "label": "Servo", "doc": "Turns the servo one step further."},
@@ -58,11 +58,11 @@
   ],
   "initial": "page-one",
   "states": [
-    {"id": "page-one", "label": "Page 1/2", "doc": "The first two blocks of printer data."},
-    {"id": "page-two", "label": "Page 2/2", "doc": "The other two blocks of printer data."},
+    {"id": "page-one", "label": "Page 1/2", "doc": "The page shows the first two blocks of printer data."},
+    {"id": "page-two", "label": "Page 2/2", "doc": "The page shows the other two blocks of printer data."},
     {"id": "holding", "label": "Back button held", "doc": "A ten second timer runs while the finger stays down."},
-    {"id": "language-list", "label": "Language list", "doc": "Thirteen language buttons. The current one is highlighted."},
-    {"id": "console", "label": "Engineering console", "machine": "ui-motion-soak", "doc": "Raw G-code, fans, servo, motion tests, PID and configuration files."}
+    {"id": "language-list", "label": "Language list", "doc": "The list has thirteen language buttons, and the current one is highlighted."},
+    {"id": "console", "label": "Engineering console", "machine": "ui-motion-soak", "doc": "The console offers raw G-code, fans, servo, motion tests, PID tuning and the Klipper config files."}
   ],
   "transitions": [
     {"from": "page-one", "to": "page-two", "event": "page-right", "doc": "The second pair of blocks replaces the first.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp:1472"},
@@ -75,20 +75,20 @@
     {"from": "language-list", "to": "page-one", "event": "pick-language", "calls": ["confirmLanguage", "close"], "doc": "The choice goes to the page by signal and the dialog closes.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/language_filament_ui.cpp:849"},
     {"from": "language-list", "to": "page-one", "event": "close", "doc": "The dialog closes without a change.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/language_filament_ui.cpp:929"},
     {"from": "console", "to": "console", "event": "second", "calls": ["getTemperatureStr"], "doc": "The temperature line is appended to the log and the timer is set again. The log is never shortened here.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp:552"},
-    {"from": "console", "to": "console", "event": "send-gcode", "actions": ["commandsSent += 1"], "calls": ["sendGcodeCmd"], "doc": "The typed line goes to the motion software unchecked and the answer is shown.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/more_info_w12.cpp:331"},
-    {"from": "console", "to": "console", "event": "export-config", "guard": "!usbPresent", "calls": ["ConfirmDialog::show"], "doc": "A message \"Please insert USB Disk !\" opens.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp:2093"},
-    {"from": "console", "to": "console", "event": "export-config", "actions": ["filesSaved = 3"], "calls": ["system", "sync"], "doc": "The files printer.cfg, printer.base.cfg and levelPrint.cfg are copied to the drive.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp:2106"},
-    {"from": "console", "to": "console", "event": "import-config", "guard": "!usbPresent", "calls": ["ConfirmDialog::show"], "doc": "A message \"Please insert USB Disk !\" opens.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp:2123"},
-    {"from": "console", "to": "console", "event": "import-config", "actions": ["filesRestored = 2"], "calls": ["system", "sync"], "doc": "The files printer.cfg and printer.base.cfg are copied back. levelPrint.cfg stays on the drive.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp:2135"},
+    {"from": "console", "to": "console", "event": "send-gcode", "actions": ["commandsSent += 1"], "calls": ["sendGcodeCmd"], "doc": "The typed line goes to Klipper unchecked and the answer is shown.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/more_info_w12.cpp:331"},
+    {"from": "console", "to": "console", "event": "export-config", "guard": "!usbPresent", "calls": ["ConfirmDialog::show"], "doc": "The message \"Please insert USB Disk !\" opens.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp:2093"},
+    {"from": "console", "to": "console", "event": "export-config", "actions": ["filesSaved = 3"], "calls": ["system", "sync"], "doc": "The files printer.cfg, printer.base.cfg and levelPrint.cfg are copied to the stick.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp:2106"},
+    {"from": "console", "to": "console", "event": "import-config", "guard": "!usbPresent", "calls": ["ConfirmDialog::show"], "doc": "The message \"Please insert USB Disk !\" opens.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp:2123"},
+    {"from": "console", "to": "console", "event": "import-config", "actions": ["filesRestored = 2"], "calls": ["system", "sync"], "doc": "The files printer.cfg and printer.base.cfg are copied back. levelPrint.cfg stays on the stick.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp:2135"},
     {"from": "console", "to": "console", "event": "pid-plus", "actions": ["pidField += 5"], "doc": "The number beside the button goes up by 5.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp:992"},
     {"from": "console", "to": "console", "event": "pid-start", "actions": ["pidTarget = 280"], "calls": ["PID_CALIBRATE"], "doc": "The command always asks for 280 degrees. The number beside the button is not read.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp:983"},
     {"from": "console", "to": "console", "event": "servo-step", "guard": "servoAngle > 270", "actions": ["servoSent = 10", "servoAngle = 20"], "calls": ["SET_SERVO"], "doc": "The angle passed 270, so it starts again at 10.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/moreinfo_close_w47.cpp:84"},
     {"from": "console", "to": "console", "event": "servo-step", "actions": ["servoSent = servoAngle", "servoAngle += 10"], "calls": ["SET_SERVO"], "doc": "The servo moves to the next angle, 10 degrees further.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/moreinfo_close_w47.cpp:87"},
-    {"from": "console", "to": "console", "event": "switch-server", "actions": ["testServer = !testServer"], "calls": ["setUpdateTestEnv"], "doc": "The other server is stored in the configuration file. The log says that a restart is needed.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/moreinfo_swenv_w62.cpp:47"},
+    {"from": "console", "to": "console", "event": "switch-server", "actions": ["testServer = !testServer"], "calls": ["setUpdateTestEnv"], "doc": "The other server is stored in the settings file. The log says that a restart is needed.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/moreinfo_swenv_w62.cpp:47"},
     {"from": "console", "to": "page-one", "event": "close", "calls": ["close"], "doc": "The console closes. The weight block stays visible on the page.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui.cpp:262"}
   ],
   "notes": [
     "What a normal tap on Back does, and which of the two pages is open after the hold, was not traced.",
-    "The console can also restart the motion software, send M112, toggle single fans and store offsets. Those buttons work like the send button with fixed commands."
+    "The console can also restart Klipper, send M112, toggle single fans and store offsets. Those buttons work like the send button with fixed commands."
   ]
 }

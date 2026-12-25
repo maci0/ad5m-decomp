@@ -5,7 +5,7 @@
   "parent": "ad5m",
   "subsystem": "cloud",
   "kind": "fsm",
-  "summary": "How the touchscreen application joins the FlashForge cloud: find the service address, register the printer, open a message link, and fall back to HTTP polling when that link drops. LAN-only mode keeps all of it off.",
+  "summary": "How the touchscreen application joins the FlashForge cloud: it finds the service address, registers the printer, opens a message link, and falls back to HTTP polling when that link drops. LAN-only mode keeps all of it off.",
   "sources": [
     {"function": "MainWindow::connectNetworkDo", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp", "va": "0x52d8c", "basis": "source"},
     {"function": "AppClient::appStartRegister", "file": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w23.cpp", "va": "0x1ba664", "basis": "source"},
@@ -33,8 +33,8 @@
     {"id": "link-lost", "label": "Link lost", "doc": "The MQTT client reports a broken connection."},
     {"id": "account-removed", "label": "Account removed", "doc": "The owner removes the printer from the cloud account."},
     {"id": "removal-done", "label": "Removal done", "doc": "The removal thread finished talking to the server."},
-    {"id": "lan-mode-on", "label": "LAN mode on", "doc": "The LAN-only switch in the network settings is turned on."},
-    {"id": "lan-mode-off", "label": "LAN mode off", "doc": "The LAN-only switch is turned off again."},
+    {"id": "lan-mode-on", "label": "LAN-only on", "doc": "The LAN-only switch in the network settings is turned on."},
+    {"id": "lan-mode-off", "label": "LAN-only off", "doc": "The LAN-only switch is turned off again."},
     {"id": "network-lost", "label": "Network lost", "doc": "The main window clears the printer address, or only the hotspot is up."}
   ],
   "initial": "no-network",
@@ -63,7 +63,7 @@
     {"from": "fallback", "to": "removing", "event": "account-removed", "doc": "The printer stops polling and its message links before it leaves the account.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp:1107"},
     {"from": "removing", "to": "registering", "event": "removal-done", "doc": "The printer registers again, now without an owner.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:694"},
     {"from": "no-network", "to": "no-network", "event": "lan-mode-on", "doc": "The screen asks the user to connect to a network first. The switch stays off.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ui_methods_1k_w17.cpp:185"},
-    {"from": "*", "to": "lan-only", "event": "lan-mode-on", "actions": ["lanOnly = 1", "online = 0"], "doc": "The application closes the cloud links and restarts the LAN server.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ui_methods_1k_w17.cpp:197"},
+    {"from": "*", "to": "lan-only", "event": "lan-mode-on", "actions": ["lanOnly = 1", "online = 0"], "doc": "The application closes the cloud links and restarts the LAN HTTP server.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ui_methods_1k_w17.cpp:197"},
     {"from": "lan-only", "to": "start", "event": "lan-mode-off", "actions": ["lanOnly = 0"], "doc": "The application registers with the cloud again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w12.cpp:352"},
     {"from": "*", "to": "no-network", "event": "network-lost", "actions": ["online = 0"], "doc": "The cloud links are closed. The same happens when the printer runs its own hotspot.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_w13.cpp:221"}
   ],

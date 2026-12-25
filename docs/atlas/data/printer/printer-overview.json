@@ -5,7 +5,7 @@
   "parent": "ad5m",
   "subsystem": "printer",
   "kind": "lifecycle",
-  "summary": "How the touchscreen program takes the printer from power on to a finished job. It talks to Klipper, the motion software, and hands each activity to one of the machines below.",
+  "summary": "How the touchscreen application takes the printer from power on to a finished job. It talks to Klipper, the program that moves the motors, and hands each activity to one of the machines below.",
   "sources": [
     {
       "function": "pthreadCheckKlipperStart",
@@ -80,7 +80,7 @@
       "role": "input",
       "type": "bool",
       "init": 0,
-      "doc": "The setup guide has not been completed yet (guideStatus in the config file)."
+      "doc": "The setup guide has not been completed yet (guideStatus in the settings file)."
     },
     {
       "name": "print_open",
@@ -100,7 +100,7 @@
   "events": [
     {
       "id": "wait-over",
-      "label": "Ten seconds pass",
+      "label": "10 s pass",
       "doc": "The start thread finishes its fixed sleep."
     },
     {
@@ -111,37 +111,37 @@
     {
       "id": "guide-done",
       "label": "Guide finished",
-      "doc": "The owner completes or drops the setup guide."
+      "doc": "The user completes or drops the setup guide."
     },
     {
       "id": "choose-file",
       "label": "Pick a file",
-      "doc": "The owner opens a print file from the file list."
+      "doc": "The user opens a print file from the file list."
     },
     {
       "id": "confirm-print",
-      "label": "Press Print",
-      "doc": "The owner confirms the job on the file page."
+      "label": "Tap Print",
+      "doc": "The user confirms the job on the file preview."
     },
     {
       "id": "leave-file",
-      "label": "Close the file page",
-      "doc": "The owner closes the file page without printing."
+      "label": "Close the preview",
+      "doc": "The user closes the file preview without printing."
     },
     {
       "id": "job-closed",
-      "label": "Job page closed",
-      "doc": "The owner closes the page of a finished job."
+      "label": "Print page closed",
+      "doc": "The user closes the page of a finished job."
     },
     {
       "id": "open-filament",
       "label": "Open Filament",
-      "doc": "The owner opens the filament page."
+      "doc": "The user opens the filament page."
     },
     {
       "id": "filament-start",
       "label": "Filament run starts",
-      "doc": "The owner presses Start on the load or change panel."
+      "doc": "The user taps Start on the load or change panel."
     },
     {
       "id": "filament-end",
@@ -150,13 +150,13 @@
     },
     {
       "id": "home",
-      "label": "Press Home",
-      "doc": "The owner presses the home button."
+      "label": "Tap Home",
+      "doc": "The user taps the home button."
     },
     {
       "id": "start-calibration",
       "label": "Start calibration",
-      "doc": "The owner starts leveling, the vibration test or PID tuning."
+      "doc": "The user starts leveling, the vibration test or PID tuning."
     },
     {
       "id": "calibration-saved",
@@ -169,24 +169,24 @@
     {
       "id": "waiting",
       "label": "Waiting for Klipper",
-      "doc": "A thread sleeps ten seconds before the program tries to connect. The screen shows \"Initialization...\"."
+      "doc": "A thread sleeps ten seconds before the application tries to connect. The screen shows \"Initialization...\"."
     },
     {
       "id": "connecting",
       "label": "Connecting",
       "machine": "printer-connection",
-      "doc": "The program opens the Klipper socket and repeats once a second until that works."
+      "doc": "The application opens the Klipper socket and repeats once a second until that works."
     },
     {
       "id": "first-page",
       "label": "First page",
       "kind": "choice",
-      "doc": "The heaters report, the clouds and timers are started, and the first page is chosen."
+      "doc": "The heaters report, the cloud services and timers are started, and the first page is chosen."
     },
     {
       "id": "guide",
       "label": "Setup guide",
-      "doc": "The first-run guide levels the printer and loads filament."
+      "doc": "The setup guide levels the printer and loads filament."
     },
     {
       "id": "home-page",
@@ -197,11 +197,11 @@
     {
       "id": "idle",
       "label": "Idle",
-      "doc": "No job exists. The home page shows temperatures and waits for the owner."
+      "doc": "No job exists. The home page shows temperatures and waits for the user."
     },
     {
       "id": "file-page",
-      "label": "File page",
+      "label": "File preview",
       "machine": "printer-precheck",
       "doc": "The chosen file is unpacked and checked before printing."
     },
@@ -215,7 +215,7 @@
       "id": "filament-page",
       "label": "Filament page",
       "machine": "printer-filament-load",
-      "doc": "The owner loads or changes filament. A paused print can stay open behind this page."
+      "doc": "The user loads or changes filament. A paused print can stay open behind this page."
     },
     {
       "id": "calibrating",
@@ -242,7 +242,7 @@
       "calls": [
         "MainWindow::checkSendCmd"
       ],
-      "doc": "The connection object exists. One second later the program sends its first commands.",
+      "doc": "The connection object exists. One second later the application sends its first commands.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1202"
     },
     {
@@ -258,7 +258,7 @@
       "calls": [
         "MainWindow::checkRocoveryPrint"
       ],
-      "doc": "The home page opens. One second later the program looks for a print that lost power.",
+      "doc": "The home page opens. One second later the application looks for a print that lost power.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:1169"
     },
     {
@@ -268,14 +268,14 @@
       "actions": [
         "guide_pending = 0"
       ],
-      "doc": "The guide is marked as done in the config file and the home page opens.",
+      "doc": "The guide is marked as done in the settings file and the home page opens.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1976"
     },
     {
       "from": "idle",
       "to": "file-page",
       "event": "choose-file",
-      "doc": "The file list page opens and the owner picks a file.",
+      "doc": "The file list page opens and the user picks a file.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp:1940"
     },
     {
@@ -285,7 +285,7 @@
       "actions": [
         "print_open = 1"
       ],
-      "doc": "The file page sends the path, the leveling choice and the plate number to the file list, which starts the job.",
+      "doc": "The file preview sends the path, the leveling choice and the plate number to the file list, which starts the job.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/pre_build.cpp:198"
     },
     {
@@ -302,7 +302,7 @@
       "actions": [
         "print_open = 0"
       ],
-      "doc": "The unpacked model folder is deleted and the job page closes.",
+      "doc": "The unpacked model folder is deleted, and the print page closes.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp:420"
     },
     {
@@ -383,9 +383,9 @@
     }
   ],
   "notes": [
-    "Matched functions are cited with RELOC or EXACT status. RELOC compares the bytes after masking addresses, so control flow, numbers and field positions are checked against the stock program, but the text of a command and the name of a called function come from the reconstruction.",
+    "Matched functions are cited with RELOC or EXACT status. RELOC compares the bytes after masking addresses, so control flow, numbers and field positions are checked against the stock binary, but the text of a command and the name of a called function come from the reconstruction.",
     "The screen cover and the error dialog belong to the interface machines.",
-    "checkRocoveryPrint, which offers to continue a print after a power cut, has no matched body."
+    "checkRocoveryPrint, which offers to continue a print after a power cut, is not matched."
   ],
   "findings": [
     "The thread is named pthreadCheckKlipperStart, but it checks nothing: it sleeps ten seconds and reports success."

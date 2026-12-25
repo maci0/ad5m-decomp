@@ -4,7 +4,7 @@ Generated from [`data/mcu/eboard-bootloader.json`](../../data/mcu/eboard-bootloa
 
 [Atlas](../../README.md) / [Motion boards and their tools](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Motion boards](mcu-overview.md)
 
-The first 64 KiB of the extruder board's flash. It waits on the serial port for 'A' (start the firmware) or 'C' (erase and receive new firmware).
+The bootloader fills the first 64 KiB of the extruder board's flash. It waits on the serial port for 'A' (start the firmware) or 'C' (erase and receive new firmware).
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/eboard-bootloader)
 
@@ -60,7 +60,7 @@ stateDiagram-v2
 | Erasing | `1` | normal | The old firmware is erased. |  |
 | Receiving | `2` | normal | Each good block is written behind the one before. |  |
 | Upload finished | `3` | normal | The end byte is confirmed. |  |
-| Restarting | `4` | normal | The flash is locked and the chip is about to restart. |  |
+| Restarting | `4` | normal | The flash is locked, and the chip is about to restart. |  |
 | Starting firmware | `5` | normal | 'A' is confirmed and the board tries to jump to the firmware. |  |
 | Firmware runs |  | final | The Klipper firmware at 0x08010000 has taken over. |  |
 
@@ -69,23 +69,23 @@ stateDiagram-v2
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Chip in reset | power-up | `warm && app_valid` | Firmware runs | The running firmware asked for this restart, so the bootloader steps aside at once. | `warm = 0` | `iap_load_app` | [`main.c:57`](../../../../lab/eboard-iap-rebrew/src/main.c#L57) |
-| 1 | Chip in reset | power-up | `warm` | Sending Ready | The mark is cleared but there is no valid firmware, so the bootloader stays. | `warm = 0` | `BSP_Init`<br>`uart_iap_init` | [`main.c:61`](../../../../lab/eboard-iap-rebrew/src/main.c#L61) |
-| 2 | Chip in reset | power-up |  | Sending Ready | After power on the board always waits for the printer's main processor. |  | `BSP_Init`<br>`uart_iap_init` | [`main.c:62`](../../../../lab/eboard-iap-rebrew/src/main.c#L62) |
+| 1 | Chip in reset | power-up | `warm` | Sending Ready | The mark is cleared, but there is no valid firmware, so the bootloader stays. | `warm = 0` | `BSP_Init`<br>`uart_iap_init` | [`main.c:61`](../../../../lab/eboard-iap-rebrew/src/main.c#L61) |
+| 2 | Chip in reset | power-up |  | Sending Ready | After power on the board always waits for the host. |  | `BSP_Init`<br>`uart_iap_init` | [`main.c:62`](../../../../lab/eboard-iap-rebrew/src/main.c#L62) |
 | 3 | Sending Ready | loop |  | Sending Ready | "Ready." goes out once every 2863437 passes. |  | `usart1_printf_str` | [`main.c:70`](../../../../lab/eboard-iap-rebrew/src/main.c#L70) |
-| 4 | Sending Ready | byte-a | `!locked` | Starting firmware | The printer wants to start normally. | `locked = 1` |  | [`n32g45x_it.c:116`](../../../../lab/eboard-iap-rebrew/src/n32g45x_it.c#L116) |
-| 5 | Sending Ready | byte-c | `!locked` | Erasing | The printer wants to load new firmware. | `locked = 1` |  | [`n32g45x_it.c:122`](../../../../lab/eboard-iap-rebrew/src/n32g45x_it.c#L122) |
+| 4 | Sending Ready | byte-a | `!locked` | Starting firmware | The host wants to start normally. | `locked = 1` |  | [`n32g45x_it.c:116`](../../../../lab/eboard-iap-rebrew/src/n32g45x_it.c#L116) |
+| 5 | Sending Ready | byte-c | `!locked` | Erasing | The host wants to load new firmware. | `locked = 1` |  | [`n32g45x_it.c:122`](../../../../lab/eboard-iap-rebrew/src/n32g45x_it.c#L122) |
 | 6 | Sending Ready | frame |  | Sending Ready | A block arrives before 'C'. It gets no answer but is remembered. | `frame_ready = 1`<br>`stale = 1` |  | [`n32g45x_it.c:131`](../../../../lab/eboard-iap-rebrew/src/n32g45x_it.c#L131) |
 | 7 | Erasing | loop |  | Receiving | 'C' is confirmed first, then 80 pages (160 KiB) are erased. From here on the old firmware is gone. | `acks++`<br>`app_valid = 0`<br>`written = 0` | `FLASH_EraseOnePage` | [`main.c:80`](../../../../lab/eboard-iap-rebrew/src/main.c#L80) |
-| 8 | Receiving | frame |  | Receiving | The block waits for the main loop. Its number is not looked at. | `frame_ready = 1`<br>`stale = 0` |  | [`n32g45x_it.c:131`](../../../../lab/eboard-iap-rebrew/src/n32g45x_it.c#L131) |
+| 8 | Receiving | frame |  | Receiving | The block waits for the main loop. Its number is not checked. | `frame_ready = 1`<br>`stale = 0` |  | [`n32g45x_it.c:131`](../../../../lab/eboard-iap-rebrew/src/n32g45x_it.c#L131) |
 | 9 | Receiving | broken-burst |  | Receiving | Neither piece is 1030 bytes long, so both are dropped without an answer. |  |  | [`n32g45x_it.c:130`](../../../../lab/eboard-iap-rebrew/src/n32g45x_it.c#L130) |
 | 10 | Receiving | loop | `frame_ready && stale` | Receiving | The remembered block is now all zeros, and so is its checksum, so it passes. 1 KiB of zeros is written and the real firmware lands 1 KiB too high. | `frame_ready = 0`<br>`stale = 0`<br>`written++`<br>`acks++` | `FLASH_ProgramWord` | [`main.c:90`](../../../../lab/eboard-iap-rebrew/src/main.c#L90) |
 | 11 | Receiving | loop | `frame_ready && frame_good` | Receiving | The block is written and confirmed. The result of the write is stored but never checked. | `frame_ready = 0`<br>`app_valid = written == 0 \|\| app_valid`<br>`written++`<br>`acks++` | `FLASH_ProgramWord` | [`main.c:96`](../../../../lab/eboard-iap-rebrew/src/main.c#L96) |
 | 12 | Receiving | loop | `frame_ready` | Receiving | The checksum is wrong. The block stays marked as ready, so another NAK goes out on every pass until a good block arrives. | `naks++` |  | [`main.c:102`](../../../../lab/eboard-iap-rebrew/src/main.c#L102) |
 | 13 | Receiving | byte-c |  | Receiving | Only one command is accepted per restart, so a second 'C' is ignored. |  |  | [`n32g45x_it.c:119`](../../../../lab/eboard-iap-rebrew/src/n32g45x_it.c#L119) |
-| 14 | Receiving | byte-a |  | Receiving | 'A' is ignored too. The printer has to send the end byte first. |  |  | [`n32g45x_it.c:113`](../../../../lab/eboard-iap-rebrew/src/n32g45x_it.c#L113) |
+| 14 | Receiving | byte-a |  | Receiving | 'A' is ignored too. The host has to send the end byte first. |  |  | [`n32g45x_it.c:113`](../../../../lab/eboard-iap-rebrew/src/n32g45x_it.c#L113) |
 | 15 | Starting firmware | byte-c |  | Starting firmware | The board cannot be updated from here. It needs the end byte or a power cut first. |  |  | [`n32g45x_it.c:119`](../../../../lab/eboard-iap-rebrew/src/n32g45x_it.c#L119) |
 | 16 | Sending Ready | eot |  | Upload finished | The end byte is accepted in any state, even without an upload. |  |  | [`n32g45x_it.c:127`](../../../../lab/eboard-iap-rebrew/src/n32g45x_it.c#L127) |
-| 17 | Receiving | eot |  | Upload finished | The printer has sent the last block. |  |  | [`n32g45x_it.c:127`](../../../../lab/eboard-iap-rebrew/src/n32g45x_it.c#L127) |
+| 17 | Receiving | eot |  | Upload finished | The host has sent the last block. |  |  | [`n32g45x_it.c:127`](../../../../lab/eboard-iap-rebrew/src/n32g45x_it.c#L127) |
 | 18 | Starting firmware | eot |  | Upload finished | The end byte also gets the board out of the endless start attempt. |  |  | [`n32g45x_it.c:127`](../../../../lab/eboard-iap-rebrew/src/n32g45x_it.c#L127) |
 | 19 | Upload finished | loop |  | Restarting | The end byte is confirmed. | `acks++` |  | [`main.c:109`](../../../../lab/eboard-iap-rebrew/src/main.c#L109) |
 | 20 | Restarting | loop |  | Chip in reset | A second ACK goes out and the chip restarts. The mark for a quick start is not set, so the board waits at "Ready." again. | `acks++`<br>`locked = 0`<br>`frame_ready = 0`<br>`stale = 0` | `FLASH_Lock`<br>`NVIC_SystemReset` | [`main.c:122`](../../../../lab/eboard-iap-rebrew/src/main.c#L122) |

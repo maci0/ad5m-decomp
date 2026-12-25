@@ -5,7 +5,7 @@
   "parent": "printer-overview",
   "subsystem": "printer",
   "kind": "sequence",
-  "summary": "The full leveling run of the setup guide and the calibration page. With bed and nozzle hot, Klipper finds the height of the bed. The nozzle then makes short wiping moves and cools down before 25 points are measured.",
+  "summary": "The full leveling run of the setup guide and the calibration page. With the bed and nozzle hot, Klipper finds the height of the bed. The nozzle then makes short wiping moves and cools down before 25 points are measured.",
   "sources": [
     {
       "function": "GuiderLevelPrint::doZCalibrationShowUI",
@@ -150,12 +150,12 @@
     {
       "id": "again",
       "label": "Tap Again",
-      "doc": "The owner repeats the leveling."
+      "doc": "The user repeats the leveling."
     },
     {
       "id": "stop",
       "label": "Tap Stop",
-      "doc": "The owner gives up."
+      "doc": "The user gives up."
     }
   ],
   "initial": "ready",
@@ -169,12 +169,12 @@
       "id": "sensor",
       "label": "Probe clear?",
       "kind": "choice",
-      "doc": "The program clears the level probe before it is used."
+      "doc": "The application clears the level probe before it is used."
     },
     {
       "id": "sensor-fault",
       "label": "Sensor fault",
-      "doc": "The message \"Level probe can not clear.\" asks the owner to check the probe."
+      "doc": "The message \"Level probe can not clear.\" asks the user to check the probe."
     },
     {
       "id": "bed-heat",
@@ -209,7 +209,7 @@
     {
       "id": "mesh",
       "label": "Measuring the mesh",
-      "doc": "The probe measures the grid and every sample arrives as one line."
+      "doc": "The probe measures the grid, and every sample arrives as one line."
     },
     {
       "id": "result",
@@ -236,7 +236,7 @@
       "from": "sensor",
       "to": "sensor-fault",
       "guard": "!pin_ok",
-      "doc": "Z moves to 150 and the page shows the keys to repeat or stop.",
+      "doc": "Z moves to 150 and the page shows the buttons to repeat or stop.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/guider_autocal_w50.cpp:105"
     },
     {
@@ -355,11 +355,11 @@
   ],
   "notes": [
     "The page for calibration runs the same function with the same numbers. The run around it, with vibration test and PID tuning, belongs to the interface machines.",
-    "slot_doAutoCalibrationMesh, which reads the result, has no matched body on either page. The check of the level probe is only matched for the guide.",
-    "The number of points and samples is the size of the table in the program. Klipper decides what it really measures."
+    "slot_doAutoCalibrationMesh, which reads the result, is not matched on either page. The check of the level probe is only matched for the guide.",
+    "The number of points and samples is the size of the table in the application. Klipper decides what it really measures."
   ],
   "findings": [
-    "The wait for the height has no time limit. If the line with \"z=\" is lost, the thread sleeps and checks forever with bed and nozzle hot.",
+    "The wait for the height has no time limit. If the line with \"z=\" is lost, the thread keeps sleeping and checking while bed and nozzle stay hot.",
     "The guide reads the recommended shaper values and builds the matching command text, but it throws the text away.",
     "The countdown of the guide starts at 490 seconds, and only when the mesh measurement begins. The heating before it is not counted."
   ]

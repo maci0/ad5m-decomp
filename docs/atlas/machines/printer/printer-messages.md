@@ -17,7 +17,7 @@ Klipper sends JSON texts that end with the byte 0x03. The client collects bytes 
 ```mermaid
 stateDiagram-v2
     state "Waiting" as s0
-    state "Dump logs" as s1
+    state "Collect logs" as s1
     state "End byte?" as s2
     state "Message complete" as s3
     state "Sort by id" as s4
@@ -44,7 +44,7 @@ stateDiagram-v2
 | State | Value | Kind | Meaning | Machine |
 | --- | --- | --- | --- | --- |
 | Waiting |  | initial | select() waits for bytes from Klipper. |  |
-| Dump logs |  | normal | The program frees file caches and saves the kernel log and memory figures under /data/logFiles. |  |
+| Collect logs |  | normal | The application frees file caches and saves the kernel log and memory figures under /data/logFiles. |  |
 | End byte? |  | choice | The new bytes are added to the buffer and searched for 0x03. |  |
 | Message complete |  | normal | Everything up to the last 0x03 is returned to the caller. |  |
 | Sort by id |  | choice | The id decides which handler gets the message. |  |
@@ -58,9 +58,9 @@ stateDiagram-v2
 | 1 | Waiting | readable | `chunk == 0` | Waiting | A closed socket reads as 0 bytes. Only negative values are treated as an error, so the loop goes back to select() at once. | `empty_reads += 1` |  | [`clientapi_cfg_w42.cpp:65`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp#L65) |
 | 2 | Waiting | readable |  | End byte? | Up to 4096 bytes are read and added to the kept text. | `buffered += chunk` |  | [`clientapi_cfg_w42.cpp:69`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp#L69) |
 | 3 | End byte? | automatic | `has_end` | Message complete | The text up to the last 0x03 becomes the result and the rest is kept. | `buffered = tail` |  | [`clientapi_cfg_w42.cpp:73`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp#L73) |
-| 4 | End byte? | automatic |  | Waiting | No end byte yet. The loop waits for more. |  |  | [`clientapi_cfg_w42.cpp:70`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp#L70) |
-| 5 | Waiting | timeout |  | Dump logs | The program treats silence as a system problem and collects evidence. | `dumps += 1` |  | [`clientapi_cfg_w42.cpp:56`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp#L56) |
-| 6 | Dump logs | automatic |  | Waiting | The files are flushed to storage and the wait starts again. |  |  | [`clientapi_cfg_w42.cpp:61`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp#L61) |
+| 4 | End byte? | automatic |  | Waiting | There is no end byte yet, so the loop waits for more. |  |  | [`clientapi_cfg_w42.cpp:70`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp#L70) |
+| 5 | Waiting | timeout |  | Collect logs | The application treats silence as a system problem and collects evidence. | `dumps += 1` |  | [`clientapi_cfg_w42.cpp:56`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp#L56) |
+| 6 | Collect logs | automatic |  | Waiting | The files are flushed to storage and the wait starts again. |  |  | [`clientapi_cfg_w42.cpp:61`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp#L61) |
 | 7 | Waiting | select-error |  | Waiting | The error is logged and the loop repeats. |  |  | [`clientapi_cfg_w42.cpp:54`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp#L54) |
 | 8 | Waiting | recv-error |  | Read failed | The call ends with an error. | returns `-1` |  | [`clientapi_cfg_w42.cpp:66`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp#L66) |
 | 9 | Read failed | call-again |  | Waiting | The next call starts with an empty read buffer. |  |  | [`clientapi_cfg_w42.cpp:43`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp#L43) |
@@ -73,7 +73,7 @@ stateDiagram-v2
 
 | Event | Label | Meaning |
 | --- | --- | --- |
-| `send-command` | Send a command | Any part of the program sends a line of G-code. |
+| `send-command` | Send a command | Any part of the application sends a line of G-code. |
 | `readable` | Data arrives | select() reports that the socket can be read. |
 | `timeout` | Nothing arrives | The time limit of select() runs out. |
 | `select-error` | select() fails | select() returns a negative value. |
@@ -113,6 +113,6 @@ stateDiagram-v2
 
 ## Open questions and notes
 
-- The sorting step comes from the local print API note. doQueryResponse, doApiResponse and sendGcodeCmd have no matched body.
+- The sorting step comes from the local print API note. doQueryResponse, doApiResponse and sendGcodeCmd are not matched.
 - If several messages arrive together, the caller gets them as one text with the 0x03 bytes still between them, because the cut is made at the last one.
 - The timeout length is a parameter of the call; its value at the call sites is not shown.

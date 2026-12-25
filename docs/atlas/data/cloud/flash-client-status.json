@@ -1,11 +1,11 @@
 {
   "id": "flash-client-status",
-  "title": "Legacy cloud print status",
+  "title": "FlashCloud print status",
   "level": 2,
   "parent": "cloud-overview",
   "subsystem": "cloud",
   "kind": "fsm",
-  "summary": "The older FlashCloud client keeps a printer status and a job status. Every change is sent two seconds later, and what is sent is the status at that moment, not the one that caused it.",
+  "summary": "The older FlashCloud client keeps a printer status and a job status. Every change is sent two seconds later. What is sent is the status at that moment, not the one that caused the message.",
   "stateVar": "PrinterStatus.status, detail.jobStatus",
   "sources": [
     {"function": "MainWindow::connectNetworkDo", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp", "va": "0x52d8c", "basis": "source"},
@@ -41,9 +41,9 @@
     {"id": "resume", "label": "Resume", "doc": "The job is resumed."},
     {"id": "cancel", "label": "Cancel", "doc": "The job is cancelled."},
     {"id": "complete", "label": "Complete", "doc": "The job is finished."},
-    {"id": "idle", "label": "Back to idle", "doc": "The user closes the print screen."},
+    {"id": "idle", "label": "Back to idle", "doc": "The user closes the print page."},
     {"id": "error", "label": "Error", "doc": "The job fails before or during the start."},
-    {"id": "two-seconds", "label": "2 s", "doc": "The delay of one waiting status message ends."},
+    {"id": "two-seconds", "label": "2 s pass", "doc": "The delay of one waiting status message ends."},
     {"id": "stop", "label": "Stop", "doc": "The FlashCloud client is stopped."}
   ],
   "initial": "stopped",

@@ -4,7 +4,7 @@ Generated from [`data/ui/ui-qt-dispatch.json`](../../data/ui/ui-qt-dispatch.json
 
 [Atlas](../../README.md) / [Touchscreen](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Touchscreen application](ui-overview.md)
 
-How Qt runs a method by number. Every button tap and signal passes through generated code that subtracts the methods of each class in turn. The main window alone has 149 of them.
+How Qt runs a method by its number. Every button tap and signal passes through generated code that subtracts the methods of each class in turn. The main window alone has 149 of them.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/ui-qt-dispatch)
 
@@ -47,8 +47,8 @@ stateDiagram-v2
 | Nothing to do |  | initial | No call is in progress. |  |
 | Signal handed to Qt |  | normal | QMetaObject::activate looks for connected methods. That code is in the Qt library. |  |
 | Base class has looked |  | choice | The base class was asked first and returned a number. |  |
-| Switch over 149 methods |  | choice | One case per method, signals first and slots after them. |  |
-| Method runs |  | normal | An ordinary C++ call with arguments taken from the pointer array. |  |
+| Switch over 149 methods |  | choice | There is one case per method, signals first and slots after them. |  |
+| Method runs |  | normal | This is an ordinary C++ call with arguments taken from the pointer array. |  |
 
 ## Transitions
 
@@ -58,10 +58,10 @@ stateDiagram-v2
 | 1 | Signal handed to Qt | call-by-number |  | Base class has looked | The base class QMainWindow gets the request first and takes its own methods off the number. | `byNumber = 1` | `QMainWindow::qt_metacall` | [`moc_metacall.cpp:136`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/moc_metacall.cpp#L136) |
 | 2 | Signal handed to Qt | call-direct |  | Switch over 149 methods | The number already counts from the first method of this class. | `byNumber = 0` |  | [`moc_main_window_metacall.cpp:168`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/moc_main_window_metacall.cpp#L168) |
 | 3 | Base class has looked | automatic | `methodId < 0` | Nothing to do | The number is negative, so a base class has run the method already. | `returned = methodId` |  | [`moc_metacall.cpp:138`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/moc_metacall.cpp#L138) |
-| 4 | Base class has looked | automatic | `!isInvoke` | Nothing to do | Not a method call. The number goes back unchanged. | `returned = methodId` |  | [`moc_metacall.cpp:144`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/moc_metacall.cpp#L144) |
+| 4 | Base class has looked | automatic | `!isInvoke` | Nothing to do | The request is not a method call. The number goes back unchanged. | `returned = methodId` |  | [`moc_metacall.cpp:144`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/moc_metacall.cpp#L144) |
 | 5 | Base class has looked | automatic | `methodId < 149` | Switch over 149 methods | The number is below 149 and belongs to MainWindow. |  | `qt_static_metacall` | [`moc_metacall.cpp:141`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/moc_metacall.cpp#L141) |
 | 6 | Base class has looked | automatic |  | Nothing to do | The number is too high for this class. 149 is taken off, so that a derived class could go on counting. | `returned = methodId - 149` |  | [`moc_metacall.cpp:142`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/moc_metacall.cpp#L142) |
-| 7 | Switch over 149 methods | automatic | `!isInvoke` | Nothing to do | Not a method call, so the function does nothing. |  |  | [`moc_main_window_metacall.cpp:168`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/moc_main_window_metacall.cpp#L168) |
+| 7 | Switch over 149 methods | automatic | `!isInvoke` | Nothing to do | The request is not a method call, so the function does nothing. |  |  | [`moc_main_window_metacall.cpp:168`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/moc_main_window_metacall.cpp#L168) |
 | 8 | Switch over 149 methods | automatic | `methodId == 0` | Method runs | Number 0 is a signal. Calling it sends that signal again, which is how signals can be chained. | `ran = 0` | `emitShowLcdProtect` | [`moc_main_window_metacall.cpp:171`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/moc_main_window_metacall.cpp#L171) |
 | 9 | Switch over 149 methods | automatic | `methodId == 2` | Method runs | Number 2 takes an argument. It is read as an int from the second entry of the pointer array. | `ran = 2` | `emitDebugMemInfo` | [`moc_main_window_metacall.cpp:173`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/moc_main_window_metacall.cpp#L173) |
 | 10 | Switch over 149 methods | automatic | `methodId == 20` | Method runs | Number 20 opens the cover of the idle screen. | `ran = 20` | `showLcdProtect` | [`moc_main_window_metacall.cpp:191`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/moc_main_window_metacall.cpp#L191) |
@@ -74,7 +74,7 @@ stateDiagram-v2
 
 | Event | Label | Meaning |
 | --- | --- | --- |
-| `emit-signal` | Signal is sent | Program code calls a signal function such as emitShowLcdProtect. |
+| `emit-signal` | Signal is sent | Application code calls a signal function such as emitShowLcdProtect. |
 | `call-by-number` | qt_metacall | Qt calls the virtual function of the receiver with a method number. |
 | `call-direct` | qt_static_metacall | Qt uses the function pointer stored in the class description. |
 | `slot-returns` | Slot returns | The method that ran has finished. |

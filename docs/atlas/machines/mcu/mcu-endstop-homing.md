@@ -82,7 +82,7 @@ stateDiagram-v2
 
 ## Machines inside this one
 
-- [Trigger synchronization](mcu-trsync.md): One shared stop signal. An endstop, a timeout or the host can fire it, only the first one counts, and every registered motor stops in the same interrupt.
+- [Trigger synchronization](mcu-trsync.md): One stop signal shared by several motors. An endstop, a timeout or the host can fire it. Only the first trigger counts, and every registered motor stops in the same interrupt.
 
 ## Open questions and notes
 

@@ -1,6 +1,6 @@
 [
   {
-    "title": "No settings before the picture",
+    "title": "U-Boot waits for the display before loading settings",
     "category": "bug",
     "machine": "uboot-env-load",
     "machines": ["uboot-bootcmd"],
@@ -9,7 +9,7 @@
     "basis": "source"
   },
   {
-    "title": "A pointer written through address zero",
+    "title": "boot0 writes a header through address zero",
     "category": "bug",
     "machine": "toc1-load",
     "text": "When boot0 finds the device tree in the boot package, it stores the address in the header of a secure monitor. The stock package holds U-Boot, OP-TEE and a device tree, but no monitor, and boot0 does not check for that. The monitor address is still 0, so the write goes to a small address close to 0 instead of a monitor.",
@@ -22,23 +22,23 @@
     "basis": "source"
   },
   {
-    "title": "Implemented, but denied",
+    "title": "OP-TEE denies core calls that it supports",
     "category": "odd",
     "machine": "psci-cpu-power",
-    "text": "OP-TEE can start and stop the second processor core. Asked whether it supports these calls, it answers \"not supported\": the list of known features holds only version, reset, the question itself and suspend.",
+    "text": "OP-TEE can start and stop the second processor core. When Linux asks whether it supports these calls, it answers \"not supported\": the list of known features holds only version, reset, the question itself and suspend.",
     "evidence": ["vendor/optee/standby-host-src/psci-identification.c:18", "vendor/optee/standby-host-src/psci-identification.c:19", "vendor/optee/standby-host-src/cpu-control.S:10"],
     "basis": "source"
   },
   {
-    "title": "A question with a side effect",
+    "title": "Asking whether core 1 is off also changes it",
     "category": "odd",
     "machine": "psci-cpu-power",
-    "text": "The call that asks whether core 1 is off also acts. If a status bit of the core is set, the call clears its control bit, the same bit that CPU_ON sets to start it, and then answers \"off\".",
+    "text": "The call that asks whether core 1 is off also acts. If a status bit of the core is set, the call clears the control bit that CPU_ON sets to start the core, and then answers \"off\".",
     "evidence": ["vendor/optee/standby-host-src/cpu-control.S:97", "vendor/optee/standby-host-src/cpu-control.S:104", "vendor/optee/standby-host-src/cpu-control.S:105"],
     "basis": "source"
   },
   {
-    "title": "Sleeping by counting",
+    "title": "Timed standby counts instead of sleeping",
     "category": "odd",
     "machine": "sram-standby",
     "machines": ["psci-system-suspend"],
@@ -47,7 +47,7 @@
     "basis": "source"
   },
   {
-    "title": "A sleep mode nobody selects",
+    "title": "A standby type that is never selected",
     "category": "dead",
     "machine": "sram-standby",
     "machines": ["boot0-dram-init"],
@@ -63,15 +63,15 @@
     "basis": "source"
   },
   {
-    "title": "Two checksums, no comparison",
+    "title": "The standby checksums are never compared",
     "category": "dead",
     "machine": "sram-standby",
-    "text": "Before and after standby the program adds up a piece of main memory. Both sums are stored and nothing in the recovered source compares them. The preset piece is 256 bytes long.",
+    "text": "Before and after standby the program adds up a piece of main memory. Both sums are stored, and nothing in the recovered source compares them. The preset piece is 256 bytes long.",
     "evidence": ["vendor/optee/standby-src/entry.S:113", "vendor/optee/standby-src/entry.S:88", "vendor/optee/standby-host-src/standby-state.c:7"],
     "basis": "source"
   },
   {
-    "title": "One zero too many",
+    "title": "The standby program clears one byte too many",
     "category": "bug",
     "machine": "sram-standby",
     "text": "The standby program clears its variables with the test \"lower or same\" where \"lower\" was meant, and so clears one more byte behind them. Today nothing else is stored there.",
@@ -92,10 +92,10 @@
     "basis": "source"
   },
   {
-    "title": "Is 4 an error or the content?",
+    "title": "A register value of 4 looks like an error",
     "category": "odd",
     "machine": "optee-smc-dispatch",
-    "text": "The register read call returns the content in the same place where it reports errors. The error number is 4. A register that holds 4 looks like a refused address, and the log says so too.",
+    "text": "The register read call returns the content in the same place where it reports errors, and the error number is 4. A register that holds 4 therefore looks like a refused address, and the log says so too.",
     "evidence": [
       "vendor/optee/stock-patches/0021-source-entry-fast-vendor-smcs.patch:38",
       "vendor/optee/stock-patches/0021-source-entry-fast-vendor-smcs.patch:42",
@@ -116,7 +116,7 @@
     "basis": "source"
   },
   {
-    "title": "A memory scan that stays off",
+    "title": "The memory size scan is switched off",
     "category": "dead",
     "machine": "dram-geometry-scan",
     "machines": ["boot0-dram-init"],
@@ -129,7 +129,7 @@
     "basis": "source"
   },
   {
-    "title": "An error check without errors",
+    "title": "boot0 checks for an error that cannot occur",
     "category": "dead",
     "machine": "boot0-main",
     "text": "boot0 jumps to its error path when the board setup reports a problem. The board setup sets clocks and voltages, ignores their results and always returns 0.",
@@ -141,7 +141,7 @@
     "basis": "source"
   },
   {
-    "title": "Checksums instead of signatures",
+    "title": "USB packages have checksums but no signature",
     "category": "security",
     "machine": "firmware-update-paths",
     "machines": ["usb-update-package"],
@@ -150,7 +150,7 @@
     "basis": "doc"
   },
   {
-    "title": "Checked, and installed anyway",
+    "title": "A failed file check does not stop the install",
     "category": "bug",
     "machine": "firmware-update-paths",
     "machines": ["ui-supervisor"],
@@ -171,10 +171,10 @@
     "basis": "source"
   },
   {
-    "title": "Thirty seconds to prove itself",
+    "title": "The previous version is deleted after 30 seconds",
     "category": "odd",
     "machine": "ui-supervisor",
-    "text": "Thirty seconds after a new version starts, the previous one is deleted. If the new version crashes in the 31st second, nothing starts it again and nothing older is left.",
+    "text": "Thirty seconds after a new version starts, the previous one is deleted. If the new version crashes in the 31st second, nothing starts it again, and nothing older is left.",
     "evidence": [
       "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:322",
       "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:325",
@@ -183,16 +183,16 @@
     "basis": "source"
   },
   {
-    "title": "Asking Klipper to pull the plug",
+    "title": "Power off cuts the power without shutting Linux down",
     "category": "odd",
     "machine": "ad5m",
     "machines": ["linux-init"],
-    "text": "The power off button does not shut Linux down. After the question it sends one G-code command that lets the motion controller drop the power pin. The stop scripts and the unmounting of the file systems are not part of this function.",
+    "text": "The power off button does not shut Linux down. After the question it sends one G-code command that lets the motion board drop the power pin. The stop scripts and the unmounting of the file systems are not part of this function.",
     "evidence": ["lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:758"],
     "basis": "source"
   },
   {
-    "title": "Android leftovers",
+    "title": "Android leftovers on partition 4",
     "category": "dead",
     "machine": "uboot-bootcmd",
     "text": "Partition 4 holds a complete Android boot image with a kernel that the stock start command never loads. The settings also know a command for a recovery partition, which does not exist among the seven partitions, and a list of keys for copy protected video.",
@@ -206,16 +206,16 @@
     "basis": "source"
   },
   {
-    "title": "Started from the spare?",
+    "title": "A printer reported the backup U-Boot",
     "category": "odd",
     "machine": "toc1-load",
     "machines": ["boot0-main"],
-    "text": "The eMMC holds two boot packages with different U-Boot builds, the main one from 2023 and the backup from 2025. A running printer reported the version text of the backup. Why is not known, because no serial log of that start exists.",
+    "text": "The eMMC holds two boot packages with different U-Boot builds, the main one from 2023 and the backup from 2025. A running printer reported the version text of the backup. The reason is not known, because no serial log of that start exists.",
     "evidence": ["docs/board-notes/stock-bringup-rebuild.md:12"],
     "basis": "doc"
   },
   {
-    "title": "The script that replaces itself",
+    "title": "The update overwrites its own start script",
     "category": "odd",
     "machine": "usb-update-package",
     "machines": ["auto-run"],
@@ -224,7 +224,7 @@
     "basis": "doc"
   },
   {
-    "title": "This is not your root filesystem",
+    "title": "A Buildroot warning file was shipped",
     "category": "odd",
     "machine": "linux-init",
     "text": "The stock root file system contains the file THIS_IS_NOT_YOUR_ROOT_FILESYSTEM. Buildroot puts it into its work folder to warn people not to ship that folder.",

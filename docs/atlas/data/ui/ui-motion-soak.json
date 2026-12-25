@@ -5,7 +5,7 @@
   "parent": "ui-info-page",
   "subsystem": "ui",
   "kind": "fsm",
-  "summary": "Two timers chase each other to repeat eight long moves. A tap on Stop counts only while the first timer runs: Start clears the stop flag at the beginning of every round.",
+  "summary": "Two timers start each other to repeat eight long moves. A tap on Stop counts only while the first timer runs, because Start clears the stop flag at the beginning of every round.",
   "stateVar": "m_xyStop",
   "sources": [
     {"function": "MoreInfo::on_xyStart_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp", "va": "0x8f258", "basis": "source"},
@@ -33,7 +33,7 @@
     {"from": "idle", "to": "round-sent", "event": "tap-start", "actions": ["stopFlag = 0", "moves += 8"], "calls": ["sendGcodeCmd"], "doc": "Eight moves go out at the speed in the field and the first timer starts.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp:2159"},
     {"from": "round-sent", "to": "round-sent", "event": "tap-stop", "actions": ["stopFlag = 1"], "doc": "The flag is set. The moves already sent still run.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/flashforge_ui.cpp:623"},
     {"from": "round-sent", "to": "idle", "event": "timer", "guard": "stopFlag", "doc": "The flag is set, so the test ends.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp:840"},
-    {"from": "round-sent", "to": "gap", "event": "timer", "actions": ["rounds += 1"], "calls": ["M400", "QTimer::singleShot 100"], "doc": "The program waits for the end of the moves, counts the round and arms the short timer.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp:844"},
+    {"from": "round-sent", "to": "gap", "event": "timer", "actions": ["rounds += 1"], "calls": ["M400", "QTimer::singleShot 100"], "doc": "The application waits for the end of the moves, counts the round and arms the short timer.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp:844"},
     {"from": "gap", "to": "gap", "event": "tap-stop", "actions": ["stopFlag = 1"], "doc": "The flag is set, but nothing reads it before the next round.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/flashforge_ui.cpp:623"},
     {"from": "gap", "to": "round-sent", "event": "timer", "actions": ["lostStops += stopFlag", "stopFlag = 0", "moves += 8"], "calls": ["on_xyStart_clicked"], "doc": "The timer calls the Start function. It clears the flag first, so a Stop from the gap is lost.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp:2150"},
     {"from": "idle", "to": "idle", "event": "tap-stop", "actions": ["stopFlag = 1"], "doc": "The flag is set without effect, since the next Start clears it.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/flashforge_ui.cpp:623"}

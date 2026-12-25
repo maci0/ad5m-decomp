@@ -5,7 +5,7 @@
   "parent": "network-overview",
   "subsystem": "network",
   "kind": "lifecycle",
-  "summary": "OrcaSlicer controls the printer through an HTTP server inside the application. It restarts one second after every address change and accepts requests only in LAN-only mode, with serial number and access code.",
+  "summary": "OrcaSlicer controls the printer through an HTTP server inside the application. The server restarts one second after every address change. It accepts requests only in LAN-only mode, with serial number and access code.",
   "stateVar": "m_orcaServer",
   "sources": [
     {"function": "MainWindow::startOrcaServerAlwayOpen", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x4dd30", "basis": "source"},
@@ -31,10 +31,10 @@
   ],
   "events": [
     {"id": "address", "label": "Address set", "doc": "The main window stores a printer address, new or unchanged."},
-    {"id": "one-second", "label": "1 s", "doc": "The delay of one planned start ends."},
+    {"id": "one-second", "label": "1 s passes", "doc": "The delay of one planned start ends."},
     {"id": "request", "label": "Capability request", "doc": "A slicer asks what this printer can control."},
-    {"id": "lan-mode-on", "label": "LAN mode on", "doc": "The user turns on LAN-only mode while a network is up."},
-    {"id": "lan-mode-off", "label": "LAN mode off", "doc": "The user turns off LAN-only mode."}
+    {"id": "lan-mode-on", "label": "LAN-only on", "doc": "The user turns on LAN-only mode while a network is up."},
+    {"id": "lan-mode-off", "label": "LAN-only off", "doc": "The user turns off LAN-only mode."}
   ],
   "initial": "down",
   "states": [
@@ -60,7 +60,7 @@
     {"from": "checking", "to": "listening", "guard": "!jsonOk", "actions": ["answer = 3"], "doc": "The body cannot be read, so the slicer gets an error.", "src": "docs/reverse-engineering/stock-ui/firmwareexe-orcaserver-lan-api.md:34"},
     {"from": "checking", "to": "listening", "guard": "!serialOk", "actions": ["answer = 4"], "doc": "The serial number belongs to another printer.", "src": "docs/reverse-engineering/stock-ui/firmwareexe-orcaserver-lan-api.md:35"},
     {"from": "checking", "to": "listening", "guard": "!codeOk", "actions": ["answer = 5"], "doc": "The access code is wrong.", "src": "docs/reverse-engineering/stock-ui/firmwareexe-orcaserver-lan-api.md:37"},
-    {"from": "checking", "to": "listening", "actions": ["answer = 1"], "doc": "The slicer learns that nozzle, bed, light and fans can be controlled and the chamber heater cannot.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/orca_server_w4.cpp:552"},
+    {"from": "checking", "to": "listening", "actions": ["answer = 1"], "doc": "The slicer learns that nozzle, bed, light and fans can be controlled, but the chamber heater cannot.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/orca_server_w4.cpp:552"},
     {"from": "listening", "to": "listening", "event": "lan-mode-off", "actions": ["lanMode = 0"], "doc": "The server keeps running and answers with an error from now on.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1441"},
     {"from": "*", "to": "*", "event": "lan-mode-off", "actions": ["lanMode = 0"], "doc": "No server object exists. Only the setting changes.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1443"}
   ],

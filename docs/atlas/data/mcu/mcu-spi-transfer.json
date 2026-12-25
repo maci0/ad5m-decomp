@@ -5,7 +5,7 @@
   "parent": "mcu-overview",
   "subsystem": "mcu",
   "kind": "lifecycle",
-  "summary": "A sensor or driver on the SPI bus: choose the bus once, select the chip, swap bytes, release it. On shutdown the chip gets a last message if the host set one.",
+  "summary": "A sensor or driver on the SPI bus. The bus is chosen once; after that, each transfer selects the chip, swaps bytes and releases the chip. On shutdown the chip gets a last message if the host set one.",
   "stateVar": "spi->flags",
   "sources": [
     {
@@ -248,7 +248,7 @@
       "actions": [
         "left--"
       ],
-      "doc": "One byte went out and one came in. The next follows.",
+      "doc": "One byte went out, one came in, and the next follows.",
       "src": "lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c:378"
     },
     {

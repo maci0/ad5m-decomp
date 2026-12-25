@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1175 967" width="1175" height="967" role="img" aria-labelledby="t d" data-machine="eboard-bootloader-rebuild" data-body="0 82 1175 885">
-<title id="t">Extruder board bootloader (clean-room)</title><desc id="d">A drop-in replacement written from scratch for the same protocol. It adds time limits, checks block numbers and flash writes, and erases only the pages it needs.</desc>
+<title id="t">Extruder board bootloader (clean-room)</title><desc id="d">A drop-in replacement for the factory bootloader, written from scratch for the same protocol. It adds time limits, checks block numbers and flash writes, and erases only the pages it needs.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

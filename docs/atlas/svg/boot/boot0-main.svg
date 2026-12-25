@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 525 1686" width="525" height="1686" role="img" aria-labelledby="t d" data-machine="boot0-main" data-body="0 82 525 1604">
-<title id="t">boot0 main program</title><desc id="d">The first program loaded from the eMMC. It opens the serial port, listens for one key, trains the memory, loads the boot package and tells U-Boot what it found. Every failure ends in one error exit.</desc>
+<title id="t">boot0 main program</title><desc id="d">The first program loaded from the eMMC. It opens the serial port, listens for one key, trains the memory, loads the boot package and tells U-Boot what it found. Every failure ends in the same error exit.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

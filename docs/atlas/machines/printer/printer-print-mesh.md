@@ -45,7 +45,7 @@ stateDiagram-v2
 | --- | --- | --- | --- | --- |
 | Not started |  | initial | The page shows the Calibration step. |  |
 | Moving to a corner |  | normal | The head moves to X -100, Y -100 and then to Z 5. The nozzle does not touch the bed there. |  |
-| Probe clear? |  | choice | The program clears the level probe before it is used. |  |
+| Probe clear? |  | choice | The application clears the level probe before it is used. |  |
 | Probing |  | normal | The probe touches the bed 75 times: 25 points with three samples each. |  |
 | Any error? |  | choice | Three error flags are checked together. |  |
 | Shift Z |  | normal | The position is read, and G92 declares it 0.25 mm higher than it was. On entry: `z_shift = 25`. |  |
@@ -56,7 +56,7 @@ stateDiagram-v2
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Not started | begin |  | Moving to a corner | The point counter returns to 0 and the bed target drops 2 degrees below the measured value. | `row = 0`<br>`bed_target = bed_real - 2` |  | [`print_w24.cpp:118`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp#L118) |
-| 1 | Moving to a corner | two-seconds |  | Probe clear? | The program clears the level probe after two seconds of rest. |  |  | [`print_w24.cpp:123`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp#L123) |
+| 1 | Moving to a corner | two-seconds |  | Probe clear? | The application clears the level probe after two seconds of rest. |  |  | [`print_w24.cpp:123`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp#L123) |
 | 2 | Probe clear? | automatic | `!pin_ok` | Any error? | The level probe cannot be cleared. Z moves to 200 and the bed heater is switched off. | `pin_failed = 1`<br>`bed_target = 0` |  | [`print_w24.cpp:124`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp#L124) |
 | 3 | Probe clear? | automatic |  | Probing | Klipper starts the bed measurement. |  | `SerialObject::cmdBedCalibration` | [`print_w24.cpp:131`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp#L131) |
 | 4 | Probing | sample | `row <= 24 && col < 2` | Probing | The first and second samples of a point are stored side by side. | `col += 1` |  | [`print_w24.cpp:178`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp#L178) |
@@ -65,7 +65,7 @@ stateDiagram-v2
 | 7 | Probing | mesh-reply | `probe_error` | Any error? | The error is noted. The rest runs as usual: Z moves to 200, the axes home and the bed heater stops. | `mesh_failed = 1`<br>`bed_target = 0` |  | [`print_w24.cpp:133`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp#L133) |
 | 8 | Probing | mesh-reply |  | Any error? | The measured mesh is loaded, Z moves to 200, the axes home and the bed heater stops. | `bed_target = 0` |  | [`print_w24.cpp:136`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp#L136) |
 | 9 | Any error? | automatic | `pin_failed \|\| mesh_failed` | To preheating | An error flag is set. The view closes and preheating follows without the Z shift. |  |  | [`print_ui.cpp:1148`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp#L1148) |
-| 10 | Any error? | automatic |  | Shift Z | No error. The Z position is corrected. |  | `Print::resetZcheck` | [`print_ui.cpp:1150`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp#L1150) |
+| 10 | Any error? | automatic |  | Shift Z | There is no error, and the Z position is corrected. |  | `Print::resetZcheck` | [`print_ui.cpp:1150`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp#L1150) |
 | 11 | Shift Z | automatic |  | To preheating | The view closes and preheating follows. |  |  | [`print_w24.cpp:240`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp#L240) |
 
 ## Events
@@ -73,7 +73,7 @@ stateDiagram-v2
 | Event | Label | Meaning |
 | --- | --- | --- |
 | `begin` | Thread starts | The measurement thread begins. |
-| `two-seconds` | Two seconds | The head rests before the probe is cleared. |
+| `two-seconds` | 2 s pass | The head rests before the probe is cleared. |
 | `sample` | Probe sample | Klipper reports a height with "z=". |
 | `mesh-reply` | Measurement ends | Klipper answers the measurement command. |
 
@@ -110,6 +110,6 @@ stateDiagram-v2
 
 ## Open questions and notes
 
-- A third error flag belongs to the check of the finished mesh: a spread above 1.5 mm or a lowest point above 5 mm sets it (print_w7.cpp:85 and :88). Its caller has no matched body.
+- A third error flag belongs to the check of the finished mesh: a spread above 1.5 mm or a lowest point above 5 mm sets it (print_w7.cpp:85 and :88). Its caller is not matched.
 - The measurement command itself is a placeholder in the reconstruction. The reverse engineering notes name BED_MESH_CALIBRATE.
-- Two keys on the measurement view, one to go on and one to cancel, are left out because the code that shows them is not matched.
+- Two buttons on the measurement view, one to go on and one to cancel, are left out because the code that shows them is not matched.

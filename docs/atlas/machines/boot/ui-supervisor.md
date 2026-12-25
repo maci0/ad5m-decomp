@@ -49,7 +49,7 @@ stateDiagram-v2
 | State | Value | Kind | Meaning | Machine |
 | --- | --- | --- | --- | --- |
 | Read versions |  | initial | The program folders are searched for version numbers. |  |
-| Start newest |  | normal | Leftovers and all but the two newest versions are deleted, then the newest is started. |  |
+| Start newest |  | normal | Leftovers and all versions except the newest and one fallback are deleted, then the newest is started. |  |
 | Newest runs |  | normal | The newest application is on the screen. A second thread watches it. |  |
 | Start previous |  | normal | The newest version failed, and the one before it is started. |  |
 | Previous runs |  | normal | The older application is on the screen. |  |
@@ -61,7 +61,7 @@ stateDiagram-v2
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Read versions | step | `!versions_found` | Supervisor gives up | Without a numbered folder there is nothing to start. |  |  | [`startup.go:34`](../../../../lab/tools-rebrew/ffstartup-arm/src/core/startup.go#L34) |
-| 1 | Read versions | step |  | Start newest | Old versions beyond the last two are removed. | `previous_kept = previous_installed` | `removeTempFolder`<br>`removeOldVersions` | [`startup.go:39`](../../../../lab/tools-rebrew/ffstartup-arm/src/core/startup.go#L39) |
+| 1 | Read versions | step |  | Start newest | Every version except the newest and one fallback is removed. With three or more installed, a faulty comparison makes the first old one found the fallback, not the second newest. | `previous_kept = previous_installed` | `removeTempFolder`<br>`removeOldVersions` | [`startup.go:39`](../../../../lab/tools-rebrew/ffstartup-arm/src/core/startup.go#L39) |
 | 2 | Start newest | step | `newest_starts` | Newest runs | The application process exists, and the 30 second watch begins. | `uptime_s = 0` |  | [`startup.go:287`](../../../../lab/tools-rebrew/ffstartup-arm/src/core/startup.go#L287) |
 | 3 | Start newest | step | `previous_kept` | Start previous | The newest program file cannot be started. |  |  | [`startup.go:49`](../../../../lab/tools-rebrew/ffstartup-arm/src/core/startup.go#L49) |
 | 4 | Start newest | step |  | Supervisor gives up | The newest version cannot be started, and there is no other. |  |  | [`startup.go:57`](../../../../lab/tools-rebrew/ffstartup-arm/src/core/startup.go#L57) |
@@ -110,5 +110,5 @@ stateDiagram-v2
 
 ## Open questions and notes
 
-- Kernel, controller and library folders follow the same rule: their older versions are deleted together with the older application.
+- Kernel, motion board and library folders follow the same rule: their older versions are deleted together with the older application.
 - The open replacement supervisor works differently. It restarts a crashed application after a pause of one second and keeps no second version.

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 999 1117" width="999" height="1117" role="img" aria-labelledby="t d" data-machine="nim-session" data-body="0 82 999 1035">
-<title id="t">NIM messaging session</title><desc id="d">A second message channel uses the NetEase IM service. NimManager starts the SDK once, logs in, watches whether an app or slicer is online, and sends status only when one of them is.</desc>
+<title id="t">NIM messaging session</title><desc id="d">A second message channel uses the NetEase IM service. NimManager starts the SDK once, logs in and watches whether the phone app or a slicer is online. It sends status only when one of them is.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

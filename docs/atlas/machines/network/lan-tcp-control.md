@@ -61,7 +61,7 @@ stateDiagram-v2
 | `m601` | M601 | A program on the network asks for control. |
 | `m602` | M602 | A program on the network releases control. |
 | `code` | Other code | Any other G or M code arrives, for example a movement or a temperature. |
-| `one-second` | 1 s | The watch timer fires. |
+| `one-second` | 1 s passes | The watch timer fires. |
 
 ## Variables
 

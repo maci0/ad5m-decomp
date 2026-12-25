@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1047 1307" width="1047" height="1307" role="img" aria-labelledby="t d" data-machine="polar-connection" data-body="0 82 1047 1225">
-<title id="t">Polar Cloud connection</title><desc id="d">The optional Polar Cloud client opens a socket.io connection three seconds after it is asked to, gives up quietly if an old socket does not close, and starts over by itself after a drop.</desc>
+<title id="t">Polar Cloud connection</title><desc id="d">The optional Polar Cloud client opens a socket.io connection three seconds after it is asked to. If an old socket does not close, it gives up without a message. After a drop it starts over by itself.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1348 1658" width="1348" height="1658" role="img" aria-labelledby="t d" data-machine="printer-filament-load" data-body="0 82 1348 1576">
-<title id="t">Loading and changing filament</title><desc id="d">The Load and Change panels heat the nozzle to 220 degrees, push 200 or 300 mm of filament and count down. The state number advances once a second. Overheating and a limit of ten minutes stop the run.</desc>
+<title id="t">Loading and changing filament</title><desc id="d">The Load and Change panels heat the nozzle to 220 degrees, push 200 or 300 mm of filament and count down. Their state number advances once a second. Overheating and a limit of ten minutes stop the run.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

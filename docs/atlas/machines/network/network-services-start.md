@@ -18,7 +18,7 @@ Once a network has an address, the application starts the clock sync, the older 
 stateDiagram-v2
     state "Idle" as s0
     state "FlashCloud step" as s1
-    state "Polar step" as s2
+    state "Polar Cloud step" as s2
     state "FlashForge cloud step" as s3
     state "Running" as s4
     state "Running, LAN only" as s5
@@ -50,7 +50,7 @@ stateDiagram-v2
 | --- | --- | --- | --- | --- |
 | Idle |  | initial | No cloud client runs. |  |
 | FlashCloud step |  | choice | The older cloud client is started if it is enabled. |  |
-| Polar step |  | choice | Polar Cloud is started if it is enabled. |  |
+| Polar Cloud step |  | choice | Polar Cloud is started if it is enabled. |  |
 | FlashForge cloud step |  | choice | The FlashForge cloud is started unless LAN-only mode is on. |  |
 | Running |  | normal | All enabled clients were started. |  |
 | Running, LAN only |  | normal | The FlashForge cloud was left out. |  |
@@ -65,15 +65,15 @@ stateDiagram-v2
 | 1 | any state | network-up |  | FlashCloud step | The clock is set from the network, once per run of the application. | `clockSync = 1` |  | [`main_window_methods_w4.cpp:858`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp#L858) |
 | 2 | FlashCloud step | automatic | `flashCloud && deletedClient` | Deleted object used | The client was deleted on an earlier attempt and is called again. |  |  | [`main_window_methods_w4.cpp:860`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp#L860) |
 | 3 | FlashCloud step | automatic | `flashCloud && !flashStarts` | Cut short | The client failed and is deleted. Polar Cloud and the FlashForge cloud are not started. | `deletedClient = 1` |  | [`main_window_methods_w4.cpp:862`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp#L862) |
-| 4 | FlashCloud step | automatic | `flashCloud` | Polar step | The FlashCloud client runs. |  | `flash-client-status` | [`main_window_methods_w4.cpp:860`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp#L860) |
-| 5 | FlashCloud step | automatic |  | Polar step | FlashCloud is off and is skipped. |  |  | [`main_window_methods_w4.cpp:859`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp#L859) |
-| 6 | Polar step | automatic | `polarCloud` | FlashForge cloud step | Polar Cloud starts, and seven of its signals are connected to the main window. | `signalSets = min(signalSets + 1, 99)` | `polar-connection` | [`main_window_methods_w4.cpp:867`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp#L867) |
-| 7 | Polar step | automatic |  | FlashForge cloud step | Polar Cloud is off. Its signals are connected all the same. | `signalSets = min(signalSets + 1, 99)` |  | [`main_window_methods_w4.cpp:869`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp#L869) |
+| 4 | FlashCloud step | automatic | `flashCloud` | Polar Cloud step | The FlashCloud client runs. |  | `flash-client-status` | [`main_window_methods_w4.cpp:860`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp#L860) |
+| 5 | FlashCloud step | automatic |  | Polar Cloud step | FlashCloud is off and is skipped. |  |  | [`main_window_methods_w4.cpp:859`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp#L859) |
+| 6 | Polar Cloud step | automatic | `polarCloud` | FlashForge cloud step | Polar Cloud starts, and seven of its signals are connected to the main window. | `signalSets = min(signalSets + 1, 99)` | `polar-connection` | [`main_window_methods_w4.cpp:867`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp#L867) |
+| 7 | Polar Cloud step | automatic |  | FlashForge cloud step | Polar Cloud is off. Its signals are connected all the same. | `signalSets = min(signalSets + 1, 99)` |  | [`main_window_methods_w4.cpp:869`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp#L869) |
 | 8 | FlashForge cloud step | automatic | `lanMode` | Running, LAN only | LAN-only mode is on, so the FlashForge cloud stays off. |  |  | [`main_window_methods_w4.cpp:876`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp#L876) |
 | 9 | FlashForge cloud step | automatic |  | Running | The printer registers with the FlashForge cloud. |  | `app-registration` | [`main_window_methods_w4.cpp:884`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp#L884) |
 | 10 | any state | network-down |  | Idle | The FlashForge cloud links are closed. This function does not stop the other two clients. |  |  | [`main_window_w13.cpp:221`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_w13.cpp#L221) |
 | 11 | Idle | lan-mode-on |  | Idle | The screen asks for a network connection. LAN-only mode stays off. |  |  | [`ui_methods_1k_w17.cpp:187`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ui_methods_1k_w17.cpp#L187) |
-| 12 | any state | lan-mode-on | `!lanMode` | Running, LAN only | The FlashForge cloud links are closed and the LAN server restarts. | `lanMode = 1` | `orca-server` | [`ui_methods_1k_w17.cpp:197`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ui_methods_1k_w17.cpp#L197) |
+| 12 | any state | lan-mode-on | `!lanMode` | Running, LAN only | The FlashForge cloud links are closed and the LAN HTTP server restarts. | `lanMode = 1` | `orca-server` | [`ui_methods_1k_w17.cpp:197`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ui_methods_1k_w17.cpp#L197) |
 | 13 | Idle | lan-mode-off | `lanMode` | Idle | The setting is changed. The cloud follows once a network is up. | `lanMode = 0` |  | [`ui_methods_1k_w17.cpp:178`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ui_methods_1k_w17.cpp#L178) |
 | 14 | any state | lan-mode-off | `lanMode` | Running | The printer registers with the FlashForge cloud again. | `lanMode = 0` | `app-registration` | [`ui_methods_1k_w17.cpp:183`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ui_methods_1k_w17.cpp#L183) |
 
@@ -83,17 +83,17 @@ stateDiagram-v2
 | --- | --- | --- |
 | `network-up` | Network up | An address was found and connectNetworkDo runs. |
 | `network-down` | Network down | The printer address is cleared. |
-| `lan-mode-on` | LAN mode on | The user turns on LAN-only mode. |
-| `lan-mode-off` | LAN mode off | The user turns off LAN-only mode. |
+| `lan-mode-on` | LAN-only on | The user turns on LAN-only mode. |
+| `lan-mode-off` | LAN-only off | The user turns off LAN-only mode. |
 
 ## Variables
 
 | Variable | Role | Type | Initial | Range or values | Meaning |
 | --- | --- | --- | ---: | --- | --- |
 | `hasAddress` | input | bool | 1 |  | The main window has a printer address. |
-| `flashCloud` | input | bool | 1 |  | FlashCloud is enabled in the configuration. |
+| `flashCloud` | input | bool | 1 |  | FlashCloud is enabled in the settings file. |
 | `flashStarts` | input | bool | 1 |  | The FlashCloud client starts without an error. |
-| `polarCloud` | input | bool | 0 |  | Polar Cloud is enabled in the configuration. |
+| `polarCloud` | input | bool | 0 |  | Polar Cloud is enabled in the settings file. |
 | `lanMode` | internal | bool | 0 |  | LAN-only mode is on. |
 | `clockSync` | output | bool | 0 |  | The clock was set from the network once in this run. |
 | `deletedClient` | internal | bool | 0 |  | The FlashCloud client was deleted, but the pointer to it is still stored. |

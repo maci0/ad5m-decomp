@@ -4,7 +4,7 @@ Generated from [`data/mcu/mcu-adc-sampling.json`](../../data/mcu/mcu-adc-samplin
 
 [Atlas](../../README.md) / [Motion boards and their tools](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Motion boards](mcu-overview.md)
 
-Reads a heater's temperature sensor several times, adds the readings up and stops the board when the sum stays out of range. The extruder board has a second check with fixed limits.
+The board reads a heater's temperature sensor several times, adds the readings up and stops when the sum stays out of range. The extruder board has a second check with fixed limits.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/mcu-adc-sampling)
 
@@ -81,11 +81,11 @@ stateDiagram-v2
 | 10 | Reading added | automatic |  | Checking host limits | The mainboard firmware has no fixed limits. |  |  | [`adccmds.c:82`](../../../../lab/mcu-rebrew/src/mcu/adccmds.c#L82) |
 | 11 | Outside fixed limits | automatic | `fixed_bad > 4 && !in_shutdown` | Shut down | The fifth bad result in a row stops the board, whatever the host allows. | `in_shutdown = 1` | `sched_try_shutdown` | [`adccmds.c:74`](../../../../lab/mcu-rebrew/src/mcu/adccmds.c#L74) |
 | 12 | Outside fixed limits | automatic | `fixed_bad > 4` | Checking host limits | The board is already shut down and the sensor is still bad. The board marks pin PB7 to be switched off. | `pb7_off = 1`<br>`fixed_bad = 0` |  | [`adccmds.c:75`](../../../../lab/mcu-rebrew/src/mcu/adccmds.c#L75) |
-| 13 | Outside fixed limits | automatic |  | Checking host limits | Fewer than five bad results so far. The host's limits are checked as well. |  |  | [`adccmds.c:82`](../../../../lab/mcu-rebrew/src/mcu/adccmds.c#L82) |
+| 13 | Outside fixed limits | automatic |  | Checking host limits | There were fewer than five bad results so far. The host's limits are checked as well. |  |  | [`adccmds.c:82`](../../../../lab/mcu-rebrew/src/mcu/adccmds.c#L82) |
 | 14 | Checking host limits | automatic | `sum < min_value \|\| sum > max_value` | Outside host limits | The temperature is outside the range the host set. | `invalid++` |  | [`adccmds.c:83`](../../../../lab/mcu-rebrew/src/mcu/adccmds.c#L83) |
 | 15 | Checking host limits | automatic |  | Result ready | The result is good and waits for the task loop. | `invalid = 0` | `sched_wake_task` | [`adccmds.c:87`](../../../../lab/mcu-rebrew/src/mcu/adccmds.c#L87) |
 | 16 | Outside host limits | automatic | `invalid < range_checks` | Result ready | A few bad results are tolerated. The value is still sent. |  | `sched_wake_task` | [`adccmds.c:84`](../../../../lab/mcu-rebrew/src/mcu/adccmds.c#L84) |
-| 17 | Outside host limits | automatic | `!in_shutdown` | Shut down | Too many bad results in a row. The board stops and the heaters go off. | `in_shutdown = 1` | `sched_try_shutdown` | [`adccmds.c:85`](../../../../lab/mcu-rebrew/src/mcu/adccmds.c#L85) |
+| 17 | Outside host limits | automatic | `!in_shutdown` | Shut down | Too many bad results came in a row. The board stops and the heaters go off. | `in_shutdown = 1` | `sched_try_shutdown` | [`adccmds.c:85`](../../../../lab/mcu-rebrew/src/mcu/adccmds.c#L85) |
 | 18 | Outside host limits | automatic |  | Result ready | The board is already shut down, so it only reports the value. | `invalid = 0` | `sched_wake_task` | [`adccmds.c:87`](../../../../lab/mcu-rebrew/src/mcu/adccmds.c#L87) |
 | 19 | Result ready | task |  | Waiting for next round | The sum goes to the host, which turns it into a temperature. | `sent++` | `command_sendf` | [`adccmds.c:132`](../../../../lab/mcu-rebrew/src/mcu/adccmds.c#L132) |
 | 20 | Shut down | hooks |  | Waiting for next round | Sampling starts again during shutdown, so the host still gets temperatures. | `taken = 0` | `sched_add_timer` | [`adccmds.c:151`](../../../../lab/mcu-rebrew/src/mcu/adccmds.c#L151) |
@@ -114,7 +114,7 @@ stateDiagram-v2
 | `sum` | internal | int | 0 |  | Sum of the readings, kept in 16 bits. |
 | `invalid` | internal | int | 0 |  | Results in a row outside the host's limits. |
 | `fixed_bad` | internal | int | 0 |  | Results in a row outside the fixed limits. All sensors on the board share this counter. |
-| `in_shutdown` | internal | bool | 0 |  | The board is shut down. Sampling goes on. |
+| `in_shutdown` | internal | bool | 0 |  | The board is shut down, but sampling goes on. |
 | `pb7_off` | output | bool | 0 |  | The extruder board was told to drive pin PB7 low. |
 | `sent` | output | int | 0 |  | Results sent to the host. |
 | `lost` | output | int | 0 |  | Results overwritten before they were sent. |

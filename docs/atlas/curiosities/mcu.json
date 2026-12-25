@@ -1,6 +1,6 @@
 [
   {
-    "title": "Erased before the file is opened",
+    "title": "The extruder board is erased before the file is opened",
     "category": "bug",
     "machine": "iap-command",
     "machines": [
@@ -45,7 +45,7 @@
     "basis": "source"
   },
   {
-    "title": "Zeros with a valid checksum",
+    "title": "An early block writes 1 KiB of zeros",
     "category": "bug",
     "machine": "eboard-bootloader",
     "text": "A block that arrives before 'C' is remembered. The 'C' then overwrites the buffer with zeros, and the checksum of 1024 zeros is zero. After the erase the bootloader accepts this empty block and writes 1 KiB of zeros where the start of the firmware belongs.",
@@ -66,7 +66,7 @@
       "iap-command",
       "eboard-bootloader"
     ],
-    "text": "If the ACK for a block is lost, IAPCommand sends the same block again without end. The clean-room bootloader already expects the next number and answers NAK each time. The factory bootloader would write the block twice. Neither pair recovers on its own.",
+    "text": "If the ACK for a block is lost, IAPCommand sends the same block again without end. The clean-room bootloader already expects the next number and answers NAK each time. The factory bootloader would write the block twice. Neither bootloader recovers from this on its own.",
     "evidence": [
       "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:368",
       "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:370",
@@ -76,10 +76,10 @@
     "basis": "source"
   },
   {
-    "title": "Started, says the board that did not start",
+    "title": "The bootloader confirms a start that failed",
     "category": "bug",
     "machine": "eboard-bootloader",
-    "text": "If 'A' arrives and there is no valid firmware, the factory bootloader stays in its start state and sends an ACK on every pass. The main processor sees the normal answer. A following 'C' is ignored, because only one command is accepted per restart.",
+    "text": "If 'A' arrives and there is no valid firmware, the factory bootloader stays in its start state and sends an ACK on every pass. The host sees the normal answer. A following 'C' is ignored, because only one command is accepted per restart.",
     "evidence": [
       "lab/eboard-iap-rebrew/src/main.c:127",
       "lab/eboard-iap-rebrew/src/main.c:130",
@@ -89,7 +89,7 @@
     "basis": "source"
   },
   {
-    "title": "Erase by file size erases everything",
+    "title": "Every update erases the whole mainboard chip",
     "category": "bug",
     "machine": "nations-command",
     "text": "The tool is asked to erase only the pages the file needs. The page count subtracts the page number of the start address instead of the address itself, so the result is always above 256 and is cut to 256. Every update erases the whole mainboard processor.",
@@ -101,7 +101,7 @@
     "basis": "source"
   },
   {
-    "title": "Connected to nobody",
+    "title": "NationsCommand connects without an answer from the chip",
     "category": "bug",
     "machine": "nations-command",
     "text": "The speed search ends as soon as the serial port opens, not when the chip answers. A read that times out returns 0, which the callers take for success. With a silent chip the tool prints a chip report made of zeros and fails only at the erase step. The other speeds in the list are never tried.",
@@ -114,7 +114,7 @@
     "basis": "source"
   },
   {
-    "title": "Pins that are not pins",
+    "title": "Some pins are hidden commands",
     "category": "odd",
     "machine": "mcu-shutdown",
     "machines": [
@@ -132,7 +132,7 @@
     "basis": "source"
   },
   {
-    "title": "Weight and air quality, reported as temperatures",
+    "title": "Weight and air quality are reported as temperatures",
     "category": "odd",
     "machine": "mcu-spi-transfer",
     "machines": [
@@ -149,7 +149,7 @@
     "basis": "source"
   },
   {
-    "title": "Request Serial Bootloader, nobody listens",
+    "title": "The serial bootloader request does nothing",
     "category": "dead",
     "machine": "mcu-uart-receive",
     "machines": [
@@ -166,7 +166,7 @@
     "basis": "source"
   },
   {
-    "title": "An error text without its command",
+    "title": "An error text for a command that does not exist",
     "category": "dead",
     "machine": "mcu-config",
     "text": "The firmware knows the message \"config_reset only available when shutdown\", but the command table has no config_reset. The host must restart the chip to change the configuration.",
@@ -191,7 +191,7 @@
     "basis": "source"
   },
   {
-    "title": "Ten bytes of room, fifty bytes allowed",
+    "title": "A 10 byte buffer may receive 50 bytes",
     "category": "security",
     "machine": "mcu-overview",
     "text": "The mainboard receives air sensor data by DMA into a 10 byte buffer. The first transfer is limited to 9 bytes, but after each message the limit is set to 50. A longer burst on that line would overwrite the memory behind the buffer.",
@@ -216,7 +216,7 @@
     "basis": "source"
   },
   {
-    "title": "The fallback that gets older",
+    "title": "ffstartup keeps the oldest fallback version",
     "category": "bug",
     "machine": "ffstartup",
     "text": "To pick the fallback version, ffstartup compares each old version with its current choice, but it acts only if the comparison reports an error. That never happens for valid names, so the first old folder in the list stays the choice and the newer ones are deleted.",
@@ -228,7 +228,7 @@
     "basis": "source"
   },
   {
-    "title": "Bed leveling moves in a bootloader",
+    "title": "The bootloader contains bed leveling G-code",
     "category": "dead",
     "machine": "eboard-bootloader",
     "text": "The extruder board bootloader carries G-code for a bed leveling routine, such as \"G1 X-41 Y-40 F3000\". The bootloader has no G-code reader and its main loop never touches the text.",
@@ -240,7 +240,7 @@
     "basis": "source"
   },
   {
-    "title": "serial-test thinks it is a Dremel",
+    "title": "serial-test calls itself Dremel3D",
     "category": "odd",
     "machine": "serial-test",
     "text": "The help text of FlashForge's serial test tool starts with \"Usage: Dremel3D\".",

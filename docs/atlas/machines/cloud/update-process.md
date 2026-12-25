@@ -4,7 +4,7 @@ Generated from [`data/cloud/update-process.json`](../../data/cloud/update-proces
 
 [Atlas](../../README.md) / [Cloud services](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Cloud services](cloud-overview.md)
 
-UpdateManager checks for new packages, downloads them, compares MD5 sums and runs an install script per package. Two error paths leave it waiting for good until the application restarts.
+UpdateManager checks for new packages, downloads them, compares MD5 sums and runs an install script per package. After two of the errors it keeps waiting until the application restarts.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/update-process)
 
@@ -95,11 +95,11 @@ stateDiagram-v2
 | --- | --- | --- |
 | `check` | Check thread runs | The check thread wakes up, normally every three seconds. |
 | `download-ended` | Download ended | The download thread reports its result. |
-| `install` | Install | The user presses the update button. |
+| `install` | Install | The user taps the update button. |
 | `unpacked` | Unpacked | All archives are unpacked into temporary folders. |
 | `scripts-ended` | Scripts ended | The install scripts of the packages have run. |
 | `dialog-opened` | Dialog opened | The user opens the update dialog. |
-| `timer` | 36 h | The check thread counted down 43200 rounds of three seconds. |
+| `timer` | 36 h pass | The check thread counted down 43200 rounds of three seconds. |
 
 ## Variables
 
@@ -148,5 +148,5 @@ stateDiagram-v2
 
 ## Open questions and notes
 
-- The matched code names errorOccured as the callback for a finished download. That name cannot be confirmed from the comparison, and downloadFinishedCB has the same parameters. The simulator uses downloadFinishedCB.
+- The matched code names errorOccured as the callback for a finished download. That name cannot be confirmed from the comparison, and downloadFinishedCB has the same parameters. The model uses downloadFinishedCB.
 - The 36 hours are 43200 rounds of three seconds and leave out the time spent in the checks.

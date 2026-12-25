@@ -30,9 +30,9 @@ AXIS, AXIS_W = 404, 26
 MB = 1 << 20
 
 ON_CHIP = (
-    ("0x00000000", "Mask BROM", "Used", "Primary boot ROM and USB0 FEL fallback"),
+    ("0x00000000", "Boot ROM", "Used", "First boot code and USB0 FEL fallback"),
     ("0x00020000", "SRAM A1", "Used", "boot0 SPL and OP-TEE standby.bin (8,400 B)"),
-    ("0x00045000", "FEL scratchpad", "Debug", "BROM USB FEL scratchpad (xfel ver)"),
+    ("0x00045000", "FEL scratchpad", "Debug", "Boot ROM FEL scratchpad (xfel ver)"),
     ("0x00400000", "DSP0 local SRAM", "Unused", "HiFi4 IRAM / DRAM (idle on stock)"),
 )
 
@@ -160,7 +160,7 @@ PERIPHERALS = (
         "AHB bus (0x40020000)",
         (
             ("0x40020000", "DMA1 / DMA2 (+0x400)", "UART and ADC DMA channels"),
-            ("0x40020800", "ADC1 / ADC2 (+0x400)", "Thermistors and load cell"),
+            ("0x40020800", "ADC1 / ADC2 (+0x400)", "Thermistors"),
             ("0x40021000", "RCC", "Reset and Clock Control"),
             ("0x40022000", "FLASH", "Flash controller, wait states"),
         ),
@@ -251,7 +251,7 @@ def host(c: Canvas, y: float) -> None:
 
     bracket(c, edge, chip_top, chip_bottom, BOOT, -1)
     right = edge - 16
-    head(c, LEFT, top + 13, right, "On-chip BROM and SRAM", "..0x004FFFFF")
+    head(c, LEFT, top + 13, right, "On-chip boot ROM and SRAM", "..0x004FFFFF")
     ry = top + 40
     for address, name, state, note in ON_CHIP:
         c.text(LEFT, ry, address, MONO, 13, BOOT)

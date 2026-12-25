@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 874" width="520" height="874" role="img" aria-labelledby="t d" data-machine="boot-rom-select" data-body="0 82 520 792">
-<title id="t">Boot ROM and FEL</title><desc id="d">The ROM inside the processor tries two copies of boot0 on the eMMC. When neither can be read it opens FEL, a USB recovery mode that works even on an empty eMMC. The printer has no connector for it, only solder pads.</desc>
+<title id="t">Boot ROM and FEL</title><desc id="d">The boot ROM inside the processor tries two copies of boot0 on the eMMC. When neither can be read it opens FEL, a USB recovery mode that works even on an empty eMMC. The printer has no connector for it, only solder pads.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

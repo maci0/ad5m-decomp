@@ -1,11 +1,11 @@
 {
   "id": "ui-dialogs",
-  "title": "Dialog family",
+  "title": "Dialogs and notices",
   "level": 2,
   "parent": "ui-overview",
   "subsystem": "ui",
   "kind": "lifecycle",
-  "summary": "Each dialog class keeps one global pointer. A second message replaces the text of the open box instead of adding another one. Notices and the calibration question close by themselves.",
+  "summary": "Each dialog class keeps one global pointer. A second message replaces the text of the open dialog instead of adding another one. Notices and the calibration question close by themselves.",
   "sources": [
     {"function": "MainWindow::dialogOneButtonShow", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w11.cpp", "va": "0x53dd4", "basis": "source"},
     {"function": "ConfirmDialog::setLabelText", "file": "lab/firmwareexe-rebrew/src/firmwareexe/dialog_labels_w13.cpp", "va": "0xd0294", "basis": "source"},
@@ -24,7 +24,7 @@
   "variables": [
     {"name": "secondsLeft", "role": "internal", "type": "int", "init": 0, "min": 0, "max": 5, "doc": "Time left on a dialog that closes by itself."},
     {"name": "answer", "role": "output", "type": "int", "init": 0, "values": {"0": "none", "1": "accepted", "2": "closed without accepting"}, "doc": "Result of the last dialog."},
-    {"name": "powerCut", "role": "output", "type": "bool", "init": 0, "doc": "The power-off pin command was sent."}
+    {"name": "powerCut", "role": "output", "type": "bool", "init": 0, "doc": "The command for the power-off pin was sent."}
   ],
   "events": [
     {"id": "message", "label": "One-button message", "doc": "Some part of the application reports a result."},
@@ -38,17 +38,17 @@
   "initial": "closed",
   "states": [
     {"id": "closed", "label": "No dialog", "doc": "All dialog pointers are empty."},
-    {"id": "message-box", "label": "Message with OK", "doc": "One line of text, an icon and one button.", "entry": ["answer = 0"]},
-    {"id": "question", "label": "Yes or No question", "doc": "A blocking question. The function that opened it waits for the answer.", "entry": ["answer = 0"]},
-    {"id": "notice-box", "label": "Notice without buttons", "doc": "A text that leaves by itself."},
-    {"id": "countdown", "label": "Continue (n)", "doc": "The confirm button counts down. At zero it presses itself."}
+    {"id": "message-box", "label": "Message with OK", "doc": "The dialog has one line of text, an icon and one button.", "entry": ["answer = 0"]},
+    {"id": "question", "label": "Yes or No question", "doc": "The question blocks: the function that opened it waits for the answer.", "entry": ["answer = 0"]},
+    {"id": "notice-box", "label": "Notice without buttons", "doc": "The notice is a text that goes away by itself."},
+    {"id": "countdown", "label": "Continue (n)", "doc": "The confirm button counts down. At zero the dialog confirms by itself."}
   ],
   "transitions": [
-    {"from": "closed", "to": "message-box", "event": "message", "calls": ["ConfirmDialog::ConfirmDialog"], "doc": "A new box is created and shown.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w11.cpp:120"},
-    {"from": "message-box", "to": "message-box", "event": "message", "calls": ["ConfirmDialog::setLabelText"], "doc": "The box is open already. Its icon and text are replaced and the first message is lost.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w11.cpp:118"},
-    {"from": "message-box", "to": "closed", "event": "tap-yes", "actions": ["answer = 1"], "calls": ["sigClose"], "doc": "The box reports its closing by signal and deletes itself.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui2.cpp:848"},
+    {"from": "closed", "to": "message-box", "event": "message", "calls": ["ConfirmDialog::ConfirmDialog"], "doc": "A new dialog is created and shown.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w11.cpp:120"},
+    {"from": "message-box", "to": "message-box", "event": "message", "calls": ["ConfirmDialog::setLabelText"], "doc": "The dialog is open already. Its icon and text are replaced, and the first message is lost.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w11.cpp:118"},
+    {"from": "message-box", "to": "closed", "event": "tap-yes", "actions": ["answer = 1"], "calls": ["sigClose"], "doc": "The dialog reports its closing by signal and deletes itself.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui2.cpp:848"},
     {"from": "closed", "to": "question", "event": "power-question", "calls": ["SelectDialog::exec"], "doc": "\"Do you want to turn off the printer ?\" opens and blocks the caller.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:755"},
-    {"from": "question", "to": "closed", "event": "tap-yes", "actions": ["answer = 1", "powerCut = 1"], "calls": ["SerialObject::sendGcodeCmd"], "doc": "Yes was tapped. The command SET_PIN PIN=power_off VALUE=0 goes to the motion software.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:758"},
+    {"from": "question", "to": "closed", "event": "tap-yes", "actions": ["answer = 1", "powerCut = 1"], "calls": ["SerialObject::sendGcodeCmd"], "doc": "Yes was tapped. The command SET_PIN PIN=power_off VALUE=0 goes to Klipper.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:758"},
     {"from": "question", "to": "closed", "event": "tap-no", "actions": ["answer = 2"], "doc": "No was tapped. The dialog closes and the caller does nothing.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui.cpp:285"},
     {"from": "closed", "to": "notice-box", "event": "notice", "actions": ["secondsLeft = 2"], "calls": ["AutoCloseDialog::AutoCloseDialog"], "doc": "A two second notice opens.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:1057"},
     {"from": "notice-box", "to": "notice-box", "event": "second", "guard": "secondsLeft > 1", "actions": ["secondsLeft -= 1"], "doc": "The single timer of the notice is still running.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/auto_close_dialog.cpp:98"},
@@ -61,7 +61,7 @@
   ],
   "notes": [
     "The power question stands for every SelectDialog. Other callers send other commands after Yes.",
-    "No creator of DelayDialog was found, neither in the reconstructed files nor in the call list of the stock program. The same holds for PrintCompleteDialog, whose place CompletePrintDialog takes.",
+    "No creator of DelayDialog was found, neither in the reconstructed files nor in the call list of the stock binary. The same holds for PrintCompleteDialog, whose place CompletePrintDialog takes.",
     "ErrorDialog, ResumeDialog, CancelDialog, CompletePrintDialog and WaitMovieDialog follow the same single-pointer pattern. WaitMovieDialog has no button: only the code that opened it can close it."
   ]
 }

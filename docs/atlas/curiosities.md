@@ -8,25 +8,25 @@ Strange, unused or broken things found in the firmware. Each entry cites the lin
 
 ## Bugs (47)
 
-### No settings before the picture
+### U-Boot waits for the display before loading settings
 
 In a normal boot U-Boot does not load its settings until the display driver has set a flag. The loop has no time limit. If the driver never sets the flag, the printer stops there, before the countdown and before any command.
 
 Machines: [U-Boot settings load](machines/boot/uboot-env-load.md), [U-Boot start command](machines/boot/uboot-bootcmd.md). Evidence (code): [`stock-uboot-2025-backup.patch:2446`](../../tools/build/patches/stock-uboot-2025-backup.patch#L2446), [`stock-uboot-2025-backup.patch:2447`](../../tools/build/patches/stock-uboot-2025-backup.patch#L2447), [`stock-uboot-2025-backup.patch:2435`](../../tools/build/patches/stock-uboot-2025-backup.patch#L2435).
 
-### A pointer written through address zero
+### boot0 writes a header through address zero
 
 When boot0 finds the device tree in the boot package, it stores the address in the header of a secure monitor. The stock package holds U-Boot, OP-TEE and a device tree, but no monitor, and boot0 does not check for that. The monitor address is still 0, so the write goes to a small address close to 0 instead of a monitor.
 
 Machine: [Boot package items](machines/boot/toc1-load.md). Evidence (code): [`stock-boot0-reconstruction.patch:2521`](../../tools/build/patches/stock-boot0-reconstruction.patch#L2521), [`stock-boot0-reconstruction.patch:2788`](../../tools/build/patches/stock-boot0-reconstruction.patch#L2788), [`stock-boot0-reconstruction.patch:2789`](../../tools/build/patches/stock-boot0-reconstruction.patch#L2789), [`pack-stock-toc1.py:60`](../../tools/build/pack-stock-toc1.py#L60).
 
-### One zero too many
+### The standby program clears one byte too many
 
 The standby program clears its variables with the test "lower or same" where "lower" was meant, and so clears one more byte behind them. Today nothing else is stored there.
 
 Machine: [Standby program in SRAM](machines/boot/sram-standby.md). Evidence (code): [`entry.S:19`](../../vendor/optee/standby-src/entry.S#L19), [`entry.S:20`](../../vendor/optee/standby-src/entry.S#L20), [`entry.S:21`](../../vendor/optee/standby-src/entry.S#L21), [`standby.lds:72`](../../vendor/optee/standby-src/standby.lds#L72).
 
-### Checked, and installed anyway
+### A failed file check does not stop the install
 
 After a cloud download the application compares every unpacked file with its MD5 sum and returns -1 when one is wrong. The caller does not look at the answer: the next two lines rename the folder and install it.
 
@@ -38,7 +38,7 @@ The supervisor means to keep the second newest version as a fallback. The compar
 
 Machine: [Application supervisor](machines/boot/ui-supervisor.md). Evidence (code): [`startup.go:136`](../../lab/tools-rebrew/ffstartup-arm/src/core/startup.go#L136), [`startup.go:138`](../../lab/tools-rebrew/ffstartup-arm/src/core/startup.go#L138), [`startup.go:39`](../../lab/tools-rebrew/ffstartup-arm/src/core/startup.go#L39).
 
-### Erased before the file is opened
+### The extruder board is erased before the file is opened
 
 IAPCommand calls the extruder board with 'C' first and opens the firmware file afterwards. The bootloader confirms 'C' and erases 160 KiB at once. If the file is missing, the tool ends with "Can not open file" and the board has no firmware any more.
 
@@ -56,7 +56,7 @@ After a checksum error the factory bootloader sends NAK but leaves the block mar
 
 Machines: [Extruder board bootloader (factory)](machines/mcu/eboard-bootloader.md), [IAPCommand](machines/mcu/iap-command.md). Evidence (code): [`main.c:87`](../../lab/eboard-iap-rebrew/src/main.c#L87), [`main.c:102`](../../lab/eboard-iap-rebrew/src/main.c#L102), [`main.c:98`](../../lab/eboard-iap-rebrew/src/main.c#L98), [`stm32.c:84`](../../lab/tools-rebrew/iapcommand/stm32.c#L84).
 
-### Zeros with a valid checksum
+### An early block writes 1 KiB of zeros
 
 A block that arrives before 'C' is remembered. The 'C' then overwrites the buffer with zeros, and the checksum of 1024 zeros is zero. After the erase the bootloader accepts this empty block and writes 1 KiB of zeros where the start of the firmware belongs.
 
@@ -64,35 +64,35 @@ Machine: [Extruder board bootloader (factory)](machines/mcu/eboard-bootloader.md
 
 ### A lost ACK stops the clean-room upload
 
-If the ACK for a block is lost, IAPCommand sends the same block again without end. The clean-room bootloader already expects the next number and answers NAK each time. The factory bootloader would write the block twice. Neither pair recovers on its own.
+If the ACK for a block is lost, IAPCommand sends the same block again without end. The clean-room bootloader already expects the next number and answers NAK each time. The factory bootloader would write the block twice. Neither bootloader recovers from this on its own.
 
 Machines: [Extruder board bootloader (clean-room)](machines/mcu/eboard-bootloader-rebuild.md), [IAPCommand](machines/mcu/iap-command.md), [Extruder board bootloader (factory)](machines/mcu/eboard-bootloader.md). Evidence (code): [`eboard_iap.c:368`](../../lab/mcu-rebrew/src/eboard_iap/eboard_iap.c#L368), [`eboard_iap.c:370`](../../lab/mcu-rebrew/src/eboard_iap/eboard_iap.c#L370), [`stm32.c:82`](../../lab/tools-rebrew/iapcommand/stm32.c#L82), [`main.c:98`](../../lab/eboard-iap-rebrew/src/main.c#L98).
 
-### Started, says the board that did not start
+### The bootloader confirms a start that failed
 
-If 'A' arrives and there is no valid firmware, the factory bootloader stays in its start state and sends an ACK on every pass. The main processor sees the normal answer. A following 'C' is ignored, because only one command is accepted per restart.
+If 'A' arrives and there is no valid firmware, the factory bootloader stays in its start state and sends an ACK on every pass. The host sees the normal answer. A following 'C' is ignored, because only one command is accepted per restart.
 
 Machine: [Extruder board bootloader (factory)](machines/mcu/eboard-bootloader.md). Evidence (code): [`main.c:127`](../../lab/eboard-iap-rebrew/src/main.c#L127), [`main.c:130`](../../lab/eboard-iap-rebrew/src/main.c#L130), [`main.c:18`](../../lab/eboard-iap-rebrew/src/main.c#L18), [`n32g45x_it.c:119`](../../lab/eboard-iap-rebrew/src/n32g45x_it.c#L119).
 
-### Erase by file size erases everything
+### Every update erases the whole mainboard chip
 
 The tool is asked to erase only the pages the file needs. The page count subtracts the page number of the start address instead of the address itself, so the result is always above 256 and is cut to 256. Every update erases the whole mainboard processor.
 
 Machine: [NationsCommand](machines/mcu/nations-command.md). Evidence (code): [`ISPCommand.cpp:304`](../../lab/tools-rebrew/nationscommand/ISPCommand.cpp#L304), [`ISPCommand.cpp:305`](../../lab/tools-rebrew/nationscommand/ISPCommand.cpp#L305), [`ISPCommand.cpp:307`](../../lab/tools-rebrew/nationscommand/ISPCommand.cpp#L307).
 
-### Connected to nobody
+### NationsCommand connects without an answer from the chip
 
 The speed search ends as soon as the serial port opens, not when the chip answers. A read that times out returns 0, which the callers take for success. With a silent chip the tool prints a chip report made of zeros and fails only at the erase step. The other speeds in the list are never tried.
 
 Machine: [NationsCommand](machines/mcu/nations-command.md). Evidence (code): [`Serial.cpp:225`](../../lab/tools-rebrew/nationscommand/Serial.cpp#L225), [`ISPCommand.cpp:281`](../../lab/tools-rebrew/nationscommand/ISPCommand.cpp#L281), [`N32Isp.cpp:87`](../../lab/tools-rebrew/nationscommand/N32Isp.cpp#L87), [`ISPCommand.cpp:270`](../../lab/tools-rebrew/nationscommand/ISPCommand.cpp#L270).
 
-### The fallback that gets older
+### ffstartup keeps the oldest fallback version
 
 To pick the fallback version, ffstartup compares each old version with its current choice, but it acts only if the comparison reports an error. That never happens for valid names, so the first old folder in the list stays the choice and the newer ones are deleted.
 
 Machine: [ffstartup](machines/mcu/ffstartup.md). Evidence (code): [`startup.go:136`](../../lab/tools-rebrew/ffstartup-arm/src/core/startup.go#L136), [`startup.go:133`](../../lab/tools-rebrew/ffstartup-arm/src/core/startup.go#L133), [`startup.go:380`](../../lab/tools-rebrew/ffstartup-arm/src/core/startup.go#L380).
 
-### Success while the filament still moves
+### The panel reports success while filament still moves
 
 The Change panel pushes 300 mm of PLA at 300 mm per minute, which takes 60 seconds, but it counts only 45. With TPU the push takes 150 seconds and the panel counts 75. When the count ends, the panel reports success and switches the heater off. The Load panel pushes 200 mm and counts the exact time.
 
@@ -104,7 +104,7 @@ If the level probe cannot be cleared or the bed measurement returns an error, th
 
 Machines: [Bed measurement before a print](machines/printer/printer-print-mesh.md), [Preparing a print](machines/printer/printer-print-start.md). Evidence (code): [`print_w24.cpp:124`](../../lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp#L124), [`print_w24.cpp:133`](../../lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp#L133), [`print_ui.cpp:1146`](../../lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp#L1146), [`print_methods_w5.cpp:175`](../../lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w5.cpp#L175).
 
-### Waiting forever with a hot nozzle
+### A lost line leaves the nozzle hot forever
 
 After the probe calibration the thread waits until a console line with "z=" delivers the height. The loop has no time limit. If the line is lost, the thread waits forever with targets of 60 degrees for the bed and 230 degrees for the nozzle.
 
@@ -122,97 +122,97 @@ The client clears its 4096 byte buffer once per call, not before every read. A s
 
 Machine: [Klipper messages](machines/printer/printer-messages.md). Evidence (code): [`clientapi_cfg_w42.cpp:43`](../../lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp#L43), [`clientapi_cfg_w42.cpp:64`](../../lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp#L64), [`clientapi_cfg_w42.cpp:69`](../../lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp#L69).
 
-### The digit 3 instead of the end
+### The end byte is replaced by the digit 3
 
 Messages end with the byte 0x03. The second reader, clientRecvSync, should cut the text there. It writes the character "3" over the end byte instead of a zero, so the text gets an extra 3 and whatever follows it. No caller exists in the reconstructed source.
 
 Machine: [Klipper messages](machines/printer/printer-messages.md). Evidence (code): [`sys_3100_w43.cpp:64`](../../lab/firmwareexe-rebrew/src/firmwareexe/sys_3100_w43.cpp#L64), [`sys_3100_w43.cpp:65`](../../lab/firmwareexe-rebrew/src/firmwareexe/sys_3100_w43.cpp#L65).
 
-### One byte too far
+### A full ls output overruns the buffer by one byte
 
 Two functions that look for the motion boards and for /tmp/printer read the output of ls into a buffer of 128 bytes and then write a zero behind the last byte. If the output fills the buffer, the zero lands outside. The normal output is much shorter.
 
 Machine: [Printer control](machines/printer/printer-overview.md). Evidence (code): [`main_window_w25.cpp:352`](../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_w25.cpp#L352), [`main_window_w25.cpp:354`](../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_w25.cpp#L354), [`main_window_w25.cpp:358`](../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_w25.cpp#L358), [`main_window_w25.cpp:386`](../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_w25.cpp#L386).
 
-### A settings file without a safety net
+### A power cut can empty the settings file
 
 Every change opens the settings file for writing, which empties it, and then writes the whole text again. No temporary file is used. If the power fails between the two steps, all settings are lost and not only the changed one.
 
-Machine: [Program settings file](machines/printer/printer-config-file.md). Evidence (code): [`config_w10.cpp:103`](../../lab/firmwareexe-rebrew/src/firmwareexe/config_w10.cpp#L103), [`config_w10.cpp:108`](../../lab/firmwareexe-rebrew/src/firmwareexe/config_w10.cpp#L108).
+Machine: [Settings file](machines/printer/printer-config-file.md). Evidence (code): [`config_w10.cpp:103`](../../lab/firmwareexe-rebrew/src/firmwareexe/config_w10.cpp#L103), [`config_w10.cpp:108`](../../lab/firmwareexe-rebrew/src/firmwareexe/config_w10.cpp#L108).
 
-### An old error hides the empty spool
+### An old error code hides a filament runout
 
 The code E0113 for missing filament is stored only if no other code is stored. The reset after an error clears a flag and a number but not the stored text, and no matched function removes a code other than E0113. After such an error a runout no longer shows up as a code.
 
 Machine: [Filament runout](machines/printer/printer-filament-runout.md). Evidence (code): [`serial_object_w5.cpp:64`](../../lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w5.cpp#L64), [`serial_object_w5.cpp:60`](../../lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w5.cpp#L60), [`main_window.cpp:808`](../../lab/firmwareexe-rebrew/src/firmwareexe/main_window.cpp#L808).
 
-### Again inherits the clock
+### Again does not reset the time limit
 
-A run ends after 600 seconds. The key Again restarts the run but does not reset the counter; only a full reset of the panel does. Several runs in a row share the 600 seconds, so a later one can end early.
+A run ends after 600 seconds. The Again button restarts the run but does not reset the counter; only a full reset of the panel does. Several runs in a row share the 600 seconds, so a later one can end early.
 
 Machine: [Loading and changing filament](machines/printer/printer-filament-load.md). Evidence (code): [`ff_batch7_ui2.cpp:876`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui2.cpp#L876), [`ff_batch7_ui2.cpp:879`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui2.cpp#L879), [`ff_batch11_dialogs.cpp:1621`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp#L1621).
 
-### A comma brings the object back
+### A comma in a name brings a skipped object back
 
 The names of skipped objects are saved as one line with commas between them. A name that contains a comma is left out. After a power cut that object is no longer on the list and would be printed again.
 
 Machines: [Skipping single objects](machines/printer/printer-exclude-objects.md), [Print after a power cut](machines/printer/printer-power-loss.md). Evidence (code): [`print_w28.cpp:255`](../../lab/firmwareexe-rebrew/src/firmwareexe/print_w28.cpp#L255), [`print_w28.cpp:262`](../../lab/firmwareexe-rebrew/src/firmwareexe/print_w28.cpp#L262).
 
-### The buzzer that leaves files open
+### Each buzzer stop leaves a file open
 
 Each stop opens the enable file of the PWM output, writes "0" and never closes it. Each stop of a running player costs one file descriptor.
 
 Machine: [Buzzer](machines/printer/printer-buzzer.md). Evidence (code): [`ff_batch10_ui_core.cpp:2415`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp#L2415), [`ff_batch10_ui_core.cpp:2416`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp#L2416).
 
-### Waiting for a text that cannot come
+### A wait for a text that never appears
 
 After saving, guiderPrintSaveValue looks at the temperature line up to 60 times, as long as it contains "ok T:0". The function that builds the line starts it with "ok B:", so the loop ends at the first look. No caller exists in the reconstructed source.
 
 Machine: [Saving the Klipper config](machines/printer/printer-save-config.md). Evidence (code): [`print_w22.cpp:198`](../../lab/firmwareexe-rebrew/src/firmwareexe/print_w22.cpp#L198), [`print_w22.cpp:199`](../../lab/firmwareexe-rebrew/src/firmwareexe/print_w22.cpp#L199), [`serial_object_w27.cpp:292`](../../lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w27.cpp#L292).
 
-### One error on an idle printer mutes all later ones
+### One error on an idle printer hides all later ones
 
 The first error sets a flag, and while the flag is set every later error is dropped without a dialog and without cancelling the print. Only the cleanup of a failed print clears it. If the first error arrives while nothing is printing, the flag stays set, and an error reported during the next print neither shows a message nor cancels it.
 
-Machines: [Printer error dialog and its latch](machines/ui/ui-serial-error.md), [Print page buttons](machines/ui/ui-print-buttons.md). Evidence (code): [`mw_w30.cpp:185`](../../lab/firmwareexe-rebrew/src/firmwareexe/mw_w30.cpp#L185), [`mw_w30.cpp:194`](../../lab/firmwareexe-rebrew/src/firmwareexe/mw_w30.cpp#L194), [`main_window.cpp:808`](../../lab/firmwareexe-rebrew/src/firmwareexe/main_window.cpp#L808), [`print_methods_w4.cpp:575`](../../lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp#L575).
+Machines: [Printer error dialog and its flag](machines/ui/ui-serial-error.md), [Print page buttons](machines/ui/ui-print-buttons.md). Evidence (code): [`mw_w30.cpp:185`](../../lab/firmwareexe-rebrew/src/firmwareexe/mw_w30.cpp#L185), [`mw_w30.cpp:194`](../../lab/firmwareexe-rebrew/src/firmwareexe/mw_w30.cpp#L194), [`main_window.cpp:808`](../../lab/firmwareexe-rebrew/src/firmwareexe/main_window.cpp#L808), [`print_methods_w4.cpp:575`](../../lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp#L575).
 
-### A Stop that is forgotten
+### Stop between two endurance rounds is lost
 
-The XY endurance test repeats itself by calling its own Start function from a timer, and that function first clears the stop flag. A tap on Stop between two rounds sets the flag and is erased 100 ms later. The Z test has the same flaw.
+The XY endurance test repeats itself by calling its own Start function from a timer, and that function first clears the stop flag. A tap on Stop between two rounds sets the flag, and the next round clears it within 100 ms. The Z test has the same flaw.
 
 Machine: [XY endurance test](machines/ui/ui-motion-soak.md). Evidence (code): [`ff_batch10_ui_core.cpp:2150`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp#L2150), [`flashforge_ui.cpp:623`](../../lab/firmwareexe-rebrew/src/firmwareexe/flashforge_ui.cpp#L623), [`ff_batch11_moreinfo.cpp:844`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp#L844).
 
-### The restore leaves out a file
+### The config restore leaves out a file
 
-The console saves three configuration files to USB but restores only two: levelPrint.cfg never comes back. During the restore the wait box says "Copying logs,please wait...".
+The console saves three Klipper config files to the USB stick but restores only two: levelPrint.cfg never comes back. During the restore the wait dialog says "Copying logs,please wait...".
 
 Machine: [Information page and engineering console](machines/ui/ui-info-page.md). Evidence (code): [`ff_batch10_ui_core.cpp:2106`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp#L2106), [`ff_batch10_ui_core.cpp:2127`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp#L2127), [`ff_batch10_ui_core.cpp:2135`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp#L2135).
 
-### Numbers that nobody reads
+### Console numbers that the commands ignore
 
-The console has plus and minus keys for the PID temperature, but the command always asks for 280 degrees. The plus key of the heater test changes one field while the Start key reads another.
+The console has plus and minus buttons for the PID temperature, but the command always asks for 280 degrees. The plus button of the heater test changes one field while the Start button reads another.
 
 Machine: [Information page and engineering console](machines/ui/ui-info-page.md). Evidence (code): [`ff_batch11_moreinfo.cpp:992`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp#L992), [`ff_batch11_moreinfo.cpp:983`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp#L983), [`ff_batch11_moreinfo.cpp:1049`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp#L1049), [`ff_batch11_moreinfo.cpp:1065`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp#L1065).
 
-### The Back button that does not return
+### The Back button stays hidden after Cancel
 
 Load hides the Back and Skip buttons of the guide page. After Cancel the page is set up again, but that code shows only Load and Skip. Back stays hidden.
 
-Machine: [Guide: load the filament](machines/ui/ui-guide-filament.md). Evidence (code): [`ff_batch11_dialogs.cpp:2068`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp#L2068), [`ff_batch11_dialogs.cpp:1982`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp#L1982).
+Machine: [Setup guide: load filament](machines/ui/ui-guide-filament.md). Evidence (code): [`ff_batch11_dialogs.cpp:2068`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp#L2068), [`ff_batch11_dialogs.cpp:1982`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp#L1982).
 
-### Limits that OK ignores
+### OK ignores the temperature limits
 
-The temperature dialog knows a lower limit, but only the minus key uses it. OK sends any smaller number that was typed. A digit that would exceed the upper limit replaces the whole number, so typing 1 after 28 gives 1 and not 281.
+The temperature dialog knows a lower limit, but only the minus button uses it. OK sends any smaller number that was typed. A digit that would exceed the upper limit replaces the whole number, so typing 1 after 28 gives 1 and not 281.
 
 Machine: [Temperature entry dialog](machines/ui/ui-set-temp.md). Evidence (code): [`ff_batch11_kb_temp.cpp:1508`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp#L1508), [`ff_batch11_kb_temp.cpp:1528`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp#L1528).
 
-### More than 2 GiB always fits
+### Between 2 and 4 GiB the space check always passes
 
-The total size of the selected files is counted in 64 bits and then stored in a 32-bit number. Between 2 and 4 GiB the result is negative, and the check for free space on the USB drive passes even on a full drive.
+The total size of the selected files is counted in 64 bits and then stored in a 32-bit number. Between 2 and 4 GiB the result is negative, and the check for free space on the USB stick passes even on a full drive.
 
 Machine: [Pictures and videos](machines/ui/ui-camera-gallery.md). Evidence (code): [`show_camera_picture_w4.cpp:413`](../../lab/firmwareexe-rebrew/src/firmwareexe/show_camera_picture_w4.cpp#L413), [`show_camera_picture_w4.cpp:637`](../../lab/firmwareexe-rebrew/src/firmwareexe/show_camera_picture_w4.cpp#L637), [`show_camera_picture_w4.cpp:638`](../../lab/firmwareexe-rebrew/src/firmwareexe/show_camera_picture_w4.cpp#L638).
 
-### Select all, but only every second time
+### The All button selects only every second time
 
 The All button flips a flag. Cancel, Copy and the No of the delete question empty the selection without resetting it, so the next tap on All selects nothing. The constructor does not set the flag either.
 
@@ -224,9 +224,9 @@ After unpacking, the updater compares every file with the MD5 list inside the pa
 
 Machine: [Firmware update](machines/cloud/update-process.md). Evidence (code): [`mqtt_update_mgr.cpp:847`](../../lab/firmwareexe-rebrew/src/firmwareexe/mqtt_update_mgr.cpp#L847), [`update_mgr_dmg_w54.cpp:46`](../../lab/firmwareexe-rebrew/src/firmwareexe/update_mgr_dmg_w54.cpp#L46), [`mqtt_update_mgr.cpp:849`](../../lab/firmwareexe-rebrew/src/firmwareexe/mqtt_update_mgr.cpp#L849).
 
-### A damaged download waits forever
+### After a damaged download the update waits forever
 
-When a finished download has a wrong MD5 sum, the updater does nothing: the state stays at "waiting for download". The 36-hour timer and the update dialog start a new check only from the states "error" and "up to date", so the printer needs a restart to try again.
+When a finished download has a wrong MD5 sum, the updater takes no further step: the state stays at "waiting for download". The 36-hour timer and the update dialog start a new check only from the states "error" and "up to date", so the printer needs a restart to try again.
 
 Machine: [Firmware update](machines/cloud/update-process.md). Evidence (code): [`update_manager.cpp:188`](../../lab/firmwareexe-rebrew/src/firmwareexe/update_manager.cpp#L188), [`check_update_pthread_w46.cpp:43`](../../lab/firmwareexe-rebrew/src/firmwareexe/check_update_pthread_w46.cpp#L43), [`ff_batch8_ui_dialogs.cpp:632`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp#L632).
 
@@ -234,7 +234,7 @@ Machine: [Firmware update](machines/cloud/update-process.md). Evidence (code): [
 
 FlashClient stores "canceled" or "error", plans a message for two seconds later, and clears the field in the same call. When the message is sent it reads the current status, so the cloud sees "ready". "Completed" works, because that call waits a second and does not clear anything.
 
-Machine: [Legacy cloud print status](machines/cloud/flash-client-status.md). Evidence (code): [`flash_client_w4.cpp:300`](../../lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w4.cpp#L300), [`flash_client_w4.cpp:304`](../../lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w4.cpp#L304), [`flash_client_w4.cpp:191`](../../lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w4.cpp#L191), [`flash_client_w4.cpp:167`](../../lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w4.cpp#L167), [`flash_client_w7.cpp:78`](../../lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w7.cpp#L78), [`flash_client_w7.cpp:98`](../../lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w7.cpp#L98).
+Machine: [FlashCloud print status](machines/cloud/flash-client-status.md). Evidence (code): [`flash_client_w4.cpp:300`](../../lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w4.cpp#L300), [`flash_client_w4.cpp:304`](../../lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w4.cpp#L304), [`flash_client_w4.cpp:191`](../../lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w4.cpp#L191), [`flash_client_w4.cpp:167`](../../lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w4.cpp#L167), [`flash_client_w7.cpp:78`](../../lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w7.cpp#L78), [`flash_client_w7.cpp:98`](../../lab/firmwareexe-rebrew/src/firmwareexe/flash_client_w7.cpp#L98).
 
 ### Download retries after half a millisecond
 
@@ -248,13 +248,13 @@ The version parser has a branch for versions without a dot. It reads the first p
 
 Machine: [Firmware update](machines/cloud/update-process.md). Evidence (code): [`mqtt_update_mgr.cpp:831`](../../lab/firmwareexe-rebrew/src/firmwareexe/mqtt_update_mgr.cpp#L831), [`mqtt_update_mgr.cpp:833`](../../lab/firmwareexe-rebrew/src/firmwareexe/mqtt_update_mgr.cpp#L833).
 
-### Kicked out without telling anyone
+### A lost messaging login is not reported
 
 When another login replaces this printer in the messaging service, the callback clears one flag and writes a log line. The printer still counts as connected and shows no message.
 
 Machine: [NIM messaging session](machines/cloud/nim-session.md). Evidence (code): [`free_nim_cb_w13.cpp:31`](../../lab/firmwareexe-rebrew/src/firmwareexe/free_nim_cb_w13.cpp#L31), [`nim_w25.cpp:92`](../../lab/firmwareexe-rebrew/src/firmwareexe/nim_w25.cpp#L92), [`nim_w25.cpp:128`](../../lab/firmwareexe-rebrew/src/firmwareexe/nim_w25.cpp#L128).
 
-### Pulling a spare cable cuts the Wi-Fi printer off
+### Pulling an unused cable disconnects a printer on Wi-Fi
 
 The cable check runs once a second whatever network is in use. When the link goes down, the handler stops every DHCP client and clears the printer address without looking at the network type. A printer on Wi-Fi loses its cloud links until its address is set again.
 
@@ -266,15 +266,15 @@ If the old FlashCloud client does not start, the function deletes it and returns
 
 Machine: [Start of network services](machines/network/network-services-start.md). Evidence (code): [`main_window_methods_w4.cpp:860`](../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp#L860), [`main_window_methods_w4.cpp:862`](../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp#L862), [`main_window_methods_w4.cpp:863`](../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp#L863).
 
-### Signals that pile up
+### Polar Cloud signals are connected again on every start
 
 Every network start connects seven Polar Cloud signals to the main window again. Nothing in that function disconnects them, and Qt calls a handler once per connection. After three reconnects one cloud print request can run its handler several times.
 
 Machine: [Start of network services](machines/network/network-services-start.md). Evidence (code): [`main_window_methods_w4.cpp:869`](../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp#L869), [`main_window_methods_w4.cpp:875`](../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp#L875).
 
-### Joining a detached thread
+### Detached threads are joined when they stop
 
-The Wi-Fi monitor and the LAN server detach their threads right after the start and join them when they stop. POSIX leaves that undefined: it can work, fail or wait for the wrong thread.
+The Wi-Fi monitor and the LAN HTTP server detach their threads right after the start and join them when they stop. POSIX leaves that undefined: it can work, fail or wait for the wrong thread.
 
 Machines: [Wi-Fi radio mode](machines/network/wifi-radio-mode.md), [LAN HTTP server](machines/network/orca-server.md). Evidence (code): [`wifi_ns_w4.cpp:444`](../../lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp#L444), [`wifi_stastop_w47.cpp:69`](../../lab/firmwareexe-rebrew/src/firmwareexe/wifi_stastop_w47.cpp#L69), [`orca_server_w4.cpp:327`](../../lab/firmwareexe-rebrew/src/firmwareexe/orca_server_w4.cpp#L327), [`orca_server_w4.cpp:302`](../../lab/firmwareexe-rebrew/src/firmwareexe/orca_server_w4.cpp#L302).
 
@@ -292,165 +292,165 @@ Machine: [Ethernet connection](machines/network/ethernet-connect.md). Evidence (
 
 ## Dead code and leftovers (16)
 
-### A sleep mode nobody selects
+### A standby type that is never selected
 
 The standby program has a third way to sleep, for type 0. It leaves a flag and a restart address in two registers. The function that picks the type returns only 1 or 2. The flag would not help boot0 either: boot0 looks for it in a different register, and its published routine for this case is an empty placeholder.
 
 Machines: [Standby program in SRAM](machines/boot/sram-standby.md), [Memory setup](machines/boot/boot0-dram-init.md). Evidence (code): [`type.S:23`](../../vendor/optee/standby-host-src/type.S#L23), [`type.S:26`](../../vendor/optee/standby-host-src/type.S#L26), [`entry.S:65`](../../vendor/optee/standby-src/entry.S#L65), [`entry.S:105`](../../vendor/optee/standby-src/entry.S#L105), [`stock-boot0-reconstruction.patch:4879`](../../tools/build/patches/stock-boot0-reconstruction.patch#L4879), [`stock-boot0-reconstruction.patch:491`](../../tools/build/patches/stock-boot0-reconstruction.patch#L491).
 
-### Two checksums, no comparison
+### The standby checksums are never compared
 
-Before and after standby the program adds up a piece of main memory. Both sums are stored and nothing in the recovered source compares them. The preset piece is 256 bytes long.
+Before and after standby the program adds up a piece of main memory. Both sums are stored, and nothing in the recovered source compares them. The preset piece is 256 bytes long.
 
 Machine: [Standby program in SRAM](machines/boot/sram-standby.md). Evidence (code): [`entry.S:113`](../../vendor/optee/standby-src/entry.S#L113), [`entry.S:88`](../../vendor/optee/standby-src/entry.S#L88), [`standby-state.c:7`](../../vendor/optee/standby-host-src/standby-state.c#L7).
 
-### A memory scan that stays off
+### The memory size scan is switched off
 
 boot0 can find out the size of an unknown memory chip by itself. The option word in the stock header has bit 0 set, and that bit skips the search. A board with another memory chip needs a changed header.
 
 Machines: [Memory layout scan](machines/boot/dram-geometry-scan.md), [Memory setup](machines/boot/boot0-dram-init.md). Evidence (code): [`stock-boot0-reconstruction.patch:2428`](../../tools/build/patches/stock-boot0-reconstruction.patch#L2428), [`stock-boot0-reconstruction.patch:4935`](../../tools/build/patches/stock-boot0-reconstruction.patch#L4935), [`stock-boot0-reconstruction.patch:4936`](../../tools/build/patches/stock-boot0-reconstruction.patch#L4936).
 
-### An error check without errors
+### boot0 checks for an error that cannot occur
 
 boot0 jumps to its error path when the board setup reports a problem. The board setup sets clocks and voltages, ignores their results and always returns 0.
 
 Machine: [boot0 main program](machines/boot/boot0-main.md). Evidence (code): [`stock-boot0-reconstruction.patch:37`](../../tools/build/patches/stock-boot0-reconstruction.patch#L37), [`stock-boot0-reconstruction.patch:2534`](../../tools/build/patches/stock-boot0-reconstruction.patch#L2534), [`stock-boot0-reconstruction.patch:2535`](../../tools/build/patches/stock-boot0-reconstruction.patch#L2535).
 
-### Android leftovers
+### Android leftovers on partition 4
 
 Partition 4 holds a complete Android boot image with a kernel that the stock start command never loads. The settings also know a command for a recovery partition, which does not exist among the seven partitions, and a list of keys for copy protected video.
 
 Machine: [U-Boot start command](machines/boot/uboot-bootcmd.md). Evidence (code): [`environment.txt:26`](../../br-external/board/ad5m/stock/environment.txt#L26), [`environment.txt:21`](../../br-external/board/ad5m/stock/environment.txt#L21), [`environment.txt:22`](../../br-external/board/ad5m/stock/environment.txt#L22), [`environment.txt:15`](../../br-external/board/ad5m/stock/environment.txt#L15), [`partition-map.md:21`](../../docs/board-notes/partition-map.md#L21).
 
-### Request Serial Bootloader, nobody listens
+### The serial bootloader request does nothing
 
 The extruder board firmware compares bad input with the text "Request Serial Bootloader" and calls a function on a match. In the factory build that function is empty, so the request does nothing.
 
 Machines: [Serial receive and frame sync](machines/mcu/mcu-uart-receive.md), [Extruder board bootloader (factory)](machines/mcu/eboard-bootloader.md). Evidence (code): [`ff_main.c:105`](../../lab/mcu-rebrew/src/mcu/ff_main.c#L105), [`ff_main.c:106`](../../lab/mcu-rebrew/src/mcu/ff_main.c#L106), [`compile_time_request.c:674`](../../lab/mcu-rebrew/src/mcu_boot/compile_time_request.c#L674), [`build-stock-mcu.py:152`](../../lab/mcu-rebrew/build-stock-mcu.py#L152), [`n32g45x_it.c:43`](../../lab/mcu-rebrew/src/mcu/n32g45x_it.c#L43).
 
-### An error text without its command
+### An error text for a command that does not exist
 
 The firmware knows the message "config_reset only available when shutdown", but the command table has no config_reset. The host must restart the chip to change the configuration.
 
 Machine: [Configuration and move pool](machines/mcu/mcu-config.md). Evidence (code): [`ff_lookup.c:193`](../../lab/mcu-rebrew/src/mcu/ff_lookup.c#L193), [`compile_time_request.c:647`](../../lab/mcu-rebrew/src/mcu_boot/compile_time_request.c#L647), [`compile_time_request.c:651`](../../lab/mcu-rebrew/src/mcu_boot/compile_time_request.c#L651).
 
-### Bed leveling moves in a bootloader
+### The bootloader contains bed leveling G-code
 
 The extruder board bootloader carries G-code for a bed leveling routine, such as "G1 X-41 Y-40 F3000". The bootloader has no G-code reader and its main loop never touches the text.
 
 Machine: [Extruder board bootloader (factory)](machines/mcu/eboard-bootloader.md). Evidence (code): [`globals.c:26`](../../lab/eboard-iap-rebrew/src/globals.c#L26), [`globals.c:32`](../../lab/eboard-iap-rebrew/src/globals.c#L32), [`globals.c:38`](../../lab/eboard-iap-rebrew/src/globals.c#L38).
 
-### Functions without a body
+### Four serial functions are empty or only log
 
 startRecvPthread and doApiAsyncRecv are empty, and the thread function pthreadAsyncRecv returns at once. serialClose writes "close serial device" to the log and closes nothing.
 
 Machine: [Connection to Klipper](machines/printer/printer-connection.md). Evidence (code): [`serial_object.cpp:489`](../../lab/firmwareexe-rebrew/src/firmwareexe/serial_object.cpp#L489), [`serial_object.cpp:494`](../../lab/firmwareexe-rebrew/src/firmwareexe/serial_object.cpp#L494), [`ff_batch7_controllers.cpp:512`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_controllers.cpp#L512), [`serial_object_w7.cpp:15`](../../lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w7.cpp#L15).
 
-### Vibration values built and thrown away
+### The setup guide discards the vibration values
 
 When Klipper recommends an input shaper, the setup guide cuts the type and the frequency out of the text and builds the matching command. The command is never sent. The two functions that react to the start of the calculation are empty.
 
 Machine: [Probe height and bed mesh](machines/printer/printer-leveling.md). Evidence (code): [`bed_mesh_twins_w44.cpp:64`](../../lab/firmwareexe-rebrew/src/firmwareexe/bed_mesh_twins_w44.cpp#L64), [`bed_mesh_twins_w44.cpp:67`](../../lab/firmwareexe-rebrew/src/firmwareexe/bed_mesh_twins_w44.cpp#L67), [`flashforge_ui.cpp:1386`](../../lab/firmwareexe-rebrew/src/firmwareexe/flashforge_ui.cpp#L1386), [`flashforge_ui.cpp:1392`](../../lab/firmwareexe-rebrew/src/firmwareexe/flashforge_ui.cpp#L1392).
 
-### Four dialogs without a caller
+### Four dialogs are never opened
 
 DelayDialog, PrintCompleteDialog, SetFanDialog and SetParameter are complete with layout, text and buttons, but nothing in the stock binary creates them. SetFanDialog would let the chamber fan value run below zero, because its steps of 0.1 have no limits.
 
-Machine: [Dialog family](machines/ui/ui-dialogs.md). Evidence (code): [`dialog_ctors_b_w13.cpp:142`](../../lab/firmwareexe-rebrew/src/firmwareexe/dialog_ctors_b_w13.cpp#L142), [`dialog_ctors_b_w13.cpp:107`](../../lab/firmwareexe-rebrew/src/firmwareexe/dialog_ctors_b_w13.cpp#L107), [`setfan_ctor_w62.cpp:34`](../../lab/firmwareexe-rebrew/src/firmwareexe/setfan_ctor_w62.cpp#L34), [`dialog_load_fil_w14.cpp:59`](../../lab/firmwareexe-rebrew/src/firmwareexe/dialog_load_fil_w14.cpp#L59), [`ff_batch11_dialogs.cpp:2263`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp#L2263).
+Machine: [Dialogs and notices](machines/ui/ui-dialogs.md). Evidence (code): [`dialog_ctors_b_w13.cpp:142`](../../lab/firmwareexe-rebrew/src/firmwareexe/dialog_ctors_b_w13.cpp#L142), [`dialog_ctors_b_w13.cpp:107`](../../lab/firmwareexe-rebrew/src/firmwareexe/dialog_ctors_b_w13.cpp#L107), [`setfan_ctor_w62.cpp:34`](../../lab/firmwareexe-rebrew/src/firmwareexe/setfan_ctor_w62.cpp#L34), [`dialog_load_fil_w14.cpp:59`](../../lab/firmwareexe-rebrew/src/firmwareexe/dialog_load_fil_w14.cpp#L59), [`ff_batch11_dialogs.cpp:2263`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp#L2263).
 
-### The end of the setup guide is missing
+### The end of the setup guide is unreachable
 
 The guide once had a result page with Home and Again buttons, a test print from /opt/config/test.gx and a closing page. The code is still there, but nothing in the stock binary calls the first function of that chain. Today the guide ends with the ordinary print page.
 
 Machine: [First-run setup guide](machines/ui/ui-setup-guide.md). Evidence (code): [`ff_batch8_ui_extra.cpp:341`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_extra.cpp#L341), [`ff_batch11_mainwindow.cpp:2070`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp#L2070), [`ff_batch7_ui2.cpp:949`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui2.cpp#L949), [`ff_batch7_ui2.cpp:965`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui2.cpp#L965).
 
-### Three buttons that do nothing
+### Three console buttons do nothing
 
 The bed stop, nozzle stop and temperature start buttons of the engineering console have empty functions. The compiler left two bytes for each.
 
 Machine: [Information page and engineering console](machines/ui/ui-info-page.md). Evidence (code): [`flashforge_ui.cpp:609`](../../lab/firmwareexe-rebrew/src/firmwareexe/flashforge_ui.cpp#L609), [`flashforge_ui.cpp:615`](../../lab/firmwareexe-rebrew/src/firmwareexe/flashforge_ui.cpp#L615), [`flashforge_ui.cpp:642`](../../lab/firmwareexe-rebrew/src/firmwareexe/flashforge_ui.cpp#L642).
 
-### Sixteen subscriptions, eleven handlers
+### Five Polar Cloud messages are dropped
 
-The Polar client registers one handler function for 16 message names. That function knows 11 of them. "command", "getQueueResponse", "sendNextPrintResponse", "update" and "new message" arrive and are dropped without a word.
+The Polar Cloud client registers one handler function for 16 message names. That function knows 11 of them. "command", "getQueueResponse", "sendNextPrintResponse", "update" and "new message" arrive, but nothing handles them.
 
 Machine: [Polar Cloud connection](machines/cloud/polar-connection.md). Evidence (code): [`polar_client_w4.cpp:566`](../../lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp#L566), [`polar_client_w4.cpp:568`](../../lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp#L568), [`polar_client_w4.cpp:574`](../../lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp#L574), [`polar_client_w4.cpp:577`](../../lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp#L577), [`polar_client_w4.cpp:579`](../../lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp#L579), [`polar_client_w4.cpp:1245`](../../lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp#L1245).
 
-### A handler that nobody calls
+### The Polar Cloud connect handler is never registered
 
 PolarClient has a handler for an opened connection that would switch on the cloud symbol. The connect function registers handlers for failure, close, socket open, socket close and reconnect, but not this one.
 
 Machine: [Polar Cloud connection](machines/cloud/polar-connection.md). Evidence (code): [`polar_flash_client.cpp:1572`](../../lab/firmwareexe-rebrew/src/firmwareexe/polar_flash_client.cpp#L1572), [`polar_client_w4.cpp:582`](../../lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp#L582), [`polar_client_w4.cpp:586`](../../lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp#L586).
 
-### A cleanup that cleans nothing
+### The messaging cleanup function is empty
 
-After a logout from the messaging service, a signal calls nimCleanup. The function is two bytes long: it returns.
+After a logout from the messaging service, a signal calls nimCleanup. The function is two bytes long and only returns.
 
 Machine: [NIM messaging session](machines/cloud/nim-session.md). Evidence (code): [`nim_manager.cpp:198`](../../lab/firmwareexe-rebrew/src/firmwareexe/nim_manager.cpp#L198), [`nim_w27.cpp:127`](../../lab/firmwareexe-rebrew/src/firmwareexe/nim_w27.cpp#L127).
 
 ## Oddities (41)
 
-### Implemented, but denied
+### OP-TEE denies core calls that it supports
 
-OP-TEE can start and stop the second processor core. Asked whether it supports these calls, it answers "not supported": the list of known features holds only version, reset, the question itself and suspend.
+OP-TEE can start and stop the second processor core. When Linux asks whether it supports these calls, it answers "not supported": the list of known features holds only version, reset, the question itself and suspend.
 
 Machine: [Second core power](machines/boot/psci-cpu-power.md). Evidence (code): [`psci-identification.c:18`](../../vendor/optee/standby-host-src/psci-identification.c#L18), [`psci-identification.c:19`](../../vendor/optee/standby-host-src/psci-identification.c#L19), [`cpu-control.S:10`](../../vendor/optee/standby-host-src/cpu-control.S#L10).
 
-### A question with a side effect
+### Asking whether core 1 is off also changes it
 
-The call that asks whether core 1 is off also acts. If a status bit of the core is set, the call clears its control bit, the same bit that CPU_ON sets to start it, and then answers "off".
+The call that asks whether core 1 is off also acts. If a status bit of the core is set, the call clears the control bit that CPU_ON sets to start the core, and then answers "off".
 
 Machine: [Second core power](machines/boot/psci-cpu-power.md). Evidence (code): [`cpu-control.S:97`](../../vendor/optee/standby-host-src/cpu-control.S#L97), [`cpu-control.S:104`](../../vendor/optee/standby-host-src/cpu-control.S#L104), [`cpu-control.S:105`](../../vendor/optee/standby-host-src/cpu-control.S#L105).
 
-### Sleeping by counting
+### Timed standby counts instead of sleeping
 
 With a wake time set, the standby program does not sleep at all. It multiplies the number by 16 and runs an empty loop that often, with the memory in self refresh. No timer is read, so the real length depends on the processor clock.
 
 Machines: [Standby program in SRAM](machines/boot/sram-standby.md), [Suspend to memory](machines/boot/psci-system-suspend.md). Evidence (code): [`entry.S:66`](../../vendor/optee/standby-src/entry.S#L66), [`entry.S:68`](../../vendor/optee/standby-src/entry.S#L68), [`entry.S:118`](../../vendor/optee/standby-src/entry.S#L118), [`entry.S:119`](../../vendor/optee/standby-src/entry.S#L119).
 
-### Is 4 an error or the content?
+### A register value of 4 looks like an error
 
-The register read call returns the content in the same place where it reports errors. The error number is 4. A register that holds 4 looks like a refused address, and the log says so too.
+The register read call returns the content in the same place where it reports errors, and the error number is 4. A register that holds 4 therefore looks like a refused address, and the log says so too.
 
 Machine: [OP-TEE request dispatch](machines/boot/optee-smc-dispatch.md). Evidence (code): [`0021-source-entry-fast-vendor-smcs.patch:38`](../../vendor/optee/stock-patches/0021-source-entry-fast-vendor-smcs.patch#L38), [`0021-source-entry-fast-vendor-smcs.patch:42`](../../vendor/optee/stock-patches/0021-source-entry-fast-vendor-smcs.patch#L42), [`0021-source-entry-fast-vendor-smcs.patch:44`](../../vendor/optee/stock-patches/0021-source-entry-fast-vendor-smcs.patch#L44).
 
-### Thirty seconds to prove itself
+### The previous version is deleted after 30 seconds
 
-Thirty seconds after a new version starts, the previous one is deleted. If the new version crashes in the 31st second, nothing starts it again and nothing older is left.
+Thirty seconds after a new version starts, the previous one is deleted. If the new version crashes in the 31st second, nothing starts it again, and nothing older is left.
 
 Machine: [Application supervisor](machines/boot/ui-supervisor.md). Evidence (code): [`startup.go:322`](../../lab/tools-rebrew/ffstartup-arm/src/core/startup.go#L322), [`startup.go:325`](../../lab/tools-rebrew/ffstartup-arm/src/core/startup.go#L325), [`ffstartup.cfg:16`](../../br-external/board/ad5m/stock/stock-program-configs/ffstartup.cfg#L16).
 
-### Asking Klipper to pull the plug
+### Power off cuts the power without shutting Linux down
 
-The power off button does not shut Linux down. After the question it sends one G-code command that lets the motion controller drop the power pin. The stop scripts and the unmounting of the file systems are not part of this function.
+The power off button does not shut Linux down. After the question it sends one G-code command that lets the motion board drop the power pin. The stop scripts and the unmounting of the file systems are not part of this function.
 
 Machines: [Adventurer 5M firmware](machines/root/ad5m.md), [Linux init](machines/boot/linux-init.md). Evidence (code): [`main_window_methods_w4.cpp:758`](../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp#L758).
 
-### Started from the spare?
+### A printer reported the backup U-Boot
 
-The eMMC holds two boot packages with different U-Boot builds, the main one from 2023 and the backup from 2025. A running printer reported the version text of the backup. Why is not known, because no serial log of that start exists.
+The eMMC holds two boot packages with different U-Boot builds, the main one from 2023 and the backup from 2025. A running printer reported the version text of the backup. The reason is not known, because no serial log of that start exists.
 
 Machines: [Boot package items](machines/boot/toc1-load.md), [boot0 main program](machines/boot/boot0-main.md). Evidence (verified notes): [`stock-bringup-rebuild.md:12`](../../docs/board-notes/stock-bringup-rebuild.md#L12).
 
-### The script that replaces itself
+### The update overwrites its own start script
 
 The software update copies a new auto_run.sh over the one that is running the update, and a new rcS over the one that started it. The copy of auto_run.sh is repeated until its checksum fits.
 
 Machines: [USB package installer](machines/boot/usb-update-package.md), [Printer start script](machines/boot/auto-run.md). Evidence (verified notes): [`fw-upgrade-mechanisms.md:139`](../../docs/board-notes/fw-upgrade-mechanisms.md#L139), [`fw-upgrade-mechanisms.md:140`](../../docs/board-notes/fw-upgrade-mechanisms.md#L140), [`fw-upgrade-mechanisms.md:149`](../../docs/board-notes/fw-upgrade-mechanisms.md#L149).
 
-### This is not your root filesystem
+### A Buildroot warning file was shipped
 
 The stock root file system contains the file THIS_IS_NOT_YOUR_ROOT_FILESYSTEM. Buildroot puts it into its work folder to warn people not to ship that folder.
 
 Machine: [Linux init](machines/boot/linux-init.md). Evidence (verified notes): [`stock-rootfs-provenance.md:33`](../../docs/board-notes/stock-rootfs-provenance.md#L33).
 
-### Pins that are not pins
+### Some pins are hidden commands
 
 Some pins of the motion boards are commands in disguise. On the mainboard, PG2, PG3 and PG4 send text such as "H2 S500" to the load cell board, PG1 clears a stored button press, and PG0 restarts the chip on both boards. The printer configuration lists several of them as ordinary output pins.
 
 Machines: [Shutdown and restart](machines/mcu/mcu-shutdown.md), [Motion boards](machines/mcu/mcu-overview.md). Evidence (code): [`ff_gpio_write.c:49`](../../lab/mcu-rebrew/src/mcu/ff_gpio_write.c#L49), [`ff_gpio_write.c:69`](../../lab/mcu-rebrew/src/mcu/ff_gpio_write.c#L69), [`ff_gpio_write.c:75`](../../lab/mcu-rebrew/src/mcu/ff_gpio_write.c#L75), [`ff_gpio_write.c:84`](../../lab/mcu-rebrew/src/mcu/ff_gpio_write.c#L84), [`ff_gpio_write.c:51`](../../lab/mcu-rebrew/src/mcu/ff_gpio_write.c#L51), [`ad5m-pro-klipper-hardware-config.md:43`](../../docs/reverse-engineering/ad5m-pro-klipper-hardware-config.md#L43).
 
-### Weight and air quality, reported as temperatures
+### Weight and air quality are reported as temperatures
 
 The host reads the load cell as a MAX31856 thermocouple chip and the air sensor as a MAX31865. Neither chip exists. The mainboard takes the values from two serial ports, converts them into the number the chip would have sent, and Klipper turns them back into "degrees".
 
@@ -462,51 +462,51 @@ Both boards answer a processor fault with an endless loop. On the extruder board
 
 Machine: [Task loop and watchdog](machines/mcu/mcu-task-loop.md). Evidence (code): [`ff_lookup.c:116`](../../lab/mcu-rebrew/src/mcu/ff_lookup.c#L116), [`ff_lookup.c:159`](../../lab/mcu-rebrew/src/mcu/ff_lookup.c#L159), [`n32g45x_it.c:11`](../../lab/mcu-rebrew/src/mcu/n32g45x_it.c#L11), [`ad5m-pro-klipper-hardware-config.md:37`](../../docs/reverse-engineering/ad5m-pro-klipper-hardware-config.md#L37).
 
-### serial-test thinks it is a Dremel
+### serial-test calls itself Dremel3D
 
 The help text of FlashForge's serial test tool starts with "Usage: Dremel3D".
 
 Machine: [serial-test](machines/mcu/serial-test.md). Evidence (code): [`Main.cpp:22`](../../lab/tools-rebrew/serial-test/Main.cpp#L22).
 
-### Silence is blamed on memory
+### A timeout drops the file caches
 
-If Klipper sends nothing before the timeout, the program tells the kernel to drop its file caches. It then saves the kernel log and the memory figures to files, flushes the storage and waits again.
+If Klipper sends nothing before the timeout, the application tells the kernel to drop its file caches. It then saves the kernel log and the memory figures to files, flushes the storage and waits again.
 
 Machine: [Klipper messages](machines/printer/printer-messages.md). Evidence (code): [`clientapi_cfg_w42.cpp:56`](../../lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp#L56), [`clientapi_cfg_w42.cpp:57`](../../lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp#L57), [`clientapi_cfg_w42.cpp:58`](../../lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp#L58), [`clientapi_cfg_w42.cpp:61`](../../lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp#L61).
 
-### The check that only sleeps
+### The Klipper start check only sleeps
 
-A thread named pthreadCheckKlipperStart decides when Klipper is ready. It sleeps ten seconds and then reports success. It never asks Klipper.
+A thread named pthreadCheckKlipperStart decides when Klipper is ready. It sleeps ten seconds and then reports success, without ever asking Klipper.
 
 Machines: [Printer control](machines/printer/printer-overview.md), [Connection to Klipper](machines/printer/printer-connection.md). Evidence (code): [`ff_batch7_controllers.cpp:392`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_controllers.cpp#L392), [`ff_batch7_controllers.cpp:393`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_controllers.cpp#L393).
 
 ### 35 writes for one missing section
 
-If the section "general" is missing, the program sets 34 defaults one after the other. Each setter writes and flushes the whole file, and one more write follows at the end.
+If the section "general" is missing, the application sets 34 defaults one after the other. Each setter writes and flushes the whole file, and one more write follows at the end.
 
-Machine: [Program settings file](machines/printer/printer-config-file.md). Evidence (code): [`config_file.cpp:363`](../../lab/firmwareexe-rebrew/src/firmwareexe/config_file.cpp#L363), [`config_w10.cpp:110`](../../lab/firmwareexe-rebrew/src/firmwareexe/config_w10.cpp#L110), [`config_ctor_w19.cpp:229`](../../lab/firmwareexe-rebrew/src/firmwareexe/config_ctor_w19.cpp#L229).
+Machine: [Settings file](machines/printer/printer-config-file.md). Evidence (code): [`config_file.cpp:363`](../../lab/firmwareexe-rebrew/src/firmwareexe/config_file.cpp#L363), [`config_w10.cpp:110`](../../lab/firmwareexe-rebrew/src/firmwareexe/config_w10.cpp#L110), [`config_ctor_w19.cpp:229`](../../lab/firmwareexe-rebrew/src/firmwareexe/config_ctor_w19.cpp#L229).
 
-### Bed too cold, says the nozzle
+### The bed check logs the nozzle temperature
 
 The function that heats the bed refuses to work if the bed sensor reads below -10 degrees. The line it writes to the log speaks of the nozzle temperature.
 
 Machine: [Heater and air fan commands](machines/printer/printer-heat-fans.md). Evidence (code): [`ser_platheat_w63.cpp:32`](../../lab/firmwareexe-rebrew/src/firmwareexe/ser_platheat_w63.cpp#L32), [`ser_platheat_w63.cpp:33`](../../lab/firmwareexe-rebrew/src/firmwareexe/ser_platheat_w63.cpp#L33).
 
-### Two temperatures that lead nowhere
+### Two temperatures from the phone app are ignored
 
-The phone app can send temperatures for the bed, the right nozzle, the left nozzle and the chamber. The program logs all four and uses the first two.
+The phone app can send temperatures for the bed, the right nozzle, the left nozzle and the chamber. The application logs all four and uses the first two.
 
 Machine: [Heater and air fan commands](machines/printer/printer-heat-fans.md). Evidence (code): [`app_client_w4.cpp:748`](../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp#L748), [`app_client_w4.cpp:749`](../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp#L749), [`app_client_w4.cpp:751`](../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp#L751), [`app_client_w4.cpp:754`](../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp#L754).
 
-### A runout message that forgets the side
+### The runout message drops the extruder side
 
-When filament is missing, the program chooses between "Left extruder" and "Right extruder". The next line replaces the choice with "Not detected the filament."
+When filament is missing, the application chooses between "Left extruder" and "Right extruder". The next line replaces the choice with "Not detected the filament."
 
 Machine: [Filament runout](machines/printer/printer-filament-runout.md). Evidence (code): [`print_w12.cpp:155`](../../lab/firmwareexe-rebrew/src/firmwareexe/print_w12.cpp#L155), [`print_w12.cpp:157`](../../lab/firmwareexe-rebrew/src/firmwareexe/print_w12.cpp#L157), [`print_w12.cpp:159`](../../lab/firmwareexe-rebrew/src/firmwareexe/print_w12.cpp#L159).
 
-### Fifteen seconds without a screen
+### Unloading freezes the screen for 15 seconds
 
-The unload panel sleeps 15 seconds inside a timer function of the interface. During that time the program draws nothing and reacts to no touch. No function in the reconstructed source creates this panel; the Unload tab opens the Change panel instead.
+The unload panel sleeps 15 seconds inside a timer function of the interface. During that time the application draws nothing and reacts to no touch. No function in the reconstructed source creates this panel; the Unload tab opens the Change panel instead.
 
 Machines: [Unloading filament](machines/printer/printer-filament-unload.md), [Loading and changing filament](machines/printer/printer-filament-load.md). Evidence (code): [`filament_qren_w41.cpp:322`](../../lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp#L322), [`filament_w15.cpp:102`](../../lab/firmwareexe-rebrew/src/firmwareexe/filament_w15.cpp#L102).
 
@@ -516,93 +516,93 @@ After SAVE_CONFIG the page repeats "open the connection" until it works. The inn
 
 Machines: [Saving the Klipper config](machines/printer/printer-save-config.md), [Connection to Klipper](machines/printer/printer-connection.md). Evidence (code): [`ff_batch11_dialogs.cpp:2188`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp#L2188), [`ff_batch7_net.cpp:737`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_net.cpp#L737), [`net_1800_w40.cpp:86`](../../lab/firmwareexe-rebrew/src/firmwareexe/net_1800_w40.cpp#L86).
 
-### Back means: measure everything again
+### Back in the setup guide repeats the self-test
 
 Back on the filament page of the guide creates a new self-test page, and that page starts by itself after 20 ms. One tap repeats homing, leveling and the vibration test.
 
 Machine: [First-run setup guide](machines/ui/ui-setup-guide.md). Evidence (code): [`ff_batch7_app.cpp:831`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_app.cpp#L831), [`ctor_guider_level_print_w18.cpp:126`](../../lab/firmwareexe-rebrew/src/firmwareexe/ctor_guider_level_print_w18.cpp#L126).
 
-### Waiting for an address without end
+### The setup guide waits for an address without limit
 
 After a successful Wi-Fi connection the guide asks once per second whether the printer has an address. The number of tries has no limit and no message explains the wait. The network list is disabled during that time.
 
 Machine: [First-run setup guide](machines/ui/ui-setup-guide.md). Evidence (code): [`guider_wifi_w4.cpp:799`](../../lab/firmwareexe-rebrew/src/firmwareexe/guider_wifi_w4.cpp#L799), [`guider_wifi_w4.cpp:306`](../../lab/firmwareexe-rebrew/src/firmwareexe/guider_wifi_w4.cpp#L306).
 
-### Leaving Settings cools the printer
+### Closing the settings page cools the printer
 
-When the Settings page closes and no print is running, it sets nozzle and bed targets to 0. A preheated printer cools down because someone looked at the settings.
+When the settings page closes and no print is running, it sets nozzle and bed targets to 0. A preheated printer cools down because someone looked at the settings.
 
 Machine: [Settings page](machines/ui/ui-settings.md). Evidence (code): [`settings_methods_w4.cpp:398`](../../lab/firmwareexe-rebrew/src/firmwareexe/settings_methods_w4.cpp#L398), [`settings_methods_w4.cpp:399`](../../lab/firmwareexe-rebrew/src/firmwareexe/settings_methods_w4.cpp#L399).
 
-### A pulled USB drive closes local files too
+### Pulling a USB stick closes local files too
 
-The preview listens for the removal of the USB drive and closes itself 200 ms later. It does not check where the file is stored, so the preview of a file in the printer closes as well.
+The preview listens for the removal of the USB stick and closes itself 200 ms later. It does not check where the file is stored, so the preview of a file in the printer closes as well.
 
 Machine: [File list and file preview](machines/ui/ui-file-list.md). Evidence (code): [`ctor_prebuild_w19.cpp:105`](../../lab/firmwareexe-rebrew/src/firmwareexe/ctor_prebuild_w19.cpp#L105), [`pre_build_w6.cpp:52`](../../lab/firmwareexe-rebrew/src/firmwareexe/pre_build_w6.cpp#L52).
 
-### A screen saver at full brightness
+### The screen saver leaves the backlight on
 
 After 15 minutes lowerLcdDisplay runs, but it only shows a full-screen picture with the logo. Its counterpart higherLcdDisplay writes a log line and does nothing else. Neither function touches the backlight.
 
 Machine: [Idle screen protection](machines/ui/ui-idle-screen.md). Evidence (code): [`ff_batch11_mainwindow.cpp:1210`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp#L1210), [`ff_batch11_mainwindow.cpp:1235`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp#L1235), [`lcd_protect.cpp:23`](../../lab/firmwareexe-rebrew/src/firmwareexe/lcd_protect.cpp#L23).
 
-### Page 4 is empty
+### The calibration button leads to an empty page
 
 The main window has a page number for calibration and a handler for its button. The case for that page contains no code, so the number changes and the old page stays visible. The button itself is hidden when the main window opens.
 
 Machine: [Main pages and navigation buttons](machines/ui/ui-page-switch.md). Evidence (code): [`ff_batch10_ui_core.cpp:1974`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp#L1974), [`main_window.cpp:1267`](../../lab/firmwareexe-rebrew/src/firmwareexe/main_window.cpp#L1267), [`ff_batch11_mainwindow.cpp:1965`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp#L1965).
 
-### A full USB drive has no RAM
+### A full USB stick is reported as "Insufficient RAM."
 
-When the selected pictures do not fit on the USB drive, the gallery says "Insufficient RAM.". The check compares the free space of /media, not memory.
+When the selected pictures do not fit on the USB stick, the gallery says "Insufficient RAM." The check compares the free space of /media, not memory.
 
 Machine: [Pictures and videos](machines/ui/ui-camera-gallery.md). Evidence (code): [`show_camera_picture_w4.cpp:638`](../../lab/firmwareexe-rebrew/src/firmwareexe/show_camera_picture_w4.cpp#L638), [`show_camera_picture_w4.cpp:639`](../../lab/firmwareexe-rebrew/src/firmwareexe/show_camera_picture_w4.cpp#L639).
 
-### 17 seconds of fixed waiting
+### The start-up includes 17 seconds of fixed waits
 
-The start-up box stays for at least 17 seconds: 10 before the printer connection opens, 1 before the services start and two blocking pauses of 3. None of them ends early when the motion software is ready.
+The start-up dialog stays for at least 17 seconds: 10 before the printer connection opens, 1 before the services start, and two blocking pauses of 3. None of them ends early when Klipper is ready.
 
 Machine: [Application start](machines/ui/ui-startup.md). Evidence (code): [`ff_batch7_controllers.cpp:392`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_controllers.cpp#L392), [`ff_batch11_mainwindow.cpp:1202`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp#L1202), [`main_window_dbg_w13.cpp:519`](../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w13.cpp#L519), [`main_window_methods_w4.cpp:1160`](../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp#L1160).
 
-### Control packages are unpacked and then forgotten
+### No install script runs for control packages
 
 An update can hold four package types. The installer runs the script of the library, software and kernel packages, but has no branch for the control type.
 
 Machine: [Firmware update](machines/cloud/update-process.md). Evidence (code): [`update_mgr_w53.cpp:210`](../../lab/firmwareexe-rebrew/src/firmwareexe/update_mgr_w53.cpp#L210), [`update_mgr_w53.cpp:214`](../../lab/firmwareexe-rebrew/src/firmwareexe/update_mgr_w53.cpp#L214), [`update_mgr_w53.cpp:218`](../../lab/firmwareexe-rebrew/src/firmwareexe/update_mgr_w53.cpp#L218), [`updatemgr_checkcb_w58.cpp:29`](../../lab/firmwareexe-rebrew/src/firmwareexe/updatemgr_checkcb_w58.cpp#L29).
 
-### A log request signed in the future
+### Log requests carry a fixed time stamp
 
 The time stamp in the signed request for log storage is a constant. It stands for a moment in April 2026 and is the same on every printer and in every request.
 
 Machine: [Log upload](machines/cloud/log-upload.md). Evidence (code): [`oss_makereq_w58.cpp:127`](../../lab/firmwareexe-rebrew/src/firmwareexe/oss_makereq_w58.cpp#L127).
 
-### User-Agen
+### A header name is misspelled "User-Agen"
 
 The request that marks a cloud message as read sends a header named "User-Agen". The last letter is missing, so servers see an unknown header and no user agent from this code.
 
 Machine: [Remote command dispatch](machines/cloud/app-command-dispatch.md). Evidence (code): [`app_client_w26.cpp:458`](../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w26.cpp#L458).
 
-### Half the pings are enough
+### One lost ping of two still counts as online
 
 The internet check looks for "0%" and the absence of "100%" in the ping output. With two pings, a loss of one gives "50%", which contains "0%", so the printer counts as online.
 
 Machine: [Internet check on Wi-Fi](machines/network/wifi-internet-monitor.md). Evidence (code): [`wifi_ns_w4.cpp:326`](../../lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp#L326), [`wifi_ns_w4.cpp:331`](../../lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp#L331).
 
-### Stop that starts
+### Losing the Ethernet cable starts LAN discovery again
 
 Clearing the printer address after the Ethernet cable was pulled does not stop LAN discovery. The network type is still Ethernet, so the same call that receives the empty address asks discovery to start on the wired interface.
 
 Machines: [LAN discovery](machines/network/lan-discovery.md), [Ethernet connection](machines/network/ethernet-connect.md). Evidence (code): [`main_window_dbg_w13.cpp:584`](../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w13.cpp#L584), [`main_window_w13.cpp:201`](../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_w13.cpp#L201), [`main_window_w13.cpp:203`](../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_w13.cpp#L203).
 
-### stopOrcaServer does not stop it
+### stopOrcaServer does not stop the server
 
 The function that runs when LAN-only mode is switched off is called stopOrcaServer. It registers with the cloud and copies the new setting into the server. The server keeps listening and answers with an error.
 
 Machine: [LAN HTTP server](machines/network/orca-server.md). Evidence (code): [`ff_batch11_mainwindow.cpp:1437`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp#L1437), [`ff_batch11_mainwindow.cpp:1441`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp#L1441).
 
-### appliation/json
+### The JSON content type is misspelled "appliation/json"
 
-The LAN server labels its JSON answers "appliation/json". Strict clients that check the content type do not recognise them as JSON.
+The LAN HTTP server labels its JSON answers "appliation/json". Strict clients that check the content type do not recognise them as JSON.
 
 Machine: [LAN HTTP server](machines/network/orca-server.md). Evidence (code): [`orca_server_w4.cpp:532`](../../lab/firmwareexe-rebrew/src/firmwareexe/orca_server_w4.cpp#L532), [`orca_server_w4.cpp:557`](../../lab/firmwareexe-rebrew/src/firmwareexe/orca_server_w4.cpp#L557).
 
@@ -612,27 +612,27 @@ The printer asks a public web service in which country its internet address is, 
 
 Machine: [Internet check on Wi-Fi](machines/network/wifi-internet-monitor.md). Evidence (code): [`wifi_ns_w4.cpp:465`](../../lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp#L465), [`wifi_ns_w4.cpp:468`](../../lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp#L468), [`wifi_ns_w4.cpp:538`](../../lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp#L538).
 
-### A time-out with nobody there
+### LAN control times out before anyone connects
 
 The watch timer for LAN control starts together with the application, not with the first controller. About 12 seconds later it reports "connection time out" and releases control that nobody had taken.
 
 Machine: [LAN control session](machines/network/lan-tcp-control.md). Evidence (code): [`tu_server_listener_w65.cpp:582`](../../lab/firmwareexe-rebrew/src/firmwareexe/tu_server_listener_w65.cpp#L582), [`server_listener_w7.cpp:217`](../../lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w7.cpp#L217), [`server_listener_w7.cpp:218`](../../lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w7.cpp#L218).
 
-### Looking for "No" in the wrong place
+### The camera check searches the wrong output
 
 The camera check runs "ls /dev/video*" and searches the output for "No", as in "No such file". That message goes to the error channel, which the code does not read. A later check for an empty name does the real work.
 
 Machine: [Camera on and off](machines/network/camera-pipeline.md). Evidence (code): [`cam_detect_w53.cpp:22`](../../lab/firmwareexe-rebrew/src/firmwareexe/cam_detect_w53.cpp#L22), [`cam_detect_w53.cpp:41`](../../lab/firmwareexe-rebrew/src/firmwareexe/cam_detect_w53.cpp#L41), [`cam_detect_w53.cpp:50`](../../lab/firmwareexe-rebrew/src/firmwareexe/cam_detect_w53.cpp#L50).
 
-### A leftover stream address
+### A stream address is left in the camera code
 
 The constructor of CameraControl fills in a complete stream address with a fixed server and a fixed stream name. It looks like a test setup that stayed in the product.
 
 Machine: [Live video stream](machines/network/rtmp-stream.md). Evidence (code): [`camera_control_w12.cpp:83`](../../lab/firmwareexe-rebrew/src/firmwareexe/camera_control_w12.cpp#L83).
 
-### The camera over LAN
+### The LAN camera command does not open the stream
 
-The LAN server accepts a command for the camera stream. The matched handler flushes the disk cache and drops memory caches, and does nothing with the stream. The cloud version of the same handler opens or closes it.
+The LAN HTTP server accepts a command for the camera stream. The matched handler flushes the disk cache and drops memory caches, and does nothing with the stream. The cloud version of the same handler opens or closes it.
 
 Machines: [Live video stream](machines/network/rtmp-stream.md), [LAN HTTP server](machines/network/orca-server.md), [Remote command dispatch](machines/cloud/app-command-dispatch.md). Evidence (code): [`orca_server_w4.cpp:513`](../../lab/firmwareexe-rebrew/src/firmwareexe/orca_server_w4.cpp#L513), [`orca_server_w4.cpp:514`](../../lab/firmwareexe-rebrew/src/firmwareexe/orca_server_w4.cpp#L514), [`app_client_w4.cpp:801`](../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp#L801).
 
@@ -650,13 +650,13 @@ The stock header of boot0 switches on five JTAG pins at each power on, before an
 
 Machine: [boot0 main program](machines/boot/boot0-main.md). Evidence (code): [`stock-boot0-reconstruction.patch:2442`](../../tools/build/patches/stock-boot0-reconstruction.patch#L2442), [`stock-boot0-reconstruction.patch:2550`](../../tools/build/patches/stock-boot0-reconstruction.patch#L2550), [`stock-boot0-reconstruction.patch:2551`](../../tools/build/patches/stock-boot0-reconstruction.patch#L2551).
 
-### Checksums instead of signatures
+### USB packages have checksums but no signature
 
 A USB package is checked against a list of MD5 sums that is part of the same package. That finds damaged files, not foreign ones. Any stick with a file of the right name runs its script with full rights.
 
 Machines: [Firmware update paths](machines/boot/firmware-update-paths.md), [USB package installer](machines/boot/usb-update-package.md). Evidence (verified notes): [`FLASHING-AND-RECOVERY.md:107`](../../docs/FLASHING-AND-RECOVERY.md#L107), [`FLASHING-AND-RECOVERY.md:106`](../../docs/FLASHING-AND-RECOVERY.md#L106).
 
-### Ten bytes of room, fifty bytes allowed
+### A 10 byte buffer may receive 50 bytes
 
 The mainboard receives air sensor data by DMA into a 10 byte buffer. The first transfer is limited to 9 bytes, but after each message the limit is set to 50. A longer burst on that line would overwrite the memory behind the buffer.
 
@@ -668,31 +668,31 @@ debug_read and debug_write accept any memory address and are allowed while the b
 
 Machine: [Command dispatch](machines/mcu/mcu-command-dispatch.md). Evidence (code): [`debugcmds.c:31`](../../lab/mcu-rebrew/src/mcu/debugcmds.c#L31), [`debugcmds.c:14`](../../lab/mcu-rebrew/src/mcu/debugcmds.c#L14), [`compile_time_request.c:583`](../../lab/mcu-rebrew/src/mcu_boot/compile_time_request.c#L583), [`compile_time_request.c:584`](../../lab/mcu-rebrew/src/mcu_boot/compile_time_request.c#L584).
 
-### The keyboard logs what it types
+### The keyboard writes passwords to the log
 
 Enter writes the typed text to the log in clear before anything else happens. The same keyboard takes Wi-Fi passwords, so they end up in the log even when the screen shows stars. The setup guide logs the received password a second time.
 
 Machines: [On-screen keyboard](machines/ui/ui-keyboard.md), [First-run setup guide](machines/ui/ui-setup-guide.md). Evidence (code): [`kb_enter_w52.cpp:63`](../../lab/firmwareexe-rebrew/src/firmwareexe/kb_enter_w52.cpp#L63), [`guider_wifi_w4.cpp:453`](../../lab/firmwareexe-rebrew/src/firmwareexe/guider_wifi_w4.cpp#L453), [`guider_wifi_w4.cpp:314`](../../lab/firmwareexe-rebrew/src/firmwareexe/guider_wifi_w4.cpp#L314).
 
-### Ten seconds to the engineering console
+### Holding Back for ten seconds opens a hidden console
 
-Holding the Back button of the information page for ten seconds opens a hidden console. It sends any typed G-code to the motion software and can copy the configuration to a USB drive. No password is asked.
+Holding the Back button of the information page for ten seconds opens a hidden console. It sends any typed G-code to Klipper and can copy the Klipper config files to a USB stick. No password is asked.
 
 Machine: [Information page and engineering console](machines/ui/ui-info-page.md). Evidence (code): [`machine_info.cpp:478`](../../lab/firmwareexe-rebrew/src/firmwareexe/machine_info.cpp#L478), [`ff_batch7_extra.cpp:926`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_extra.cpp#L926), [`more_info_w12.cpp:331`](../../lab/firmwareexe-rebrew/src/firmwareexe/more_info_w12.cpp#L331), [`ff_batch10_ui_core.cpp:2106`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp#L2106).
 
 ### Firmware without a signature
 
-Update packages carry MD5 sums but no signature. Whoever can replace a package on its way can replace the sums as well, and the install script runs as root.
+Update packages carry MD5 sums but no signature. Whoever can replace a package on its way can replace the sums as well, and the install script runs with full rights.
 
 Machine: [Firmware update](machines/cloud/update-process.md). Evidence (verified notes): [`firmwareexe-ota-update.md:8`](../../docs/reverse-engineering/stock-ui/firmwareexe-ota-update.md#L8), [`firmwareexe-ota-update.md:12`](../../docs/reverse-engineering/stock-ui/firmwareexe-ota-update.md#L12).
 
-### Certificates are not checked
+### Server certificates are not checked
 
 The log upload and the firmware download both switch off the check of the server certificate and of its host name. HTTPS then hides the data from a listener, but does not prove who is on the other end.
 
 Machines: [Log upload](machines/cloud/log-upload.md), [Firmware update](machines/cloud/update-process.md). Evidence (code): [`oss_upload_file_w56.cpp:115`](../../lab/firmwareexe-rebrew/src/firmwareexe/oss_upload_file_w56.cpp#L115), [`ff_batch10_o0_sdk2.cpp:1151`](../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_o0_sdk2.cpp#L1151).
 
-### Compiled-in signing secrets
+### Signing secrets are built into the application
 
 The secrets that sign log uploads are constants in the application, the same on every printer. They prove that a request was made with this firmware, not which printer made it.
 
@@ -710,19 +710,19 @@ The documented command path checks no signature and no permission per command, a
 
 Machines: [Remote command dispatch](machines/cloud/app-command-dispatch.md), [MQTT connection](machines/cloud/mqtt-connection.md). Evidence (verified notes): [`firmwareexe-cloud-command-surface.md:51`](../../docs/reverse-engineering/stock-ui/firmwareexe-cloud-command-surface.md#L51), [`firmwareexe-cloud-command-surface.md:53`](../../docs/reverse-engineering/stock-ui/firmwareexe-cloud-command-surface.md#L53).
 
-### Control without a password
+### LAN control needs no password
 
-The TCP control port has no sign-in. Movement, heating and file uploads work for every device on the local network, and M601 only decides which program sees itself as the controller.
+The LAN control port has no sign-in. Movement, heating and file uploads work for every device on the local network, and M601 only decides which program sees itself as the controller.
 
 Machine: [LAN control session](machines/network/lan-tcp-control.md). Evidence (verified notes): [`firmwareexe-lan-protocol-and-crypto.md:19`](../../docs/reverse-engineering/stock-ui/firmwareexe-lan-protocol-and-crypto.md#L19), [`server_listener_w4.cpp:658`](../../lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w4.cpp#L658), [`server_listener_w4.cpp:851`](../../lab/firmwareexe-rebrew/src/firmwareexe/server_listener_w4.cpp#L851).
 
-### Discovery tells the serial number
+### LAN discovery reveals the serial number
 
 Search answers carry the printer name, model, serial number and cloud binding state in clear text. The serial number is also one of the two values that the LAN HTTP server asks for.
 
 Machines: [LAN discovery](machines/network/lan-discovery.md), [LAN HTTP server](machines/network/orca-server.md). Evidence (verified notes): [`firmwareexe-lan-protocol-and-crypto.md:36`](../../docs/reverse-engineering/stock-ui/firmwareexe-lan-protocol-and-crypto.md#L36), [`firmwareexe-orcaserver-lan-api.md:39`](../../docs/reverse-engineering/stock-ui/firmwareexe-orcaserver-lan-api.md#L39).
 
-### Hotspot password through a shell
+### The hotspot password is passed through a shell
 
 Name and password of the hotspot are pasted into shell commands without escaping and stored in clear text. A password with fewer than eight characters is not written at all, which leaves the hotspot open.
 

@@ -4,7 +4,7 @@ Generated from [`data/cloud/app-registration.json`](../../data/cloud/app-registr
 
 [Atlas](../../README.md) / [Cloud services](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Cloud services](cloud-overview.md)
 
-AppClient registers the printer once, then keeps a registered flag that blocks further attempts until the link is torn down. A change of service address forces a new registration.
+AppClient registers the printer once. It then keeps a registered flag that blocks further attempts until the link is closed. A change of service address forces a new registration.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/app-registration)
 
@@ -21,7 +21,7 @@ stateDiagram-v2
     state "Registering" as s2
     state "Accepted" as s3
     state "Registered" as s4
-    state "Registered, LAN mode" as s5
+    state "Registered, LAN only" as s5
     state "any state" as any_state
     [*] --> s0
     s0 --> s1: register [!addressKnown]
@@ -55,7 +55,7 @@ stateDiagram-v2
 | Registering | `m_tidReg != 0` | normal | The registration thread is running. |  |
 | Accepted |  | choice | The cloud accepted the printer and the application decides what to start. |  |
 | Registered | `m_isCnt = 1` | normal | The printer holds a token and passed the message credentials to MQTT. |  |
-| Registered, LAN mode | `m_isCnt = 1` | normal | The cloud accepted the printer, but nothing further is started. |  |
+| Registered, LAN only | `m_isCnt = 1` | normal | The cloud accepted the printer, but nothing further is started. |  |
 
 ## Transitions
 
@@ -67,19 +67,19 @@ stateDiagram-v2
 | 3 | No address | register |  | No address | There is still no address, so the printer asks for one again. | returns `0` |  | [`app_client_w23.cpp:533`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w23.cpp#L533) |
 | 4 | Registering | register |  | Registering | A registration is already running. The call only leaves a flag. | `againFlag = 1`<br>returns `0` |  | [`app_client_w23.cpp:538`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w23.cpp#L538) |
 | 5 | Registered | register |  | Registered | The printer already counts as registered. The call only leaves a flag. | `againFlag = 1`<br>returns `0` |  | [`app_client_w23.cpp:538`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w23.cpp#L538) |
-| 6 | Registered, LAN mode | register |  | Registered, LAN mode | The printer already counts as registered. The call only leaves a flag. | `againFlag = 1`<br>returns `0` |  | [`app_client_w23.cpp:538`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w23.cpp#L538) |
+| 6 | Registered, LAN only | register |  | Registered, LAN only | The printer already counts as registered. The call only leaves a flag. | `againFlag = 1`<br>returns `0` |  | [`app_client_w23.cpp:538`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w23.cpp#L538) |
 | 7 | any state | address-update | `addressKnown && !addressChanged` | same state | The address is the one already in use, so nothing changes. |  |  | [`app_client_w4.cpp:671`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp#L671) |
 | 8 | Idle | address-update |  | Registering | The new address is stored and registration starts. | `addressKnown = 1`<br>`againFlag = 0` |  | [`app_client_w4.cpp:678`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp#L678) |
 | 9 | No address | address-update |  | Registering | The first address arrived and registration starts. | `addressKnown = 1`<br>`againFlag = 0` |  | [`app_client_w4.cpp:678`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp#L678) |
 | 10 | any state | address-update |  | Registering | The service moved to another address. MQTT is dropped, the old thread gets one second to end, and the printer registers again. | `registered = 0`<br>`againFlag = 0` | `mqtt-connection` | [`app_client_w4.cpp:676`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp#L676) |
 | 11 | Registering | success |  | Accepted | The printer counts as registered and address lookups return to the slow pace. | `registered = 1`<br>`fastLookup = 0` |  | [`app_client_w7.cpp:448`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w7.cpp#L448) |
-| 12 | Accepted | automatic | `lanMode` | Registered, LAN mode | LAN-only mode is on, so no message link is started. |  |  | [`appclient_reg_w49.cpp:182`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/appclient_reg_w49.cpp#L182) |
+| 12 | Accepted | automatic | `lanMode` | Registered, LAN only | LAN-only mode is on, so no message link is started. |  |  | [`appclient_reg_w49.cpp:182`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/appclient_reg_w49.cpp#L182) |
 | 13 | Accepted | automatic |  | Registered | The file list is sent to the cloud and MQTT gets its credentials. | `retryTimes = 0` | `mqtt-connection` | [`appclient_reg_w49.cpp:199`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/appclient_reg_w49.cpp#L199) |
-| 14 | Registering | timeout |  | Registering | The screens that wait for a cloud code show a time-out and the printer looks up its service address again. | `reconnectOnce = 0` |  | [`ff_batch8_ui_dialogs.cpp:1087`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp#L1087) |
+| 14 | Registering | timeout |  | Registering | The pages that wait for a cloud code show a time-out, and the printer looks up its service address again. | `reconnectOnce = 0` |  | [`ff_batch8_ui_dialogs.cpp:1087`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp#L1087) |
 | 15 | Registered | login-failed | `reconnectOnce` | Registered | The main window asks for a new registration once. AppClient still counts as registered, so the request ends as a flag. | `reconnectOnce = 0`<br>`againFlag = 1` |  | [`ff_batch11_mainwindow.cpp:1415`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp#L1415) |
 | 16 | Registered | login-failed |  | Registered | The printer only looks up its service address again. |  |  | [`app_client.cpp:464`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client.cpp#L464) |
 | 17 | Registered | session-lost |  | Idle | The registration is dropped and the lost session is counted. | `registered = 0`<br>`retryTimes++` |  | [`ff_batch8_ui_dialogs.cpp:1142`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp#L1142) |
-| 18 | any state | account-gone |  | same state | The screens are told that the printer has no owner any more, and address lookups speed up. | `againFlag = 1`<br>`fastLookup = 1` |  | [`app_client_w7.cpp:437`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w7.cpp#L437) |
+| 18 | any state | account-gone |  | same state | The pages are told that the printer has no owner any more, and address lookups speed up. | `againFlag = 1`<br>`fastLookup = 1` |  | [`app_client_w7.cpp:437`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w7.cpp#L437) |
 | 19 | any state | stop |  | Idle | The registration is dropped. A running thread is asked to stop and gets up to one second. | `registered = 0` |  | [`app_client_w4.cpp:437`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp#L437) |
 
 ## Events
@@ -129,7 +129,7 @@ stateDiagram-v2
 
 ## Machines inside this one
 
-- [Leaving a cloud account](app-unbind.md): Removing the printer from its cloud account closes every link first, then tries the server three times, then waits up to five seconds for the messaging logout.
+- [Leaving a cloud account](app-unbind.md): Removing the printer from its cloud account closes every link first. The printer then tries the server up to three times and waits up to five seconds for the messaging logout.
 - [Status upload thread](status-upload.md): A thread sends the printer status about every five seconds. A quick flag cuts the wait short, for example after a remote command, and a stop flag ends the thread.
 
 ## Findings
@@ -139,4 +139,4 @@ stateDiagram-v2
 ## Open questions and notes
 
 - The body of the registration thread (appRegThread) is not matched. What it sends, how often it retries and when it reads the m_accountCleared flag are open.
-- What starts a new registration after a lost session is not in the matched code. The same is true for the place that sets m_appOpen; the simulator starts with it set.
+- What starts a new registration after a lost session is not in the matched code. The same is true for the place that sets m_appOpen; the model starts with it set.

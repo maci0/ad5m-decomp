@@ -11,21 +11,21 @@ Findings and unverified parts recorded with each machine.
 - [Printer control](machines/printer/printer-overview.md): The thread is named pthreadCheckKlipperStart, but it checks nothing: it sleeps ten seconds and reports success.
 - [Buzzer](machines/printer/printer-buzzer.md): Every stop opens the enable file and leaves it open.
 - [Buzzer](machines/printer/printer-buzzer.md): Only the first caller can choose the PWM output. Later names are ignored without a message.
-- [Connection to Klipper](machines/printer/printer-connection.md): The connection loop has no limit and no way to cancel it. Without Klipper the program waits here until power off.
+- [Connection to Klipper](machines/printer/printer-connection.md): The connection loop has no limit and no way to cancel it. Without Klipper the application waits here until power off.
 - [Connection to Klipper](machines/printer/printer-connection.md): SerialObject::serialClose, startRecvPthread and doApiAsyncRecv sound like part of this lifecycle. The first only writes a log line and the other two are empty.
-- [Heater and air fan commands](machines/printer/printer-heat-fans.md): The app sends four temperatures. The left nozzle and the chamber are written to the log and then ignored.
-- [Heater and air fan commands](machines/printer/printer-heat-fans.md): The bed check writes "nozzle temp < -10" to the log.
+- [Heater and air fan commands](machines/printer/printer-heat-fans.md): The phone app sends four temperatures. Those for the left nozzle and the chamber are written to the log and then ignored.
+- [Heater and air fan commands](machines/printer/printer-heat-fans.md): The bed check writes "nozzle temp < -10" to the log, the text of the nozzle check.
 - [Loading and changing filament](machines/printer/printer-filament-load.md): The Load panel counts exactly as long as the extrusion takes: 40 seconds for 200 mm, 100 seconds for TPU. The Change panel counts 45 seconds for an extrusion of 60 seconds, and 75 seconds for 150 seconds with TPU. It reports success and switches the heater off while the extruder still pushes.
 - [Loading and changing filament](machines/printer/printer-filament-load.md): The type PAHT sets a name but no speed and no countdown, so the values of the type chosen before stay in use.
 - [Loading and changing filament](machines/printer/printer-filament-load.md): Again restores the countdown but not the second counter. Several runs in a row without closing the panel share one limit of 600 seconds, so a later run can stop early.
-- [Print after a power cut](machines/printer/printer-power-loss.md): The record is written by several functions, each with the whole file, for single changes such as one tap on the speed key.
+- [Print after a power cut](machines/printer/printer-power-loss.md): Several functions write the record, and each writes the whole file, even for a single change such as one tap on the speed button.
 - [Print job](machines/printer/printer-print-job.md): homePrintResumeFinish receives a success flag and tests it, but both branches write the same text, "- Printing -".
-- [Print job](machines/printer/printer-print-job.md): The speed keys and the app share one clamp, so a value from the app outside 50 to 150 percent is limited without a message.
-- [Probe height and bed mesh](machines/printer/printer-leveling.md): The wait for the height has no time limit. If the line with "z=" is lost, the thread sleeps and checks forever with bed and nozzle hot.
+- [Print job](machines/printer/printer-print-job.md): The speed buttons and the phone app share one clamp, so a value from the app outside 50 to 150 percent is limited without a message.
+- [Probe height and bed mesh](machines/printer/printer-leveling.md): The wait for the height has no time limit. If the line with "z=" is lost, the thread keeps sleeping and checking while bed and nozzle stay hot.
 - [Probe height and bed mesh](machines/printer/printer-leveling.md): The guide reads the recommended shaper values and builds the matching command text, but it throws the text away.
 - [Probe height and bed mesh](machines/printer/printer-leveling.md): The countdown of the guide starts at 490 seconds, and only when the mesh measurement begins. The heating before it is not counted.
-- [Program settings file](machines/printer/printer-config-file.md): The file is not written to a temporary name and renamed. A power cut between opening and writing can lose all settings, not only the changed one.
-- [Program settings file](machines/printer/printer-config-file.md): A missing "general" section causes 35 complete writes with a flush of the storage after each.
+- [Settings file](machines/printer/printer-config-file.md): The file is not written to a temporary name and renamed. A power cut between opening and writing can lose all settings, not only the changed one.
+- [Settings file](machines/printer/printer-config-file.md): A missing "general" section causes 35 complete writes with a flush of the storage after each.
 - [Filament runout](machines/printer/printer-filament-runout.md): No matched function clears a code other than E0113, and the reset after a failed print leaves the text in place. After such an error the runout code is not posted any more.
 - [Filament runout](machines/printer/printer-filament-runout.md): doNoFilament prepares the texts "Left extruder" and "Right extruder" and then overwrites both with "Not detected the filament."
 - [Klipper messages](machines/printer/printer-messages.md): The read buffer has 4096 bytes and recv() may fill all of them, but the append treats it as a zero-terminated text. A full read runs past the end of the buffer.
@@ -34,9 +34,9 @@ Findings and unverified parts recorded with each machine.
 - [Preparing a print](machines/printer/printer-print-start.md): The chamber fan that cools an overheated bed is switched on here. No matched function of this sequence switches it off.
 - [Repairing a config file](machines/printer/printer-config-recovery.md): A damaged file of the right size passes the test, because only the size is compared.
 - [Saving the Klipper config](machines/printer/printer-save-config.md): The outer loop "while open fails, sleep one second" looks like the wait for Klipper, but the inner function already waits without a limit. The outer loop only repeats if no socket can be created.
-- [Saving the Klipper config](machines/printer/printer-save-config.md): The save key of the debug page opens the connection once and ignores the result.
+- [Saving the Klipper config](machines/printer/printer-save-config.md): The save button of the debug page opens the connection once and ignores the result.
 - [Skipping single objects](machines/printer/printer-exclude-objects.md): An object whose name contains a comma or a line break is skipped now, but it is missing from the power-loss file and would be printed after a restart.
-- [Unloading filament](machines/printer/printer-filament-unload.md): The 15 second sleep blocks the interface thread. No touch, no temperature display and no cancel works during that time.
+- [Unloading filament](machines/printer/printer-filament-unload.md): The 15 second sleep blocks the interface thread. During that time the screen ignores every touch, the temperature display stands still and Cancel does not work.
 - [Bed measurement before a print](machines/printer/printer-print-mesh.md): In the matched code a level probe that cannot be cleared or a failed measurement does not stop the print. Both paths end in preheating.
 - [Bed measurement before a print](machines/printer/printer-print-mesh.md): The start resets the point counter but not the sample counter. A measurement that stops in the middle of a point would shift the samples of the next one on the same page.
 - [Cloud registration](machines/cloud/app-registration.md): After a failed login the request to register again has no direct effect, because doNimLoginFailed leaves m_isCnt set.
@@ -44,8 +44,8 @@ Findings and unverified parts recorded with each machine.
 - [Firmware update](machines/cloud/update-process.md): The MD5 check of the unpacked files has no effect.
 - [Firmware update](machines/cloud/update-process.md): If the download cannot start, or a downloaded archive is damaged, neither the timer nor the dialog starts a new check.
 - [Firmware update](machines/cloud/update-process.md): Packages are not signed. MD5 sums that travel with the package are the only check.
+- [FlashCloud print status](machines/cloud/flash-client-status.md): The states canceled and error are overwritten before their status message is sent.
 - [HTTP command polling](machines/cloud/http-command-fallback.md): Address and token changes are written to the debug log in clear text.
-- [Legacy cloud print status](machines/cloud/flash-client-status.md): The states canceled and error are overwritten before their status message is sent.
 - [Log upload](machines/cloud/log-upload.md): The request is signed with a fixed time stamp instead of the current time.
 - [Log upload](machines/cloud/log-upload.md): The signing secrets are compiled into the application.
 - [MQTT connection](machines/cloud/mqtt-connection.md): Closing the cloud links while the connection is down sends no stop request to the existing client.
@@ -78,30 +78,30 @@ Findings and unverified parts recorded with each machine.
 
 ### [Adventurer 5M firmware](machines/root/ad5m.md)
 
-- Cloud, local network and printing run at the same time on the real printer. The simulator shows them one at a time.
-- The quoted start script does not show what clears the Update flag after the controllers are flashed. The model clears it so that the boot can continue.
+- On the real printer the cloud, the local network and printing run at the same time. The model shows them one at a time.
+- The quoted start script does not show what clears the Update flag after the motion boards are flashed. The model clears it so that the boot can continue.
 - The flashing guide speaks of automatic reboots after a USB install, while the quoted start script sleeps for 100000 seconds. The model waits for the user.
 
 ### [Boot chain](machines/boot/boot-overview.md)
 
 - The jump from boot0 to OP-TEE is only declared in the published patch. Its body and the code in OP-TEE that continues to U-Boot were not found in this repository.
 - The state after the error exit of boot0 follows the flashing guide, which names FEL as the target of that exit.
-- The init and start script stages describe the open replacement root file system. The stock scripts differ in detail; see the update path machines.
+- The init and start script stages describe the open replacement root file system. The stock scripts differ in detail; the update path machines describe them.
 
 ### [Boot ROM and FEL](machines/boot/boot-rom-select.md)
 
-- The ROM code is not in this repository. What it checks before it accepts a copy is unknown; the packer shows a magic text, a length and a checksum in the boot0 header.
+- The boot ROM code is not in this repository. What it checks before it accepts a copy is unknown; the packer shows a magic text, a length and a checksum in the boot0 header.
 - FEL is routed to the internal USB0 pads only. The USB socket on the front is a different port that can act as host only.
 
 ### [Firmware update paths](machines/boot/firmware-update-paths.md)
 
-- The quoted start script does not show what deletes the controller flag. The model clears it after the flash.
-- The cloud path runs no controller script itself. The controller package ships with its own Update file, which the next start would find.
+- The quoted start script does not show what deletes the Update flag. The model clears it after the flash.
+- The cloud path does not flash the motion boards itself. The package with their firmware ships with its own Update file, which the next start would find.
 - The checks compare MD5 sums only. No signature is checked on any path.
 
 ### [Linux init](machines/boot/linux-init.md)
 
-- A forced reboot, as the stock updater uses after it flashes the controllers, skips the stop script.
+- A forced reboot, as the stock start script uses after it flashes the motion boards, skips the stop script.
 - The stock versions of these files are not in this repository. The rootfs manifest lists the known differences.
 
 ### [OP-TEE request dispatch](machines/boot/optee-smc-dispatch.md)
@@ -127,7 +127,7 @@ Findings and unverified parts recorded with each machine.
 
 ### [Application supervisor](machines/boot/ui-supervisor.md)
 
-- Kernel, controller and library folders follow the same rule: their older versions are deleted together with the older application.
+- Kernel, motion board and library folders follow the same rule: their older versions are deleted together with the older application.
 - The open replacement supervisor works differently. It restarts a crashed application after a pause of one second and keeps no second version.
 
 ### [Boot package items](machines/boot/toc1-load.md)
@@ -142,8 +142,8 @@ Findings and unverified parts recorded with each machine.
 
 ### [Printer start script](machines/boot/auto-run.md)
 
-- The stock script behaves differently in three places: a successful installer makes it sleep instead of continuing, it reboots after a controller flash, and it leaves the start of Klipper to the touchscreen application.
-- Several folders may hold an Update flag. The script handles each of them; the model shows one.
+- The stock script differs in three places: a successful installer makes it sleep instead of continuing, it reboots after it has flashed the motion boards, and it leaves the start of Klipper to the touchscreen application.
+- Several folders may hold an Update flag. The script handles each of them, while the model shows one.
 
 ### [Second core power](machines/boot/psci-cpu-power.md)
 
@@ -266,11 +266,11 @@ Findings and unverified parts recorded with each machine.
 ### [ffstartup](machines/mcu/ffstartup.md)
 
 - The library and software folders have their own fallback versions. The model uses one count for both.
-- The page belongs to the tools of this slice. ffstartup runs on the Linux side and does not talk to the motion boards.
+- This page belongs to the tools of this slice. ffstartup runs on the Linux side and does not talk to the motion boards.
 
 ### [serial-test](machines/mcu/serial-test.md)
 
-- The meaning of the number as free buffer places follows from the names in the code (parse_result, wait_buf). The printer side is not part of this tool.
+- That the number stands for free buffer places follows from the names in the code (parse_result, wait_buf). The printer side is not part of this tool.
 
 ### [Trigger synchronization](machines/mcu/mcu-trsync.md)
 
@@ -278,9 +278,9 @@ Findings and unverified parts recorded with each machine.
 
 ### [Printer control](machines/printer/printer-overview.md)
 
-- Matched functions are cited with RELOC or EXACT status. RELOC compares the bytes after masking addresses, so control flow, numbers and field positions are checked against the stock program, but the text of a command and the name of a called function come from the reconstruction.
+- Matched functions are cited with RELOC or EXACT status. RELOC compares the bytes after masking addresses, so control flow, numbers and field positions are checked against the stock binary, but the text of a command and the name of a called function come from the reconstruction.
 - The screen cover and the error dialog belong to the interface machines.
-- checkRocoveryPrint, which offers to continue a print after a power cut, has no matched body.
+- checkRocoveryPrint, which offers to continue a print after a power cut, is not matched.
 
 ### [Buzzer](machines/printer/printer-buzzer.md)
 
@@ -288,14 +288,14 @@ Findings and unverified parts recorded with each machine.
 
 ### [Connection to Klipper](machines/printer/printer-connection.md)
 
-- sendGcodeCmd, startM105 and hostHeartCheckTemperature have no matched body. What command type 1 sends is not shown; the local print API note lists a console subscription.
+- sendGcodeCmd, startM105 and hostHeartCheckTemperature are not matched. What command type 1 sends is not shown; the local print API note lists a console subscription.
 - No matched function calls apiClientClose.
 - In the model the subscribe step is needed after every new connection.
 
-### [File page before a print](machines/printer/printer-precheck.md)
+### [File preview before a print](machines/printer/printer-precheck.md)
 
 - The code that reads the details, getFileInfo, is not shown here; it may set the leveling box.
-- Which keys are visible for a file on the printer and for a file on a stick is not modelled.
+- Which buttons are visible for a file on the printer and for a file on a stick is not modelled.
 
 ### [Heater and air fan commands](machines/printer/printer-heat-fans.md)
 
@@ -310,7 +310,7 @@ Findings and unverified parts recorded with each machine.
 
 ### [Print after a power cut](machines/printer/printer-power-loss.md)
 
-- checkRocoveryPrint and the function that sets the flag to ON have no matched body. How the owner is asked, and what happens after a refusal, is not shown.
+- checkRocoveryPrint and the function that sets the flag to ON are not matched. How the user is asked, and what happens after a refusal, is not shown.
 - The order of searching and heating is assumed. The matched functions show both steps but not their caller.
 - The print API note adds that the file position is sought and the axes are homed again before printing.
 
@@ -318,48 +318,48 @@ Findings and unverified parts recorded with each machine.
 
 - The state number is stored at offset 0x110 of the print page. A log function names all eight values: None, Heating, Play, Pause, Paused, Resuming, Stop, Complete.
 - No matched function assigns Heating (1), Stop (6) or Complete (7). The cancel and the end of the file are taken from the local print API note.
-- The functions behind the pause and cancel keys and the wiring of the printer error signal are not matched.
+- The functions behind the pause and cancel buttons and the wiring of the printer error signal are not matched.
 - Which setting triggers the automatic power off, and when, is not shown.
 
 ### [Probe height and bed mesh](machines/printer/printer-leveling.md)
 
 - The page for calibration runs the same function with the same numbers. The run around it, with vibration test and PID tuning, belongs to the interface machines.
-- slot_doAutoCalibrationMesh, which reads the result, has no matched body on either page. The check of the level probe is only matched for the guide.
-- The number of points and samples is the size of the table in the program. Klipper decides what it really measures.
+- slot_doAutoCalibrationMesh, which reads the result, is not matched on either page. The check of the level probe is only matched for the guide.
+- The number of points and samples is the size of the table in the application. Klipper decides what it really measures.
 
-### [Program settings file](machines/printer/printer-config-file.md)
+### [Settings file](machines/printer/printer-config-file.md)
 
 - The display option lcdProtect stands for all settings of the type yes or no. Other setters follow the same pattern.
-- getBrightness may add one more write when the section is missing. readFromConfig has no matched body, so its reaction to a damaged file is not shown.
+- getBrightness may add one more write when the section is missing. readFromConfig is not matched, so its reaction to a damaged file is not shown.
 
 ### [Filament runout](machines/printer/printer-filament-runout.md)
 
-- The code that reads e0_sensor from the Klipper status and sends the notice has no matched body. In the model the notice is only sent while E0113 is posted.
+- The code that reads e0_sensor from the Klipper status and sends the notice is not matched. In the model the notice is only sent while E0113 is posted.
 
 ### [Klipper messages](machines/printer/printer-messages.md)
 
-- The sorting step comes from the local print API note. doQueryResponse, doApiResponse and sendGcodeCmd have no matched body.
+- The sorting step comes from the local print API note. doQueryResponse, doApiResponse and sendGcodeCmd are not matched.
 - If several messages arrive together, the caller gets them as one text with the 0x03 bytes still between them, because the cut is made at the last one.
 - The timeout length is a parameter of the call; its value at the call sites is not shown.
 
 ### [Preparing a print](machines/printer/printer-print-start.md)
 
-- The order of measuring and heating follows the step list: Homing, Calibration, Move to start position, Preheating. The function that starts the measurement has no matched body.
-- doPreparation, delayStartPrint and the check that the temperatures are reached have no matched body. A cancel after the bed check is therefore not modelled.
+- The order of measuring and heating follows the step list: Homing, Calibration, Move to start position, Preheating. The function that starts the measurement is not matched.
+- doPreparation, delayStartPrint and the check that the temperatures are reached are not matched. A cancel after the bed check is therefore not modelled.
 - The unit of the added time is not named in the code. It is added for bed targets above 79 degrees.
 
 ### [Repairing a config file](machines/printer/printer-config-recovery.md)
 
-- The matched code does not show which files are repaired this way: the three paths are parameters and the caller has no matched body.
+- The matched code does not show which files are repaired this way: the three paths are parameters and the caller is not matched.
 
 ### [Saving the Klipper config](machines/printer/printer-save-config.md)
 
-- The calibration page and the PID key of the debug page use the same steps and the same pauses.
-- The function that reads the save flag has no matched body, and no matched function closes the socket after SAVE_CONFIG. Whether the old descriptor is still set at the check is therefore an input.
+- The calibration page and the PID button of the debug page use the same steps and the same pauses.
+- The function that reads the save flag is not matched, and no matched function closes the socket after SAVE_CONFIG. Whether the old descriptor is still set at the check is therefore an input.
 
 ### [Skipping single objects](machines/printer/printer-exclude-objects.md)
 
-- updateExcludeList, which sends the command to Klipper, and the touch code of the drawing have no matched body. The marks are an input here.
+- updateExcludeList, which sends the command to Klipper, and the touch code of the drawing are not matched. The marks are an input here.
 - When the names are saved is not shown.
 
 ### [Unloading filament](machines/printer/printer-filament-unload.md)
@@ -369,40 +369,40 @@ Findings and unverified parts recorded with each machine.
 
 ### [Bed measurement before a print](machines/printer/printer-print-mesh.md)
 
-- A third error flag belongs to the check of the finished mesh: a spread above 1.5 mm or a lowest point above 5 mm sets it (print_w7.cpp:85 and :88). Its caller has no matched body.
+- A third error flag belongs to the check of the finished mesh: a spread above 1.5 mm or a lowest point above 5 mm sets it (print_w7.cpp:85 and :88). Its caller is not matched.
 - The measurement command itself is a placeholder in the reconstruction. The reverse engineering notes name BED_MESH_CALIBRATE.
-- Two keys on the measurement view, one to go on and one to cancel, are left out because the code that shows them is not matched.
+- Two buttons on the measurement view, one to go on and one to cancel, are left out because the code that shows them is not matched.
 
 ### [Touchscreen application](machines/ui/ui-overview.md)
 
-- Idle picture, errors and the power question can appear on top of every page. This overview shows them on the home page, and errors also on the print page.
+- The idle picture, errors and the power question can appear on top of every page. This overview shows them on the home page, and errors also on the print page.
 - The filament page and the calibration button are shown in ui-page-switch. How a tap reaches its C++ function is shown in ui-qt-dispatch.
 
 ### [Application start](machines/ui/ui-startup.md)
 
 - The body of pthreadCheckKlipperStart was matched without comparing text or call targets. Its first line prints a message in the reconstruction. docs/reverse-engineering/ad5m-pro-klipper-hardware-config.md records the shell command that starts Klipper.
-- checkRocoveryPrint has no reconstructed body, so what happens after a power loss is not modelled here.
+- checkRocoveryPrint is not matched, so what happens after a power cut is not modelled here.
 - Each sleep in checkSendCmd and startFlashPrint runs on the interface thread, so the screen does not react to touch while it lasts.
 
-### [Dialog family](machines/ui/ui-dialogs.md)
+### [Dialogs and notices](machines/ui/ui-dialogs.md)
 
 - The power question stands for every SelectDialog. Other callers send other commands after Yes.
-- No creator of DelayDialog was found, neither in the reconstructed files nor in the call list of the stock program. The same holds for PrintCompleteDialog, whose place CompletePrintDialog takes.
+- No creator of DelayDialog was found, neither in the reconstructed files nor in the call list of the stock binary. The same holds for PrintCompleteDialog, whose place CompletePrintDialog takes.
 - ErrorDialog, ResumeDialog, CancelDialog, CompletePrintDialog and WaitMovieDialog follow the same single-pointer pattern. WaitMovieDialog has no button: only the code that opened it can close it.
 
 ### [File list and file preview](machines/ui/ui-file-list.md)
 
-- The functions behind the file tiles, the copy and delete buttons and the end of a successful copy have no reconstructed body. That a finished copy opens the print page was read from the call list of the stock program.
+- The functions behind the file tiles, the copy and delete buttons and the end of a successful copy are not matched. That a finished copy opens the print page was read from the call list of the stock binary.
 - slot_usbRemove also honors a mark that skips the return to printer storage once (show_file_list_methods_w4.cpp:386). Where the mark is set was not found.
 - The Copy button is shown in the model only for USB files. The code of its visibility was not traced.
 - A list page holds six files (show_file_list_methods_w4.cpp:572).
 
 ### [First-run setup guide](machines/ui/ui-setup-guide.md)
 
-- slot_connected and the page slot that receives the measurement result have no matched body. The stock binary shows that slot_connected opens a box with the address and creates the pairing page after Ok.
-- That guideFlag is cleared after the test print was read from the call list of the Print destructor in the stock binary, which has no matched body.
+- slot_connected and the page slot that receives the measurement result are not matched. The stock binary shows that slot_connected opens a dialog with the address and creates the pairing page after Ok.
+- That guideFlag is cleared after the test print was read from the call list of the Print destructor in the stock binary, which is not matched.
 - The Print button belongs to the finished filament page. ui-guide-filament shows the steps before it.
-- The self-test page hides its own Back button in the constructor and no matched code shows it again.
+- The self-test page hides its own Back button in the constructor, and no matched code shows it again.
 - GuiderPrintState and GuiderComplete are result pages of the guide that nothing opens. See the curiosities.
 
 ### [From signal to slot](machines/ui/ui-qt-dispatch.md)
@@ -420,28 +420,28 @@ Findings and unverified parts recorded with each machine.
 ### [Information page and engineering console](machines/ui/ui-info-page.md)
 
 - What a normal tap on Back does, and which of the two pages is open after the hold, was not traced.
-- The console can also restart the motion software, send M112, toggle single fans and store offsets. Those buttons work like the send button with fixed commands.
+- The console can also restart Klipper, send M112, toggle single fans and store offsets. Those buttons work like the send button with fixed commands.
 
 ### [Main pages and navigation buttons](machines/ui/ui-page-switch.md)
 
 - showMainwindow hides the calibration button (ff_batch11_mainwindow.cpp:1965), and doShowHome disables it (line 1989), so page 4 should not be reachable by touch.
 - The filament button does not check for a running filament operation. The four other visible buttons do.
-- The print page constructor has no reconstructed body. That it locks the filament page when a print opens was read from the call list of the stock program, not from a source file here.
+- The print page constructor is not matched. That it locks the filament page when a print opens was read from the call list of the stock binary, not from a source file here.
 
 ### [On-screen keyboard](machines/ui/ui-keyboard.md)
 
 - The page keys belong to the sign keys. They are shown for every state here because the code checks only the page number.
-- The constructor has no reconstructed body. The starting mode 0 was read from the stock program.
+- The constructor is not matched. The starting mode 0 was read from the stock binary.
 - The empty check ignores spaces at both ends. The model counts typed characters only.
 
 ### [Print page buttons](machines/ui/ui-print-buttons.md)
 
-- on_pause_clicked, on_stop_clicked, homePrintCancel, homePrintCompleted and continuePrint have no reconstructed body. The model uses their reported effects only.
-- The speed keys are offered in every state here. When the page shows them was not traced.
+- on_pause_clicked, on_stop_clicked, homePrintCancel, homePrintCompleted and continuePrint are not matched. The model uses their reported effects only.
+- The speed buttons are offered in every state here. When the page shows them was not traced.
 - Whether the power timer runs depends on settings that were not traced.
 - What follows a resume that only heats again is not covered.
 
-### [Printer error dialog and its latch](machines/ui/ui-serial-error.md)
+### [Printer error dialog and its flag](machines/ui/ui-serial-error.md)
 
 - Three places write the flag: initSerialObject, doShowSerialError and resetIsError. homePrintHappendError is the only caller of resetIsError.
 - The path from sig_errorCancelPrint to homePrintHappendError runs through the print job and is not modelled here.
@@ -449,7 +449,7 @@ Findings and unverified parts recorded with each machine.
 
 ### [Settings page](machines/ui/ui-settings.md)
 
-- Settings::doCameraOpFinished has no reconstructed body. How the busy mark is cleared and the switch redrawn after a camera start is not covered.
+- Settings::doCameraOpFinished is not matched. How the busy mark is cleared and the switch redrawn after a camera start is not covered.
 - The tab order comes from the addTab calls in settings_ui_qt.cpp.
 
 ### [Temperature entry dialog](machines/ui/ui-set-temp.md)
@@ -460,29 +460,29 @@ Findings and unverified parts recorded with each machine.
 
 ### [Calibration run](machines/ui/ui-calibration.md)
 
-- on_start_clicked and slot_doAutoCalibrationMesh have no reconstructed body. The choice of the next step after Start and after the mesh, and the heaters going off after a probe fault, were read from the call list of the stock program.
+- on_start_clicked and slot_doAutoCalibrationMesh are not matched. The choice of the next step after Start and after the mesh, and the heaters going off after a probe fault, were read from the call list of the stock binary.
 - The heater targets after the mesh are not tracked here.
-- A run that hangs in the motion software has no time limit in these functions, and the page has no cancel key while it is locked.
-
-### [Guide: load the filament](machines/ui/ui-guide-filament.md)
-
-- In the tick that passes 600 seconds the stock code still runs the current step once after stopping the timer. The model leaves that out.
-- On the first page the Back, Skip and Print buttons leave this step. ui-setup-guide shows where they lead.
+- A run that hangs in Klipper has no time limit in these functions, and the page has no cancel button while it is locked.
 
 ### [Manual axis moves](machines/ui/ui-jog.md)
 
-- The Y keys work like the X keys with their own limit. The start value 110 of both limits was read from the stock program, because the constructor has no reconstructed body.
+- The Y buttons work like the X buttons with their own limit. The start value 110 of both limits was read from the stock binary, because the constructor is not matched.
 - The real lower Z limit is -0.5 mm (ff_batch11_kb_temp.cpp:968). With whole-millimeter steps from a whole position it acts like 0.
-- The homing key has no reconstructed body, and whether M18 clears the homed mark was not checked.
-- The end stop positions come from docs/reverse-engineering/ad5m-pro-klipper-hardware-config.md.
+- The function behind the homing button is not matched, and whether M18 clears the homed mark was not checked.
+- The endstop positions come from docs/reverse-engineering/ad5m-pro-klipper-hardware-config.md.
 
 ### [Pictures and videos](machines/ui/ui-camera-gallery.md)
 
-- slot_click_btn_clicked has no matched body. That a press opens ShowBigPicture or PlayCameraVideo, or toggles the check box, was read from its call list in the stock binary.
+- slot_click_btn_clicked is not matched. That a tap opens ShowBigPicture or PlayCameraVideo, or toggles the check box, was read from its call list in the stock binary.
 - Selecting, copying and deleting work the same in the video list. The model shows them for pictures only.
 - The question of the single-file pages is left out: "Yes" stands for Delete followed by Yes.
-- playVideo has no matched body. That it calls finishPlayVideo at the end was read from the call list of the stock binary.
+- playVideo is not matched. That it calls finishPlayVideo at the end was read from the call list of the stock binary.
 - The constructor does not set the flag of the "All" button, so its first value depends on old memory contents. The model starts with 0.
+
+### [Setup guide: load filament](machines/ui/ui-guide-filament.md)
+
+- In the tick that passes 600 seconds the stock code still runs the current step once after stopping the timer. The model leaves that out.
+- On the first page the Back, Skip and Print buttons leave this step. ui-setup-guide shows where they lead.
 
 ### [XY endurance test](machines/ui/ui-motion-soak.md)
 
@@ -498,7 +498,7 @@ Findings and unverified parts recorded with each machine.
 ### [Cloud registration](machines/cloud/app-registration.md)
 
 - The body of the registration thread (appRegThread) is not matched. What it sends, how often it retries and when it reads the m_accountCleared flag are open.
-- What starts a new registration after a lost session is not in the matched code. The same is true for the place that sets m_appOpen; the simulator starts with it set.
+- What starts a new registration after a lost session is not in the matched code. The same is true for the place that sets m_appOpen; the model starts with it set.
 
 ### [Cloud slicing dialogs](machines/cloud/cloud-slicing.md)
 
@@ -507,18 +507,18 @@ Findings and unverified parts recorded with each machine.
 
 ### [Firmware update](machines/cloud/update-process.md)
 
-- The matched code names errorOccured as the callback for a finished download. That name cannot be confirmed from the comparison, and downloadFinishedCB has the same parameters. The simulator uses downloadFinishedCB.
+- The matched code names errorOccured as the callback for a finished download. That name cannot be confirmed from the comparison, and downloadFinishedCB has the same parameters. The model uses downloadFinishedCB.
 - The 36 hours are 43200 rounds of three seconds and leave out the time spent in the checks.
 
-### [HTTP command polling](machines/cloud/http-command-fallback.md)
-
-- The thread loop and the function that fetches commands are not matched. Whether heartbeats also run in standby is open; the simulator shows them only while polling.
-- The network object of this class is created with the argument 10. It is probably a time-out in seconds, which was not confirmed.
-
-### [Legacy cloud print status](machines/cloud/flash-client-status.md)
+### [FlashCloud print status](machines/cloud/flash-client-status.md)
 
 - FlashClient::start is not matched. Its return value is read from the caller.
 - A separate thread sends the stored status at a fixed interval as well. A status that lives only inside one call can reach the cloud only if that thread copies it in the same instant.
+
+### [HTTP command polling](machines/cloud/http-command-fallback.md)
+
+- The thread loop and the function that fetches commands are not matched. Whether heartbeats also run in standby is open; the model shows them only while polling.
+- The network object of this class is created with the argument 10. It is probably a time-out in seconds, which was not confirmed.
 
 ### [Log upload](machines/cloud/log-upload.md)
 
@@ -527,7 +527,7 @@ Findings and unverified parts recorded with each machine.
 
 ### [MQTT connection](machines/cloud/mqtt-connection.md)
 
-- The connect thread (doConnectMqttInThread), the logout and the message handler are not matched. Retry times, and where m_stopConnect is cleared, are open. The simulator clears it on a new connect.
+- The connect thread (doConnectMqttInThread), the logout and the message handler are not matched. Retry times, and where m_stopConnect is cleared, are open. The model clears it on a new connect.
 - That the library reconnects by itself is read from the log text of the connected handler.
 
 ### [NIM messaging session](machines/cloud/nim-session.md)
@@ -542,13 +542,13 @@ Findings and unverified parts recorded with each machine.
 ### [Remote command dispatch](machines/cloud/app-command-dispatch.md)
 
 - The parser body (AppClient::parseResponse) is not matched. The link from command name to handler comes from the documented command table.
-- The table names other handlers for the temperature and print setting commands than the matched code suggests. This machine follows the arguments of the handlers and the LAN API notes.
+- The table names other handlers for the temperature and print setting commands than the matched code suggests. This model follows the arguments of the handlers and the LAN API notes.
 - The table also lists commands for a new print job, the user profile, and a refresh of the device details. They are left out here.
 
 ### [Service address lookup](machines/cloud/domain-refresh.md)
 
 - The function that sends the lookup (doPullOnce) is not matched. That a good answer uses calcNextRefreshMs and resets both counters is an assumption of this model.
-- What delay follows an empty answer is open, so the simulator leaves nextSeconds unchanged there.
+- What delay follows an empty answer is open, so the model leaves nextSeconds unchanged there.
 - The planned times use the wall clock although the helper is named monotonic. A clock correction moves the next lookup.
 
 ### [Leaving a cloud account](machines/cloud/app-unbind.md)
@@ -564,7 +564,7 @@ Findings and unverified parts recorded with each machine.
 ### [Network connection](machines/network/network-overview.md)
 
 - The handlers for a joined Wi-Fi network (connectWifiSuccess) and for opening the hotspot (openHotspot) are not matched. That they set type 1 and drop the old address is read from the code around them.
-- The Wi-Fi switch is taken from the first-start guide. The switch in the network settings has no matched body yet.
+- The Wi-Fi switch is taken from the setup guide. The switch in the network settings is not matched.
 
 ### [Camera on and off](machines/network/camera-pipeline.md)
 
@@ -574,7 +574,7 @@ Findings and unverified parts recorded with each machine.
 ### [Ethernet connection](machines/network/ethernet-connect.md)
 
 - The matched code names the same counter field m_wifiFailCount in one file and m_wifiStatus in another.
-- Checks that are still planned when Ethernet is switched off go on until they reach 50. The simulator leaves them out.
+- Checks that are still planned when Ethernet is switched off go on until they reach 50. The model leaves them out.
 
 ### [LAN HTTP server](machines/network/orca-server.md)
 

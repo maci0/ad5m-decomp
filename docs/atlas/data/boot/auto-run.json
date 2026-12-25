@@ -5,7 +5,7 @@
   "parent": "linux-init",
   "subsystem": "boot",
   "kind": "sequence",
-  "summary": "The open replacement for the stock start script. It mounts the data partition, loads the Wi-Fi driver, looks for a rescue file on a USB stick, flashes the motion controllers if asked and then starts Klipper and the supervisor.",
+  "summary": "The open replacement for the stock start script. It mounts the data partition, loads the Wi-Fi driver, looks for a rescue file on a USB stick, flashes the motion boards if asked, and then starts Klipper and the supervisor.",
   "sources": [
     { "function": "run_usb_recovery", "file": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh", "basis": "source" },
     { "function": "ctrl_dir", "file": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh", "basis": "source" },
@@ -19,14 +19,14 @@
       "init": 1,
       "min": 0,
       "max": 5,
-      "doc": "Position of the stick in the search order of five device names. 0 means no stick."
+      "doc": "Position of the stick in the search order of five device names. 0 means that no stick is plugged in."
     },
     { "name": "has_package", "role": "input", "type": "bool", "init": 1, "doc": "The stick holds a file named Adventurer5M*.tgz." },
     { "name": "has_script", "role": "input", "type": "bool", "init": 0, "doc": "The stick holds a plain flashforge_init.sh." },
     { "name": "package_safe", "role": "input", "type": "bool", "init": 1, "doc": "The archive has no absolute paths, parent paths, links or device files." },
     { "name": "unpack_ok", "role": "input", "type": "bool", "init": 1, "doc": "The archive unpacks without an error." },
-    { "name": "update_flag", "role": "input", "type": "bool", "init": 0, "doc": "The Update flag file for the motion controllers exists." },
-    { "name": "flash_ok", "role": "input", "type": "bool", "init": 1, "doc": "The controller flash script reports success." },
+    { "name": "update_flag", "role": "input", "type": "bool", "init": 0, "doc": "The Update flag file for the motion boards exists." },
+    { "name": "flash_ok", "role": "input", "type": "bool", "init": 1, "doc": "The flash script for the motion boards reports success." },
     { "name": "position", "role": "internal", "type": "int", "init": 0, "doc": "Device name being tried." }
   ],
   "events": [{ "id": "step", "label": "Step", "doc": "The current part of the script finishes." }],
@@ -40,8 +40,8 @@
     { "id": "run-installer", "label": "Run installer", "doc": "The script from the archive runs with full rights." },
     { "id": "after-package", "label": "Plain script too?", "kind": "choice", "doc": "The stick is still mounted, and a plain script on it is looked for as well." },
     { "id": "run-script", "label": "Run plain script", "doc": "The script runs directly from the stick." },
-    { "id": "controller-check", "label": "Controller update?", "doc": "The script looks for an Update flag in the controller folders." },
-    { "id": "flash-controllers", "label": "Flash controllers", "doc": "The flash script of the controller package runs." },
+    { "id": "controller-check", "label": "Motion board update?", "doc": "The script looks for an Update flag in the folders that hold the motion board firmware." },
+    { "id": "flash-controllers", "label": "Flash motion boards", "doc": "The flash script that came with the motion board firmware runs." },
     { "id": "start-klipper", "label": "Start Klipper", "doc": "The Klipper host process starts in the background." },
     { "id": "supervisor", "label": "Supervisor runs", "kind": "final", "doc": "The script has replaced itself with the supervisor of the touchscreen application." }
   ],
@@ -107,7 +107,7 @@
       "from": "check-package",
       "to": "controller-check",
       "event": "step",
-      "doc": "The archive is refused with a message, and the stick is unmounted. A plain script on the same stick is not run either.",
+      "doc": "The archive is refused with a message, and the stick is unmounted. A plain script on the same stick is then not run either.",
       "src": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh:67"
     },
     {
@@ -129,7 +129,7 @@
       "from": "run-installer",
       "to": "after-package",
       "event": "step",
-      "doc": "The installer ended. Its result is not looked at.",
+      "doc": "The installer ended. Its result is not checked.",
       "src": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh:74"
     },
     {
@@ -160,7 +160,7 @@
       "doc": "The flag is there, so the flash script starts.",
       "src": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh:100"
     },
-    { "from": "controller-check", "to": "start-klipper", "event": "step", "doc": "No flag, no flashing.", "src": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh:109" },
+    { "from": "controller-check", "to": "start-klipper", "event": "step", "doc": "There is no flag, so nothing is flashed.", "src": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh:109" },
     {
       "from": "flash-controllers",
       "to": "start-klipper",
@@ -180,7 +180,7 @@
     { "from": "start-klipper", "to": "supervisor", "event": "step", "doc": "The start is complete.", "src": "br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh:114" }
   ],
   "notes": [
-    "The stock script behaves differently in three places: a successful installer makes it sleep instead of continuing, it reboots after a controller flash, and it leaves the start of Klipper to the touchscreen application.",
-    "Several folders may hold an Update flag. The script handles each of them; the model shows one."
+    "The stock script differs in three places: a successful installer makes it sleep instead of continuing, it reboots after it has flashed the motion boards, and it leaves the start of Klipper to the touchscreen application.",
+    "Several folders may hold an Update flag. The script handles each of them, while the model shows one."
   ]
 }

@@ -13,9 +13,9 @@
   "variables": [
     { "name": "controller_ok", "role": "input", "type": "bool", "init": 1, "doc": "The memory controller comes up." },
     { "name": "ranks", "role": "input", "type": "int", "init": 1, "min": 1, "max": 2, "doc": "Number of memory ranks, taken from the parameters." },
-    { "name": "chip_rows", "role": "input", "type": "int", "init": 13, "min": 11, "max": 17, "doc": "Row address bits of the fitted chip. An example value; try others." },
+    { "name": "chip_rows", "role": "input", "type": "int", "init": 13, "min": 11, "max": 17, "doc": "Row address bits of the fitted chip. This is an example value; try others." },
     { "name": "chip_has_8_banks", "role": "input", "type": "bool", "init": 1, "doc": "The fitted chip has eight banks. Clear it for a chip with four." },
-    { "name": "chip_columns", "role": "input", "type": "int", "init": 10, "min": 9, "max": 14, "doc": "Column address bits of the fitted chip. An example value; try others." },
+    { "name": "chip_columns", "role": "input", "type": "int", "init": 10, "min": 9, "max": 14, "doc": "Column address bits of the fitted chip. This is an example value; try others." },
     { "name": "rank", "role": "internal", "type": "int", "init": 0, "doc": "The rank being scanned, starting at 0." },
     { "name": "rows", "role": "output", "type": "int", "init": 0, "doc": "Row address bits tried or found." },
     { "name": "banks", "role": "output", "type": "int", "init": 0, "doc": "Number of banks found." },
@@ -28,7 +28,7 @@
     { "id": "start-controller", "label": "Start controller", "doc": "The memory controller is started before the search." },
     { "id": "try-rows", "label": "Try rows", "doc": "A match means that the address wrapped around, so the chip has no more rows." },
     { "id": "try-banks", "label": "Try banks", "doc": "One comparison decides between four and eight banks." },
-    { "id": "try-columns", "label": "Try columns", "doc": "The same wrap test, now for column bits." },
+    { "id": "try-columns", "label": "Try columns", "doc": "The same wrap test is used for column bits." },
     { "id": "rank-done", "label": "More ranks?", "kind": "choice", "doc": "The result for one rank has been stored." },
     { "id": "found", "label": "Layout stored", "kind": "final", "doc": "The layout is written into the memory parameters." },
     { "id": "failed", "label": "Controller failed", "kind": "final", "doc": "The scan reports failure." }
@@ -55,7 +55,7 @@
       "to": "try-banks",
       "event": "probe",
       "guard": "rows >= chip_rows",
-      "doc": "The pattern shows up again at the higher address. The row count is known.",
+      "doc": "The pattern shows up again at the higher address, so the row count is known.",
       "src": "tools/build/patches/stock-boot0-reconstruction.patch:3171"
     },
     {
@@ -64,7 +64,7 @@
       "event": "probe",
       "guard": "rows >= 16",
       "actions": ["rows = 16"],
-      "doc": "No match up to the last candidate. The code settles for 16 row bits.",
+      "doc": "There is no match up to the last candidate, and the code settles for 16 row bits.",
       "src": "tools/build/patches/stock-boot0-reconstruction.patch:3353"
     },
     {
@@ -72,7 +72,7 @@
       "to": "try-rows",
       "event": "probe",
       "actions": ["rows++"],
-      "doc": "No repeat yet, so one more row bit is tried.",
+      "doc": "The pattern does not repeat yet, so one more row bit is tried.",
       "src": "tools/build/patches/stock-boot0-reconstruction.patch:3350"
     },
     {
@@ -116,7 +116,7 @@
       "event": "probe",
       "guard": "columns >= 13",
       "actions": ["columns = 13", "page_kb = 8"],
-      "doc": "No match up to the last candidate. The code settles for 13 column bits.",
+      "doc": "There is no match up to the last candidate, and the code settles for 13 column bits.",
       "src": "tools/build/patches/stock-boot0-reconstruction.patch:3360"
     },
     {
@@ -124,7 +124,7 @@
       "to": "try-columns",
       "event": "probe",
       "actions": ["columns++"],
-      "doc": "No repeat yet, so one more column bit is tried.",
+      "doc": "The pattern does not repeat yet, so one more column bit is tried.",
       "src": "tools/build/patches/stock-boot0-reconstruction.patch:3357"
     },
     {

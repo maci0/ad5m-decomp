@@ -41,7 +41,7 @@
     {"id": "progress", "label": "Progress", "doc": "The cloud reports slicing progress."},
     {"id": "sliced", "label": "Sliced", "doc": "The cloud finished slicing."},
     {"id": "ended", "label": "Ended", "doc": "The cloud ends the slicing job without a result."},
-    {"id": "cancel", "label": "Cancel button", "doc": "The user presses the cancel button of the open dialog."},
+    {"id": "cancel", "label": "Cancel button", "doc": "The user taps the cancel button of the open dialog."},
     {"id": "download", "label": "Download starts", "doc": "The application starts to download the print file."},
     {"id": "download-closed", "label": "Download closed", "doc": "The download ended or failed."},
     {"id": "disconnected", "label": "Account disconnected", "doc": "The printer leaves the cloud account."}

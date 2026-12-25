@@ -72,7 +72,7 @@ stateDiagram-v2
 | Event | Label | Meaning |
 | --- | --- | --- |
 | `start` | Start | The Wi-Fi code starts the monitor. |
-| `ten-seconds` | 10 s | The pause between two rounds ends. |
+| `ten-seconds` | 10 s pass | The pause between two rounds ends. |
 
 ## Variables
 

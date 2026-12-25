@@ -5,7 +5,7 @@
   "parent": "cloud-overview",
   "subsystem": "cloud",
   "kind": "fsm",
-  "summary": "AppClient registers the printer once, then keeps a registered flag that blocks further attempts until the link is torn down. A change of service address forces a new registration.",
+  "summary": "AppClient registers the printer once. It then keeps a registered flag that blocks further attempts until the link is closed. A change of service address forces a new registration.",
   "stateVar": "m_tidReg, m_isCnt",
   "sources": [
     {"function": "AppClient::appStartRegister", "file": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w23.cpp", "va": "0x1ba664", "basis": "source"},
@@ -50,7 +50,7 @@
     {"id": "registering", "label": "Registering", "value": "m_tidReg != 0", "doc": "The registration thread is running."},
     {"id": "accepted", "label": "Accepted", "doc": "The cloud accepted the printer and the application decides what to start.", "kind": "choice"},
     {"id": "registered", "label": "Registered", "value": "m_isCnt = 1", "doc": "The printer holds a token and passed the message credentials to MQTT."},
-    {"id": "registered-lan", "label": "Registered, LAN mode", "value": "m_isCnt = 1", "doc": "The cloud accepted the printer, but nothing further is started."}
+    {"id": "registered-lan", "label": "Registered, LAN only", "value": "m_isCnt = 1", "doc": "The cloud accepted the printer, but nothing further is started."}
   ],
   "transitions": [
     {"from": "idle", "to": "no-address", "event": "register", "guard": "!addressKnown", "actions": ["fastLookup = 1"], "returns": "0", "doc": "No address is stored. The printer asks for one in fast mode and does not register.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w23.cpp:532"},
@@ -67,16 +67,16 @@
     {"from": "registering", "to": "accepted", "event": "success", "actions": ["registered = 1", "fastLookup = 0"], "doc": "The printer counts as registered and address lookups return to the slow pace.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w7.cpp:448"},
     {"from": "accepted", "to": "registered-lan", "guard": "lanMode", "doc": "LAN-only mode is on, so no message link is started.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/appclient_reg_w49.cpp:182"},
     {"from": "accepted", "to": "registered", "actions": ["retryTimes = 0"], "calls": ["mqtt-connection"], "doc": "The file list is sent to the cloud and MQTT gets its credentials.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/appclient_reg_w49.cpp:199"},
-    {"from": "registering", "to": "registering", "event": "timeout", "actions": ["reconnectOnce = 0"], "doc": "The screens that wait for a cloud code show a time-out and the printer looks up its service address again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp:1087"},
+    {"from": "registering", "to": "registering", "event": "timeout", "actions": ["reconnectOnce = 0"], "doc": "The pages that wait for a cloud code show a time-out, and the printer looks up its service address again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp:1087"},
     {"from": "registered", "to": "registered", "event": "login-failed", "guard": "reconnectOnce", "actions": ["reconnectOnce = 0", "againFlag = 1"], "doc": "The main window asks for a new registration once. AppClient still counts as registered, so the request ends as a flag.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1415"},
     {"from": "registered", "to": "registered", "event": "login-failed", "doc": "The printer only looks up its service address again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client.cpp:464"},
     {"from": "registered", "to": "idle", "event": "session-lost", "actions": ["registered = 0", "retryTimes++"], "doc": "The registration is dropped and the lost session is counted.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp:1142"},
-    {"from": "*", "to": "*", "event": "account-gone", "actions": ["againFlag = 1", "fastLookup = 1"], "doc": "The screens are told that the printer has no owner any more, and address lookups speed up.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w7.cpp:437"},
+    {"from": "*", "to": "*", "event": "account-gone", "actions": ["againFlag = 1", "fastLookup = 1"], "doc": "The pages are told that the printer has no owner any more, and address lookups speed up.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w7.cpp:437"},
     {"from": "*", "to": "idle", "event": "stop", "actions": ["registered = 0"], "doc": "The registration is dropped. A running thread is asked to stop and gets up to one second.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:437"}
   ],
   "notes": [
     "The body of the registration thread (appRegThread) is not matched. What it sends, how often it retries and when it reads the m_accountCleared flag are open.",
-    "What starts a new registration after a lost session is not in the matched code. The same is true for the place that sets m_appOpen; the simulator starts with it set."
+    "What starts a new registration after a lost session is not in the matched code. The same is true for the place that sets m_appOpen; the model starts with it set."
   ],
   "findings": [
     "After a failed login the request to register again has no direct effect, because doNimLoginFailed leaves m_isCnt set."

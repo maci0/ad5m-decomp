@@ -5,7 +5,7 @@
   "parent": "mcu-overview",
   "subsystem": "mcu",
   "kind": "dispatcher",
-  "summary": "One checked block can hold several commands. The board looks each one up in a table of 75, reads its arguments and runs it, or refuses it in shutdown.",
+  "summary": "One checked block can hold several commands. The board looks each one up in a table of 75, reads its arguments and runs it. In shutdown it refuses most of them.",
   "sources": [
     {
       "function": "command_dispatch",

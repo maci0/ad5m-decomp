@@ -94,7 +94,7 @@ stateDiagram-v2
 | `progress` | Progress | The cloud reports slicing progress. |
 | `sliced` | Sliced | The cloud finished slicing. |
 | `ended` | Ended | The cloud ends the slicing job without a result. |
-| `cancel` | Cancel button | The user presses the cancel button of the open dialog. |
+| `cancel` | Cancel button | The user taps the cancel button of the open dialog. |
 | `download` | Download starts | The application starts to download the print file. |
 | `download-closed` | Download closed | The download ended or failed. |
 | `disconnected` | Account disconnected | The printer leaves the cloud account. |

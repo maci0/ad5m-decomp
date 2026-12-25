@@ -5,7 +5,7 @@
   "parent": "app-registration",
   "subsystem": "cloud",
   "kind": "sequence",
-  "summary": "Removing the printer from its cloud account closes every link first, then tries the server three times, then waits up to five seconds for the messaging logout.",
+  "summary": "Removing the printer from its cloud account closes every link first. The printer then tries the server up to three times and waits up to five seconds for the messaging logout.",
   "sources": [
     {"function": "AppClient::doRemoveFromServer", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp", "va": "0x1b8fe0", "basis": "source"},
     {"function": "AppClient::doExistOut", "file": "lab/firmwareexe-rebrew/src/firmwareexe/small_fp_c_w32.cpp", "va": "0x1b97a4", "basis": "source"},
@@ -22,16 +22,16 @@
   "events": [
     {"id": "remove", "label": "Remove", "doc": "The owner removes the printer from the account."},
     {"id": "request-done", "label": "Request done", "doc": "The removal request returned with success or failure."},
-    {"id": "one-second", "label": "1 s", "doc": "One second passes, before the removal request or in the wait for the logout."},
+    {"id": "one-second", "label": "1 s passes", "doc": "One second passes, before the removal request or in the wait for the logout."},
     {"id": "logout-seen", "label": "Logout seen", "doc": "The messaging service confirms the logout."}
   ],
   "initial": "bound",
   "states": [
     {"id": "bound", "label": "Bound", "doc": "The printer belongs to a cloud account."},
-    {"id": "closing", "label": "Closing links", "doc": "NIM, MQTT and HTTP polling are stopped and the screens are told."},
+    {"id": "closing", "label": "Closing links", "doc": "NIM, MQTT and HTTP polling are stopped and the pages are told."},
     {"id": "asking", "label": "Asking server", "doc": "A request to remove this printer is on its way to the server."},
     {"id": "waiting", "label": "Waiting for logout", "doc": "The server agreed. The printer waits for the messaging logout."},
-    {"id": "failed", "label": "Failed", "doc": "The server did not answer three times. The screen reports the failure."},
+    {"id": "failed", "label": "Failed", "doc": "The server did not answer three times, and the screen reports the failure."},
     {"id": "left", "label": "Left the account", "doc": "The messaging service confirmed the logout and the thread ends.", "kind": "final"},
     {"id": "re-registering", "label": "Registering again", "doc": "No logout came in time. The printer acts as removed and registers anew.", "kind": "final"}
   ],

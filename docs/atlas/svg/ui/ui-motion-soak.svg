@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 653" width="520" height="653" role="img" aria-labelledby="t d" data-machine="ui-motion-soak" data-body="0 82 520 571">
-<title id="t">XY endurance test</title><desc id="d">Two timers chase each other to repeat eight long moves. A tap on Stop counts only while the first timer runs: Start clears the stop flag at the beginning of every round.</desc>
+<title id="t">XY endurance test</title><desc id="d">Two timers start each other to repeat eight long moves. A tap on Stop counts only while the first timer runs, because Start clears the stop flag at the beginning of every round.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

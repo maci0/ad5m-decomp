@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 907 894" width="907" height="894" role="img" aria-labelledby="t d" data-machine="ffstartup" data-body="0 82 907 812">
-<title id="t">ffstartup</title><desc id="d">Starts the newest version of the printer software and falls back to one older version if it fails. A version that runs for 30 seconds makes the tool delete the other one.</desc>
+<title id="t">ffstartup</title><desc id="d">The stock tool that starts the newest version of the touchscreen application and falls back to one older version if it fails. Once a version has run for 30 seconds, the tool deletes the other one.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

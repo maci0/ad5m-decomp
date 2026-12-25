@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 677 724" width="677" height="724" role="img" aria-labelledby="t d" data-machine="printer-exclude-objects" data-body="0 82 677 642">
-<title id="t">Skipping single objects</title><desc id="d">If one of several objects fails, the owner can skip it and print the rest. The last remaining object cannot be skipped. The list of skipped names is saved for a restart after a power cut.</desc>
+<title id="t">Skipping single objects</title><desc id="d">If one of several objects fails, the user can skip it and print the rest. The last remaining object cannot be skipped. The list of skipped names is saved for a restart after a power cut.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
@@ -67,7 +67,7 @@
 <rect class="fa-dot" x="521" y="27" width="10" height="10"/>
 <g class="fa-state fa-initial" data-state="hidden">
 <path d="M409,84 H653 V225 H399 V94 Z"/>
-<text x="526" y="111" text-anchor="middle">Key hidden</text>
+<text x="526" y="111" text-anchor="middle">Button hidden</text>
 </g>
 <line class="fa-split" x1="399" y1="128" x2="653" y2="128"/>
 <g class="fa-edge fa-stay" data-edge="1"><rect class="fa-hit" x="403" y="134" width="246" height="17"/><text x="413" y="146.5"><tspan class="fa-ev">print-starts</tspan></text></g>
@@ -77,7 +77,7 @@
 <g class="fa-edge fa-stay" data-edge="5"><rect class="fa-hit" x="403" y="202" width="246" height="17"/><text x="413" y="214.5"><tspan class="fa-ev">gcode-loaded</tspan></text></g>
 <g class="fa-state" data-state="available">
 <path d="M375,347 H569 V420 H365 V357 Z"/>
-<text x="467" y="374" text-anchor="middle">Key shown</text>
+<text x="467" y="374" text-anchor="middle">Button shown</text>
 </g>
 <line class="fa-split" x1="365" y1="391" x2="569" y2="391"/>
 <g class="fa-edge fa-stay" data-edge="13"><rect class="fa-hit" x="369" y="397" width="196" height="17"/><text x="379" y="409.5"><tspan class="fa-ev">save-names</tspan><tspan class="fa-gd" dx="7">/ saved = skipped</tspan></text></g>

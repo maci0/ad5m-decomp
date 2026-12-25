@@ -63,12 +63,12 @@ stateDiagram-v2
 
 | State | Value | Kind | Meaning | Machine |
 | --- | --- | --- | --- | --- |
-| Preparing |  | initial | Extraction, leveling and the other steps before heating. Most buttons are refused. On entry: `pausedWhileHeating = 0`. |  |
-| Pre-heating | `1` | normal | Bed and nozzle warm up. The buttons work. |  |
+| Preparing |  | initial | Extraction, leveling and the other steps before heating run. Most buttons are refused. On entry: `pausedWhileHeating = 0`. |  |
+| Pre-heating | `1` | normal | The bed and nozzle warm up, and the buttons work. |  |
 | Printing | `2` | normal | The job sends the file. |  |
-| Pausing | `3` | normal | A box "Pause..." covers the page. |  |
+| Pausing | `3` | normal | The dialog "Pause..." covers the page. |  |
 | Paused | `4` | normal | The head is parked. The filament page may be opened. |  |
-| Resuming | `5` | normal | A box asks to wait while the nozzle heats. |  |
+| Resuming | `5` | normal | A dialog asks the user to wait while the nozzle heats. |  |
 | Cancelled | `6` | normal | The cancel dialog is on the screen. |  |
 | Finished | `7` | normal | The completion dialog shows the time used. |  |
 | Page closed |  | final | The home page returns. |  |
@@ -79,23 +79,23 @@ stateDiagram-v2
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Preparing | prepared |  | Pre-heating | The preparation lock ends and the page shows the heating step. |  |  | [`print_w7.cpp:149`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w7.cpp#L149) |
 | 1 | Pre-heating | gcode-starts |  | Printing | The nozzle is hot and the first lines are on their way. |  |  | [`print_ui.cpp:1008`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp#L1008) |
-| 2 | Preparing | cancelled |  | Cancelled | The owner cancels in the preparation window. |  | `homePrintCancel` | [`print_methods_w5.cpp:158`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w5.cpp#L158) |
-| 3 | Pre-heating | pause-accepted |  | Pausing | The "Pause..." box opens. The cloud services hear about it half a second later. | `pausedWhileHeating = 1` | `delayPauseStatus` | [`print_w25.cpp:213`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w25.cpp#L213) |
-| 4 | Printing | pause-accepted |  | Pausing | The "Pause..." box opens. The cloud services hear about it half a second later. | `pausedWhileHeating = 0` | `delayPauseStatus` | [`print_w25.cpp:213`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w25.cpp#L213) |
-| 5 | Printing | filament-out |  | Pausing | A message "Not detected the filament." opens and the program presses Pause itself. |  | `ConfirmDialog::setVisible`<br>`on_pause_clicked` | [`print_w12.cpp:167`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w12.cpp#L167) |
+| 2 | Preparing | cancelled |  | Cancelled | The user cancels in the preparation window. |  | `homePrintCancel` | [`print_methods_w5.cpp:158`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w5.cpp#L158) |
+| 3 | Pre-heating | pause-accepted |  | Pausing | The dialog "Pause..." opens. The cloud services hear about it half a second later. | `pausedWhileHeating = 1` | `delayPauseStatus` | [`print_w25.cpp:213`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w25.cpp#L213) |
+| 4 | Printing | pause-accepted |  | Pausing | The dialog "Pause..." opens. The cloud services hear about it half a second later. | `pausedWhileHeating = 0` | `delayPauseStatus` | [`print_w25.cpp:213`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w25.cpp#L213) |
+| 5 | Printing | filament-out |  | Pausing | The message "Not detected the filament." opens, and the application triggers Pause itself. |  | `ConfirmDialog::setVisible`<br>`on_pause_clicked` | [`print_w12.cpp:167`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w12.cpp#L167) |
 | 6 | Pausing | filament-out |  | Pausing | A pause is already running, so the report is ignored. |  |  | [`print_w12.cpp:151`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w12.cpp#L151) |
 | 7 | Paused | filament-out |  | Paused | The print is paused already, so the report is ignored. |  |  | [`print_w12.cpp:151`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w12.cpp#L151) |
-| 8 | Pausing | pause-finished |  | Paused | The box closes and the filament page is unlocked. |  | `printPauseToMain` | [`print_w10.cpp:67`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w10.cpp#L67) |
+| 8 | Pausing | pause-finished |  | Paused | The dialog closes and the filament page is unlocked. |  | `printPauseToMain` | [`print_w10.cpp:67`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w10.cpp#L67) |
 | 9 | Pausing | tap-resume |  | Pausing | Resume works only in the paused state, so the tap is dropped. |  |  | [`print_w22.cpp:248`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w22.cpp#L248) |
-| 10 | Paused | tap-resume | `!filament` | Paused | A message "Not detected the filament." opens and the print stays paused. | `refusal = 2` | `ConfirmDialog::setVisible` | [`print_w22.cpp:260`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w22.cpp#L260) |
+| 10 | Paused | tap-resume | `!filament` | Paused | The message "Not detected the filament." opens and the print stays paused. | `refusal = 2` | `ConfirmDialog::setVisible` | [`print_w22.cpp:260`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w22.cpp#L260) |
 | 11 | Paused | tap-resume | `pausedWhileHeating` | Resuming | The print was paused while heating, so both heaters get their targets again. | `refusal = 0` | `setRightNozzleTemp`<br>`setPlatformHeat` | [`print_w22.cpp:283`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w22.cpp#L283) |
-| 12 | Paused | tap-resume |  | Resuming | The job is told to go on. A box asks to wait for the heating. | `refusal = 0` | `resumeBuild` | [`print_w22.cpp:287`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w22.cpp#L287) |
-| 13 | Resuming | resume-finished |  | Printing | The box closes and the filament page is locked again. |  | `printBuildToMain` | [`print_w15.cpp:227`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w15.cpp#L227) |
+| 12 | Paused | tap-resume |  | Resuming | The job is told to go on. A dialog asks the user to wait for the heating. | `refusal = 0` | `resumeBuild` | [`print_w22.cpp:287`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w22.cpp#L287) |
+| 13 | Resuming | resume-finished |  | Printing | The dialog closes and the filament page is locked again. |  | `printBuildToMain` | [`print_w15.cpp:227`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w15.cpp#L227) |
 | 14 | any state | speed-up | `speed + 10 >= 150` | same state | The speed is at its upper limit of 150 percent and is sent again. | `speed = 150` | `M220` | [`print_methods_w4.cpp:430`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp#L430) |
 | 15 | any state | speed-up |  | same state | The speed rises by 10 percent and M220 is sent. | `speed += 10` | `M220` | [`print_ui.cpp:1061`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp#L1061) |
 | 16 | any state | speed-down | `speed - 10 <= 50` | same state | The speed is at its lower limit of 50 percent and is sent again. | `speed = 50` | `M220` | [`print_methods_w4.cpp:428`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp#L428) |
 | 17 | any state | speed-down |  | same state | The speed falls by 10 percent and M220 is sent. | `speed -= 10` | `M220` | [`print_ui.cpp:1053`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp#L1053) |
-| 18 | Preparing | tap-info |  | Preparing | A notice "Preparation. operation not allowed." shows for 2 seconds. | `refusal = 1` | `AutoCloseDialog::show` | [`ff_batch11_print_wifi.cpp:1678`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_print_wifi.cpp#L1678) |
+| 18 | Preparing | tap-info |  | Preparing | The notice "Preparation. operation not allowed." shows for 2 seconds. | `refusal = 1` | `AutoCloseDialog::show` | [`ff_batch11_print_wifi.cpp:1678`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_print_wifi.cpp#L1678) |
 | 19 | any state | tap-info |  | same state | The second page with temperatures, speed and fans opens. | `refusal = 0` |  | [`ff_batch11_print_wifi.cpp:1680`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_print_wifi.cpp#L1680) |
 | 20 | Pre-heating | cancelled |  | Cancelled | The job stops and the cancel dialog opens. |  | `homePrintCancel` | [`ff_batch11_print_wifi.cpp:1824`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_print_wifi.cpp#L1824) |
 | 21 | Printing | cancelled |  | Cancelled | The job stops and the cancel dialog opens. |  | `homePrintCancel` | [`ff_batch11_print_wifi.cpp:1824`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_print_wifi.cpp#L1824) |
@@ -121,7 +121,7 @@ stateDiagram-v2
 | `speed-up` | Speed plus | Raises the speed by 10 percent. |
 | `speed-down` | Speed minus | Lowers the speed by 10 percent. |
 | `tap-info` | Details | Opens the second page with settings. |
-| `cancelled` | Cancelled | The print job reports a cancel, or the owner cancels during preparation. |
+| `cancelled` | Cancelled | The print job reports a cancel, or the user cancels during preparation. |
 | `completed` | Completed | The print job reports the end of the file. |
 | `job-error` | Job error | The print job reports a failure. |
 | `close` | Close | The close button of the result dialog. |
@@ -132,10 +132,10 @@ stateDiagram-v2
 
 | Variable | Role | Type | Initial | Range or values | Meaning |
 | --- | --- | --- | ---: | --- | --- |
-| `filament` | input | bool | 1 |  | The filament sensor sees filament. |
+| `filament` | input | bool | 1 |  | The runout sensor sees filament. |
 | `pausedWhileHeating` | internal | bool | 0 |  | The pause came before the first line of G-code was sent. |
 | `speed` | internal | int | 100 | 50 to 150 | Print speed in percent. |
-| `powerCut` | output | bool | 0 |  | The power-off pin command was sent. |
+| `powerCut` | output | bool | 0 |  | The command for the power-off pin was sent. |
 | `refusal` | output | int | 0 | 0 = none, 1 = still preparing, 2 = no filament | Why the last tap did nothing. |
 
 ## Sources
@@ -165,7 +165,7 @@ stateDiagram-v2
 
 ## Open questions and notes
 
-- on_pause_clicked, on_stop_clicked, homePrintCancel, homePrintCompleted and continuePrint have no reconstructed body. The model uses their reported effects only.
-- The speed keys are offered in every state here. When the page shows them was not traced.
+- on_pause_clicked, on_stop_clicked, homePrintCancel, homePrintCompleted and continuePrint are not matched. The model uses their reported effects only.
+- The speed buttons are offered in every state here. When the page shows them was not traced.
 - Whether the power timer runs depends on settings that were not traced.
 - What follows a resume that only heats again is not covered.

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1243 523" width="1243" height="523" role="img" aria-labelledby="t d" data-machine="printer-heat-fans" data-body="0 82 1243 441">
-<title id="t">Heater and air fan commands</title><desc id="d">Requests from the screen and the phone app become G-code. A heater whose sensor reads below -10 degrees is switched off instead of heated. Three commands switch the air filter fans.</desc>
+<title id="t">Heater and air fan commands</title><desc id="d">Requests from the touchscreen and the phone app become G-code. A heater whose sensor reads below -10 degrees is switched off instead of heated. Three commands switch the air filter fans.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

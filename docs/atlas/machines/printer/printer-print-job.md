@@ -64,9 +64,9 @@ stateDiagram-v2
 | Preparing |  | initial | Homing, leveling and heating happen before the first line of the file. | [Preparing a print](printer-print-start.md) |
 | Printing | `2` | normal | Klipper runs the file. |  |
 | Pausing | `3` | normal | The dialog "Pause..." is open until the head is parked. |  |
-| Paused | `4` | normal | The head is parked and the resume key is active. |  |
+| Paused | `4` | normal | The head is parked and the Resume button is active. |  |
 | Filament there? |  | choice | The runout sensor is read before the print goes on. |  |
-| Resuming | `5` | normal | The heaters return to their targets. A dialog asks the owner to wait. |  |
+| Resuming | `5` | normal | The heaters return to their targets. A dialog asks the user to wait. |  |
 | Cancelled | `6` | normal | Klipper dropped the job. The cancel dialog is open. |  |
 | Complete | `7` | normal | The file is finished. The final dialog is open. |  |
 | Page closed |  | final | The print page is gone. |  |
@@ -76,10 +76,10 @@ stateDiagram-v2
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Preparing | first-line |  | Printing | The state becomes Play. With more than one object on the plate the key to skip objects appears. |  |  | [`print_ui.cpp:1008`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp#L1008) |
+| 0 | Preparing | first-line |  | Printing | The state becomes Play. With more than one object on the plate the button to skip objects appears. |  |  | [`print_ui.cpp:1008`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp#L1008) |
 | 1 | Printing | faster |  | Printing | The speed rises by 10 percent, up to 150, and is saved for the case of a power cut. | `speed = min(150, speed + 10)`<br>returns `M220 S<speed>` |  | [`print_ui.cpp:1061`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp#L1061) |
 | 2 | Printing | slower |  | Printing | The speed drops by 10 percent, down to 50, and is saved for the case of a power cut. | `speed = max(50, speed - 10)`<br>returns `M220 S<speed>` |  | [`print_ui.cpp:1053`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp#L1053) |
-| 3 | Printing | pause-report |  | Pausing | The state becomes Pause and the clouds are told half a second later. |  |  | [`print_w25.cpp:213`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w25.cpp#L213) |
+| 3 | Printing | pause-report |  | Pausing | The state becomes Pause and the cloud services are told half a second later. |  |  | [`print_w25.cpp:213`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w25.cpp#L213) |
 | 4 | Pausing | pause-done |  | Paused | The state becomes Paused and the dialog closes. |  |  | [`print_w10.cpp:67`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w10.cpp#L67) |
 | 5 | Paused | resume |  | Filament there? | Only a paused print can be resumed. |  |  | [`print_w22.cpp:250`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w22.cpp#L250) |
 | 6 | Filament there? | automatic | `!filament` | Paused | The message "Not detected the filament." appears and the print stays paused. |  |  | [`print_w22.cpp:260`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_w22.cpp#L260) |
@@ -97,11 +97,11 @@ stateDiagram-v2
 | 18 | Complete | close |  | Page closed | The unpacked model folder is deleted and the page closes. |  |  | [`print_methods_w4.cpp:420`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp#L420) |
 | 19 | Complete | platform-clear |  | Page closed | The final dialog closes without a tap on the screen. |  |  | [`print_ui.cpp:957`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp#L957) |
 | 20 | Complete | switch-off |  | Power off | The unpacked model folder is deleted and the power pin is set to 0. | returns `SET_PIN PIN=power_off VALUE=0` |  | [`print_methods_w4.cpp:517`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp#L517) |
-| 21 | Preparing | error |  | Page closed | The state returns to None, the buzzer sounds if it is enabled, the clouds are told, and the page closes. |  |  | [`print_methods_w4.cpp:576`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp#L576) |
-| 22 | Printing | error |  | Page closed | The state returns to None, the buzzer sounds if it is enabled, the clouds are told, and the page closes. |  |  | [`print_methods_w4.cpp:576`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp#L576) |
-| 23 | Pausing | error |  | Page closed | The state returns to None, the buzzer sounds if it is enabled, the clouds are told, and the page closes. |  |  | [`print_methods_w4.cpp:576`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp#L576) |
-| 24 | Paused | error |  | Page closed | The state returns to None, the buzzer sounds if it is enabled, the clouds are told, and the page closes. |  |  | [`print_methods_w4.cpp:576`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp#L576) |
-| 25 | Resuming | error |  | Page closed | The state returns to None, the buzzer sounds if it is enabled, the clouds are told, and the page closes. |  |  | [`print_methods_w4.cpp:576`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp#L576) |
+| 21 | Preparing | error |  | Page closed | The state returns to None, the buzzer sounds if it is enabled, the cloud services are told, and the page closes. |  |  | [`print_methods_w4.cpp:576`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp#L576) |
+| 22 | Printing | error |  | Page closed | The state returns to None, the buzzer sounds if it is enabled, the cloud services are told, and the page closes. |  |  | [`print_methods_w4.cpp:576`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp#L576) |
+| 23 | Pausing | error |  | Page closed | The state returns to None, the buzzer sounds if it is enabled, the cloud services are told, and the page closes. |  |  | [`print_methods_w4.cpp:576`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp#L576) |
+| 24 | Paused | error |  | Page closed | The state returns to None, the buzzer sounds if it is enabled, the cloud services are told, and the page closes. |  |  | [`print_methods_w4.cpp:576`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp#L576) |
+| 25 | Resuming | error |  | Page closed | The state returns to None, the buzzer sounds if it is enabled, the cloud services are told, and the page closes. |  |  | [`print_methods_w4.cpp:576`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/print_methods_w4.cpp#L576) |
 
 ## Events
 
@@ -110,15 +110,15 @@ stateDiagram-v2
 | `first-line` | Print starts | The file thread begins to send the print. |
 | `pause-report` | Pause begins | The print page is told that a pause began. |
 | `pause-done` | Pause finished | The head is parked. |
-| `resume` | Tap Resume | The owner continues the print. |
+| `resume` | Tap Resume | The user continues the print. |
 | `resume-done` | Resume finished | Klipper prints again. |
-| `cancel` | Confirm cancel | The owner confirms the question about cancelling. |
+| `cancel` | Confirm cancel | The user confirms the question about cancelling. |
 | `file-done` | End of file | Klipper writes "Done printing file". |
-| `error` | Printer error | The program is told that the print failed. |
-| `faster` | Tap faster | The owner taps the plus key for the speed. |
-| `slower` | Tap slower | The owner taps the minus key for the speed. |
+| `error` | Printer error | The application is told that the print failed. |
+| `faster` | Tap faster | The user taps the plus button for the speed. |
+| `slower` | Tap slower | The user taps the minus button for the speed. |
 | `platform-clear` | Platform cleared | The phone app or a desktop program reports an empty plate. |
-| `close` | Tap Close | The owner closes the final dialog. |
+| `close` | Tap Close | The user closes the final dialog. |
 | `switch-off` | Automatic power off | The option to switch off after printing takes effect. |
 
 ## Variables
@@ -126,7 +126,7 @@ stateDiagram-v2
 | Variable | Role | Type | Initial | Range or values | Meaning |
 | --- | --- | --- | ---: | --- | --- |
 | `filament` | input | bool | 1 |  | The runout sensor sees filament. |
-| `cancelled` | internal | bool | 0 |  | The owner confirmed a cancel. Late pause and resume reports are then ignored. |
+| `cancelled` | internal | bool | 0 |  | The user confirmed a cancel. Late pause and resume reports are then ignored. |
 | `speed` | output | int | 100 | 50 to 150 | Print speed in percent, sent as M220. |
 | `ignored` | output | int | 0 | 0 to  | Late reports that were dropped after a cancel. |
 
@@ -152,18 +152,18 @@ stateDiagram-v2
 
 ## Machines inside this one
 
-- [Filament runout](printer-filament-runout.md): The runout sensor reports missing filament. The printer posts error code E0113, and a running print pauses. Another stored error code keeps E0113 from being posted.
-- [Preparing a print](printer-print-start.md): The steps between the start key and the first line of the file: a preparation thread, an optional bed measurement, bed heating with a cooling fan for a bed that is too hot, and a three second pause.
-- [Skipping single objects](printer-exclude-objects.md): If one of several objects fails, the owner can skip it and print the rest. The last remaining object cannot be skipped. The list of skipped names is saved for a restart after a power cut.
+- [Filament runout](printer-filament-runout.md): When the runout sensor reports missing filament, the printer posts error code E0113 and a running print pauses. If another error code is already stored, E0113 is not posted.
+- [Preparing a print](printer-print-start.md): The steps between the Start button and the first line of the file: a preparation thread, an optional bed measurement, heating the bed (with a cooling fan if it is too hot), and a three second pause.
+- [Skipping single objects](printer-exclude-objects.md): If one of several objects fails, the user can skip it and print the rest. The last remaining object cannot be skipped. The list of skipped names is saved for a restart after a power cut.
 
 ## Findings
 
 - homePrintResumeFinish receives a success flag and tests it, but both branches write the same text, "- Printing -".
-- The speed keys and the app share one clamp, so a value from the app outside 50 to 150 percent is limited without a message.
+- The speed buttons and the phone app share one clamp, so a value from the app outside 50 to 150 percent is limited without a message.
 
 ## Open questions and notes
 
 - The state number is stored at offset 0x110 of the print page. A log function names all eight values: None, Heating, Play, Pause, Paused, Resuming, Stop, Complete.
 - No matched function assigns Heating (1), Stop (6) or Complete (7). The cancel and the end of the file are taken from the local print API note.
-- The functions behind the pause and cancel keys and the wiring of the printer error signal are not matched.
+- The functions behind the pause and cancel buttons and the wiring of the printer error signal are not matched.
 - Which setting triggers the automatic power off, and when, is not shown.

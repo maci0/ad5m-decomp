@@ -49,11 +49,11 @@ stateDiagram-v2
 
 | State | Value | Kind | Meaning | Machine |
 | --- | --- | --- | --- | --- |
-| Page 1/2 |  | initial | The first two blocks of printer data. |  |
-| Page 2/2 |  | normal | The other two blocks of printer data. |  |
+| Page 1/2 |  | initial | The page shows the first two blocks of printer data. |  |
+| Page 2/2 |  | normal | The page shows the other two blocks of printer data. |  |
 | Back button held |  | normal | A ten second timer runs while the finger stays down. |  |
-| Language list |  | normal | Thirteen language buttons. The current one is highlighted. |  |
-| Engineering console |  | normal | Raw G-code, fans, servo, motion tests, PID and configuration files. | [XY endurance test](ui-motion-soak.md) |
+| Language list |  | normal | The list has thirteen language buttons, and the current one is highlighted. |  |
+| Engineering console |  | normal | The console offers raw G-code, fans, servo, motion tests, PID tuning and the Klipper config files. | [XY endurance test](ui-motion-soak.md) |
 
 ## Transitions
 
@@ -69,16 +69,16 @@ stateDiagram-v2
 | 7 | Language list | pick-language |  | Page 1/2 | The choice goes to the page by signal and the dialog closes. |  | `confirmLanguage`<br>`close` | [`language_filament_ui.cpp:849`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/language_filament_ui.cpp#L849) |
 | 8 | Language list | close |  | Page 1/2 | The dialog closes without a change. |  |  | [`language_filament_ui.cpp:929`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/language_filament_ui.cpp#L929) |
 | 9 | Engineering console | second |  | Engineering console | The temperature line is appended to the log and the timer is set again. The log is never shortened here. |  | `getTemperatureStr` | [`ff_batch11_moreinfo.cpp:552`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp#L552) |
-| 10 | Engineering console | send-gcode |  | Engineering console | The typed line goes to the motion software unchecked and the answer is shown. | `commandsSent += 1` | `sendGcodeCmd` | [`more_info_w12.cpp:331`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/more_info_w12.cpp#L331) |
-| 11 | Engineering console | export-config | `!usbPresent` | Engineering console | A message "Please insert USB Disk !" opens. |  | `ConfirmDialog::show` | [`ff_batch10_ui_core.cpp:2093`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp#L2093) |
-| 12 | Engineering console | export-config |  | Engineering console | The files printer.cfg, printer.base.cfg and levelPrint.cfg are copied to the drive. | `filesSaved = 3` | `system`<br>`sync` | [`ff_batch10_ui_core.cpp:2106`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp#L2106) |
-| 13 | Engineering console | import-config | `!usbPresent` | Engineering console | A message "Please insert USB Disk !" opens. |  | `ConfirmDialog::show` | [`ff_batch10_ui_core.cpp:2123`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp#L2123) |
-| 14 | Engineering console | import-config |  | Engineering console | The files printer.cfg and printer.base.cfg are copied back. levelPrint.cfg stays on the drive. | `filesRestored = 2` | `system`<br>`sync` | [`ff_batch10_ui_core.cpp:2135`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp#L2135) |
+| 10 | Engineering console | send-gcode |  | Engineering console | The typed line goes to Klipper unchecked and the answer is shown. | `commandsSent += 1` | `sendGcodeCmd` | [`more_info_w12.cpp:331`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/more_info_w12.cpp#L331) |
+| 11 | Engineering console | export-config | `!usbPresent` | Engineering console | The message "Please insert USB Disk !" opens. |  | `ConfirmDialog::show` | [`ff_batch10_ui_core.cpp:2093`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp#L2093) |
+| 12 | Engineering console | export-config |  | Engineering console | The files printer.cfg, printer.base.cfg and levelPrint.cfg are copied to the stick. | `filesSaved = 3` | `system`<br>`sync` | [`ff_batch10_ui_core.cpp:2106`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp#L2106) |
+| 13 | Engineering console | import-config | `!usbPresent` | Engineering console | The message "Please insert USB Disk !" opens. |  | `ConfirmDialog::show` | [`ff_batch10_ui_core.cpp:2123`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp#L2123) |
+| 14 | Engineering console | import-config |  | Engineering console | The files printer.cfg and printer.base.cfg are copied back. levelPrint.cfg stays on the stick. | `filesRestored = 2` | `system`<br>`sync` | [`ff_batch10_ui_core.cpp:2135`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp#L2135) |
 | 15 | Engineering console | pid-plus |  | Engineering console | The number beside the button goes up by 5. | `pidField += 5` |  | [`ff_batch11_moreinfo.cpp:992`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp#L992) |
 | 16 | Engineering console | pid-start |  | Engineering console | The command always asks for 280 degrees. The number beside the button is not read. | `pidTarget = 280` | `PID_CALIBRATE` | [`ff_batch11_moreinfo.cpp:983`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp#L983) |
 | 17 | Engineering console | servo-step | `servoAngle > 270` | Engineering console | The angle passed 270, so it starts again at 10. | `servoSent = 10`<br>`servoAngle = 20` | `SET_SERVO` | [`moreinfo_close_w47.cpp:84`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/moreinfo_close_w47.cpp#L84) |
 | 18 | Engineering console | servo-step |  | Engineering console | The servo moves to the next angle, 10 degrees further. | `servoSent = servoAngle`<br>`servoAngle += 10` | `SET_SERVO` | [`moreinfo_close_w47.cpp:87`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/moreinfo_close_w47.cpp#L87) |
-| 19 | Engineering console | switch-server |  | Engineering console | The other server is stored in the configuration file. The log says that a restart is needed. | `testServer = !testServer` | `setUpdateTestEnv` | [`moreinfo_swenv_w62.cpp:47`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/moreinfo_swenv_w62.cpp#L47) |
+| 19 | Engineering console | switch-server |  | Engineering console | The other server is stored in the settings file. The log says that a restart is needed. | `testServer = !testServer` | `setUpdateTestEnv` | [`moreinfo_swenv_w62.cpp:47`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/moreinfo_swenv_w62.cpp#L47) |
 | 20 | Engineering console | close |  | Page 1/2 | The console closes. The weight block stays visible on the page. |  | `close` | [`ff_batch7_ui.cpp:262`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui.cpp#L262) |
 
 ## Events
@@ -95,8 +95,8 @@ stateDiagram-v2
 | `close` | Close | The close button of the open dialog. |
 | `second` | 1 s passes | The console timer runs out. |
 | `send-gcode` | Send | Sends the text of the input line. |
-| `export-config` | Get cfg | Copies the printer configuration to USB. |
-| `import-config` | Put cfg | Copies the printer configuration from USB. |
+| `export-config` | Get cfg | Copies the Klipper config files to the USB stick. |
+| `import-config` | Put cfg | Copies the Klipper config files back from the USB stick. |
 | `pid-plus` | PID plus | Raises the number beside the PID button. |
 | `pid-start` | PID start | Starts heater tuning. |
 | `servo-step` | Servo | Turns the servo one step further. |
@@ -106,10 +106,10 @@ stateDiagram-v2
 
 | Variable | Role | Type | Initial | Range or values | Meaning |
 | --- | --- | --- | ---: | --- | --- |
-| `usbPresent` | input | bool | 0 |  | A USB drive is plugged in. |
+| `usbPresent` | input | bool | 0 |  | A USB stick is plugged in. |
 | `commandsSent` | output | int | 0 |  | G-code lines typed into the console and sent. |
-| `filesSaved` | output | int | 0 |  | Configuration files copied to the USB drive in one tap. |
-| `filesRestored` | output | int | 0 |  | Configuration files copied back from the USB drive in one tap. |
+| `filesSaved` | output | int | 0 |  | Klipper config files copied to the USB stick in one tap. |
+| `filesRestored` | output | int | 0 |  | Klipper config files copied back from the USB stick in one tap. |
 | `pidField` | internal | int | 250 |  | Temperature shown next to the PID button. |
 | `pidTarget` | output | int | 0 |  | Temperature that the PID command asks for. |
 | `servoAngle` | internal | int | 20 | 10 to 280 | Angle for the next tap on the servo button. |
@@ -142,9 +142,9 @@ stateDiagram-v2
 
 ## Machines inside this one
 
-- [XY endurance test](ui-motion-soak.md): Two timers chase each other to repeat eight long moves. A tap on Stop counts only while the first timer runs: Start clears the stop flag at the beginning of every round.
+- [XY endurance test](ui-motion-soak.md): Two timers start each other to repeat eight long moves. A tap on Stop counts only while the first timer runs, because Start clears the stop flag at the beginning of every round.
 
 ## Open questions and notes
 
 - What a normal tap on Back does, and which of the two pages is open after the hold, was not traced.
-- The console can also restart the motion software, send M112, toggle single fans and store offsets. Those buttons work like the send button with fixed commands.
+- The console can also restart Klipper, send M112, toggle single fans and store offsets. Those buttons work like the send button with fixed commands.

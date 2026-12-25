@@ -44,7 +44,7 @@ stateDiagram-v2
 
 | State | Value | Kind | Meaning | Machine |
 | --- | --- | --- | --- | --- |
-| Blank |  | initial | Fresh start. The board knows no motors, heaters or sensors. |  |
+| Blank |  | initial | After a fresh start the board knows no motors, heaters or sensors. |  |
 | Creating objects |  | normal | The table exists and objects are being added. |  |
 | Frozen |  | normal | All remaining memory is one pool of move entries. The printer can work. |  |
 | Shut down |  | normal | A setup command came at the wrong time. The board refuses all setup commands. |  |

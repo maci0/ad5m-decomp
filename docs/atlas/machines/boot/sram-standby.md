@@ -49,9 +49,9 @@ stateDiagram-v2
 
 | State | Value | Kind | Meaning | Machine |
 | --- | --- | --- | --- | --- |
-| Program entered |  | initial | Own variables are cleared and the stack moves into SRAM. |  |
+| Program entered |  | initial | The program clears its own variables, and the stack moves into SRAM. |  |
 | First checksum |  | normal | The configured block of main memory is added up. |  |
-| Memory to sleep |  | normal | Other bus masters are locked out and the memory refreshes itself. |  |
+| Memory to sleep |  | normal | Other bus masters are locked out, and the memory refreshes itself. |  |
 | Clocks down |  | normal | The main clocks move to a slow source. |  |
 | Asleep |  | normal | The core stands still until an interrupt arrives. |  |
 | Counting down |  | normal | The core runs a counted loop. It does not sleep here. |  |

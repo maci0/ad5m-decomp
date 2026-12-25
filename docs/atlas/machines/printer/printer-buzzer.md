@@ -4,7 +4,7 @@ Generated from [`data/printer/printer-buzzer.json`](../../data/printer/printer-b
 
 [Atlas](../../README.md) / [Printing and motion control](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Printer control](printer-overview.md)
 
-One object plays tunes on the buzzer. A thread takes tune numbers from a queue. A failed print starts the thread and queues the first tune.
+One object plays tunes on the buzzer. Its thread takes tune numbers from a queue. A failed print starts the thread and queues the first tune.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/printer-buzzer)
 
@@ -42,7 +42,7 @@ stateDiagram-v2
 | State | Value | Kind | Meaning | Machine |
 | --- | --- | --- | --- | --- |
 | Not created |  | initial | Nobody has used the buzzer yet. |  |
-| Silent |  | normal | The object exists but no thread runs. Queued tunes wait. |  |
+| Silent |  | normal | The object exists, but no thread runs. Queued tunes wait. |  |
 | Player runs |  | normal | The thread looks at the queue. |  |
 
 ## Transitions
@@ -79,7 +79,7 @@ stateDiagram-v2
 
 | Variable | Role | Type | Initial | Range or values | Meaning |
 | --- | --- | --- | ---: | --- | --- |
-| `enabled` | input | bool | 1 |  | The buzzer setting of the owner. |
+| `enabled` | input | bool | 1 |  | The buzzer setting of the user. |
 | `thread_ok` | input | bool | 1 |  | The system can create a thread. |
 | `requested` | input | int | 6 | 1 = pwm1, 2 = pwm2, 3 = pwm3, 6 = pwm6 | Number of the PWM output that the caller names. |
 | `output` | internal | int | 0 |  | PWM output that the object uses. |

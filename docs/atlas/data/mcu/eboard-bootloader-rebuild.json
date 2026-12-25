@@ -5,7 +5,7 @@
   "parent": "mcu-overview",
   "subsystem": "mcu",
   "kind": "protocol",
-  "summary": "A drop-in replacement written from scratch for the same protocol. It adds time limits, checks block numbers and flash writes, and erases only the pages it needs.",
+  "summary": "A drop-in replacement for the factory bootloader, written from scratch for the same protocol. It adds time limits, checks block numbers and flash writes, and erases only the pages it needs.",
   "sources": [
     {
       "function": "Reset_Handler",
@@ -53,7 +53,7 @@
       "role": "input",
       "type": "bool",
       "init": 1,
-      "doc": "Length is 1 to 1024, the number is the expected one and the block fits into flash."
+      "doc": "The length is 1 to 1024, the number is the expected one and the block fits into flash."
     },
     {
       "name": "crc_ok",
@@ -74,7 +74,7 @@
       "role": "internal",
       "type": "bool",
       "init": 1,
-      "doc": "Stack address and start address of the firmware are both plausible."
+      "doc": "The stack address and the start address of the firmware are both plausible."
     },
     {
       "name": "written",
@@ -114,12 +114,12 @@
     {
       "id": "byte-a",
       "label": "'A' received",
-      "doc": "The printer wants to start the firmware."
+      "doc": "The host wants to start the firmware."
     },
     {
       "id": "byte-c",
       "label": "'C' received",
-      "doc": "The printer wants to load new firmware."
+      "doc": "The host wants to load new firmware."
     },
     {
       "id": "block",
@@ -157,7 +157,7 @@
     {
       "id": "checking",
       "label": "Checking block",
-      "doc": "Length of the pause, header and checksum are tested in this order.",
+      "doc": "The pauses between bytes, the header and the checksum are tested in this order.",
       "kind": "choice"
     },
     {
@@ -203,7 +203,7 @@
       "calls": [
         "usart1_init"
       ],
-      "doc": "The board waits for the printer's main processor.",
+      "doc": "The board waits for the host.",
       "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:447"
     },
     {
@@ -231,7 +231,7 @@
       "from": "ready",
       "to": "ready",
       "event": "byte-a",
-      "doc": "Without valid firmware the board gives no answer, so the printer can tell that something is wrong.",
+      "doc": "Without valid firmware the board gives no answer, so the host can tell that something is wrong.",
       "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:456"
     },
     {
@@ -257,7 +257,7 @@
       "actions": [
         "acks++"
       ],
-      "doc": "The printer repeats 'C' because it missed the first ACK. It gets another one.",
+      "doc": "The host repeats 'C' because it missed the first ACK. It gets another one.",
       "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:317"
     },
     {
@@ -278,7 +278,7 @@
       "calls": [
         "jump_to_app"
       ],
-      "doc": "The printer changed its mind. The old firmware is untouched and starts.",
+      "doc": "The host changed its mind. The old firmware is untouched and starts.",
       "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:325"
     },
     {
@@ -302,7 +302,7 @@
       "actions": [
         "naks++"
       ],
-      "doc": "A byte is more than 1 second late. The board asks for the block again.",
+      "doc": "A byte is more than 1 second late, so the board asks for the block again.",
       "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:358"
     },
     {
@@ -322,7 +322,7 @@
       "actions": [
         "naks++"
       ],
-      "doc": "The block is damaged. The board asks for it again.",
+      "doc": "The block is damaged, so the board asks for it again.",
       "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:375"
     },
     {
@@ -380,7 +380,7 @@
       "from": "download",
       "to": "ready",
       "event": "quiet",
-      "doc": "The printer went away for 10 seconds. The board drops the upload and sends \"Ready.\" again.",
+      "doc": "The host was silent for 10 seconds. The board drops the upload and sends \"Ready.\" again.",
       "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:313"
     },
     {
@@ -401,7 +401,7 @@
       "from": "after-upload",
       "to": "ready",
       "event": "byte-a",
-      "doc": "The new firmware is not valid. The board waits for another try.",
+      "doc": "The new firmware is not valid, so the board waits for another try.",
       "src": "lab/mcu-rebrew/src/eboard_iap/eboard_iap.c:342"
     },
     {

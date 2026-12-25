@@ -42,11 +42,11 @@
   ],
   "initial": "linux-running",
   "states": [
-    { "id": "linux-running", "label": "Linux runs", "doc": "The processor is in the normal world and OP-TEE waits." },
+    { "id": "linux-running", "label": "Linux runs", "doc": "The processor is in the normal world, and OP-TEE waits." },
     { "id": "wake-service", "label": "Wake service", "doc": "OP-TEE changes the wake list or the standby settings." },
     { "id": "vendor-service", "label": "Vendor service", "doc": "One of the vendor helpers runs." },
-    { "id": "power-service", "label": "Core power service", "machine": "psci-cpu-power", "doc": "The standard power interface for ARM processors." },
-    { "id": "suspend-service", "label": "Suspend service", "machine": "psci-system-suspend", "doc": "The part of the same interface that puts the whole system to sleep." }
+    { "id": "power-service", "label": "Core power service", "machine": "psci-cpu-power", "doc": "This is the standard power interface for ARM processors." },
+    { "id": "suspend-service", "label": "Suspend service", "machine": "psci-system-suspend", "doc": "This part of the same interface puts the whole system to sleep." }
   ],
   "transitions": [
     {

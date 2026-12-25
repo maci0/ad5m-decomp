@@ -23,7 +23,7 @@ stateDiagram-v2
     state "Kernel component" as s4
     state "Write FAT partition" as s5
     state "Library component" as s6
-    state "Controller component" as s7
+    state "Motion board component" as s7
     state "Finish" as s8
     state "Printer parked" as s9
     state "Next device" as s10
@@ -56,7 +56,7 @@ stateDiagram-v2
 | Kernel component |  | normal | The kernel installer looks for a kernel file. |  |
 | Write FAT partition |  | normal | Kernel, device tree and splash pictures on the first partition are replaced. |  |
 | Library component |  | normal | The encryption and helper libraries are replaced. |  |
-| Controller component |  | normal | The new controller firmware waits on the root file system. |  |
+| Motion board component |  | normal | The new motion board firmware waits on the root file system. |  |
 | Finish |  | normal | All data is written to the eMMC before the installer ends. |  |
 | Printer parked |  | final | The start script sleeps until the next restart. |  |
 | Next device |  | final | The start script unmounts the stick and tries the next device name. |  |
@@ -73,9 +73,9 @@ stateDiagram-v2
 | 5 | Kernel component | step | `has_kernel_file` | Write FAT partition | The first partition is mounted for writing. |  |  | [`fw-upgrade-mechanisms.md:165`](../../../../docs/board-notes/fw-upgrade-mechanisms.md#L165) |
 | 6 | Kernel component | step |  | Library component | Without a kernel file the first partition is left alone. |  |  | [`fw-upgrade-mechanisms.md:166`](../../../../docs/board-notes/fw-upgrade-mechanisms.md#L166) |
 | 7 | Write FAT partition | step |  | Library component | Kernel and device tree are replaced in place. There is no second copy, so a power cut here can stop Linux from starting. |  |  | [`fw-upgrade-mechanisms.md:170`](../../../../docs/board-notes/fw-upgrade-mechanisms.md#L170) |
-| 8 | Library component | step |  | Controller component | Klipper finds the new libraries at its next start. |  |  | [`fw-upgrade-mechanisms.md:185`](../../../../docs/board-notes/fw-upgrade-mechanisms.md#L185) |
-| 9 | Controller component | step | `has_controller` | Finish | The flag is set. The controllers themselves are flashed at the next start. | `update_flag = 1` |  | [`fw-upgrade-mechanisms.md:60`](../../../../docs/board-notes/fw-upgrade-mechanisms.md#L60) |
-| 10 | Controller component | step |  | Finish | Without new controller firmware the flag is not set. |  |  | [`fw-upgrade-mechanisms.md:128`](../../../../docs/board-notes/fw-upgrade-mechanisms.md#L128) |
+| 8 | Library component | step |  | Motion board component | Klipper finds the new libraries at its next start. |  |  | [`fw-upgrade-mechanisms.md:185`](../../../../docs/board-notes/fw-upgrade-mechanisms.md#L185) |
+| 9 | Motion board component | step | `has_controller` | Finish | The Update flag is set. The motion boards themselves are flashed at the next start. | `update_flag = 1` |  | [`fw-upgrade-mechanisms.md:60`](../../../../docs/board-notes/fw-upgrade-mechanisms.md#L60) |
+| 10 | Motion board component | step |  | Finish | Without new motion board firmware the flag is not set. |  |  | [`fw-upgrade-mechanisms.md:128`](../../../../docs/board-notes/fw-upgrade-mechanisms.md#L128) |
 | 11 | Finish | step | `script_ok` | Printer parked | The installer reports success. | returns `0` |  | [`fw-upgrade-mechanisms.md:45`](../../../../docs/board-notes/fw-upgrade-mechanisms.md#L45) |
 | 12 | Finish | step |  | Next device | The installer reports an error. |  |  | [`fw-upgrade-mechanisms.md:51`](../../../../docs/board-notes/fw-upgrade-mechanisms.md#L51) |
 
@@ -91,10 +91,10 @@ stateDiagram-v2
 | --- | --- | --- | ---: | --- | --- |
 | `copy_good` | input | bool | 1 |  | A copied file has the same checksum as its source. |
 | `has_kernel_file` | input | bool | 1 |  | The kernel component contains the file uImage. |
-| `has_controller` | input | bool | 1 |  | The package brings new firmware for the motion controllers. |
+| `has_controller` | input | bool | 1 |  | The package brings new firmware for the motion boards. |
 | `script_ok` | input | bool | 1 |  | The installer ends with a success code. |
 | `copies` | output | int | 0 |  | Number of attempts to copy the start script. |
-| `update_flag` | output | bool | 0 |  | The next start will flash the motion controllers. |
+| `update_flag` | output | bool | 0 |  | The next start will flash the motion boards. |
 
 ## Sources
 

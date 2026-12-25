@@ -1,21 +1,78 @@
 [
-  {"term": "AppClient", "meaning": "The class behind the current FlashForge cloud: registration, status upload and remote commands."},
-  {"term": "FlashCloud", "meaning": "The older FlashForge cloud. Its client, FlashClient, still runs beside the newer one if it is enabled."},
-  {"term": "Polar Cloud", "meaning": "A print service of another vendor that the printer can join. It uses socket.io."},
-  {"term": "Registration", "meaning": "The request that introduces the printer to the cloud. The answer holds a token and the credentials for messaging."},
-  {"term": "Token", "meaning": "A secret text from the server that the printer sends along with later requests to identify itself."},
-  {"term": "MQTT", "meaning": "A small protocol for messages between devices and a server. A client subscribes to topics and gets every message sent to them."},
-  {"term": "Broker", "meaning": "The server in an MQTT network. It passes messages from senders to subscribers."},
-  {"term": "Topic", "meaning": "The name under which MQTT messages are sent. The printer subscribes to topics of its own."},
-  {"term": "NIM", "meaning": "NetEase IM, a chat service that this firmware uses as a second channel for status messages."},
-  {"term": "HTTP fallback", "meaning": "Polling for commands over HTTP while the MQTT link is down."},
-  {"term": "Heartbeat", "meaning": "A short request sent at regular times to show that a device is alive. Here its answer also says whether a command is waiting."},
-  {"term": "Domain manager", "meaning": "The class that looks up which cloud server is responsible for the region of the printer."},
-  {"term": "Backoff", "meaning": "Waiting longer after each failed attempt, so that many printers do not flood a server that is in trouble."},
-  {"term": "OSS", "meaning": "Object Storage Service, the file storage of Alibaba Cloud. Log archives and firmware packages are kept there."},
-  {"term": "HMAC", "meaning": "A signature made from a message and a shared secret. The receiver needs the same secret to check it."},
-  {"term": "Cloud slicing", "meaning": "Turning a 3D model into printer commands on a server instead of a PC."},
-  {"term": "Package", "meaning": "One part of a firmware update. The types are kernel, control, library and software."},
-  {"term": "MD5", "meaning": "A checksum that finds transfer errors. It does not protect against somebody who changes file and checksum together."},
-  {"term": "Unbinding", "meaning": "Removing the printer from a cloud account, so that another user can add it."}
+  {
+    "term": "AppClient",
+    "meaning": "The class behind the current FlashForge cloud: registration, status upload and remote commands."
+  },
+  {
+    "term": "FlashCloud",
+    "meaning": "The older FlashForge cloud. Settings has a panel to switch it on and pair the printer. Its client, FlashClient, still runs beside the newer one if it is enabled."
+  },
+  {
+    "term": "Polar Cloud",
+    "meaning": "A print service of another vendor that the printer can join. It uses socket.io."
+  },
+  {
+    "term": "Registration",
+    "meaning": "The request that introduces the printer to the cloud. The answer holds a token and the credentials for messaging."
+  },
+  {
+    "term": "Token",
+    "meaning": "A secret text from the server that the printer sends along with later requests to identify itself."
+  },
+  {
+    "term": "MQTT",
+    "meaning": "A small protocol for messages between devices and a server. A client subscribes to topics and gets every message sent to them."
+  },
+  {
+    "term": "Broker",
+    "meaning": "The server in an MQTT network. It passes messages from senders to subscribers."
+  },
+  {
+    "term": "Topic",
+    "meaning": "The name under which MQTT messages are sent. The printer subscribes to topics of its own."
+  },
+  {
+    "term": "NIM",
+    "meaning": "NetEase IM, a chat service that this firmware uses as a second channel for status messages."
+  },
+  {
+    "term": "HTTP fallback",
+    "meaning": "Polling for commands over HTTP while the MQTT link is down."
+  },
+  {
+    "term": "Heartbeat",
+    "meaning": "A short request sent at regular times to show that a device is alive. Here its answer also says whether a command is waiting."
+  },
+  {
+    "term": "Domain manager",
+    "meaning": "The class that looks up which cloud server is responsible for the region of the printer."
+  },
+  {
+    "term": "Backoff",
+    "meaning": "Waiting longer after each failed attempt, so that many printers do not flood a server that is in trouble."
+  },
+  {
+    "term": "OSS",
+    "meaning": "Object Storage Service, the file storage of Alibaba Cloud. Log archives and firmware packages are kept there."
+  },
+  {
+    "term": "HMAC",
+    "meaning": "A signature made from a message and a shared secret. The receiver needs the same secret to check it."
+  },
+  {
+    "term": "Cloud slicing",
+    "meaning": "Turning a 3D model into printer commands on a server instead of a PC."
+  },
+  {
+    "term": "Package",
+    "meaning": "One part of a firmware update. The types are kernel, control, library and software."
+  },
+  {
+    "term": "MD5",
+    "meaning": "A checksum that finds transfer errors. It does not protect against somebody who changes file and checksum together."
+  },
+  {
+    "term": "Unbinding",
+    "meaning": "Removing the printer from a cloud account, so that another user can add it."
+  }
 ]

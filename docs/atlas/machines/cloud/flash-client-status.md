@@ -1,10 +1,10 @@
-# Legacy cloud print status
+# FlashCloud print status
 
 Generated from [`data/cloud/flash-client-status.json`](../../data/cloud/flash-client-status.json) by `make atlas`. Do not edit.
 
 [Atlas](../../README.md) / [Cloud services](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Cloud services](cloud-overview.md)
 
-The older FlashCloud client keeps a printer status and a job status. Every change is sent two seconds later, and what is sent is the status at that moment, not the one that caused it.
+The older FlashCloud client keeps a printer status and a job status. Every change is sent two seconds later. What is sent is the status at that moment, not the one that caused the message.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/flash-client-status)
 
@@ -12,7 +12,7 @@ The older FlashCloud client keeps a printer status and a job status. Every chang
 | --- | --- | ---: | ---: | --- |
 | fsm | 2 (feature) | 6 | 18 | `PrinterStatus.status, detail.jobStatus` |
 
-![State diagram: Legacy cloud print status](../../svg/cloud/flash-client-status.svg)
+![State diagram: FlashCloud print status](../../svg/cloud/flash-client-status.svg)
 
 ```mermaid
 stateDiagram-v2
@@ -90,9 +90,9 @@ stateDiagram-v2
 | `resume` | Resume | The job is resumed. |
 | `cancel` | Cancel | The job is cancelled. |
 | `complete` | Complete | The job is finished. |
-| `idle` | Back to idle | The user closes the print screen. |
+| `idle` | Back to idle | The user closes the print page. |
 | `error` | Error | The job fails before or during the start. |
-| `two-seconds` | 2 s | The delay of one waiting status message ends. |
+| `two-seconds` | 2 s pass | The delay of one waiting status message ends. |
 | `stop` | Stop | The FlashCloud client is stopped. |
 
 ## Variables

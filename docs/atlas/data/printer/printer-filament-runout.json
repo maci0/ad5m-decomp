@@ -5,7 +5,7 @@
   "parent": "printer-print-job",
   "subsystem": "printer",
   "kind": "flags",
-  "summary": "The runout sensor reports missing filament. The printer posts error code E0113, and a running print pauses. Another stored error code keeps E0113 from being posted.",
+  "summary": "When the runout sensor reports missing filament, the printer posts error code E0113 and a running print pauses. If another error code is already stored, E0113 is not posted.",
   "sources": [
     {
       "function": "SerialObject::setE0Filament",
@@ -87,7 +87,7 @@
         "1": "E0113",
         "2": "another code"
       },
-      "doc": "Error code that the clouds and the app can read."
+      "doc": "Error code that the cloud services and the phone app can read."
     },
     {
       "name": "pauses",
@@ -127,7 +127,7 @@
     {
       "id": "resume",
       "label": "Tap Resume",
-      "doc": "The owner continues the paused print."
+      "doc": "The user continues the paused print."
     }
   ],
   "initial": "clear",
@@ -248,7 +248,7 @@
       "calls": [
         "Print::on_pause_clicked"
       ],
-      "doc": "The message \"Not detected the filament.\" opens and the print pauses as if the pause key had been pressed.",
+      "doc": "The message \"Not detected the filament.\" opens and the print pauses as if the Pause button had been tapped.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w12.cpp:167"
     },
     {
@@ -272,7 +272,7 @@
     }
   ],
   "notes": [
-    "The code that reads e0_sensor from the Klipper status and sends the notice has no matched body. In the model the notice is only sent while E0113 is posted."
+    "The code that reads e0_sensor from the Klipper status and sends the notice is not matched. In the model the notice is only sent while E0113 is posted."
   ],
   "findings": [
     "No matched function clears a code other than E0113, and the reset after a failed print leaves the text in place. After such an error the runout code is not posted any more.",

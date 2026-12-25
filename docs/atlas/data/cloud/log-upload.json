@@ -41,7 +41,7 @@
   "transitions": [
     {"from": "idle", "to": "packing", "event": "request", "actions": ["uploaded = 0"], "doc": "A thread starts to pack the log files.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:819"},
     {"from": "failed", "to": "packing", "event": "request", "actions": ["uploaded = 0"], "doc": "A new request starts from the beginning.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:819"},
-    {"from": "packing", "to": "asking", "event": "packed", "guard": "!haveToken", "doc": "The token is missing. That is logged, and the upload goes on without it.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w10.cpp:668"},
+    {"from": "packing", "to": "asking", "event": "packed", "guard": "!haveToken", "doc": "The token is missing. The application logs that and goes on without it.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w10.cpp:668"},
     {"from": "packing", "to": "asking", "event": "packed", "doc": "The archive and the token go to the uploader.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w10.cpp:670"},
     {"from": "asking", "to": "failed", "event": "config-reply", "guard": "!configOk", "returns": "false", "doc": "The cloud gave no storage address.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/oss_log_uploader.cpp:124"},
     {"from": "asking", "to": "open-file", "event": "config-reply", "doc": "The printer has an address and prepares the file.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/oss_log_uploader.cpp:128"},

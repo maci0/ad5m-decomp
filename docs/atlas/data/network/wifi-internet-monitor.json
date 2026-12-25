@@ -29,7 +29,7 @@
   ],
   "events": [
     {"id": "start", "label": "Start", "doc": "The Wi-Fi code starts the monitor."},
-    {"id": "ten-seconds", "label": "10 s", "doc": "The pause between two rounds ends."}
+    {"id": "ten-seconds", "label": "10 s pass", "doc": "The pause between two rounds ends."}
   ],
   "initial": "not-started",
   "states": [

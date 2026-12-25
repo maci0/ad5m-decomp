@@ -1,6 +1,6 @@
 {
   "id": "printer-precheck",
-  "title": "File page before a print",
+  "title": "File preview before a print",
   "level": 2,
   "parent": "printer-overview",
   "subsystem": "printer",
@@ -129,7 +129,7 @@
       "role": "output",
       "type": "bool",
       "init": 0,
-      "doc": "The keys for the next and previous plate are visible."
+      "doc": "The buttons for the next and previous plate are visible."
     },
     {
       "name": "refused",
@@ -148,7 +148,7 @@
     {
       "id": "open",
       "label": "Page opens",
-      "doc": "20 milliseconds after the page is built."
+      "doc": "20 milliseconds have passed since the page was built."
     },
     {
       "id": "unpacked",
@@ -168,27 +168,27 @@
     {
       "id": "toggle-leveling",
       "label": "Tap leveling",
-      "doc": "The owner taps the leveling box."
+      "doc": "The user taps the leveling box."
     },
     {
       "id": "print",
       "label": "Tap Print",
-      "doc": "The owner starts the job."
+      "doc": "The user starts the job."
     },
     {
       "id": "copy",
       "label": "Tap Copy",
-      "doc": "The owner copies the file to the printer."
+      "doc": "The user copies the file to the printer."
     },
     {
       "id": "remove",
       "label": "Tap Delete",
-      "doc": "The owner deletes the file."
+      "doc": "The user deletes the file."
     },
     {
       "id": "close",
       "label": "Tap Close",
-      "doc": "The owner leaves the page."
+      "doc": "The user leaves the page."
     }
   ],
   "initial": "opening",
@@ -206,19 +206,19 @@
     {
       "id": "ready",
       "label": "Ready",
-      "doc": "The page shows the file and waits for the owner."
+      "doc": "The page shows the file and waits for the user."
     },
     {
       "id": "checks",
       "label": "Start checks",
       "kind": "choice",
-      "doc": "Sensors first, then a running job."
+      "doc": "The sensors are checked first, then whether a job is running."
     },
     {
       "id": "sent",
       "label": "Sent to print",
       "kind": "final",
-      "doc": "The job request left the page."
+      "doc": "The job request has left the page."
     },
     {
       "id": "copying",
@@ -267,7 +267,7 @@
         "plate_keys = 1",
         "details = 1"
       ],
-      "doc": "The dialog closes, the details are read, and two keys select between the plates.",
+      "doc": "The dialog closes, the details are read, and two buttons select between the plates.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_extra.cpp:784"
     },
     {
@@ -284,14 +284,14 @@
       "from": "unpacking",
       "to": "ready",
       "event": "thread-fails",
-      "doc": "The dialog closes at once. Nothing was unpacked and no details are read.",
+      "doc": "The dialog closes at once. Nothing was unpacked, and no details are read.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/pre_build_w6.cpp:77"
     },
     {
       "from": "unpacking",
       "to": "unpacking",
       "event": "usb-removed",
-      "doc": "The close key disappears, but the page stays because the unpack thread still runs.",
+      "doc": "The close button disappears, but the page stays because the unpack thread still runs.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/pre_build_w6.cpp:51"
     },
     {
@@ -382,6 +382,6 @@
   ],
   "notes": [
     "The code that reads the details, getFileInfo, is not shown here; it may set the leveling box.",
-    "Which keys are visible for a file on the printer and for a file on a stick is not modelled."
+    "Which buttons are visible for a file on the printer and for a file on a stick is not modelled."
   ]
 }

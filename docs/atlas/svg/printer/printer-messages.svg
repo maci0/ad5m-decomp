@@ -55,16 +55,16 @@
 <text class="fa-ac" x="338.5" y="383" text-anchor="middle">/ dumps += 1</text>
 </g>
 <g class="fa-edge" data-edge="6">
-<path class="fa-line" d="M374,433 L374,420 L383,411 L396,411 L405,402 L405,328 L396,319 L388,319 L379,310 L379,297" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M374,433 L374,420 L383,411 L396,411 L405,402 L405,328 L396,319 L388,319 L379,310 L379,297"/>
+<path class="fa-line" d="M383,433 L383,420 L392,411 L396,411 L405,402 L405,328 L396,319 L388,319 L379,310 L379,297" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M383,433 L383,420 L392,411 L396,411 L405,402 L405,328 L396,319 L388,319 L379,310 L379,297"/>
 </g>
 <g class="fa-edge" data-edge="8">
-<path class="fa-line" d="M419,297 L419,324 L428,333 L461,333 L470,342 L470,405.5 L475.5,411 L475.5,411 L481,416.5 L481,433" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M419,297 L419,324 L428,333 L461,333 L470,342 L470,405.5 L475.5,411 L475.5,411 L481,416.5 L481,433"/>
+<path class="fa-line" d="M419,297 L419,324 L428,333 L461,333 L470,342 L470,402 L479,411 L488,411 L497,420 L497,433" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M419,297 L419,324 L428,333 L461,333 L470,342 L470,402 L479,411 L488,411 L497,420 L497,433"/>
 <rect class="fa-lbg" x="428" y="355" width="83" height="34"/>
 <text class="fa-ev" x="469.5" y="369" text-anchor="middle">recv-error</text>
 <text class="fa-ac" x="469.5" y="383" text-anchor="middle">/ return -1</text>
 </g>
 <g class="fa-edge" data-edge="9">
-<path class="fa-line" d="M521,433 L521,420 L530,411 L555,411 L564,402 L564,328 L555,319 L467,319 L458,310 L458,297" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M521,433 L521,420 L530,411 L555,411 L564,402 L564,328 L555,319 L467,319 L458,310 L458,297"/>
+<path class="fa-line" d="M537,433 L537,420 L546,411 L555,411 L564,402 L564,328 L555,319 L467,319 L458,310 L458,297" marker-end="url(#fa-arrow)"/><path class="fa-hit" d="M537,433 L537,420 L546,411 L555,411 L564,402 L564,328 L555,319 L467,319 L458,310 L458,297"/>
 <rect class="fa-lbg" x="525" y="362" width="78" height="20"/>
 <text class="fa-ev" x="564" y="376" text-anchor="middle">call-again</text>
 </g>
@@ -98,8 +98,8 @@
 <g class="fa-edge fa-stay" data-edge="1"><rect class="fa-hit" x="224" y="257" width="270" height="17"/><text x="234" y="269.5"><tspan class="fa-ev">readable</tspan><tspan class="fa-gd" dx="7">[chunk == 0] / empty_reads += 1</tspan></text></g>
 <g class="fa-edge fa-stay" data-edge="7"><rect class="fa-hit" x="224" y="274" width="270" height="17"/><text x="234" y="286.5"><tspan class="fa-ev">select-error</tspan></text></g>
 <g class="fa-state" data-state="dump">
-<path d="M313,433 H410 V477 H303 V443 Z"/>
-<text x="356.5" y="460" text-anchor="middle">Dump logs</text>
+<path d="M306,433 H426 V477 H296 V443 Z"/>
+<text x="361" y="460" text-anchor="middle">Collect logs</text>
 </g>
 <g class="fa-state fa-choice" data-state="received">
 <path d="M157,433 H254 V477 H147 V443 Z"/>
@@ -114,7 +114,7 @@
 <text x="239.5" y="51" text-anchor="middle">Sort by id</text>
 </g>
 <g class="fa-state" data-state="failed">
-<path d="M450,433 H562 V477 H440 V443 Z"/>
-<text x="501" y="460" text-anchor="middle">Read failed</text>
+<path d="M466,433 H578 V477 H456 V443 Z"/>
+<text x="517" y="460" text-anchor="middle">Read failed</text>
 </g>
 </g></svg>

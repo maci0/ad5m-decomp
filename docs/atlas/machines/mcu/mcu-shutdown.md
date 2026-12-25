@@ -4,7 +4,7 @@ Generated from [`data/mcu/mcu-shutdown.json`](../../data/mcu/mcu-shutdown.json) 
 
 [Atlas](../../README.md) / [Motion boards and their tools](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Motion boards](mcu-overview.md)
 
-How a board stops everything after a fault, keeps the first reason, and gets back to work by a clear command or a chip restart.
+How a board stops everything after a fault, keeps the first reason, and gets back to work through a clear command or a chip restart.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/mcu-shutdown)
 
@@ -42,7 +42,7 @@ stateDiagram-v2
 
 | State | Value | Kind | Meaning | Machine |
 | --- | --- | --- | --- | --- |
-| Running | `0` | initial | Normal operation. All commands are accepted. |  |
+| Running | `0` | initial | The board works normally and accepts all commands. |  |
 | Stopping | `2` | normal | Interrupts are off while heaters, motors and other outputs are put into their shutdown position. |  |
 | Shut down | `1` | normal | The board still answers, but refuses every command that is not marked as safe in shutdown. |  |
 | Chip restarted |  | final | The processor restarts. All settings and object ids are gone. |  |
@@ -85,7 +85,7 @@ stateDiagram-v2
 | `request` | input | int | 24 | 2 = Shutdown cleared when not shutdown, 3 = Timer too close, 4 = sentinel timer called, 8 = Command request, 15 = Move queue overflow, 24 = Stepper too far in past, 26 = ADC out of range | Message number of the check that fails next, from lookup_static_string_id. |
 | `reason` | internal | int | 0 | 0 = none yet, 2 = Shutdown cleared when not shutdown, 3 = Timer too close, 4 = sentinel timer called, 8 = Command request, 15 = Move queue overflow, 24 = Stepper too far in past, 26 = ADC out of range | Stored shutdown reason that the host is told about. |
 | `reports` | output | int | 0 |  | How many shutdown messages the board has sent. |
-| `warm` | output | bool | 0 |  | Backup register holds 0x1234, so the extruder board bootloader starts the application by itself. |
+| `warm` | output | bool | 0 |  | Backup register holds 0x1234, so the extruder board bootloader starts the firmware by itself. |
 
 ## Sources
 

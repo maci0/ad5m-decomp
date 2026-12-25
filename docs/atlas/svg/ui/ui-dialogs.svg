@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1114 634" width="1114" height="634" role="img" aria-labelledby="t d" data-machine="ui-dialogs" data-body="0 82 1114 552">
-<title id="t">Dialog family</title><desc id="d">Each dialog class keeps one global pointer. A second message replaces the text of the open box instead of adding another one. Notices and the calibration question close by themselves.</desc>
+<title id="t">Dialogs and notices</title><desc id="d">Each dialog class keeps one global pointer. A second message replaces the text of the open dialog instead of adding another one. Notices and the calibration question close by themselves.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
@@ -26,7 +26,7 @@
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
 <path class="fa-bg" d="M16,0 H1114 V634 H0 V16 Z"/>
-<g class="fa-header"><text class="fa-title" x="24" y="38">Dialog family</text>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Dialogs and notices</text>
 <text class="fa-sub" x="24" y="58">Lifecycle, level 2, ui: 5 states, 14 transitions</text>
 <line class="fa-rule" x1="24" y1="72" x2="1090" y2="72"/></g>
 <g class="fa-body" transform="translate(0.0,82)">

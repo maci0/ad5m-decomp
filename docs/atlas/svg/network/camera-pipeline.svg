@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 787 977" width="787" height="977" role="img" aria-labelledby="t d" data-machine="camera-pipeline" data-body="0 82 787 895">
-<title id="t">Camera on and off</title><desc id="d">Opening and closing the camera runs in a separate thread. Every five seconds the application takes a still picture, and ten failures in a row make it close and open the camera again.</desc>
+<title id="t">Camera on and off</title><desc id="d">Opening and closing the camera runs in a separate thread. Every five seconds the application takes a still picture. Ten failures in a row make it close and open the camera again.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

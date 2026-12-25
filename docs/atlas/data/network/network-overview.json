@@ -5,7 +5,7 @@
   "parent": "ad5m",
   "subsystem": "network",
   "kind": "fsm",
-  "summary": "The touchscreen application uses one network at a time: Wi-Fi, Ethernet or its own hotspot. The stored printer address decides whether LAN discovery, the LAN server and the cloud clients run.",
+  "summary": "The touchscreen application uses one network at a time: Wi-Fi, Ethernet or its own hotspot. The stored printer address decides whether LAN discovery, the LAN HTTP server and the cloud clients run.",
   "stateVar": "m_wifiVal, the network type of the main window",
   "sources": [
     {"function": "GuiderWifi::on_switchWifi_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/guider_wifi_w4.cpp", "va": "0x23883c", "basis": "source"},
@@ -25,7 +25,7 @@
   ],
   "variables": [
     {"name": "netType", "role": "output", "type": "int", "init": 0, "min": 0, "max": 4, "values": {"0": "none", "1": "Wi-Fi", "2": "Ethernet", "3": "hotspot", "4": "also treated as Ethernet, setter not found"}, "doc": "Network type kept by the main window."},
-    {"name": "hasAddress", "role": "output", "type": "bool", "init": 0, "doc": "The main window stores an address. The LAN server needs one."},
+    {"name": "hasAddress", "role": "output", "type": "bool", "init": 0, "doc": "The main window stores an address. The LAN HTTP server needs one."},
     {"name": "cloudAllowed", "role": "output", "type": "bool", "init": 0, "doc": "The address belongs to a network with a way out, so the cloud links may run."}
   ],
   "events": [
@@ -50,7 +50,7 @@
     {"id": "ethernet-waiting", "label": "Waiting for Ethernet", "value": "0 or 2", "doc": "The printer asks for an address on the wired interface.", "machine": "ethernet-connect"},
     {"id": "ethernet", "label": "Ethernet", "value": "2", "doc": "The wired interface has an address and the network services run.", "machine": "network-services-start"},
     {"id": "hotspot-starting", "label": "Starting hotspot", "doc": "A thread turns the radio into an access point."},
-    {"id": "hotspot", "label": "Hotspot", "value": "3", "doc": "Other devices connect straight to the printer. There is no internet."}
+    {"id": "hotspot", "label": "Hotspot", "value": "3", "doc": "Other devices connect straight to the printer. There is no internet access."}
   ],
   "transitions": [
     {"from": "none", "to": "wifi-joining", "event": "wifi-on", "actions": ["netType = 0", "hasAddress = 0", "cloudAllowed = 0"], "doc": "Hotspot and Ethernet are switched off in the settings and the radio starts.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/guider_wifi_w4.cpp:388"},
@@ -76,13 +76,13 @@
     {"from": "wifi", "to": "hotspot-starting", "event": "hotspot-on", "actions": ["netType = 0", "hasAddress = 0", "cloudAllowed = 0"], "doc": "The printer leaves its Wi-Fi network and opens its own.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/network_hot_w50.cpp:161"},
     {"from": "ethernet", "to": "hotspot-starting", "event": "hotspot-on", "actions": ["netType = 0", "hasAddress = 0", "cloudAllowed = 0"], "doc": "The printer stops using Ethernet and opens its own network.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/network_hot_w50.cpp:161"},
     {"from": "ethernet-waiting", "to": "hotspot-starting", "event": "hotspot-on", "actions": ["netType = 0"], "doc": "The printer stops waiting for Ethernet and opens its own network.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/network_hot_w50.cpp:161"},
-    {"from": "hotspot-starting", "to": "hotspot", "event": "hotspot-up", "actions": ["netType = 3", "hasAddress = 1", "cloudAllowed = 0"], "doc": "The printer has its fixed hotspot address. The LAN server starts and the cloud links stay closed.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/network_hot_w5.cpp:158"},
+    {"from": "hotspot-starting", "to": "hotspot", "event": "hotspot-up", "actions": ["netType = 3", "hasAddress = 1", "cloudAllowed = 0"], "doc": "The printer has its fixed hotspot address. The LAN HTTP server starts and the cloud links stay closed.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/network_hot_w5.cpp:158"},
     {"from": "hotspot", "to": "none", "event": "hotspot-off", "actions": ["netType = 0", "hasAddress = 0"], "doc": "The access point stops and the address is cleared.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/network_hot_w5.cpp:168"},
     {"from": "hotspot-starting", "to": "none", "event": "hotspot-off", "doc": "The start thread is stopped, then the access point.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/network_hot_w5.cpp:174"}
   ],
   "notes": [
     "The handlers for a joined Wi-Fi network (connectWifiSuccess) and for opening the hotspot (openHotspot) are not matched. That they set type 1 and drop the old address is read from the code around them.",
-    "The Wi-Fi switch is taken from the first-start guide. The switch in the network settings has no matched body yet."
+    "The Wi-Fi switch is taken from the setup guide. The switch in the network settings is not matched."
   ],
   "findings": [
     "Pulling an unused Ethernet cable clears the printer address even while Wi-Fi is in use, because the cable check runs every second and does not look at the network type."

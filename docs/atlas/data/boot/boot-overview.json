@@ -5,7 +5,7 @@
   "parent": "ad5m",
   "subsystem": "boot",
   "kind": "sequence",
-  "summary": "Six programs hand the processor to each other before the home screen appears: the mask ROM, boot0, OP-TEE, U-Boot, the Linux kernel and init. Break one of the inputs to see where the chain stops and what is left to repair it with.",
+  "summary": "Six programs hand the processor to each other before the home screen appears: the boot ROM, boot0, OP-TEE, U-Boot, the Linux kernel and init. Break one of the inputs to see where the chain stops and what is left to repair it with.",
   "sources": [
     { "function": "main", "file": "tools/build/patches/stock-boot0-reconstruction.patch", "basis": "source" },
     { "function": "bootcmd", "file": "br-external/board/ad5m/stock/environment.txt", "basis": "source" },
@@ -28,28 +28,28 @@
   "initial": "off",
   "states": [
     { "id": "off", "label": "Off", "doc": "The processor has no power." },
-    { "id": "mask-rom", "label": "Mask ROM", "machine": "boot-rom-select", "doc": "Code inside the chip looks for boot0. It cannot be changed or erased." },
-    { "id": "boot0", "label": "boot0", "machine": "boot0-main", "doc": "The first program from the eMMC. It sets up the memory and loads the boot package." },
-    { "id": "secure-os", "label": "OP-TEE", "machine": "optee-smc-dispatch", "doc": "The secure-world system. It stays resident and later serves power requests from Linux." },
-    { "id": "u-boot", "label": "U-Boot", "machine": "uboot-bootcmd", "doc": "The bootloader with a command shell. It reads its settings and loads Linux." },
+    { "id": "mask-rom", "label": "Boot ROM", "machine": "boot-rom-select", "doc": "Code inside the chip looks for boot0. It cannot be changed or erased." },
+    { "id": "boot0", "label": "boot0", "machine": "boot0-main", "doc": "The first program from the eMMC sets up the memory and loads the boot package." },
+    { "id": "secure-os", "label": "OP-TEE", "machine": "optee-smc-dispatch", "doc": "The operating system of the secure world. It stays resident and later serves power requests from Linux." },
+    { "id": "u-boot", "label": "U-Boot", "machine": "uboot-bootcmd", "doc": "This bootloader has a command shell. It reads its settings and loads Linux." },
     { "id": "kernel", "label": "Linux kernel", "doc": "The kernel starts its drivers and mounts the root file system." },
     { "id": "init", "label": "init", "machine": "linux-init", "doc": "The first Linux process runs the system start scripts." },
-    { "id": "start-script", "label": "Printer start script", "machine": "auto-run", "doc": "The script checks for updates, then starts the printer software." },
-    { "id": "application", "label": "Printer software", "machine": "ui-supervisor", "doc": "The supervisor and the touchscreen application run." },
-    { "id": "fel", "label": "FEL mode", "doc": "The ROM waits for a computer on an internal USB port. The screen is black." },
-    { "id": "no-linux", "label": "No Linux", "machine": "recovery-decision", "doc": "U-Boot works, but Linux does not reach the start script. USB updates never run." }
+    { "id": "start-script", "label": "Printer start script", "machine": "auto-run", "doc": "The script checks for updates and then starts the supervisor." },
+    { "id": "application", "label": "Application", "machine": "ui-supervisor", "doc": "The supervisor and the touchscreen application run." },
+    { "id": "fel", "label": "FEL mode", "doc": "The boot ROM waits for a computer on an internal USB port. The screen is black." },
+    { "id": "no-linux", "label": "No Linux", "machine": "recovery-decision", "doc": "U-Boot works, but Linux does not reach the start script, so USB updates never run." }
   ],
   "transitions": [
-    { "from": "off", "to": "mask-rom", "event": "power-on", "doc": "The processor always starts in its own ROM.", "src": "docs/FLASHING-AND-RECOVERY.md:133" },
+    { "from": "off", "to": "mask-rom", "event": "power-on", "doc": "The processor always starts in its own boot ROM.", "src": "docs/FLASHING-AND-RECOVERY.md:133" },
     {
       "from": "mask-rom",
       "to": "fel",
       "event": "next",
       "guard": "!boot0_ok",
-      "doc": "With both boot0 copies damaged, the ROM falls back to its USB recovery mode.",
+      "doc": "With both boot0 copies damaged, the boot ROM falls back to FEL, its USB recovery mode.",
       "src": "docs/FLASHING-AND-RECOVERY.md:347"
     },
-    { "from": "mask-rom", "to": "boot0", "event": "next", "doc": "The ROM loads boot0 from the eMMC and runs it.", "src": "docs/FLASHING-AND-RECOVERY.md:133" },
+    { "from": "mask-rom", "to": "boot0", "event": "next", "doc": "The boot ROM loads boot0 from the eMMC and runs it.", "src": "docs/FLASHING-AND-RECOVERY.md:133" },
     {
       "from": "boot0",
       "to": "fel",
@@ -114,7 +114,7 @@
       "from": "application",
       "to": "mask-rom",
       "event": "reboot",
-      "doc": "Linux asks OP-TEE to restart. OP-TEE arms the watchdog, and the processor begins again in its ROM.",
+      "doc": "Linux asks OP-TEE to restart. OP-TEE arms the watchdog, and the processor begins again in its boot ROM.",
       "src": "vendor/optee/standby-host-src/system-reset.S:19"
     },
     {
@@ -137,6 +137,6 @@
   "notes": [
     "The jump from boot0 to OP-TEE is only declared in the published patch. Its body and the code in OP-TEE that continues to U-Boot were not found in this repository.",
     "The state after the error exit of boot0 follows the flashing guide, which names FEL as the target of that exit.",
-    "The init and start script stages describe the open replacement root file system. The stock scripts differ in detail; see the update path machines."
+    "The init and start script stages describe the open replacement root file system. The stock scripts differ in detail; the update path machines describe them."
   ]
 }

@@ -4,7 +4,7 @@ Generated from [`data/ui/ui-set-temp.json`](../../data/ui/ui-set-temp.json) by `
 
 [Atlas](../../README.md) / [Touchscreen](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Touchscreen application](ui-overview.md)
 
-The dialog behind the nozzle and bed fields. Its plus and minus keys respect both limits, the digit keys only the upper one, and OK checks nothing.
+The dialog behind the nozzle and bed fields. Its plus and minus buttons respect both limits, the digit keys respect only the upper one, and OK checks nothing.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/ui-set-temp)
 
@@ -68,7 +68,7 @@ stateDiagram-v2
 | Event | Label | Meaning |
 | --- | --- | --- |
 | `open-nozzle` | Tap nozzle temperature | The home page opens the dialog for the extruder. |
-| `open-bed` | Tap bed temperature | The home page opens the dialog for the build plate. |
+| `open-bed` | Tap bed temperature | The home page opens the dialog for the bed. |
 | `plus` | Plus | Raises the number by one. |
 | `minus` | Minus | Lowers the number by one. |
 | `digit-zero` | Digit 0 | Appends a zero. |

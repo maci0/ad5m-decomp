@@ -28,7 +28,7 @@
     {"id": "m601", "label": "M601", "doc": "A program on the network asks for control."},
     {"id": "m602", "label": "M602", "doc": "A program on the network releases control."},
     {"id": "code", "label": "Other code", "doc": "Any other G or M code arrives, for example a movement or a temperature."},
-    {"id": "one-second", "label": "1 s", "doc": "The watch timer fires."}
+    {"id": "one-second", "label": "1 s passes", "doc": "The watch timer fires."}
   ],
   "initial": "free",
   "states": [

@@ -4,7 +4,7 @@ Generated from [`data/cloud/mqtt-connection.json`](../../data/cloud/mqtt-connect
 
 [Atlas](../../README.md) / [Cloud services](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Cloud services](cloud-overview.md)
 
-MqttManager wraps an MQTT client object: it is created once credentials exist, subscribes again after every connect, and is stopped only when the client says it is connected.
+MqttManager wraps an MQTT client object. The object is created once credentials exist, subscribes again after every connect, and is stopped only when the client says it is connected.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/mqtt-connection)
 
@@ -109,5 +109,5 @@ stateDiagram-v2
 
 ## Open questions and notes
 
-- The connect thread (doConnectMqttInThread), the logout and the message handler are not matched. Retry times, and where m_stopConnect is cleared, are open. The simulator clears it on a new connect.
+- The connect thread (doConnectMqttInThread), the logout and the message handler are not matched. Retry times, and where m_stopConnect is cleared, are open. The model clears it on a new connect.
 - That the library reconnects by itself is read from the log text of the connected handler.

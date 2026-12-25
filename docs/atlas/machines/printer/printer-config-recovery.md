@@ -2,7 +2,7 @@
 
 Generated from [`data/printer/printer-config-recovery.json`](../../data/printer/printer-config-recovery.json) by `make atlas`. Do not edit.
 
-[Atlas](../../README.md) / [Printing and motion control](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Printer control](printer-overview.md) / [Program settings file](printer-config-file.md)
+[Atlas](../../README.md) / [Printing and motion control](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Printer control](printer-overview.md) / [Settings file](printer-config-file.md)
 
 A repair function judges a config file by its size alone. If the file is missing or more than 100 bytes smaller than the built-in copy, it is replaced by the backup, or else by the built-in copy.
 
@@ -46,7 +46,7 @@ stateDiagram-v2
 | State | Value | Kind | Meaning | Machine |
 | --- | --- | --- | --- | --- |
 | Not checked |  | initial | Nothing is known about the file. |  |
-| Big enough? |  | choice | The sizes are compared. The content is not read. |  |
+| Big enough? |  | choice | The sizes are compared, but the content is not read. |  |
 | Backup usable? |  | choice | The backup has to pass the same size test. |  |
 | Copying the backup |  | normal | The bad file is deleted and the backup takes its place. |  |
 | Copying the built-in file |  | normal | The bad file is deleted and the built-in copy takes its place. |  |
@@ -74,14 +74,14 @@ stateDiagram-v2
 
 | Event | Label | Meaning |
 | --- | --- | --- |
-| `check` | Check the file | The program calls the repair function. |
+| `check` | Check the file | The application calls the repair function. |
 | `copied` | Copy attempt ends | The copy was made or failed, and the size was checked. |
 
 ## Variables
 
 | Variable | Role | Type | Initial | Range or values | Meaning |
 | --- | --- | --- | ---: | --- | --- |
-| `has_builtin` | input | bool | 1 |  | The built-in copy exists in the program. |
+| `has_builtin` | input | bool | 1 |  | The built-in copy exists in the application. |
 | `builtin_size` | input | int | 2000 | 0 to 100000 | Size of the built-in copy in bytes. |
 | `size` | input | int | 0 | 0 to 100000 | Size of the file in use. 0 stands for missing or empty. |
 | `backup_size` | input | int | 2000 | 0 to 100000 | Size of the backup. 0 stands for missing or empty. |
@@ -101,4 +101,4 @@ stateDiagram-v2
 
 ## Open questions and notes
 
-- The matched code does not show which files are repaired this way: the three paths are parameters and the caller has no matched body.
+- The matched code does not show which files are repaired this way: the three paths are parameters and the caller is not matched.

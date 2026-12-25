@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 656" width="520" height="656" role="img" aria-labelledby="t d" data-machine="ui-jog" data-body="0 82 520 574">
-<title id="t">Manual axis moves</title><desc id="d">Each arrow key sends one absolute move. The page keeps its own copy of the position and refuses a step that would cross the limit instead of shortening it.</desc>
+<title id="t">Manual axis moves</title><desc id="d">Each arrow button sends one absolute move. The page keeps its own copy of the position. A step that would cross the limit is refused, not shortened.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

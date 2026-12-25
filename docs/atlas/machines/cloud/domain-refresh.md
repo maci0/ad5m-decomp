@@ -4,7 +4,7 @@ Generated from [`data/cloud/domain-refresh.json`](../../data/cloud/domain-refres
 
 [Atlas](../../README.md) / [Cloud services](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Cloud services](cloud-overview.md)
 
-A background thread keeps the cloud address of this region up to date. It asks every six hours, every 30 seconds while a sign-in code is on screen, and faster again after errors.
+A background thread keeps the cloud address of this region up to date. It asks every six hours, every 30 seconds while a sign-in code is on the screen, and faster again after errors.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/domain-refresh)
 
@@ -58,13 +58,13 @@ stateDiagram-v2
 | 3 | Waiting | due |  | Asking | The planned time is reached and the lookup starts. |  |  | [`global_domain_manager.cpp:327`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager.cpp#L327) |
 | 4 | Waiting | refresh-now |  | Waiting | A lookup is requested. The thread sees it on its next check. | `forced = 1` |  | [`global_domain_manager_qt.cpp:137`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp#L137) |
 | 5 | Asking | refresh-now |  | Asking | The request is kept for after the running lookup. | `forced = 1` |  | [`global_domain_manager_qt.cpp:137`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp#L137) |
-| 6 | Asking | answer | `keepAlive` | Waiting | With a sign-in code on screen the next lookup follows after 30 to 37.5 seconds. | `failCount = 0`<br>`emptyCount = 0`<br>`nextSeconds = 30` |  | [`ff_batch10_net_cloud.cpp:943`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_net_cloud.cpp#L943) |
+| 6 | Asking | answer | `keepAlive` | Waiting | With a sign-in code on the screen the next lookup follows after 30 to 37.5 seconds. | `failCount = 0`<br>`emptyCount = 0`<br>`nextSeconds = 30` |  | [`ff_batch10_net_cloud.cpp:943`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_net_cloud.cpp#L943) |
 | 7 | Asking | answer |  | Waiting | The next lookup follows after 6 to 6.5 hours. The random part keeps printers from asking at the same time. | `failCount = 0`<br>`emptyCount = 0`<br>`nextSeconds = 21600` |  | [`ff_batch10_net_cloud.cpp:945`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_net_cloud.cpp#L945) |
 | 8 | Asking | no-data | `emptyCount >= 1 && owner` | Waiting | Two empty answers in a row mean the printer has no owner. The stored name and picture are deleted. | `owner = 0`<br>`emptyCount = 0` | `app-registration` | [`global_domain_manager_qt.cpp:214`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp#L214) |
 | 9 | Asking | no-data | `emptyCount >= 1` | Waiting | No owner was stored, so nothing is deleted. | `emptyCount = 0` |  | [`global_domain_manager_qt.cpp:212`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp#L212) |
 | 10 | Asking | no-data |  | Waiting | One empty answer is not enough to forget the owner. | `emptyCount++` |  | [`global_domain_manager_qt.cpp:205`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp#L205) |
 | 11 | Asking | failure | `netError \|\| accelerate \|\| keepAlive` | Waiting | The next try follows after 3, 6, 12 and then always 15 seconds. | `nextSeconds = min(3 << min(failCount, 3), 15)`<br>`failCount = min(failCount + 1, 32)` |  | [`global_domain_manager_qt.cpp:169`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp#L169) |
-| 12 | Asking | failure |  | Waiting | The answer was bad but the network works. The next try follows after five minutes. | `nextSeconds = 300`<br>`failCount = 0` |  | [`global_domain_manager_qt.cpp:171`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp#L171) |
+| 12 | Asking | failure |  | Waiting | The answer was bad, but the network works. The next try follows after five minutes. | `nextSeconds = 300`<br>`failCount = 0` |  | [`global_domain_manager_qt.cpp:171`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp#L171) |
 | 13 | any state | accelerate-on |  | same state | Failed lookups are now repeated within seconds. | `accelerate = 1` |  | [`global_domain_manager_qt.cpp:148`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp#L148) |
 | 14 | any state | keep-alive |  | same state | The short interval is switched on or off. It counts from the next lookup. | `keepAlive = !keepAlive` |  | [`global_domain_manager_qt.cpp:159`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp#L159) |
 | 15 | Waiting | stop |  | Stopped | The caller waits for the thread to end. |  |  | [`global_domain_manager_qt.cpp:126`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/global_domain_manager_qt.cpp#L126) |
@@ -81,17 +81,17 @@ stateDiagram-v2
 | `no-data` | Empty answer | The lookup returned code 0 without data. |
 | `failure` | Lookup failed | The lookup failed or the answer was not usable. |
 | `accelerate-on` | Fast retry on | Registration found no address, or the account was cleared. |
-| `keep-alive` | Sign-in code shown or closed | The screen with the sign-in code opens or closes. |
+| `keep-alive` | Sign-in code shown or closed | The page with the sign-in code opens or closes. |
 | `stop` | Stop | The application stops the thread. |
 
 ## Variables
 
 | Variable | Role | Type | Initial | Range or values | Meaning |
 | --- | --- | --- | ---: | --- | --- |
-| `bootstrap` | input | bool | 1 |  | The configuration holds the address of the lookup service. |
+| `bootstrap` | input | bool | 1 |  | The settings file holds the address of the lookup service. |
 | `netError` | input | bool | 1 |  | The failed lookup was a network error, not a bad answer. |
 | `accelerate` | internal | bool | 0 |  | Registration needs an address soon. |
-| `keepAlive` | internal | bool | 0 |  | A sign-in code is on screen, so lookups run at the short interval. |
+| `keepAlive` | internal | bool | 0 |  | A sign-in code is on the screen, so lookups run at the short interval. |
 | `forced` | internal | bool | 0 |  | Another part of the application asked for a lookup now. |
 | `failCount` | internal | int | 0 | 0 to 32 | Failed lookups in a row. |
 | `emptyCount` | internal | int | 0 | 0 to 2 | Answers without data in a row. |
@@ -123,5 +123,5 @@ stateDiagram-v2
 ## Open questions and notes
 
 - The function that sends the lookup (doPullOnce) is not matched. That a good answer uses calcNextRefreshMs and resets both counters is an assumption of this model.
-- What delay follows an empty answer is open, so the simulator leaves nextSeconds unchanged there.
+- What delay follows an empty answer is open, so the model leaves nextSeconds unchanged there.
 - The planned times use the wall clock although the helper is named monotonic. A clock correction moves the next lookup.

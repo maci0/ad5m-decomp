@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 651 813" width="651" height="813" role="img" aria-labelledby="t d" data-machine="wifi-radio-mode" data-body="0 82 651 731">
-<title id="t">Wi-Fi radio mode</title><desc id="d">The Wifi class runs the radio either as a station or as an access point. It does so by calling shell commands, and it remembers the mode in two flags.</desc>
+<title id="t">Wi-Fi radio mode</title><desc id="d">The Wifi class runs the radio either as a station or as an access point. It calls shell commands to do so and remembers the mode in two flags.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

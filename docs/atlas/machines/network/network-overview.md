@@ -4,7 +4,7 @@ Generated from [`data/network/network-overview.json`](../../data/network/network
 
 [Atlas](../../README.md) / [Local network and camera](README.md) / [Adventurer 5M firmware](../root/ad5m.md)
 
-The touchscreen application uses one network at a time: Wi-Fi, Ethernet or its own hotspot. The stored printer address decides whether LAN discovery, the LAN server and the cloud clients run.
+The touchscreen application uses one network at a time: Wi-Fi, Ethernet or its own hotspot. The stored printer address decides whether LAN discovery, the LAN HTTP server and the cloud clients run.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/network-overview)
 
@@ -62,7 +62,7 @@ stateDiagram-v2
 | Waiting for Ethernet | `0 or 2` | normal | The printer asks for an address on the wired interface. | [Ethernet connection](ethernet-connect.md) |
 | Ethernet | `2` | normal | The wired interface has an address and the network services run. | [Start of network services](network-services-start.md) |
 | Starting hotspot |  | normal | A thread turns the radio into an access point. |  |
-| Hotspot | `3` | normal | Other devices connect straight to the printer. There is no internet. |  |
+| Hotspot | `3` | normal | Other devices connect straight to the printer. There is no internet access. |  |
 
 ## Transitions
 
@@ -91,7 +91,7 @@ stateDiagram-v2
 | 20 | Wi-Fi | hotspot-on |  | Starting hotspot | The printer leaves its Wi-Fi network and opens its own. | `netType = 0`<br>`hasAddress = 0`<br>`cloudAllowed = 0` |  | [`network_hot_w50.cpp:161`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/network_hot_w50.cpp#L161) |
 | 21 | Ethernet | hotspot-on |  | Starting hotspot | The printer stops using Ethernet and opens its own network. | `netType = 0`<br>`hasAddress = 0`<br>`cloudAllowed = 0` |  | [`network_hot_w50.cpp:161`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/network_hot_w50.cpp#L161) |
 | 22 | Waiting for Ethernet | hotspot-on |  | Starting hotspot | The printer stops waiting for Ethernet and opens its own network. | `netType = 0` |  | [`network_hot_w50.cpp:161`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/network_hot_w50.cpp#L161) |
-| 23 | Starting hotspot | hotspot-up |  | Hotspot | The printer has its fixed hotspot address. The LAN server starts and the cloud links stay closed. | `netType = 3`<br>`hasAddress = 1`<br>`cloudAllowed = 0` |  | [`network_hot_w5.cpp:158`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/network_hot_w5.cpp#L158) |
+| 23 | Starting hotspot | hotspot-up |  | Hotspot | The printer has its fixed hotspot address. The LAN HTTP server starts and the cloud links stay closed. | `netType = 3`<br>`hasAddress = 1`<br>`cloudAllowed = 0` |  | [`network_hot_w5.cpp:158`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/network_hot_w5.cpp#L158) |
 | 24 | Hotspot | hotspot-off |  | No network | The access point stops and the address is cleared. | `netType = 0`<br>`hasAddress = 0` |  | [`network_hot_w5.cpp:168`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/network_hot_w5.cpp#L168) |
 | 25 | Starting hotspot | hotspot-off |  | No network | The start thread is stopped, then the access point. |  |  | [`network_hot_w5.cpp:174`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/network_hot_w5.cpp#L174) |
 
@@ -117,7 +117,7 @@ stateDiagram-v2
 | Variable | Role | Type | Initial | Range or values | Meaning |
 | --- | --- | --- | ---: | --- | --- |
 | `netType` | output | int | 0 | 0 = none, 1 = Wi-Fi, 2 = Ethernet, 3 = hotspot, 4 = also treated as Ethernet, setter not found | Network type kept by the main window. |
-| `hasAddress` | output | bool | 0 |  | The main window stores an address. The LAN server needs one. |
+| `hasAddress` | output | bool | 0 |  | The main window stores an address. The LAN HTTP server needs one. |
 | `cloudAllowed` | output | bool | 0 |  | The address belongs to a network with a way out, so the cloud links may run. |
 
 ## Sources
@@ -141,13 +141,13 @@ stateDiagram-v2
 
 ## Machines inside this one
 
-- [Camera on and off](camera-pipeline.md): Opening and closing the camera runs in a separate thread. Every five seconds the application takes a still picture, and ten failures in a row make it close and open the camera again.
+- [Camera on and off](camera-pipeline.md): Opening and closing the camera runs in a separate thread. Every five seconds the application takes a still picture. Ten failures in a row make it close and open the camera again.
 - [Ethernet connection](ethernet-connect.md): After Ethernet is switched on, the application starts a DHCP client and checks the address once a second. It gives up after 49 checks. A cable check reads the link state every second.
-- [LAN HTTP server](orca-server.md): OrcaSlicer controls the printer through an HTTP server inside the application. It restarts one second after every address change and accepts requests only in LAN-only mode, with serial number and access code.
+- [LAN HTTP server](orca-server.md): OrcaSlicer controls the printer through an HTTP server inside the application. The server restarts one second after every address change. It accepts requests only in LAN-only mode, with serial number and access code.
 - [LAN control session](lan-tcp-control.md): FlashPrint and older tools talk to the printer over plain TCP with G and M codes. M601 takes control, M602 releases it, and 12 seconds without a command end the session.
-- [LAN discovery](lan-discovery.md): The printer answers search requests from slicers on the local network. The service opens a multicast and a broadcast socket and runs one thread, and a failed start can block the next one.
+- [LAN discovery](lan-discovery.md): The printer answers search requests from slicers on the local network. The service opens a multicast and a broadcast socket and runs one thread. A failed start can block the next one.
 - [Start of network services](network-services-start.md): Once a network has an address, the application starts the clock sync, the older FlashCloud client, Polar Cloud and the FlashForge cloud in this order. A failure in the second step skips the rest.
-- [Wi-Fi radio mode](wifi-radio-mode.md): The Wifi class runs the radio either as a station or as an access point. It does so by calling shell commands, and it remembers the mode in two flags.
+- [Wi-Fi radio mode](wifi-radio-mode.md): The Wifi class runs the radio either as a station or as an access point. It calls shell commands to do so and remembers the mode in two flags.
 
 ## Findings
 
@@ -156,4 +156,4 @@ stateDiagram-v2
 ## Open questions and notes
 
 - The handlers for a joined Wi-Fi network (connectWifiSuccess) and for opening the hotspot (openHotspot) are not matched. That they set type 1 and drop the old address is read from the code around them.
-- The Wi-Fi switch is taken from the first-start guide. The switch in the network settings has no matched body yet.
+- The Wi-Fi switch is taken from the setup guide. The switch in the network settings is not matched.

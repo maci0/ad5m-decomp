@@ -49,11 +49,11 @@ stateDiagram-v2
 
 | State | Value | Kind | Meaning | Machine |
 | --- | --- | --- | --- | --- |
-| Linux runs |  | initial | The processor is in the normal world and OP-TEE waits. |  |
+| Linux runs |  | initial | The processor is in the normal world, and OP-TEE waits. |  |
 | Wake service |  | normal | OP-TEE changes the wake list or the standby settings. |  |
 | Vendor service |  | normal | One of the vendor helpers runs. |  |
-| Core power service |  | normal | The standard power interface for ARM processors. | [Second core power](psci-cpu-power.md) |
-| Suspend service |  | normal | The part of the same interface that puts the whole system to sleep. | [Suspend to memory](psci-system-suspend.md) |
+| Core power service |  | normal | This is the standard power interface for ARM processors. | [Second core power](psci-cpu-power.md) |
+| Suspend service |  | normal | This part of the same interface puts the whole system to sleep. | [Suspend to memory](psci-system-suspend.md) |
 
 ## Transitions
 
@@ -125,7 +125,7 @@ stateDiagram-v2
 
 ## Machines inside this one
 
-- [Second core power](psci-cpu-power.md): The processor has two cores. Linux starts and stops the second one through OP-TEE, and restarts the whole system the same way. This machine follows core 1 through on, off and suspend.
+- [Second core power](psci-cpu-power.md): The processor has two cores. Linux starts and stops the second one through OP-TEE, and restarts the whole system the same way. The model follows core 1 through on, off and suspend.
 - [Suspend to memory](psci-system-suspend.md): Suspend stops the memory itself, so the code that does it cannot run from memory. OP-TEE copies a small program into the on-chip SRAM, hands it the settings and jumps there. A second path rebuilds OP-TEE after a wake through reset.
 
 ## Open questions and notes

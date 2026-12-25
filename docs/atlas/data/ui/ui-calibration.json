@@ -27,9 +27,9 @@
     {"function": "Settings::on_zAutoAgain_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/settings_ui.cpp", "va": "0x7b248", "basis": "source"}
   ],
   "variables": [
-    {"name": "levelOn", "role": "internal", "type": "bool", "init": 1, "doc": "Box for bed leveling. Checked each time the tab opens."},
-    {"name": "vibrationOn", "role": "internal", "type": "bool", "init": 1, "doc": "Box for the vibration test. Checked each time the tab opens."},
-    {"name": "pidOn", "role": "internal", "type": "bool", "init": 0, "doc": "Box for PID tuning. Not checked when the tab opens."},
+    {"name": "levelOn", "role": "internal", "type": "bool", "init": 1, "doc": "Check box for bed leveling. It is set each time the tab opens."},
+    {"name": "vibrationOn", "role": "internal", "type": "bool", "init": 1, "doc": "Check box for the vibration test. It is set each time the tab opens."},
+    {"name": "pidOn", "role": "internal", "type": "bool", "init": 0, "doc": "Check box for PID tuning. It is clear when the tab opens."},
     {"name": "probeFault", "role": "input", "type": "bool", "init": 0, "doc": "The probe answers \"No trigger\", \"Probe triggered prior to movement\" or an error line."},
     {"name": "locked", "role": "output", "type": "bool", "init": 0, "doc": "Navigation buttons, tabs and power button are disabled."},
     {"name": "bedTarget", "role": "output", "type": "int", "init": 0, "doc": "Bed target in degrees Celsius."},
@@ -47,19 +47,19 @@
   ],
   "initial": "choose",
   "states": [
-    {"id": "choose", "label": "Check boxes", "doc": "The owner selects what to calibrate."},
+    {"id": "choose", "label": "Check boxes", "doc": "The user selects what to calibrate."},
     {"id": "homing", "label": "Homing", "doc": "The old bed mesh is cleared and all axes find their reference."},
     {"id": "positioning", "label": "Moving to the probe start", "doc": "The head travels to X -20, Y 111 and down to Z 5."},
-    {"id": "heating-bed", "label": "Heating the bed", "doc": "The program waits for the bed to reach 60 degrees."},
-    {"id": "heating-nozzle", "label": "Heating the nozzle", "doc": "The program waits for the nozzle to reach 230 degrees."},
+    {"id": "heating-bed", "label": "Heating the bed", "doc": "The application waits for the bed to reach 60 degrees."},
+    {"id": "heating-nozzle", "label": "Heating the nozzle", "doc": "The application waits for the nozzle to reach 230 degrees."},
     {"id": "probing", "label": "Probe offset", "doc": "The command PROBE_CALIBRATE touches the bed."},
     {"id": "wiping", "label": "Wiping the nozzle", "doc": "The hot nozzle rubs over the rear edge of the plate and cools to 120 degrees."},
     {"id": "meshing", "label": "Bed mesh", "doc": "The probe measures the grid of points."},
     {"id": "shaping", "label": "Vibration test", "doc": "The input shaper test runs on X and Y."},
     {"id": "tuning", "label": "PID tuning", "doc": "The nozzle heater control is tuned."},
-    {"id": "saving", "label": "Saving", "doc": "SAVE_CONFIG restarts the motion software. The program sleeps 13 seconds and then tries to reconnect every second."},
+    {"id": "saving", "label": "Saving", "doc": "SAVE_CONFIG restarts Klipper. The application sleeps 13 seconds and then tries to reconnect every second."},
     {"id": "finished", "label": "Finished", "doc": "The results are stored and the buttons work again."},
-    {"id": "failed", "label": "Probe error", "doc": "A dialog asks the owner to check the level sensor."}
+    {"id": "failed", "label": "Probe error", "doc": "A dialog asks the user to check the level probe."}
   ],
   "transitions": [
     {"from": "choose", "to": "choose", "event": "toggle-level", "guard": "levelOn", "actions": ["levelOn = 0"], "doc": "The leveling box is cleared.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:1067"},
@@ -73,7 +73,7 @@
     {"from": "homing", "to": "positioning", "event": "step-done", "guard": "levelOn", "calls": ["doZCalibrationShowUI"], "doc": "Leveling is checked, so the head moves to the probe start.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/settings_methods_w4.cpp:443"},
     {"from": "homing", "to": "shaping", "event": "step-done", "calls": ["preTestShaper"], "doc": "Only the vibration test follows.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/settings_methods_w4.cpp:449"},
     {"from": "positioning", "to": "heating-bed", "event": "step-done", "actions": ["bedTarget = 60"], "calls": ["preAutoCalibration", "setPlatformHeat"], "doc": "The point table is cleared and the bed starts heating.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/autocal_mesh_settings_w53.cpp:50"},
-    {"from": "heating-bed", "to": "heating-nozzle", "event": "temp-reached", "actions": ["nozzleTarget = 230"], "calls": ["setRightNozzleTemp"], "doc": "The bed is warm. Now the nozzle heats.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/autocal_mesh_settings_w53.cpp:55"},
+    {"from": "heating-bed", "to": "heating-nozzle", "event": "temp-reached", "actions": ["nozzleTarget = 230"], "calls": ["setRightNozzleTemp"], "doc": "The bed is warm, so the nozzle heats next.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/autocal_mesh_settings_w53.cpp:55"},
     {"from": "heating-nozzle", "to": "probing", "event": "temp-reached", "calls": ["checkLevelPinStatus", "PROBE_CALIBRATE"], "doc": "The hot nozzle measures its offset to the probe.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/autocal_mesh_settings_w53.cpp:62"},
     {"from": "probing", "to": "failed", "event": "step-done", "guard": "probeFault", "actions": ["bedTarget = 0", "nozzleTarget = 0", "locked = 0"], "calls": ["sig_doAutoCalibrationMesh"], "doc": "The probe answered with a fault. The run ends, the heaters go off and the page unlocks.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/autocal_mesh_settings_w53.cpp:64"},
     {"from": "probing", "to": "wiping", "event": "step-done", "actions": ["nozzleTarget = 120"], "calls": ["setRightNozzleTemp"], "doc": "The offset is known. The nozzle wipes itself while its target drops to 120.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/autocal_mesh_settings_w53.cpp:87"},
@@ -92,8 +92,8 @@
     {"from": "failed", "to": "choose", "event": "stop", "actions": ["levelOn = 1", "vibrationOn = 1", "pidOn = 0"], "doc": "The check boxes return with leveling and vibration checked.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch9_app_o2b.cpp:564"}
   ],
   "notes": [
-    "on_start_clicked and slot_doAutoCalibrationMesh have no reconstructed body. The choice of the next step after Start and after the mesh, and the heaters going off after a probe fault, were read from the call list of the stock program.",
+    "on_start_clicked and slot_doAutoCalibrationMesh are not matched. The choice of the next step after Start and after the mesh, and the heaters going off after a probe fault, were read from the call list of the stock binary.",
     "The heater targets after the mesh are not tracked here.",
-    "A run that hangs in the motion software has no time limit in these functions, and the page has no cancel key while it is locked."
+    "A run that hangs in Klipper has no time limit in these functions, and the page has no cancel button while it is locked."
   ]
 }

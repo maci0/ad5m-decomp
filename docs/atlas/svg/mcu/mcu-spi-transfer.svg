@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 819 683" width="819" height="683" role="img" aria-labelledby="t d" data-machine="mcu-spi-transfer" data-body="0 82 819 601">
-<title id="t">SPI device</title><desc id="d">A sensor or driver on the SPI bus: choose the bus once, select the chip, swap bytes, release it. On shutdown the chip gets a last message if the host set one.</desc>
+<title id="t">SPI device</title><desc id="d">A sensor or driver on the SPI bus. The bus is chosen once; after that, each transfer selects the chip, swaps bytes and releases the chip. On shutdown the chip gets a last message if the host set one.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

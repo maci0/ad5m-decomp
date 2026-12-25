@@ -5,7 +5,7 @@
   "parent": "cloud-overview",
   "subsystem": "cloud",
   "kind": "dispatcher",
-  "summary": "Commands from the phone app, the slicer or the web arrive as JSON over MQTT or HTTP polling and share one parser. Each command name leads to one handler, and most handlers end with a fresh status upload.",
+  "summary": "Commands from the phone app, the slicer or the web arrive as JSON over MQTT or HTTP polling. One parser handles both: each command name leads to one handler, and most handlers end with a fresh status upload.",
   "sources": [
     {"function": "AppClient::slotMqttMsg", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_net_cloud.cpp", "va": "0x1c88ac", "basis": "source"},
     {"function": "AppClient::slotHttpCmdMsg", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_net_cloud.cpp", "va": "0x1c89a0", "basis": "source"},
@@ -28,11 +28,11 @@
     {"name": "open", "role": "input", "type": "bool", "init": 1, "doc": "The argument says open. Used by the light and auto power-off commands."},
     {"name": "bedArg", "role": "input", "type": "int", "init": 60, "min": -1, "max": 500, "doc": "Requested bed temperature in degrees C. A negative value means no change."},
     {"name": "nozzleArg", "role": "input", "type": "int", "init": 220, "min": -1, "max": 500, "doc": "Requested nozzle temperature in degrees C. A negative value means no change."},
-    {"name": "printPageOpen", "role": "input", "type": "bool", "init": 0, "doc": "The print screen exists, which means a job is on."},
-    {"name": "bedTarget", "role": "output", "type": "int", "init": 0, "doc": "Bed target passed to the motion system."},
-    {"name": "nozzleTarget", "role": "output", "type": "int", "init": 0, "doc": "Nozzle target passed to the motion system."},
+    {"name": "printPageOpen", "role": "input", "type": "bool", "init": 0, "doc": "The print page exists, which means that a job is on."},
+    {"name": "bedTarget", "role": "output", "type": "int", "init": 0, "doc": "Bed target passed to Klipper."},
+    {"name": "nozzleTarget", "role": "output", "type": "int", "init": 0, "doc": "Nozzle target passed to Klipper."},
     {"name": "light", "role": "output", "type": "bool", "init": 0, "doc": "The chamber light is on."},
-    {"name": "autoOff", "role": "output", "type": "bool", "init": 0, "doc": "Automatic power-off is enabled in the configuration."},
+    {"name": "autoOff", "role": "output", "type": "bool", "init": 0, "doc": "Automatic power-off is enabled in the settings file."},
     {"name": "freshStatus", "role": "output", "type": "bool", "init": 0, "doc": "The last command asked for an immediate status upload."}
   ],
   "events": [
@@ -43,7 +43,7 @@
   "states": [
     {"id": "listening", "label": "Listening", "doc": "The printer waits for the next command."},
     {"id": "parse", "label": "Parse", "doc": "The JSON is parsed and the command name is looked up.", "kind": "choice"},
-    {"id": "state-clear", "label": "Printer state", "doc": "The handler passes a state change to the print screen.", "kind": "choice"},
+    {"id": "state-clear", "label": "Printer state", "doc": "The handler passes a state change to the print page.", "kind": "choice"},
     {"id": "job-control", "label": "Job control", "doc": "The handler passes pause, resume or cancel to the main window.", "kind": "choice"},
     {"id": "heaters", "label": "Heaters", "doc": "The handler sets bed and nozzle targets.", "kind": "choice"},
     {"id": "fans", "label": "Fans", "doc": "The handler switches the filter fans.", "kind": "choice"},
@@ -52,7 +52,7 @@
     {"id": "camera", "label": "Camera", "doc": "The handler opens or closes the video stream.", "kind": "choice"},
     {"id": "power-off", "label": "Auto power-off", "doc": "The handler stores the automatic power-off setting.", "kind": "choice"},
     {"id": "rename", "label": "Rename", "doc": "The handler stores a new printer name.", "kind": "choice"},
-    {"id": "calibration", "label": "Calibration", "doc": "The handler starts bed leveling or vibration compensation.", "kind": "choice"},
+    {"id": "calibration", "label": "Calibration", "doc": "The handler starts bed leveling or the vibration test.", "kind": "choice"},
     {"id": "log-request", "label": "Log request", "doc": "The handler starts the thread that packs and uploads log files.", "kind": "choice"},
     {"id": "unregister", "label": "Unregister", "doc": "The handler removes the printer from its account.", "kind": "choice"}
   ],
@@ -71,12 +71,12 @@
     {"from": "parse", "to": "log-request", "guard": "cmd == 10", "doc": "The message asks for the printer log files.", "src": "docs/reverse-engineering/stock-ui/firmwareexe-cloud-command-surface.md:41"},
     {"from": "parse", "to": "unregister", "guard": "cmd == 11", "doc": "The message removes the printer from its account.", "src": "docs/reverse-engineering/stock-ui/firmwareexe-cloud-command-surface.md:40"},
     {"from": "parse", "to": "state-clear", "doc": "The message changes the printer state, for example after a finished job.", "src": "docs/reverse-engineering/stock-ui/firmwareexe-cloud-command-surface.md:33"},
-    {"from": "state-clear", "to": "listening", "doc": "The print screen gets the requested state change.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:719"},
+    {"from": "state-clear", "to": "listening", "doc": "The print page gets the requested state change.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:719"},
     {"from": "job-control", "to": "listening", "doc": "The action goes on as text. This handler does not compare the job id with the running job.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:712"},
     {"from": "heaters", "to": "listening", "actions": ["bedTarget = bedArg >= 0 ? bedArg : bedTarget", "nozzleTarget = nozzleArg >= 0 ? nozzleArg : nozzleTarget", "freshStatus = 1"], "doc": "Targets of zero or more are sent to the heaters. Values for a left nozzle and the chamber are logged and ignored.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:756"},
     {"from": "fans", "to": "listening", "actions": ["freshStatus = 1"], "doc": "The main window switches the fans.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:726"},
-    {"from": "print-tuning", "to": "listening", "guard": "printPageOpen", "actions": ["freshStatus = 1"], "doc": "The print screen applies the new values to the running job.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:738"},
-    {"from": "print-tuning", "to": "listening", "doc": "No print screen is open, so the command is dropped without an answer from this handler.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:737"},
+    {"from": "print-tuning", "to": "listening", "guard": "printPageOpen", "actions": ["freshStatus = 1"], "doc": "The print page applies the new values to the running job.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:738"},
+    {"from": "print-tuning", "to": "listening", "doc": "No print page is open, so the command is dropped without an answer from this handler.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:737"},
     {"from": "light-control", "to": "listening", "guard": "open", "actions": ["light = 1", "freshStatus = 1"], "doc": "The chamber light turns on.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:778"},
     {"from": "light-control", "to": "listening", "actions": ["light = 0", "freshStatus = 1"], "doc": "The chamber light turns off.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:781"},
     {"from": "camera", "to": "listening", "calls": ["rtmp-stream"], "doc": "The printer flushes its disk cache and opens or closes the video stream.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:801"},
@@ -89,7 +89,7 @@
   ],
   "notes": [
     "The parser body (AppClient::parseResponse) is not matched. The link from command name to handler comes from the documented command table.",
-    "The table names other handlers for the temperature and print setting commands than the matched code suggests. This machine follows the arguments of the handlers and the LAN API notes.",
+    "The table names other handlers for the temperature and print setting commands than the matched code suggests. This model follows the arguments of the handlers and the LAN API notes.",
     "The table also lists commands for a new print job, the user profile, and a refresh of the device details. They are left out here."
   ],
   "findings": [

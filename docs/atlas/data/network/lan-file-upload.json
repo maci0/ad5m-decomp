@@ -24,11 +24,11 @@
     {"name": "result", "role": "output", "type": "int", "init": 0, "min": 0, "max": 3, "values": {"0": "none", "1": "saved", "2": "wrong size, file deleted", "3": "timed out, file deleted"}, "doc": "Outcome of the last transfer."}
   ],
   "events": [
-    {"id": "m28", "label": "M28", "doc": "The program announces a file with name and size."},
+    {"id": "m28", "label": "M28", "doc": "The sender announces a file with name and size."},
     {"id": "data", "label": "Data block", "doc": "A block of file data arrives."},
-    {"id": "m29", "label": "M29", "doc": "The program ends the transfer."},
+    {"id": "m29", "label": "M29", "doc": "The sender ends the transfer."},
     {"id": "other-code", "label": "Other code", "doc": "Another G or M code arrives."},
-    {"id": "one-second", "label": "1 s", "doc": "The transfer watch fires."}
+    {"id": "one-second", "label": "1 s passes", "doc": "The transfer watch fires."}
   ],
   "initial": "idle",
   "states": [

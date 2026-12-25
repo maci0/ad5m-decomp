@@ -82,7 +82,7 @@ stateDiagram-v2
 | 12 | Start controller | step |  | Refresh mode | The size is measured and saved in the parameters that U-Boot and OP-TEE receive. | `size_mb = measured_mb` | `DRAMC_get_dram_size` | [`stock-boot0-reconstruction.patch:5115`](../../../../tools/build/patches/stock-boot0-reconstruction.patch#L5115) |
 | 13 | Refresh mode | step | `self_refresh` | Open to bus masters | The memory may refresh itself when idle. |  |  | [`stock-boot0-reconstruction.patch:5050`](../../../../tools/build/patches/stock-boot0-reconstruction.patch#L5050) |
 | 14 | Refresh mode | step |  | Open to bus masters | Automatic self refresh is switched off. |  |  | [`stock-boot0-reconstruction.patch:5130`](../../../../tools/build/patches/stock-boot0-reconstruction.patch#L5130) |
-| 15 | Open to bus masters | step | `!write_test` | Memory ready | The test is disabled and the setup ends here. |  | `handler_super_standby` | [`stock-boot0-reconstruction.patch:5111`](../../../../tools/build/patches/stock-boot0-reconstruction.patch#L5111) |
+| 15 | Open to bus masters | step | `!write_test` | Memory ready | The test is disabled, and the setup ends here. |  | `handler_super_standby` | [`stock-boot0-reconstruction.patch:5111`](../../../../tools/build/patches/stock-boot0-reconstruction.patch#L5111) |
 | 16 | Open to bus masters | step | `after_standby` | Memory ready | The memory still holds the state from before standby. The test would overwrite it, so it is skipped. |  | `handler_super_standby` | [`stock-boot0-reconstruction.patch:5138`](../../../../tools/build/patches/stock-boot0-reconstruction.patch#L5138) |
 | 17 | Open to bus masters | step | `memory_good` | Memory ready | 4096 words in each half of the memory were written and read back correctly. |  | `dramc_simple_wr_test` | [`stock-boot0-reconstruction.patch:5143`](../../../../tools/build/patches/stock-boot0-reconstruction.patch#L5143) |
 | 18 | Open to bus masters | step |  | Memory failed | A word came back wrong. The console shows its address and both values. | `size_mb = 0` | `dramc_simple_wr_test` | [`stock-boot0-reconstruction.patch:5144`](../../../../tools/build/patches/stock-boot0-reconstruction.patch#L5144) |
@@ -98,9 +98,9 @@ stateDiagram-v2
 | Variable | Role | Type | Initial | Range or values | Meaning |
 | --- | --- | --- | ---: | --- | --- |
 | `internal_zq` | input | bool | 0 |  | Bit 16 of the option word: use only the calibration resistor inside the chip. |
-| `skip_scan` | input | bool | 1 |  | Bit 0 of the option word: trust the stored memory layout. Set in the stock header. |
-| `self_refresh` | input | bool | 0 |  | Bit 30 of the option word: let the memory refresh itself when idle. Clear in the stock header. |
-| `write_test` | input | bool | 1 |  | Bit 28 of the option word: test the memory after setup. Set in the stock header. |
+| `skip_scan` | input | bool | 1 |  | Bit 0 of the option word: trust the stored memory layout. It is set in the stock header. |
+| `self_refresh` | input | bool | 0 |  | Bit 30 of the option word: let the memory refresh itself when idle. It is clear in the stock header. |
+| `write_test` | input | bool | 1 |  | Bit 28 of the option word: test the memory after setup. It is set in the stock header. |
 | `pmic` | input | bool | 0 |  | A power management chip answers. The fallback routine in the published patch always says no. |
 | `ram_type` | input | int | 3 | 2 = DDR2, 3 = DDR3, 6 = LPDDR2, 7 = LPDDR3 | Memory type from the stored parameters. |
 | `scan_ok` | input | bool | 1 |  | The layout scan finds a working layout. |

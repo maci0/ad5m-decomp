@@ -5,7 +5,7 @@
   "parent": "mcu-overview",
   "subsystem": "mcu",
   "kind": "fsm",
-  "summary": "Reads a heater's temperature sensor several times, adds the readings up and stops the board when the sum stays out of range. The extruder board has a second check with fixed limits.",
+  "summary": "The board reads a heater's temperature sensor several times, adds the readings up and stops when the sum stays out of range. The extruder board has a second check with fixed limits.",
   "stateVar": "a->state",
   "sources": [
     {
@@ -131,7 +131,7 @@
       "role": "internal",
       "type": "bool",
       "init": 0,
-      "doc": "The board is shut down. Sampling goes on."
+      "doc": "The board is shut down, but sampling goes on."
     },
     {
       "name": "pb7_off",
@@ -379,7 +379,7 @@
     {
       "from": "fixed-bad",
       "to": "host-check",
-      "doc": "Fewer than five bad results so far. The host's limits are checked as well.",
+      "doc": "There were fewer than five bad results so far. The host's limits are checked as well.",
       "src": "lab/mcu-rebrew/src/mcu/adccmds.c:82"
     },
     {
@@ -424,7 +424,7 @@
       "calls": [
         "sched_try_shutdown"
       ],
-      "doc": "Too many bad results in a row. The board stops and the heaters go off.",
+      "doc": "Too many bad results came in a row. The board stops and the heaters go off.",
       "src": "lab/mcu-rebrew/src/mcu/adccmds.c:85"
     },
     {

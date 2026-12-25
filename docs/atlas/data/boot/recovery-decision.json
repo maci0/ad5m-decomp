@@ -15,15 +15,15 @@
     { "name": "has_shell", "role": "input", "type": "bool", "init": 1, "doc": "A login over the network or the serial port works." },
     { "name": "has_serial", "role": "input", "type": "bool", "init": 0, "doc": "A serial adapter is soldered to the internal console pads." },
     { "name": "has_usb0", "role": "input", "type": "bool", "init": 0, "doc": "A USB cable is soldered to the internal USB0 pads." },
-    { "name": "hears_ready", "role": "input", "type": "bool", "init": 1, "doc": "The print head controller sends the word Ready on its serial line." },
+    { "name": "hears_ready", "role": "input", "type": "bool", "init": 1, "doc": "The extruder board sends the word Ready on its serial line." },
     { "name": "works", "role": "input", "type": "bool", "init": 1, "doc": "The repair that is tried next solves the problem." }
   ],
   "events": [
     { "id": "screen-dead", "label": "Splash, no working screen", "doc": "Linux is up, but the application crashes, loops or never appears." },
     { "id": "no-linux", "label": "Linux never starts", "doc": "U-Boot still writes to the serial port, and then the boot stops." },
     { "id": "silent", "label": "Completely silent", "doc": "Black screen and nothing on the serial port, or an error from boot0." },
-    { "id": "main-board-lost", "label": "Main board not found", "doc": "Klipper cannot connect to the controller on the main board." },
-    { "id": "head-lost", "label": "Print head not found", "doc": "Klipper cannot connect to the controller in the print head." },
+    { "id": "main-board-lost", "label": "Mainboard not found", "doc": "Klipper cannot connect to the mainboard." },
+    { "id": "head-lost", "label": "Extruder board not found", "doc": "Klipper cannot connect to the extruder board." },
     { "id": "try", "label": "Try the repair", "doc": "The repair of the current state is carried out." }
   ],
   "initial": "triage",
@@ -37,12 +37,12 @@
       "label": "Kernel from USB stick",
       "doc": "U-Boot starts a known good kernel from a stick without writing to the eMMC, and then restores the partition."
     },
-    { "id": "usb-recovery", "label": "USB recovery mode", "machine": "boot-rom-select", "doc": "A computer writes boot0 and the boot package through the processor ROM." },
+    { "id": "usb-recovery", "label": "FEL mode", "machine": "boot-rom-select", "doc": "A computer writes boot0 and the boot package through the boot ROM of the processor." },
     { "id": "emmc-reader", "label": "eMMC reader", "doc": "The printer is opened, and a full backup is written with an external reader. This always reaches the data." },
-    { "id": "main-board-flash", "label": "Flash main board controller", "doc": "The controller has a loader in ROM, so a bad image cannot lock it for good." },
-    { "id": "listen-head", "label": "Listen to print head", "doc": "After a cold start the print head controller waits in its loader. That alone is not a fault." },
-    { "id": "head-flash", "label": "Flash print head controller", "doc": "New firmware goes in through the resident loader of the controller." },
-    { "id": "debug-probe", "label": "Debug probe", "doc": "A probe on the debug pins writes the controller directly." },
+    { "id": "main-board-flash", "label": "Flash mainboard", "doc": "The chip on the mainboard has a loader in ROM, so a bad image cannot lock it for good." },
+    { "id": "listen-head", "label": "Listen to extruder board", "doc": "After a cold start the extruder board waits in its loader. That alone is not a fault." },
+    { "id": "head-flash", "label": "Flash extruder board", "doc": "New firmware goes in through the resident loader of the extruder board." },
+    { "id": "debug-probe", "label": "Debug probe", "doc": "A probe on the debug pins writes the chip on the board directly." },
     { "id": "repaired", "label": "Repaired", "kind": "final", "doc": "The printer starts normally again." },
     { "id": "unsolved", "label": "Beyond this guide", "kind": "final", "doc": "The documented repairs did not help." }
   ],
@@ -78,13 +78,13 @@
       "doc": "Without a serial cable the prompt is out of reach. The internal USB port still works.",
       "src": "docs/FLASHING-AND-RECOVERY.md:497"
     },
-    { "from": "triage", "to": "emmc-reader", "event": "no-linux", "doc": "Neither pads nor cable: the printer has to be opened.", "src": "docs/FLASHING-AND-RECOVERY.md:497" },
+    { "from": "triage", "to": "emmc-reader", "event": "no-linux", "doc": "Neither the pads nor the cable are available, so the printer has to be opened.", "src": "docs/FLASHING-AND-RECOVERY.md:497" },
     {
       "from": "triage",
       "to": "usb-recovery",
       "event": "silent",
       "guard": "has_usb0",
-      "doc": "Boot0, U-Boot or the partition table is damaged. The processor ROM is still there.",
+      "doc": "Boot0, U-Boot or the partition table is damaged. The boot ROM of the processor is still there.",
       "src": "docs/FLASHING-AND-RECOVERY.md:541"
     },
     {
@@ -98,14 +98,14 @@
       "from": "triage",
       "to": "main-board-flash",
       "event": "main-board-lost",
-      "doc": "Linux is fine. Only the controller on the main board needs new firmware.",
+      "doc": "Linux is fine. Only the mainboard needs new firmware.",
       "src": "docs/FLASHING-AND-RECOVERY.md:461"
     },
     {
       "from": "triage",
       "to": "listen-head",
       "event": "head-lost",
-      "doc": "Linux is fine. First find out whether the print head controller only waits.",
+      "doc": "Linux is fine. First find out whether the extruder board only waits in its loader.",
       "src": "docs/FLASHING-AND-RECOVERY.md:462"
     },
     {
@@ -185,7 +185,7 @@
       "doc": "A good image does not start either, so the firmware is not the cause.",
       "src": "docs/FLASHING-AND-RECOVERY.md:589"
     },
-    { "from": "main-board-flash", "to": "repaired", "event": "try", "guard": "works", "doc": "The controller answers again.", "src": "docs/FLASHING-AND-RECOVERY.md:599" },
+    { "from": "main-board-flash", "to": "repaired", "event": "try", "guard": "works", "doc": "The mainboard answers again.", "src": "docs/FLASHING-AND-RECOVERY.md:599" },
     { "from": "main-board-flash", "to": "debug-probe", "event": "try", "doc": "The serial line or the reset pins are damaged.", "src": "docs/FLASHING-AND-RECOVERY.md:606" },
     {
       "from": "listen-head",
@@ -225,7 +225,7 @@
       "from": "debug-probe",
       "to": "unsolved",
       "event": "try",
-      "doc": "The controller cannot be reached at all, so the board itself is suspect.",
+      "doc": "The chip cannot be reached at all, so the board itself is suspect.",
       "src": "docs/FLASHING-AND-RECOVERY.md:633"
     }
   ],

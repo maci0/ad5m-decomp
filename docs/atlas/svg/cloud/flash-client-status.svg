@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 918 846" width="918" height="846" role="img" aria-labelledby="t d" data-machine="flash-client-status" data-body="0 82 918 764">
-<title id="t">Legacy cloud print status</title><desc id="d">The older FlashCloud client keeps a printer status and a job status. Every change is sent two seconds later, and what is sent is the status at that moment, not the one that caused it.</desc>
+<title id="t">FlashCloud print status</title><desc id="d">The older FlashCloud client keeps a printer status and a job status. Every change is sent two seconds later. What is sent is the status at that moment, not the one that caused the message.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
@@ -26,7 +26,7 @@
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
 <path class="fa-bg" d="M16,0 H918 V846 H0 V16 Z"/>
-<g class="fa-header"><text class="fa-title" x="24" y="38">Legacy cloud print status</text>
+<g class="fa-header"><text class="fa-title" x="24" y="38">FlashCloud print status</text>
 <text class="fa-sub" x="24" y="58">State machine, level 2, cloud: 6 states, 18 transitions</text>
 <line class="fa-rule" x1="24" y1="72" x2="894" y2="72"/></g>
 <g class="fa-body" transform="translate(0.0,82)">

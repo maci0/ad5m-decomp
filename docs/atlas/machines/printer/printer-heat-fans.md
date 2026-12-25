@@ -4,7 +4,7 @@ Generated from [`data/printer/printer-heat-fans.json`](../../data/printer/printe
 
 [Atlas](../../README.md) / [Printing and motion control](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Printer control](printer-overview.md)
 
-Requests from the screen and the phone app become G-code. A heater whose sensor reads below -10 degrees is switched off instead of heated. Three commands switch the air filter fans.
+Requests from the touchscreen and the phone app become G-code. A heater whose sensor reads below -10 degrees is switched off instead of heated. Three commands switch the air filter fans.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/printer-heat-fans)
 
@@ -66,21 +66,21 @@ stateDiagram-v2
 | 9 | App bed value | automatic |  | App nozzle value | The app did not change the bed. |  |  | [`app_client_w4.cpp:750`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp#L750) |
 | 10 | App nozzle value | automatic | `app_right >= 0` | Ready | The nozzle command runs through the same sensor check. The status is then sent back early. | `nozzle_target = nozzle_real < -10 ? 0 : app_right` |  | [`app_client_w4.cpp:754`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp#L754) |
 | 11 | App nozzle value | automatic |  | Ready | The app did not change the nozzle. The status is still sent back early. |  |  | [`app_client_w4.cpp:756`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp#L756) |
-| 12 | Ready | filter-inside |  | Ready | The servo turns to 115 and only external_fan runs. The config file remembers the choice. | `servo = 115`<br>`internal_fan = 0`<br>`external_fan = 1` |  | [`serial_object.cpp:770`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/serial_object.cpp#L770) |
-| 13 | Ready | filter-outside |  | Ready | The servo turns to 165 and both fans run. The config file remembers the choice. | `servo = 165`<br>`internal_fan = 1`<br>`external_fan = 1` |  | [`serial_object.cpp:757`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/serial_object.cpp#L757) |
-| 14 | Ready | filter-off |  | Ready | The servo turns to 115 and both fans stop. The config file remembers the choice. | `servo = 115`<br>`internal_fan = 0`<br>`external_fan = 0` |  | [`serial_object.cpp:783`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/serial_object.cpp#L783) |
+| 12 | Ready | filter-inside |  | Ready | The servo turns to 115 and only external_fan runs. The settings file remembers the choice. | `servo = 115`<br>`internal_fan = 0`<br>`external_fan = 1` |  | [`serial_object.cpp:770`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/serial_object.cpp#L770) |
+| 13 | Ready | filter-outside |  | Ready | The servo turns to 165 and both fans run. The settings file remembers the choice. | `servo = 165`<br>`internal_fan = 1`<br>`external_fan = 1` |  | [`serial_object.cpp:757`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/serial_object.cpp#L757) |
+| 14 | Ready | filter-off |  | Ready | The servo turns to 115 and both fans stop. The settings file remembers the choice. | `servo = 115`<br>`internal_fan = 0`<br>`external_fan = 0` |  | [`serial_object.cpp:783`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/serial_object.cpp#L783) |
 
 ## Events
 
 | Event | Label | Meaning |
 | --- | --- | --- |
-| `set-nozzle` | Set nozzle | The owner enters a nozzle temperature. |
-| `set-bed` | Set bed | The owner enters a bed temperature. |
+| `set-nozzle` | Set nozzle | The user enters a nozzle temperature. |
+| `set-bed` | Set bed | The user enters a bed temperature. |
 | `set-left` | Set left nozzle | The temperature dialog was opened for the left nozzle. |
 | `app-temperatures` | App temperatures | The phone app sends bed, right, left and chamber values. |
-| `filter-inside` | Internal filter on | The owner turns on the setting for the internal filter. |
-| `filter-outside` | External filter on | The owner turns on the setting for the external filter. |
-| `filter-off` | Filter off | The owner switches the air filter off. |
+| `filter-inside` | Internal filter on | The user turns on the setting for the internal filter. |
+| `filter-outside` | External filter on | The user turns on the setting for the external filter. |
+| `filter-off` | Filter off | The user switches the air filter off. |
 
 ## Variables
 
@@ -88,7 +88,7 @@ stateDiagram-v2
 | --- | --- | --- | ---: | --- | --- |
 | `nozzle_real` | input | int | 25 | -50 to 300 | Measured nozzle temperature. Below -10 no heating starts. |
 | `bed_real` | input | int | 25 | -50 to 120 | Measured bed temperature. |
-| `wanted` | input | int | 220 | 0 to 280 | Temperature the owner types on the screen. |
+| `wanted` | input | int | 220 | 0 to 280 | Temperature the user types on the touchscreen. |
 | `app_bed` | input | int | 60 | -1 to 110 | Bed temperature from the phone app. -1 leaves it unchanged. |
 | `app_right` | input | int | -1 | -1 to 280 | Nozzle temperature from the phone app. -1 leaves it unchanged. |
 | `request` | internal | int | 0 |  | Temperature that is being checked. |
@@ -114,8 +114,8 @@ stateDiagram-v2
 
 ## Findings
 
-- The app sends four temperatures. The left nozzle and the chamber are written to the log and then ignored.
-- The bed check writes "nozzle temp < -10" to the log.
+- The phone app sends four temperatures. Those for the left nozzle and the chamber are written to the log and then ignored.
+- The bed check writes "nozzle temp < -10" to the log, the text of the nozzle check.
 
 ## Open questions and notes
 

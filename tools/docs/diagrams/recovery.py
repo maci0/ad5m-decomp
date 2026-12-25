@@ -61,7 +61,7 @@ LANES = (
     Lane(
         "Allwinner T113-S3",
         "Dual Cortex-A7 · eMMC 7.8 GB",
-        "Host Linux / U-Boot / BROM",
+        "Host Linux / U-Boot / boot ROM",
         LIME,
         "UART3 / FEL",
         (
@@ -75,7 +75,7 @@ LANES = (
                 "115200 8N1 · 3.3V",
                 (
                     "ttyS3 (PG8/PG9), 3.3V TTL only (UART0 off)",
-                    "boot0 key '2' enters BROM FEL",
+                    "boot0 key '2' enters FEL mode",
                     "U-Boot bootdelay=3",
                     "Live Linux root shell: diagnostics, recovery",
                 ),
@@ -85,7 +85,7 @@ LANES = (
                 "sunxi-fel / xfel",
                 (
                     "Trigger: short eMMC CLK/CMD to GND on boot",
-                    "BROM falls back to USB FEL (VID 1f3a:efe8)",
+                    "Boot ROM falls back to FEL (VID 1f3a:efe8)",
                     "Loads SPL + U-Boot to RAM without eMMC",
                 ),
             ),
@@ -135,8 +135,8 @@ LANES = (
     ),
     Lane(
         "Extruder N32G455",
-        "Cortex-M4 · hotend / load cell",
-        "Hotend, extruder, load cell",
+        "Cortex-M4 · hotend / extruder",
+        "Hotend and extruder",
         ORANGE,
         "SWD",
         (

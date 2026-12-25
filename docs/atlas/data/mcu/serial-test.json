@@ -5,7 +5,7 @@
   "parent": "mcu-overview",
   "subsystem": "mcu",
   "kind": "fsm",
-  "summary": "A developer tool that talks G-code to a printer on /dev/ttyUSB0: by hand, from a file, or the same line over and over.",
+  "summary": "A developer tool that talks G-code to a printer on /dev/ttyUSB0. It takes lines typed by hand, lines from a file, or one line that it repeats over and over.",
   "sources": [
     {
       "function": "main",
@@ -362,7 +362,7 @@
       "to": "buffer-full",
       "event": "reply",
       "guard": "number == 0",
-      "doc": "Still no room.",
+      "doc": "The printer still has no room.",
       "src": "lab/tools-rebrew/serial-test/Print.cpp:93"
     },
     {
@@ -389,6 +389,6 @@
     }
   ],
   "notes": [
-    "The meaning of the number as free buffer places follows from the names in the code (parse_result, wait_buf). The printer side is not part of this tool."
+    "That the number stands for free buffer places follows from the names in the code (parse_result, wait_buf). The printer side is not part of this tool."
   ]
 }

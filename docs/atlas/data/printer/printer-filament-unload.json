@@ -5,7 +5,7 @@
   "parent": "printer-filament-load",
   "subsystem": "printer",
   "kind": "fsm",
-  "summary": "The unload panel first pushes 50 mm, pulls back 10 mm, switches the heater off, waits 15 seconds and pulls out another 40 mm. The whole program stands still during the wait.",
+  "summary": "The unload panel first pushes 50 mm, pulls back 10 mm, switches the heater off, waits 15 seconds and pulls out another 40 mm. The whole application stands still during the wait.",
   "stateVar": "UnloadFilament::m_state",
   "sources": [
     {
@@ -108,27 +108,27 @@
     {
       "id": "start",
       "label": "Tap Start",
-      "doc": "The owner starts the run."
+      "doc": "The user starts the run."
     },
     {
       "id": "tick",
-      "label": "One second",
+      "label": "1 s passes",
       "doc": "The timer of the panel runs out."
     },
     {
       "id": "fifteen-seconds",
-      "label": "Fifteen seconds",
+      "label": "15 s pass",
       "doc": "The sleep inside the timer function ends."
     },
     {
       "id": "three-seconds",
-      "label": "Three seconds",
+      "label": "3 s pass",
       "doc": "The delay after an abort is over."
     },
     {
       "id": "close",
       "label": "Tap Close",
-      "doc": "The owner closes the panel."
+      "doc": "The user closes the panel."
     }
   ],
   "initial": "idle",
@@ -137,7 +137,7 @@
       "id": "idle",
       "label": "Idle",
       "value": "0",
-      "doc": "The panel shows the filament type and the start key."
+      "doc": "The panel shows the filament type and the Start button."
     },
     {
       "id": "heating",
@@ -159,7 +159,7 @@
     },
     {
       "id": "frozen-wait",
-      "label": "Program asleep",
+      "label": "Application asleep",
       "value": "3",
       "entry": [
         "frozen = 1"
@@ -182,7 +182,7 @@
       "id": "finished",
       "label": "Finished",
       "value": "5",
-      "doc": "The panel says \"UnLoad finished.\"."
+      "doc": "The panel says \"UnLoad finished.\""
     },
     {
       "id": "aborting",
@@ -431,7 +431,7 @@
         "too_hot = 0",
         "count += 1"
       ],
-      "doc": "One second more.",
+      "doc": "Another second has passed.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:331"
     },
     {
@@ -468,7 +468,7 @@
       "from": "heating",
       "to": "heating",
       "event": "close",
-      "doc": "The owner answers No and the run goes on.",
+      "doc": "The user answers No and the run goes on.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:1730"
     },
     {
@@ -487,6 +487,6 @@
     "The moves 50, -10 and -40 mm add up to zero. The text of the commands comes from the reconstruction."
   ],
   "findings": [
-    "The 15 second sleep blocks the interface thread. No touch, no temperature display and no cancel works during that time."
+    "The 15 second sleep blocks the interface thread. During that time the screen ignores every touch, the temperature display stands still and Cancel does not work."
   ]
 }

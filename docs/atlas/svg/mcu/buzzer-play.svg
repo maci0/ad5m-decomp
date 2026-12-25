@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 798 563" width="798" height="563" role="img" aria-labelledby="t d" data-machine="buzzer-play" data-body="0 82 798 481">
-<title id="t">Start-up tune</title><desc id="d">The play tool sounds the start-up tune on a PWM buzzer: 16 entries, 3.74 seconds. The program exits 4 seconds after it queued the tune.</desc>
+<title id="t">Start-up tune</title><desc id="d">The play tool sounds the start-up tune on a PWM buzzer: 16 entries that last 3.74 seconds. The program exits 4 seconds after it queued the tune.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

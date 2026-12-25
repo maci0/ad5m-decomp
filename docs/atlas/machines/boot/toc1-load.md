@@ -63,8 +63,8 @@ stateDiagram-v2
 | `item-u-boot` | Item u-boot | The next table entry is named u-boot. |
 | `item-optee` | Item optee | The next table entry is named optee. |
 | `item-dtb` | Item dtb | The next table entry is named dtb. |
-| `item-monitor` | Item monitor | The next table entry is a secure monitor. Not in the stock package. |
-| `item-logo` | Item logo | The next table entry is a boot picture. Not in the stock package. |
+| `item-monitor` | Item monitor | The next table entry is a secure monitor. The stock package has none. |
+| `item-logo` | Item logo | The next table entry is a boot picture. The stock package has none. |
 | `item-unknown` | Unknown item | The next table entry has a name the code does not know. |
 
 ## Variables
@@ -74,7 +74,7 @@ stateDiagram-v2
 | `items_left` | internal | int | 0 |  | Items of the table that have not been handled yet. |
 | `uboot_base` | output | bool | 0 |  | The address of U-Boot is known. |
 | `optee_base` | output | bool | 0 |  | The address of OP-TEE is known. |
-| `monitor_base` | output | bool | 0 |  | The address of a separate secure monitor is known. Never set with the stock package. |
+| `monitor_base` | output | bool | 0 |  | The address of a separate secure monitor is known. It is never set with the stock package. |
 | `dtb_copied` | output | bool | 0 |  | The device tree for U-Boot has been copied. |
 
 ## Sources

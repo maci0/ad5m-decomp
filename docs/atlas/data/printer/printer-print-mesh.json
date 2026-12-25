@@ -129,7 +129,7 @@
     },
     {
       "id": "two-seconds",
-      "label": "Two seconds",
+      "label": "2 s pass",
       "doc": "The head rests before the probe is cleared."
     },
     {
@@ -159,7 +159,7 @@
       "id": "sensor",
       "label": "Probe clear?",
       "kind": "choice",
-      "doc": "The program clears the level probe before it is used."
+      "doc": "The application clears the level probe before it is used."
     },
     {
       "id": "probing",
@@ -203,7 +203,7 @@
       "from": "parking",
       "to": "sensor",
       "event": "two-seconds",
-      "doc": "The program clears the level probe after two seconds of rest.",
+      "doc": "The application clears the level probe after two seconds of rest.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp:123"
     },
     {
@@ -291,7 +291,7 @@
       "calls": [
         "Print::resetZcheck"
       ],
-      "doc": "No error. The Z position is corrected.",
+      "doc": "There is no error, and the Z position is corrected.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_ui.cpp:1150"
     },
     {
@@ -302,9 +302,9 @@
     }
   ],
   "notes": [
-    "A third error flag belongs to the check of the finished mesh: a spread above 1.5 mm or a lowest point above 5 mm sets it (print_w7.cpp:85 and :88). Its caller has no matched body.",
+    "A third error flag belongs to the check of the finished mesh: a spread above 1.5 mm or a lowest point above 5 mm sets it (print_w7.cpp:85 and :88). Its caller is not matched.",
     "The measurement command itself is a placeholder in the reconstruction. The reverse engineering notes name BED_MESH_CALIBRATE.",
-    "Two keys on the measurement view, one to go on and one to cancel, are left out because the code that shows them is not matched."
+    "Two buttons on the measurement view, one to go on and one to cancel, are left out because the code that shows them is not matched."
   ],
   "findings": [
     "In the matched code a level probe that cannot be cleared or a failed measurement does not stop the print. Both paths end in preheating.",

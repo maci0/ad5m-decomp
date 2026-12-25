@@ -4,7 +4,7 @@ Generated from [`data/boot/psci-cpu-power.json`](../../data/boot/psci-cpu-power.
 
 [Atlas](../../README.md) / [Boot, system start and recovery](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Boot chain](boot-overview.md) / [OP-TEE request dispatch](optee-smc-dispatch.md)
 
-The processor has two cores. Linux starts and stops the second one through OP-TEE, and restarts the whole system the same way. This machine follows core 1 through on, off and suspend.
+The processor has two cores. Linux starts and stops the second one through OP-TEE, and restarts the whole system the same way. The model follows core 1 through on, off and suspend.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/psci-cpu-power)
 

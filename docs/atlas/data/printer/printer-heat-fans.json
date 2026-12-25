@@ -5,7 +5,7 @@
   "parent": "printer-overview",
   "subsystem": "printer",
   "kind": "dispatcher",
-  "summary": "Requests from the screen and the phone app become G-code. A heater whose sensor reads below -10 degrees is switched off instead of heated. Three commands switch the air filter fans.",
+  "summary": "Requests from the touchscreen and the phone app become G-code. A heater whose sensor reads below -10 degrees is switched off instead of heated. Three commands switch the air filter fans.",
   "sources": [
     {
       "function": "Home::getTempValue",
@@ -82,7 +82,7 @@
       "init": 220,
       "min": 0,
       "max": 280,
-      "doc": "Temperature the owner types on the screen."
+      "doc": "Temperature the user types on the touchscreen."
     },
     {
       "name": "app_bed",
@@ -157,12 +157,12 @@
     {
       "id": "set-nozzle",
       "label": "Set nozzle",
-      "doc": "The owner enters a nozzle temperature."
+      "doc": "The user enters a nozzle temperature."
     },
     {
       "id": "set-bed",
       "label": "Set bed",
-      "doc": "The owner enters a bed temperature."
+      "doc": "The user enters a bed temperature."
     },
     {
       "id": "set-left",
@@ -177,17 +177,17 @@
     {
       "id": "filter-inside",
       "label": "Internal filter on",
-      "doc": "The owner turns on the setting for the internal filter."
+      "doc": "The user turns on the setting for the internal filter."
     },
     {
       "id": "filter-outside",
       "label": "External filter on",
-      "doc": "The owner turns on the setting for the external filter."
+      "doc": "The user turns on the setting for the external filter."
     },
     {
       "id": "filter-off",
       "label": "Filter off",
-      "doc": "The owner switches the air filter off."
+      "doc": "The user switches the air filter off."
     }
   ],
   "initial": "ready",
@@ -350,7 +350,7 @@
         "internal_fan = 0",
         "external_fan = 1"
       ],
-      "doc": "The servo turns to 115 and only external_fan runs. The config file remembers the choice.",
+      "doc": "The servo turns to 115 and only external_fan runs. The settings file remembers the choice.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object.cpp:770"
     },
     {
@@ -362,7 +362,7 @@
         "internal_fan = 1",
         "external_fan = 1"
       ],
-      "doc": "The servo turns to 165 and both fans run. The config file remembers the choice.",
+      "doc": "The servo turns to 165 and both fans run. The settings file remembers the choice.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object.cpp:757"
     },
     {
@@ -374,7 +374,7 @@
         "internal_fan = 0",
         "external_fan = 0"
       ],
-      "doc": "The servo turns to 115 and both fans stop. The config file remembers the choice.",
+      "doc": "The servo turns to 115 and both fans stop. The settings file remembers the choice.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object.cpp:783"
     }
   ],
@@ -383,7 +383,7 @@
     "One extra flag in both heater functions chooses between two branches that send the same command. Its meaning is unknown and it is left out."
   ],
   "findings": [
-    "The app sends four temperatures. The left nozzle and the chamber are written to the log and then ignored.",
-    "The bed check writes \"nozzle temp < -10\" to the log."
+    "The phone app sends four temperatures. Those for the left nozzle and the chamber are written to the log and then ignored.",
+    "The bed check writes \"nozzle temp < -10\" to the log, the text of the nozzle check."
   ]
 }

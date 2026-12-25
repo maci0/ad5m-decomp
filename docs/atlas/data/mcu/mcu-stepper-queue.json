@@ -5,7 +5,7 @@
   "parent": "mcu-overview",
   "subsystem": "mcu",
   "kind": "fsm",
-  "summary": "The host sends moves as step count, interval and change per step. The board plays them back to one motor and refuses new ones after a stop until the step clock is set again.",
+  "summary": "The host sends moves as step count, interval and change per step. The board plays them back to one motor. After a stop it refuses new ones until the step clock is set again.",
   "stateVar": "s->count, s->flags",
   "sources": [
     {

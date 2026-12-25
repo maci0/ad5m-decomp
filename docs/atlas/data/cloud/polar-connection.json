@@ -5,7 +5,7 @@
   "parent": "cloud-overview",
   "subsystem": "cloud",
   "kind": "lifecycle",
-  "summary": "The optional Polar Cloud client opens a socket.io connection three seconds after it is asked to, gives up quietly if an old socket does not close, and starts over by itself after a drop.",
+  "summary": "The optional Polar Cloud client opens a socket.io connection three seconds after it is asked to. If an old socket does not close, it gives up without a message. After a drop it starts over by itself.",
   "stateVar": "m_stopFlag, m_cloudStarted",
   "sources": [
     {"function": "PolarClient::polarCloudStart", "file": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp", "va": "0x15fc04", "basis": "source"},
@@ -29,12 +29,12 @@
     {"name": "statusThread", "role": "input", "type": "bool", "init": 1, "doc": "The thread that reports print progress is running."},
     {"name": "socketOpen", "role": "internal", "type": "bool", "init": 0, "doc": "PolarClient flag m_stopFlag. Despite its name it is true while the socket is open."},
     {"name": "tries", "role": "internal", "type": "int", "init": 0, "min": 0, "max": 5, "doc": "Checks of the old socket so far."},
-    {"name": "linked", "role": "output", "type": "bool", "init": 1, "doc": "Polar Cloud is enabled and has a serial number in the configuration."}
+    {"name": "linked", "role": "output", "type": "bool", "init": 1, "doc": "Polar Cloud is enabled and has a serial number in the settings file."}
   ],
   "events": [
     {"id": "start", "label": "Start", "doc": "The network is ready and Polar Cloud is enabled, or the user links an account."},
-    {"id": "one-second", "label": "1 s", "doc": "One second of the wait for the old socket passes."},
-    {"id": "three-seconds", "label": "3 s", "doc": "The delay before the connection attempt ends."},
+    {"id": "one-second", "label": "1 s passes", "doc": "One second of the wait for the old socket passes."},
+    {"id": "three-seconds", "label": "3 s pass", "doc": "The delay before the connection attempt ends."},
     {"id": "socket-opened", "label": "Socket opened", "doc": "The connection is established."},
     {"id": "connect-failed", "label": "Connect failed", "doc": "The library reports a failed connection."},
     {"id": "socket-closed", "label": "Socket closed", "doc": "The library reports that the socket is closed."},
@@ -43,21 +43,21 @@
     {"id": "delete-command", "label": "Delete command", "doc": "Polar Cloud deletes this printer from the account."},
     {"id": "unregister", "label": "Unregister", "doc": "The user unlinks the printer on the screen."},
     {"id": "unregister-reply", "label": "Unregister reply", "doc": "Polar Cloud answers the unlink request."},
-    {"id": "stop", "label": "Stop", "doc": "The application closes the Polar client."}
+    {"id": "stop", "label": "Stop", "doc": "The application closes the Polar Cloud client."}
   ],
   "initial": "off",
   "states": [
     {"id": "off", "label": "Off", "doc": "No connection exists."},
     {"id": "wait-old-socket", "label": "Waiting for old socket", "doc": "A previous socket is still open. The client checks once a second."},
     {"id": "delay", "label": "Delay", "doc": "The client waits three seconds before it connects."},
-    {"id": "connecting", "label": "Connecting", "doc": "The library tries to reach the Polar server."},
+    {"id": "connecting", "label": "Connecting", "doc": "The library tries to reach the Polar Cloud server."},
     {"id": "open", "label": "Open", "doc": "The socket is open and messages are handled."},
     {"id": "closing", "label": "Closing", "doc": "The client asked the library to close the connection."},
     {"id": "unlinking", "label": "Unlinking", "doc": "The unlink request was sent and the answer is awaited."}
   ],
   "transitions": [
     {"from": "off", "to": "wait-old-socket", "event": "start", "guard": "socketOpen", "actions": ["tries = 0"], "doc": "The old socket is still marked open, so the client waits for it.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp:498"},
-    {"from": "off", "to": "delay", "event": "start", "doc": "Account data is read from the configuration and the connection is planned.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp:511"},
+    {"from": "off", "to": "delay", "event": "start", "doc": "Account data is read from the settings file and the connection is planned.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp:511"},
     {"from": "closing", "to": "wait-old-socket", "event": "start", "guard": "socketOpen", "actions": ["tries = 0"], "doc": "The old socket is still closing, so the client waits for it.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp:498"},
     {"from": "closing", "to": "delay", "event": "start", "doc": "The old socket is already closed and the connection is planned.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp:511"},
     {"from": "wait-old-socket", "to": "delay", "event": "one-second", "guard": "!socketOpen", "doc": "The old socket is gone and the connection is planned.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/polar_client_w4.cpp:500"},

@@ -4,7 +4,7 @@ Generated from [`data/ui/ui-settings.json`](../../data/ui/ui-settings.json) by `
 
 [Atlas](../../README.md) / [Touchscreen](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Touchscreen application](ui-overview.md)
 
-Six tabs. The network tab holds one of five panels at a time, the two filter switches exclude each other, and closing the page switches the heaters off when no print is running.
+The settings page has six tabs. The network tab holds one of five panels at a time, and the two filter switches exclude each other. Closing the page switches the heaters off when no print is running.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/ui-settings)
 
@@ -57,12 +57,12 @@ stateDiagram-v2
 
 | State | Value | Kind | Meaning | Machine |
 | --- | --- | --- | --- | --- |
-| Move | `0` | initial | Axis buttons, step sizes and homing. | [Manual axis moves](ui-jog.md) |
-| Network | `1` | normal | Buttons for five connection panels. |  |
-| Cloud | `2` | normal | Account pages of two cloud services. |  |
-| Calibration | `3` | normal | Check boxes for leveling, vibration and PID. | [Calibration run](ui-calibration.md) |
-| Camera | `4` | normal | Camera and time-lapse switches, pictures and videos. | [Pictures and videos](ui-camera-gallery.md) |
-| Filter | `5` | normal | Two switches for the air filter loop. |  |
+| Move | `0` | initial | The tab has axis buttons, step sizes and homing. | [Manual axis moves](ui-jog.md) |
+| Network | `1` | normal | The tab has buttons for five connection panels. |  |
+| Cloud | `2` | normal | The tab has the account pages of two cloud services. |  |
+| Calibration | `3` | normal | The tab has check boxes for leveling, vibration test and PID tuning. | [Calibration run](ui-calibration.md) |
+| Camera | `4` | normal | The tab has switches for camera and time-lapse, and the pictures and videos. | [Pictures and videos](ui-camera-gallery.md) |
+| Filter | `5` | normal | The tab has two switches for the air filter loop. |  |
 | Page closed |  | final | The page object is gone. |  |
 
 ## Transitions
@@ -76,7 +76,7 @@ stateDiagram-v2
 | 4 | any state | tab-cloud |  | Cloud | No service is on, so no panel opens. |  | `initSettingCloudWidget` | [`ff_batch11_kb_temp.cpp:819`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp#L819) |
 | 5 | any state | tab-calibration |  | Calibration | The calibration view returns to its start: leveling and vibration checked, PID not. |  | `initSettingCalibrationWidget` | [`ff_batch11_kb_temp.cpp:822`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp#L822) |
 | 6 | any state | tab-camera |  | Camera | The switches are set from the running camera and the stored video setting. |  | `initSettingCameraWidget` | [`ff_batch11_kb_temp.cpp:825`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp#L825) |
-| 7 | any state | tab-filter |  | Filter | The two switches are set from the configuration file. |  | `initSettingFilterWidget` | [`ff_batch11_kb_temp.cpp:828`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp#L828) |
+| 7 | any state | tab-filter |  | Filter | The two switches are set from the settings file. |  | `initSettingFilterWidget` | [`ff_batch11_kb_temp.cpp:828`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp#L828) |
 | 8 | Network | tap-wifi |  | Network | The four other panels close and the Wi-Fi panel is created if it does not exist yet. | `panel = 1` |  | [`settings_ui.cpp:1402`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/settings_ui.cpp#L1402) |
 | 9 | Network | tap-ethernet |  | Network | The four other panels close and the Ethernet panel is created if it does not exist yet. | `panel = 2` |  | [`settings_ui.cpp:1424`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/settings_ui.cpp#L1424) |
 | 10 | Network | tap-hotspot |  | Network | The four other panels close and the hotspot panel is created if it does not exist yet. | `panel = 3` |  | [`settings_ui.cpp:1439`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/settings_ui.cpp#L1439) |
@@ -86,7 +86,7 @@ stateDiagram-v2
 | 14 | Cloud | tap-printeros |  | Cloud | The FlashCloud panel closes and the PrinterOs panel opens. | `cloudPanel = 2` |  | [`settings_ui.cpp:1498`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/settings_ui.cpp#L1498) |
 | 15 | Camera | tap-camera | `cameraBusy` | Camera | The last camera operation is not finished, so the tap is dropped. |  |  | [`tu_settings_w66.cpp:1112`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/tu_settings_w66.cpp#L1112) |
 | 16 | Camera | tap-camera | `cameraOn` | Camera | The camera stops. The time-lapse video setting is switched off with it. | `cameraOn = 0` | `closeCamera`<br>`setCameraVideoStatus` | [`tu_settings_w66.cpp:1123`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/tu_settings_w66.cpp#L1123) |
-| 17 | Camera | tap-camera |  | Camera | The camera starts. A wait box covers the page for two seconds. | `cameraOn = 1` | `openCamera` | [`tu_settings_w66.cpp:1133`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/tu_settings_w66.cpp#L1133) |
+| 17 | Camera | tap-camera |  | Camera | The camera starts. A wait dialog covers the page for two seconds. | `cameraOn = 1` | `openCamera` | [`tu_settings_w66.cpp:1133`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/tu_settings_w66.cpp#L1133) |
 | 18 | Filter | tap-internal | `filterMode == 1` | Filter | The loop fan stops. | `filterMode = 0` | `closeLoopFan` | [`ff_batch11_kb_temp.cpp:1032`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp#L1032) |
 | 19 | Filter | tap-internal |  | Filter | The internal loop starts and the external switch goes off. | `filterMode = 1` | `openInternalLoopFan` | [`ff_batch11_kb_temp.cpp:1040`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp#L1040) |
 | 20 | Filter | tap-external | `filterMode == 2` | Filter | The loop fan stops. | `filterMode = 0` | `closeLoopFan` | [`ff_batch11_kb_temp.cpp:1049`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp#L1049) |
@@ -121,7 +121,7 @@ stateDiagram-v2
 | Variable | Role | Type | Initial | Range or values | Meaning |
 | --- | --- | --- | ---: | --- | --- |
 | `printing` | input | bool | 0 |  | A print page object exists. |
-| `flashCloudOn` | input | bool | 1 |  | FlashCloud is switched on in the configuration file. |
+| `flashCloudOn` | input | bool | 1 |  | FlashCloud is switched on in the settings file. |
 | `polarCloudOn` | input | bool | 0 |  | The second cloud is switched on. The code calls it PrinterOs, its icon file polarcloud. |
 | `panel` | internal | int | 0 | 0 = none, 1 = Wi-Fi, 2 = Ethernet, 3 = hotspot, 4 = static address, 5 = network mode | The open panel of the network tab. |
 | `cloudPanel` | internal | int | 0 | 0 = none, 1 = FlashCloud, 2 = PrinterOs | The open panel of the cloud tab. |
@@ -153,10 +153,10 @@ stateDiagram-v2
 ## Machines inside this one
 
 - [Calibration run](ui-calibration.md): Leveling, vibration test and PID tuning run in this order, each only if its box is checked. The page and all navigation buttons stay locked until the results are saved.
-- [Manual axis moves](ui-jog.md): Each arrow key sends one absolute move. The page keeps its own copy of the position and refuses a step that would cross the limit instead of shortening it.
-- [Pictures and videos](ui-camera-gallery.md): Camera pictures and time-lapse videos, four per page. Files can be opened, selected, copied to a USB drive or deleted. The "All" button remembers its last state after Cancel.
+- [Manual axis moves](ui-jog.md): Each arrow button sends one absolute move. The page keeps its own copy of the position. A step that would cross the limit is refused, not shortened.
+- [Pictures and videos](ui-camera-gallery.md): Camera pictures and time-lapse videos, four per page. Files can be opened, selected, copied to a USB stick or deleted. The "All" button remembers its last state after Cancel.
 
 ## Open questions and notes
 
-- Settings::doCameraOpFinished has no reconstructed body. How the busy mark is cleared and the switch redrawn after a camera start is not covered.
+- Settings::doCameraOpFinished is not matched. How the busy mark is cleared and the switch redrawn after a camera start is not covered.
 - The tab order comes from the addTab calls in settings_ui_qt.cpp.

@@ -4,7 +4,7 @@ Generated from [`data/ui/ui-setup-guide.json`](../../data/ui/ui-setup-guide.json
 
 [Atlas](../../README.md) / [Touchscreen](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Touchscreen application](ui-overview.md)
 
-Language, Wi-Fi, app pairing, self-test, filament, test print. The guide opens at every start until something clears the guide flag, and any later step may be skipped.
+The guide covers language, Wi-Fi, app pairing, self-test, filament and a test print. It opens at every start until something clears the guide flag, and any later step may be skipped.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/ui-setup-guide)
 
@@ -79,24 +79,24 @@ stateDiagram-v2
 
 | State | Value | Kind | Meaning | Machine |
 | --- | --- | --- | --- | --- |
-| Language |  | initial | Thirteen languages. The Skip button is hidden on this page. |  |
-| Start page |  | normal | First page with Back, Next and Skip. |  |
+| Language |  | initial | The page offers thirteen languages. The Skip button is hidden here. |  |
+| Start page |  | normal | The page has the buttons Back, Next and Skip. |  |
 | Wi-Fi, switched off |  | normal | The page always opens with Wi-Fi off and an empty list. |  |
-| Network list |  | normal | The networks in range, seven per page. |  |
+| Network list |  | normal | The page lists the networks in range, seven per page. |  |
 | Password keyboard |  | normal | The keyboard is open with the network name as its title. | [On-screen keyboard](ui-keyboard.md) |
-| Connecting |  | normal | A "Please wait..." box covers the list. |  |
+| Connecting |  | normal | A "Please wait..." dialog covers the list. |  |
 | Waiting for an address |  | normal | The link is up. The page asks once per second whether an address has arrived. |  |
-| App pairing |  | normal | QR code for the phone app, or the account name if one is already bound. |  |
+| App pairing |  | normal | The page shows a QR code for the phone app, or the account name if one is already bound. |  |
 | Step 1, homing |  | normal | The bed mesh is cleared and all axes are homed. On entry: `selfTests += 1`, `powerOffAllowed = 0`. |  |
 | Probe check |  | choice | The input of the level probe is read once. |  |
-| Step 2, leveling |  | normal | Bed to 60 degrees, nozzle to 230, height probe, nozzle wipe, nozzle to 120, grid measurement. |  |
+| Step 2, leveling |  | normal | The bed heats to 60 degrees and the nozzle to 230. The probe height is measured, the nozzle is wiped and cools to 120, and the bed mesh is measured. |  |
 | Step 3, vibration |  | normal | The input shaper test runs in its own thread. |  |
-| Step 4, saving |  | normal | SAVE_CONFIG restarts the motion software. A thread waits until it answers again. |  |
+| Step 4, saving |  | normal | SAVE_CONFIG restarts Klipper. A thread waits until it answers again. |  |
 | Completed |  | normal | All four steps are green. |  |
 | Probe problem |  | normal | The platform is down and the page offers to repeat, stop or skip. |  |
-| Load the filament |  | normal | The filament page with Load, Back and Skip. | [Guide: load the filament](ui-guide-filament.md) |
-| Test print |  | normal | A cube from the built-in file. The ordinary print page is in charge. | [Print page buttons](ui-print-buttons.md) |
-| Main window |  | normal | The home page. The guide is over. | [Main pages and navigation buttons](ui-page-switch.md) |
+| Load the filament |  | normal | The page has the buttons Load, Back and Skip. | [Setup guide: load filament](ui-guide-filament.md) |
+| Test print |  | normal | The built-in file prints a cube. The ordinary print page is in charge. | [Print page buttons](ui-print-buttons.md) |
+| Main window |  | normal | The home page is open, and the guide is over. | [Main pages and navigation buttons](ui-page-switch.md) |
 
 ## Transitions
 
@@ -112,12 +112,12 @@ stateDiagram-v2
 | 7 | Network list | pick-open |  | Connecting | No password is needed, so the connection starts at once. |  | `wifiStaStart`<br>`wifiConnect` | [`guider_wifi_w4.cpp:444`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/guider_wifi_w4.cpp#L444) |
 | 8 | Network list | pick-locked |  | Password keyboard | The keyboard opens. Here it checks neither for an empty text nor for the length. |  | `Keyboard::Keyboard` | [`guider_wifi_w4.cpp:453`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/guider_wifi_w4.cpp#L453) |
 | 9 | Password keyboard | password-entered | `passwordLength == 0` | Network list | Nothing was typed. The page returns to the list without a message. |  |  | [`guider_wifi_w4.cpp:318`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/guider_wifi_w4.cpp#L318) |
-| 10 | Password keyboard | password-entered | `passwordLength < 8` | Network list | A message "Password is less than 8 characters" opens and the text is thrown away. |  | `ConfirmDialog::show` | [`guider_wifi_w4.cpp:327`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/guider_wifi_w4.cpp#L327) |
+| 10 | Password keyboard | password-entered | `passwordLength < 8` | Network list | The message "Password is less than 8 characters" opens and the text is thrown away. |  | `ConfirmDialog::show` | [`guider_wifi_w4.cpp:327`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/guider_wifi_w4.cpp#L327) |
 | 11 | Password keyboard | password-entered |  | Connecting | The password goes to the Wi-Fi service. |  | `setPassword`<br>`wifiStaStart`<br>`wifiConnect` | [`guider_wifi_w4.cpp:325`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/guider_wifi_w4.cpp#L325) |
 | 12 | Password keyboard | tap-back |  | Network list | The keyboard closes without sending anything and the Wi-Fi switch works again. |  | `closeKeyboard` | [`printer_dialogs.cpp:1269`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/printer_dialogs.cpp#L1269) |
 | 13 | Connecting | linked |  | Waiting for an address | The service is connected. The page looks for an address one second later. |  | `closeMovieDialog` | [`printer_dialogs.cpp:1285`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/printer_dialogs.cpp#L1285) |
 | 14 | Connecting | connect-failed |  | Network list | A message with the network name and "connection failed" opens and the list can be used again. |  | `ConfirmDialog::show` | [`guider_wifi_w4.cpp:344`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/guider_wifi_w4.cpp#L344) |
-| 15 | Waiting for an address | second | `!hasIp` | Waiting for an address | No address yet. The timer is set again, without a limit on the number of tries. |  | `QTimer::singleShot 1000` | [`guider_wifi_w4.cpp:799`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/guider_wifi_w4.cpp#L799) |
+| 15 | Waiting for an address | second | `!hasIp` | Waiting for an address | There is no address yet. The timer is set again, without a limit on the number of tries. |  | `QTimer::singleShot 1000` | [`guider_wifi_w4.cpp:799`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/guider_wifi_w4.cpp#L799) |
 | 16 | Waiting for an address | second |  | App pairing | The address is there. One second later slot_connected confirms the network and the pairing page follows. |  | `slot_connected` | [`guider_wifi_w4.cpp:838`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/guider_wifi_w4.cpp#L838) |
 | 17 | Wi-Fi, switched off | tap-skip |  | Step 1, homing | Without Wi-Fi there is nothing to pair, so the guide goes straight to the self-test. |  | `GuiderLevelPrint::GuiderLevelPrint` | [`printer_dialogs.cpp:1295`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/printer_dialogs.cpp#L1295) |
 | 18 | Network list | tap-skip |  | Step 1, homing | The guide goes straight to the self-test and leaves out the pairing page. |  | `GuiderLevelPrint::GuiderLevelPrint` | [`printer_dialogs.cpp:1295`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/printer_dialogs.cpp#L1295) |
@@ -159,7 +159,7 @@ stateDiagram-v2
 | `mesh-done` | Bed measured | The grid measurement came back without an error. |
 | `probe-fault` | Probe error | The answer of the measurement contains an error text. |
 | `shaper-done` | Vibration test done | The vibration test command has returned. |
-| `save-done` | Settings saved | The motion software restarted with the new values. |
+| `save-done` | Settings saved | Klipper restarted with the new values. |
 | `three-seconds` | 3 s pass | The timer of the "Completed !" message runs out. |
 | `tap-again` | Try again | The repeat button of the error page. |
 | `tap-stop` | Stop | The stop button of the error page. |
@@ -174,7 +174,7 @@ stateDiagram-v2
 | `hasIp` | input | bool | 1 |  | The printer has received a network address. |
 | `probeClear` | input | bool | 1 |  | The level probe reads as not touched before the measurement starts. |
 | `fileCopied` | input | bool | 1 |  | The built-in test file could be written to /data. |
-| `guideFlag` | output | bool | 1 |  | Guide status in the configuration file. While it is set, the next start opens the guide again. |
+| `guideFlag` | output | bool | 1 |  | Guide status in the settings file. While it is set, the next start opens the guide again. |
 | `powerOffAllowed` | output | bool | 1 |  | Whether the printer accepts a power-off request. |
 | `selfTests` | output | int | 0 |  | How often the self-test was started. |
 
@@ -214,12 +214,12 @@ stateDiagram-v2
 
 ## Machines inside this one
 
-- [Guide: load the filament](ui-guide-filament.md): A one-second timer walks through six numbered states: heat to 220 degrees, push 200 mm of filament, count down 40 seconds. It gives up after three hot readings in a row or ten minutes.
+- [Setup guide: load filament](ui-guide-filament.md): A one-second timer walks through six numbered states: the nozzle heats to 220 degrees, 200 mm of filament are pushed, and a countdown of 40 seconds runs. The page gives up after three readings in a row that are too hot, or after ten minutes.
 
 ## Open questions and notes
 
-- slot_connected and the page slot that receives the measurement result have no matched body. The stock binary shows that slot_connected opens a box with the address and creates the pairing page after Ok.
-- That guideFlag is cleared after the test print was read from the call list of the Print destructor in the stock binary, which has no matched body.
+- slot_connected and the page slot that receives the measurement result are not matched. The stock binary shows that slot_connected opens a dialog with the address and creates the pairing page after Ok.
+- That guideFlag is cleared after the test print was read from the call list of the Print destructor in the stock binary, which is not matched.
 - The Print button belongs to the finished filament page. ui-guide-filament shows the steps before it.
-- The self-test page hides its own Back button in the constructor and no matched code shows it again.
+- The self-test page hides its own Back button in the constructor, and no matched code shows it again.
 - GuiderPrintState and GuiderComplete are result pages of the guide that nothing opens. See the curiosities.

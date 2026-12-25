@@ -5,7 +5,7 @@
   "parent": "printer-overview",
   "subsystem": "printer",
   "kind": "lifecycle",
-  "summary": "One object plays tunes on the buzzer. A thread takes tune numbers from a queue. A failed print starts the thread and queues the first tune.",
+  "summary": "One object plays tunes on the buzzer. Its thread takes tune numbers from a queue. A failed print starts the thread and queues the first tune.",
   "sources": [
     {
       "function": "buzzerPlay::getInstance",
@@ -50,7 +50,7 @@
       "role": "input",
       "type": "bool",
       "init": 1,
-      "doc": "The buzzer setting of the owner."
+      "doc": "The buzzer setting of the user."
     },
     {
       "name": "thread_ok",
@@ -133,7 +133,7 @@
     {
       "id": "silent",
       "label": "Silent",
-      "doc": "The object exists but no thread runs. Queued tunes wait."
+      "doc": "The object exists, but no thread runs. Queued tunes wait."
     },
     {
       "id": "playing",

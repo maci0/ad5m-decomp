@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1363 961" width="1363" height="961" role="img" aria-labelledby="t d" data-machine="serial-test" data-body="0 82 1363 879">
-<title id="t">serial-test</title><desc id="d">A developer tool that talks G-code to a printer on /dev/ttyUSB0: by hand, from a file, or the same line over and over.</desc>
+<title id="t">serial-test</title><desc id="d">A developer tool that talks G-code to a printer on /dev/ttyUSB0. It takes lines typed by hand, lines from a file, or one line that it repeats over and over.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

@@ -5,7 +5,7 @@
   "parent": "network-overview",
   "subsystem": "network",
   "kind": "fsm",
-  "summary": "The Wifi class runs the radio either as a station or as an access point. It does so by calling shell commands, and it remembers the mode in two flags.",
+  "summary": "The Wifi class runs the radio either as a station or as an access point. It calls shell commands to do so and remembers the mode in two flags.",
   "stateVar": "m_wifiStaRunning, m_wifiApRunning",
   "sources": [
     {"function": "WIFINAMESPACE::Wifi::wifiStaStart", "file": "lab/firmwareexe-rebrew/src/firmwareexe/wifi_ns_w4.cpp", "va": "0xd81c4", "basis": "source"},
@@ -31,7 +31,7 @@
     {"id": "hotspot-stop", "label": "Hotspot stop", "doc": "The application closes the hotspot."},
     {"id": "scan", "label": "Scan", "doc": "A settings page asks for the list of networks."},
     {"id": "dhcp-start", "label": "Address request", "doc": "The Wi-Fi code asks the network for an address."},
-    {"id": "thirty-seconds", "label": "30 s", "doc": "The time limit for the address request passes."}
+    {"id": "thirty-seconds", "label": "30 s pass", "doc": "The time limit for the address request passes."}
   ],
   "initial": "off",
   "states": [

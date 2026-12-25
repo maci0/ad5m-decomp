@@ -4,7 +4,7 @@ Generated from [`data/mcu/mcu-command-dispatch.json`](../../data/mcu/mcu-command
 
 [Atlas](../../README.md) / [Motion boards and their tools](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Motion boards](mcu-overview.md)
 
-One checked block can hold several commands. The board looks each one up in a table of 75, reads its arguments and runs it, or refuses it in shutdown.
+One checked block can hold several commands. The board looks each one up in a table of 75, reads its arguments and runs it. In shutdown it refuses most of them.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/mcu-command-dispatch)
 

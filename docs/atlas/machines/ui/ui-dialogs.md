@@ -1,10 +1,10 @@
-# Dialog family
+# Dialogs and notices
 
 Generated from [`data/ui/ui-dialogs.json`](../../data/ui/ui-dialogs.json) by `make atlas`. Do not edit.
 
 [Atlas](../../README.md) / [Touchscreen](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Touchscreen application](ui-overview.md)
 
-Each dialog class keeps one global pointer. A second message replaces the text of the open box instead of adding another one. Notices and the calibration question close by themselves.
+Each dialog class keeps one global pointer. A second message replaces the text of the open dialog instead of adding another one. Notices and the calibration question close by themselves.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/ui-dialogs)
 
@@ -12,7 +12,7 @@ Each dialog class keeps one global pointer. A second message replaces the text o
 | --- | --- | ---: | ---: | --- |
 | lifecycle | 2 (feature) | 5 | 14 |  |
 
-![State diagram: Dialog family](../../svg/ui/ui-dialogs.svg)
+![State diagram: Dialogs and notices](../../svg/ui/ui-dialogs.svg)
 
 ```mermaid
 stateDiagram-v2
@@ -43,20 +43,20 @@ stateDiagram-v2
 | State | Value | Kind | Meaning | Machine |
 | --- | --- | --- | --- | --- |
 | No dialog |  | initial | All dialog pointers are empty. |  |
-| Message with OK |  | normal | One line of text, an icon and one button. On entry: `answer = 0`. |  |
-| Yes or No question |  | normal | A blocking question. The function that opened it waits for the answer. On entry: `answer = 0`. |  |
-| Notice without buttons |  | normal | A text that leaves by itself. |  |
-| Continue (n) |  | normal | The confirm button counts down. At zero it presses itself. |  |
+| Message with OK |  | normal | The dialog has one line of text, an icon and one button. On entry: `answer = 0`. |  |
+| Yes or No question |  | normal | The question blocks: the function that opened it waits for the answer. On entry: `answer = 0`. |  |
+| Notice without buttons |  | normal | The notice is a text that goes away by itself. |  |
+| Continue (n) |  | normal | The confirm button counts down. At zero the dialog confirms by itself. |  |
 
 ## Transitions
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | No dialog | message |  | Message with OK | A new box is created and shown. |  | `ConfirmDialog::ConfirmDialog` | [`main_window_dbg_w11.cpp:120`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w11.cpp#L120) |
-| 1 | Message with OK | message |  | Message with OK | The box is open already. Its icon and text are replaced and the first message is lost. |  | `ConfirmDialog::setLabelText` | [`main_window_dbg_w11.cpp:118`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w11.cpp#L118) |
-| 2 | Message with OK | tap-yes |  | No dialog | The box reports its closing by signal and deletes itself. | `answer = 1` | `sigClose` | [`ff_batch7_ui2.cpp:848`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui2.cpp#L848) |
+| 0 | No dialog | message |  | Message with OK | A new dialog is created and shown. |  | `ConfirmDialog::ConfirmDialog` | [`main_window_dbg_w11.cpp:120`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w11.cpp#L120) |
+| 1 | Message with OK | message |  | Message with OK | The dialog is open already. Its icon and text are replaced, and the first message is lost. |  | `ConfirmDialog::setLabelText` | [`main_window_dbg_w11.cpp:118`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_dbg_w11.cpp#L118) |
+| 2 | Message with OK | tap-yes |  | No dialog | The dialog reports its closing by signal and deletes itself. | `answer = 1` | `sigClose` | [`ff_batch7_ui2.cpp:848`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui2.cpp#L848) |
 | 3 | No dialog | power-question |  | Yes or No question | "Do you want to turn off the printer ?" opens and blocks the caller. |  | `SelectDialog::exec` | [`main_window_methods_w4.cpp:755`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp#L755) |
-| 4 | Yes or No question | tap-yes |  | No dialog | Yes was tapped. The command SET_PIN PIN=power_off VALUE=0 goes to the motion software. | `answer = 1`<br>`powerCut = 1` | `SerialObject::sendGcodeCmd` | [`main_window_methods_w4.cpp:758`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp#L758) |
+| 4 | Yes or No question | tap-yes |  | No dialog | Yes was tapped. The command SET_PIN PIN=power_off VALUE=0 goes to Klipper. | `answer = 1`<br>`powerCut = 1` | `SerialObject::sendGcodeCmd` | [`main_window_methods_w4.cpp:758`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp#L758) |
 | 5 | Yes or No question | tap-no |  | No dialog | No was tapped. The dialog closes and the caller does nothing. | `answer = 2` |  | [`ff_batch7_ui.cpp:285`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui.cpp#L285) |
 | 6 | No dialog | notice |  | Notice without buttons | A two second notice opens. | `secondsLeft = 2` | `AutoCloseDialog::AutoCloseDialog` | [`main_window_methods_w4.cpp:1057`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp#L1057) |
 | 7 | Notice without buttons | second | `secondsLeft > 1` | Notice without buttons | The single timer of the notice is still running. | `secondsLeft -= 1` |  | [`auto_close_dialog.cpp:98`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/auto_close_dialog.cpp#L98) |
@@ -85,7 +85,7 @@ stateDiagram-v2
 | --- | --- | --- | ---: | --- | --- |
 | `secondsLeft` | internal | int | 0 | 0 to 5 | Time left on a dialog that closes by itself. |
 | `answer` | output | int | 0 | 0 = none, 1 = accepted, 2 = closed without accepting | Result of the last dialog. |
-| `powerCut` | output | bool | 0 |  | The power-off pin command was sent. |
+| `powerCut` | output | bool | 0 |  | The command for the power-off pin was sent. |
 
 ## Sources
 
@@ -108,5 +108,5 @@ stateDiagram-v2
 ## Open questions and notes
 
 - The power question stands for every SelectDialog. Other callers send other commands after Yes.
-- No creator of DelayDialog was found, neither in the reconstructed files nor in the call list of the stock program. The same holds for PrintCompleteDialog, whose place CompletePrintDialog takes.
+- No creator of DelayDialog was found, neither in the reconstructed files nor in the call list of the stock binary. The same holds for PrintCompleteDialog, whose place CompletePrintDialog takes.
 - ErrorDialog, ResumeDialog, CancelDialog, CompletePrintDialog and WaitMovieDialog follow the same single-pointer pattern. WaitMovieDialog has no button: only the code that opened it can close it.

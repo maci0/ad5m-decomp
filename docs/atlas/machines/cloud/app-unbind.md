@@ -4,7 +4,7 @@ Generated from [`data/cloud/app-unbind.json`](../../data/cloud/app-unbind.json) 
 
 [Atlas](../../README.md) / [Cloud services](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Cloud services](cloud-overview.md) / [Cloud registration](app-registration.md)
 
-Removing the printer from its cloud account closes every link first, then tries the server three times, then waits up to five seconds for the messaging logout.
+Removing the printer from its cloud account closes every link first. The printer then tries the server up to three times and waits up to five seconds for the messaging logout.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/app-unbind)
 
@@ -42,10 +42,10 @@ stateDiagram-v2
 | State | Value | Kind | Meaning | Machine |
 | --- | --- | --- | --- | --- |
 | Bound |  | initial | The printer belongs to a cloud account. |  |
-| Closing links |  | normal | NIM, MQTT and HTTP polling are stopped and the screens are told. |  |
+| Closing links |  | normal | NIM, MQTT and HTTP polling are stopped and the pages are told. |  |
 | Asking server |  | normal | A request to remove this printer is on its way to the server. |  |
 | Waiting for logout |  | normal | The server agreed. The printer waits for the messaging logout. |  |
-| Failed |  | normal | The server did not answer three times. The screen reports the failure. |  |
+| Failed |  | normal | The server did not answer three times, and the screen reports the failure. |  |
 | Left the account |  | final | The messaging service confirmed the logout and the thread ends. |  |
 | Registering again |  | final | No logout came in time. The printer acts as removed and registers anew. |  |
 
@@ -69,7 +69,7 @@ stateDiagram-v2
 | --- | --- | --- |
 | `remove` | Remove | The owner removes the printer from the account. |
 | `request-done` | Request done | The removal request returned with success or failure. |
-| `one-second` | 1 s | One second passes, before the removal request or in the wait for the logout. |
+| `one-second` | 1 s passes | One second passes, before the removal request or in the wait for the logout. |
 | `logout-seen` | Logout seen | The messaging service confirms the logout. |
 
 ## Variables

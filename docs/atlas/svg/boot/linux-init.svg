@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 1626" width="520" height="1626" role="img" aria-labelledby="t d" data-machine="linux-init" data-body="0 82 520 1544">
-<title id="t">Linux init</title><desc id="d">The first Linux process mounts the file systems, runs the system start script once and then keeps a login on the serial port alive. On shutdown it stops the services in reverse order. This is the open replacement for the stock scripts, with the same order of steps.</desc>
+<title id="t">Linux init</title><desc id="d">The first Linux process mounts the file systems, runs the system start script once and then keeps a login on the serial port alive. On shutdown it stops the services in reverse order. The model follows the open replacement for the stock scripts, which has the same order of steps.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

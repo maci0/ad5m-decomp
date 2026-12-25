@@ -5,7 +5,7 @@
   "parent": "printer-overview",
   "subsystem": "printer",
   "kind": "fsm",
-  "summary": "The Load and Change panels heat the nozzle to 220 degrees, push 200 or 300 mm of filament and count down. The state number advances once a second. Overheating and a limit of ten minutes stop the run.",
+  "summary": "The Load and Change panels heat the nozzle to 220 degrees, push 200 or 300 mm of filament and count down. Their state number advances once a second. Overheating and a limit of ten minutes stop the run.",
   "stateVar": "LoadFilament::m_state",
   "sources": [
     {
@@ -141,39 +141,39 @@
       "type": "int",
       "init": 0,
       "min": 0,
-      "doc": "Seconds of extrusion that remain, computed from length and speed of the G-code."
+      "doc": "Seconds of extrusion that remain, computed from the length and speed in the G-code."
     }
   ],
   "events": [
     {
       "id": "start",
       "label": "Tap Start",
-      "doc": "The owner starts the run."
+      "doc": "The user starts the run."
     },
     {
       "id": "tick",
-      "label": "One second",
+      "label": "1 s passes",
       "doc": "The timer of the panel runs out."
     },
     {
       "id": "three-seconds",
-      "label": "Three seconds",
+      "label": "3 s pass",
       "doc": "The delay after an abort is over."
     },
     {
       "id": "cancel",
       "label": "Cancel and confirm",
-      "doc": "The owner closes the panel and answers the question with Yes."
+      "doc": "The user closes the panel and answers the question with Yes."
     },
     {
       "id": "close",
       "label": "Tap Start or Close",
-      "doc": "The owner leaves the finished run."
+      "doc": "The user leaves the finished run."
     },
     {
       "id": "again",
       "label": "Tap Again",
-      "doc": "The owner repeats the run."
+      "doc": "The user repeats the run."
     }
   ],
   "initial": "idle",
@@ -182,7 +182,7 @@
       "id": "idle",
       "label": "Idle",
       "value": "0",
-      "doc": "The panel shows the filament type and the start key."
+      "doc": "The panel shows the filament type and the Start button."
     },
     {
       "id": "heating",
@@ -218,7 +218,7 @@
       "id": "finished",
       "label": "Finished",
       "value": "5",
-      "doc": "The panel says \"Loading finished.\". The heater is off and the timer stands still."
+      "doc": "The panel says \"Loading finished.\" The heater is off and the timer stands still."
     },
     {
       "id": "aborting",
@@ -237,7 +237,7 @@
         "too_hot = 0",
         "countdown = panel ? (tpu ? 75 : 45) : (tpu ? 100 : 40)"
       ],
-      "doc": "The nozzle heats and the timer starts. Without a print the motors are released, with an open print page the head moves to X 108, Y 108.",
+      "doc": "The nozzle heats and the timer starts. Without a print the motors are released; with an open print page the head moves to X 108, Y 108.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:1681"
     },
     {
@@ -469,7 +469,7 @@
         "countdown -= 1",
         "feed_left = max(0, feed_left - 1)"
       ],
-      "doc": "One second less remains.",
+      "doc": "The countdown drops by one second.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp:196"
     },
     {
@@ -492,7 +492,7 @@
       "actions": [
         "heater = 0"
       ],
-      "doc": "The owner answers Yes to \"Are you sure to cancel load?\". The heater goes off and the panel resets.",
+      "doc": "The user answers Yes to \"Are you sure to cancel load?\". The heater goes off and the panel resets.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/small_sweep_w45.cpp:407"
     },
     {
@@ -521,7 +521,7 @@
         "feed_left = 0",
         "countdown = panel ? (tpu ? 75 : 45) : (tpu ? 100 : 40)"
       ],
-      "doc": "The state returns to 0 and the start key is pressed by the program.",
+      "doc": "The state returns to 0, and the application triggers the Start button itself.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui2.cpp:879"
     }
   ],

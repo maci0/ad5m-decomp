@@ -4,7 +4,7 @@ Generated from [`data/mcu/buzzer-play.json`](../../data/mcu/buzzer-play.json) by
 
 [Atlas](../../README.md) / [Motion boards and their tools](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Motion boards](mcu-overview.md)
 
-The play tool sounds the start-up tune on a PWM buzzer: 16 entries, 3.74 seconds. The program exits 4 seconds after it queued the tune.
+The play tool sounds the start-up tune on a PWM buzzer: 16 entries that last 3.74 seconds. The program exits 4 seconds after it queued the tune.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/buzzer-play)
 
@@ -42,7 +42,7 @@ stateDiagram-v2
 
 | State | Value | Kind | Meaning | Machine |
 | --- | --- | --- | --- | --- |
-| Created |  | initial | The player exists but the thread does not run yet. |  |
+| Created |  | initial | The player exists, but its thread does not run yet. |  |
 | Looking for a tune |  | normal | The thread sleeps 200 ms at a time between looks into the queue. |  |
 | Next entry |  | choice | The next entry of the tune is read. On entry: `freq = note == 0 ? 1047 : note == 1 ? 1047 : note == 2 ? 0 : note == 3 ? 1319 : note == 4 ? 0 : note == 5 ? 1397 : note == 6 ? 0 : note == 7 ? 1568 : note == 8 ? 0 : note == 9 ? 1760 : note == 10 ? 0 : note == 11 ? 1568 : note == 12 ? 0 : note == 13 ? 1568 : note == 14 ? 0 : 2093`, `length = note == 0 ? 1000 : note == 1 ? 200 : note == 2 ? 220 : note == 3 ? 100 : note == 4 ? 120 : note == 5 ? 200 : note == 6 ? 220 : note == 7 ? 100 : note == 8 ? 120 : note == 9 ? 200 : note == 10 ? 220 : note == 11 ? 200 : note == 12 ? 220 : note == 13 ? 200 : note == 14 ? 220 : 200`. |  |
 | Tone |  | normal | The buzzer sounds with equal on and off times. |  |
@@ -59,7 +59,7 @@ stateDiagram-v2
 | 2 | Looking for a tune | poll | `queue > 0` | Next entry | The thread takes the tune from the queue. | `queue--`<br>`note = 0`<br>`elapsed += 200` |  | [`buzzer.cpp:183`](../../../../lab/tools-rebrew/play/buzzer.cpp#L183) |
 | 3 | Looking for a tune | poll |  | Looking for a tune | The queue is empty. | `elapsed += 200` |  | [`buzzer.cpp:179`](../../../../lab/tools-rebrew/play/buzzer.cpp#L179) |
 | 4 | Next entry | automatic | `note >= 16` | Looking for a tune | The end mark of the tune is reached. | `freq = 0`<br>`length = 0` |  | [`buzzer.cpp:186`](../../../../lab/tools-rebrew/play/buzzer.cpp#L186) |
-| 5 | Next entry | automatic | `freq > 0` | Tone | Period and on-time are written and the buzzer is switched on. |  |  | [`buzzer.cpp:196`](../../../../lab/tools-rebrew/play/buzzer.cpp#L196) |
+| 5 | Next entry | automatic | `freq > 0` | Tone | The period and the on-time are written, and the buzzer is switched on. |  |  | [`buzzer.cpp:196`](../../../../lab/tools-rebrew/play/buzzer.cpp#L196) |
 | 6 | Next entry | automatic |  | Pause | The entry has no tone. |  |  | [`buzzer.cpp:200`](../../../../lab/tools-rebrew/play/buzzer.cpp#L200) |
 | 7 | Tone | note-over |  | Next entry | The buzzer is switched off. | `elapsed += length`<br>`note++` |  | [`buzzer.cpp:198`](../../../../lab/tools-rebrew/play/buzzer.cpp#L198) |
 | 8 | Pause | note-over |  | Next entry | The pause is over. | `elapsed += length`<br>`note++` |  | [`buzzer.cpp:200`](../../../../lab/tools-rebrew/play/buzzer.cpp#L200) |

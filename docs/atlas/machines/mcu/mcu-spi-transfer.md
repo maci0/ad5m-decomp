@@ -4,7 +4,7 @@ Generated from [`data/mcu/mcu-spi-transfer.json`](../../data/mcu/mcu-spi-transfe
 
 [Atlas](../../README.md) / [Motion boards and their tools](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Motion boards](mcu-overview.md)
 
-A sensor or driver on the SPI bus: choose the bus once, select the chip, swap bytes, release it. On shutdown the chip gets a last message if the host set one.
+A sensor or driver on the SPI bus. The bus is chosen once; after that, each transfer selects the chip, swaps bytes and releases the chip. On shutdown the chip gets a last message if the host set one.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/mcu-spi-transfer)
 
@@ -59,7 +59,7 @@ stateDiagram-v2
 | 3 | Ready | set-bus |  | Shut down | The bus can be chosen only once. The board stops with "Invalid spi config". |  | `sched_shutdown` | [`spicmds.c:87`](../../../../lab/mcu-rebrew/src/mcu/spicmds.c#L87) |
 | 4 | No bus chosen | transfer |  | No bus chosen | Nothing is sent on any bus, yet the host gets a reply. It holds the host's own bytes. | `replies++` | `command_sendf` | [`spicmds.c:124`](../../../../lab/mcu-rebrew/src/mcu/spicmds.c#L124) |
 | 5 | Ready | transfer |  | Swapping bytes | The chip is selected and the first byte goes out. | `left = len`<br>`answering = 1`<br>`selected = 1` | `spi_prepare`<br>`gpio_out_write` | [`spicmds.c:132`](../../../../lab/mcu-rebrew/src/mcu/spicmds.c#L132) |
-| 6 | Swapping bytes | byte-done | `left > 1` | Swapping bytes | One byte went out and one came in. The next follows. | `left--` |  | [`ff_spi_i2c_pwm.c:378`](../../../../lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c#L378) |
+| 6 | Swapping bytes | byte-done | `left > 1` | Swapping bytes | One byte went out, one came in, and the next follows. | `left--` |  | [`ff_spi_i2c_pwm.c:378`](../../../../lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c#L378) |
 | 7 | Swapping bytes | byte-done |  | Ready | The last byte is done and the chip is released. The host gets the received bytes. | `left = 0`<br>`selected = 0`<br>`replies += answering`<br>`answering = 0` | `gpio_out_write`<br>`command_sendf` | [`spicmds.c:140`](../../../../lab/mcu-rebrew/src/mcu/spicmds.c#L140) |
 | 8 | Swapping bytes | no-flag |  | Stuck | The processor waits forever. On the extruder board the watchdog ends this; the mainboard hangs. |  |  | [`ff_spi_i2c_pwm.c:376`](../../../../lab/mcu-rebrew/src/mcu/ff_spi_i2c_pwm.c#L376) |
 | 9 | Ready | shutdown | `stop_msg > 0` | Swapping bytes | The chip gets the message the host stored for this case. | `left = stop_msg`<br>`answering = 0`<br>`selected = 1` | `spidev_transfer` | [`spicmds.c:178`](../../../../lab/mcu-rebrew/src/mcu/spicmds.c#L178) |

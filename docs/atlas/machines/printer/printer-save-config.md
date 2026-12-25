@@ -4,7 +4,7 @@ Generated from [`data/printer/printer-save-config.json`](../../data/printer/prin
 
 [Atlas](../../README.md) / [Printing and motion control](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Printer control](printer-overview.md) / [Probe height and bed mesh](printer-leveling.md)
 
-SAVE_CONFIG makes Klipper write its config file and restart. The program sets a flag, waits with fixed pauses, opens the socket again and listens anew.
+SAVE_CONFIG makes Klipper write its config file and restart. The application sets a flag, waits for fixed times, opens the socket again and subscribes to the messages once more.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/printer-save-config)
 
@@ -45,7 +45,7 @@ stateDiagram-v2
 | Klipper restarts |  | normal | SAVE_CONFIG was sent. The thread sleeps 13 seconds. |  |
 | Descriptor set? |  | choice | The client looks at its descriptor, not at Klipper. |  |
 | Connecting |  | normal | The client tries to reach the socket once a second. |  |
-| Listen again |  | normal | The empty command of type 1 is sent as after the program start. |  |
+| Listen again |  | normal | The empty command of type 1 is sent as after the application start. |  |
 | Saved |  | final | The page restores the chamber light and goes on. |  |
 
 ## Transitions
@@ -54,10 +54,10 @@ stateDiagram-v2
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Nothing to save | save |  | Save announced | The save flag is set. | `saving = 1` |  | [`ff_batch11_dialogs.cpp:2184`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp#L2184) |
 | 1 | Save announced | two-seconds |  | Klipper restarts | Klipper gets the command and restarts. | returns `SAVE_CONFIG` |  | [`ff_batch11_dialogs.cpp:2186`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp#L2186) |
-| 2 | Klipper restarts | thirteen-seconds |  | Descriptor set? | The program asks the client for a connection. |  | `SerialObject::apiClientOpen` | [`ff_batch11_dialogs.cpp:2188`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp#L2188) |
+| 2 | Klipper restarts | thirteen-seconds |  | Descriptor set? | The application asks the client for a connection. |  | `SerialObject::apiClientOpen` | [`ff_batch11_dialogs.cpp:2188`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp#L2188) |
 | 3 | Descriptor set? | automatic | `fd_open` | Listen again | The client reports success because its old descriptor is still set. |  |  | [`net_1800_w40.cpp:86`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/net_1800_w40.cpp#L86) |
 | 4 | Descriptor set? | automatic |  | Connecting | A new socket is needed. |  |  | [`net_1800_w40.cpp:88`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/net_1800_w40.cpp#L88) |
-| 5 | Connecting | second | `no_socket` | Connecting | No socket exists. This is the only case that makes the outer loop repeat. | `attempts += 1` |  | [`ff_batch11_dialogs.cpp:2189`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp#L2189) |
+| 5 | Connecting | second | `no_socket` | Connecting | No socket could be created. This is the only case that makes the outer loop repeat. | `attempts += 1` |  | [`ff_batch11_dialogs.cpp:2189`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp#L2189) |
 | 6 | Connecting | second | `!klipper_up` | Connecting | Klipper is not ready. The inner loop sleeps one second and tries again. | `attempts += 1` |  | [`ff_batch7_net.cpp:738`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_net.cpp#L738) |
 | 7 | Connecting | second |  | Listen again | Klipper accepts the connection. |  |  | [`net_1800_w40.cpp:93`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/net_1800_w40.cpp#L93) |
 | 8 | Listen again | automatic |  | Saved | The flag is cleared, the files are flushed and the page is told. | `saving = 0` |  | [`ff_batch11_dialogs.cpp:2192`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp#L2192) |
@@ -67,9 +67,9 @@ stateDiagram-v2
 | Event | Label | Meaning |
 | --- | --- | --- |
 | `save` | Save | A calibration is finished. |
-| `two-seconds` | Two seconds | The first pause is over. |
-| `thirteen-seconds` | Thirteen seconds | The pause for the restart of Klipper is over. |
-| `second` | One second | The next attempt to connect. |
+| `two-seconds` | 2 s pass | The first pause is over. |
+| `thirteen-seconds` | 13 s pass | The pause for the restart of Klipper is over. |
+| `second` | 1 s passes | The time for the next connection attempt has come. |
 
 ## Variables
 
@@ -97,9 +97,9 @@ stateDiagram-v2
 ## Findings
 
 - The outer loop "while open fails, sleep one second" looks like the wait for Klipper, but the inner function already waits without a limit. The outer loop only repeats if no socket can be created.
-- The save key of the debug page opens the connection once and ignores the result.
+- The save button of the debug page opens the connection once and ignores the result.
 
 ## Open questions and notes
 
-- The calibration page and the PID key of the debug page use the same steps and the same pauses.
-- The function that reads the save flag has no matched body, and no matched function closes the socket after SAVE_CONFIG. Whether the old descriptor is still set at the check is therefore an input.
+- The calibration page and the PID button of the debug page use the same steps and the same pauses.
+- The function that reads the save flag is not matched, and no matched function closes the socket after SAVE_CONFIG. Whether the old descriptor is still set at the check is therefore an input.

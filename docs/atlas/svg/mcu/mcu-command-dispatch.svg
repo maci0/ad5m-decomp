@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 509" width="1220" height="509" role="img" aria-labelledby="t d" data-machine="mcu-command-dispatch" data-body="0 82 1220 427">
-<title id="t">Command dispatch</title><desc id="d">One checked block can hold several commands. The board looks each one up in a table of 75, reads its arguments and runs it, or refuses it in shutdown.</desc>
+<title id="t">Command dispatch</title><desc id="d">One checked block can hold several commands. The board looks each one up in a table of 75, reads its arguments and runs it. In shutdown it refuses most of them.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

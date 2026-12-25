@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2979 713" width="2979" height="713" role="img" aria-labelledby="t d" data-machine="ui-setup-guide" data-body="0 82 2979 631">
-<title id="t">First-run setup guide</title><desc id="d">Language, Wi-Fi, app pairing, self-test, filament, test print. The guide opens at every start until something clears the guide flag, and any later step may be skipped.</desc>
+<title id="t">First-run setup guide</title><desc id="d">The guide covers language, Wi-Fi, app pairing, self-test, filament and a test print. It opens at every start until something clears the guide flag, and any later step may be skipped.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

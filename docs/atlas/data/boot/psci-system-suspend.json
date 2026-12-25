@@ -25,7 +25,7 @@
   ],
   "initial": "linux-running",
   "states": [
-    { "id": "linux-running", "label": "Linux runs", "doc": "Normal operation in the normal world." },
+    { "id": "linux-running", "label": "Linux runs", "doc": "Linux runs as usual in the normal world." },
     { "id": "copy-program", "label": "Copy program", "doc": "The memory cache is switched off and the standby program goes to the start of SRAM." },
     { "id": "set-parameters", "label": "Set parameters", "doc": "Timer, check settings, wake type and power chip data are placed next to the program." },
     { "id": "in-sram", "label": "SRAM program runs", "machine": "sram-standby", "doc": "The processor runs only from SRAM. The main memory sleeps." },
@@ -72,7 +72,7 @@
       "to": "back-in-optee",
       "event": "step",
       "calls": ["standby_host_mmu_enable", "standby_host_mmu_disable"],
-      "doc": "The SRAM program returned like a normal function. No reset happened.",
+      "doc": "The SRAM program returned like a normal function, without a reset.",
       "src": "vendor/optee/standby-host-src/suspend.S:172"
     },
     {

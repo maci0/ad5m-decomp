@@ -5,7 +5,7 @@
   "parent": "ad5m",
   "subsystem": "ui",
   "kind": "lifecycle",
-  "summary": "The Qt program behind the touchscreen, from its start-up box to the power-off question. A row of buttons switches between pages; dialogs, errors and the idle picture appear on top of them.",
+  "summary": "The Qt application behind the touchscreen, from its start-up dialog to the power-off question. A row of buttons switches between pages. Dialogs, errors and the idle picture appear on top of them.",
   "sources": [
     {"function": "MainWindow::checkSendCmd", "file": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp", "va": "0x59218", "basis": "source"},
     {"function": "MainWindow::guiderCompleteGoMain", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp", "va": "0x591c4", "basis": "source"},
@@ -22,12 +22,12 @@
     {"function": "LcdProtect::on_btnClose_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_utils.cpp", "va": "0x1a9d58", "basis": "source"}
   ],
   "variables": [
-    {"name": "guideFlag", "role": "input", "type": "bool", "init": 0, "doc": "The first-run guide has not been finished yet."},
+    {"name": "guideFlag", "role": "input", "type": "bool", "init": 0, "doc": "The setup guide has not been finished yet."},
     {"name": "protectOn", "role": "input", "type": "bool", "init": 1, "doc": "The screen protection setting."},
     {"name": "printOpen", "role": "internal", "type": "bool", "init": 0, "doc": "A print page exists. The home button then leads to it."}
   ],
   "events": [
-    {"id": "started", "label": "Start-up done", "doc": "The \"Initialization...\" box closes."},
+    {"id": "started", "label": "Start-up done", "doc": "The \"Initialization...\" dialog closes."},
     {"id": "guide-done", "label": "Guide finished", "doc": "The last page of the guide was finished or skipped."},
     {"id": "tap-home", "label": "Home button", "doc": "The home button of the main bar."},
     {"id": "tap-files", "label": "File button", "doc": "The file list button of the main bar."},
@@ -40,26 +40,26 @@
     {"id": "dialog-done", "label": "Dialog closes", "doc": "OK, Enter, Back or Cancel in the open dialog."},
     {"id": "minutes-pass", "label": "15 min without touch", "doc": "The idle timer runs out."},
     {"id": "tap-screen", "label": "Touch", "doc": "A tap anywhere on the idle picture."},
-    {"id": "error-report", "label": "Printer error", "doc": "The motion software reports an error."},
-    {"id": "power-button", "label": "Power button", "doc": "The motion software reports the power button."},
+    {"id": "error-report", "label": "Printer error", "doc": "Klipper reports an error."},
+    {"id": "power-button", "label": "Power button", "doc": "Klipper reports the power button."},
     {"id": "tap-yes", "label": "Yes", "doc": "The Yes button of the question."},
     {"id": "tap-no", "label": "No", "doc": "The No button of the question."}
   ],
   "initial": "starting",
   "states": [
-    {"id": "starting", "label": "Starting", "machine": "ui-startup", "doc": "Services start one after the other behind the \"Initialization...\" box."},
+    {"id": "starting", "label": "Starting", "machine": "ui-startup", "doc": "Services start one after the other behind the \"Initialization...\" dialog."},
     {"id": "setup-guide", "label": "Setup guide", "machine": "ui-setup-guide", "doc": "Language, Wi-Fi, self-test and filament on a new printer."},
-    {"id": "home", "label": "Home page", "machine": "ui-page-switch", "doc": "Temperatures, light and shortcuts."},
-    {"id": "files", "label": "File list", "machine": "ui-file-list", "doc": "Files in the memory of the printer and on a USB drive."},
-    {"id": "settings", "label": "Settings", "machine": "ui-settings", "doc": "Six tabs from manual moves to the air filter."},
-    {"id": "info", "label": "Machine information", "machine": "ui-info-page", "doc": "Version, name and usage data of the printer."},
-    {"id": "print-page", "label": "Print page", "machine": "ui-print-buttons", "doc": "Progress, pause, cancel and speed of the running job."},
-    {"id": "temperature", "label": "Temperature dialog", "machine": "ui-set-temp", "doc": "Number keys for a heater target."},
-    {"id": "typing", "label": "Keyboard", "machine": "ui-keyboard", "doc": "The on-screen keyboard for text."},
+    {"id": "home", "label": "Home page", "machine": "ui-page-switch", "doc": "The page shows temperatures, the light and shortcuts."},
+    {"id": "files", "label": "File list", "machine": "ui-file-list", "doc": "The list shows files in printer storage and on a USB stick."},
+    {"id": "settings", "label": "Settings", "machine": "ui-settings", "doc": "The page has six tabs, from manual moves to the air filter."},
+    {"id": "info", "label": "Machine information", "machine": "ui-info-page", "doc": "The page shows the version, name and usage data of the printer."},
+    {"id": "print-page", "label": "Print page", "machine": "ui-print-buttons", "doc": "The page shows the progress of the running job, with pause, cancel and speed."},
+    {"id": "temperature", "label": "Temperature dialog", "machine": "ui-set-temp", "doc": "The dialog has number keys for a heater target."},
+    {"id": "typing", "label": "Keyboard", "machine": "ui-keyboard", "doc": "The on-screen keyboard takes text."},
     {"id": "covered", "label": "Idle picture", "machine": "ui-idle-screen", "doc": "A full-screen picture protects the display."},
-    {"id": "error", "label": "Error dialog", "machine": "ui-serial-error", "doc": "The message of the motion software with an Ok button."},
+    {"id": "error", "label": "Error dialog", "machine": "ui-serial-error", "doc": "The dialog shows the message of Klipper with an Ok button."},
     {"id": "power-question", "label": "Turn off?", "machine": "ui-dialogs", "doc": "A question with Yes and No. The caller waits for the answer."},
-    {"id": "off", "label": "Power cut requested", "doc": "The motion software was told to switch the power pin."}
+    {"id": "off", "label": "Power cut requested", "doc": "Klipper was told to switch the power pin."}
   ],
   "transitions": [
     {"from": "starting", "to": "setup-guide", "event": "started", "guard": "guideFlag", "calls": ["showGuiderWidget"], "doc": "The guide flag is still set, so the guide opens.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:1167"},
@@ -93,7 +93,7 @@
     {"from": "power-question", "to": "home", "event": "tap-no", "calls": ["close"], "doc": "The question closes and nothing happens.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui.cpp:285"}
   ],
   "notes": [
-    "Idle picture, errors and the power question can appear on top of every page. This overview shows them on the home page, and errors also on the print page.",
+    "The idle picture, errors and the power question can appear on top of every page. This overview shows them on the home page, and errors also on the print page.",
     "The filament page and the calibration button are shown in ui-page-switch. How a tap reaches its C++ function is shown in ui-qt-dispatch."
   ]
 }

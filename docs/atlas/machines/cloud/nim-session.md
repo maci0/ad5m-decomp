@@ -4,7 +4,7 @@ Generated from [`data/cloud/nim-session.json`](../../data/cloud/nim-session.json
 
 [Atlas](../../README.md) / [Cloud services](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Cloud services](cloud-overview.md)
 
-A second message channel uses the NetEase IM service. NimManager starts the SDK once, logs in, watches whether an app or slicer is online, and sends status only when one of them is.
+A second message channel uses the NetEase IM service. NimManager starts the SDK once, logs in and watches whether the phone app or a slicer is online. It sends status only when one of them is.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/nim-session)
 
@@ -71,8 +71,8 @@ stateDiagram-v2
 | 5 | Logging in | login-reply | `loginCode == 200 && loginStep == 3` | Online | The last step succeeded. The printer subscribes to the presence of its owner for 15 days. |  |  | [`nim_utils_w37.cpp:123`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/nim_utils_w37.cpp#L123) |
 | 6 | Logging in | login-reply | `loginCode == 200` | Logging in | An earlier step succeeded, so the login goes on. |  |  | [`nim_utils_w37.cpp:122`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/nim_utils_w37.cpp#L122) |
 | 7 | Logging in | login-reply |  | Login failed | The login was refused and the application is told. |  |  | [`nim_utils_w37.cpp:127`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/nim_utils_w37.cpp#L127) |
-| 8 | Online | app-presence | `!app` | Online | The app came online. The printer sends a fresh status. | `app = 1` |  | [`nim_manager_w22.cpp:117`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/nim_manager_w22.cpp#L117) |
-| 9 | Online | app-presence |  | Online | The app went offline. | `app = 0` |  | [`nim_manager_w22.cpp:119`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/nim_manager_w22.cpp#L119) |
+| 8 | Online | app-presence | `!app` | Online | The phone app came online. The printer sends a fresh status. | `app = 1` |  | [`nim_manager_w22.cpp:117`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/nim_manager_w22.cpp#L117) |
+| 9 | Online | app-presence |  | Online | The phone app went offline. | `app = 0` |  | [`nim_manager_w22.cpp:119`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/nim_manager_w22.cpp#L119) |
 | 10 | Online | slicer-presence | `!slicer` | Online | The slicer came online. The printer sends a fresh status. | `slicer = 1` |  | [`nim_manager_w22.cpp:124`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/nim_manager_w22.cpp#L124) |
 | 11 | Online | slicer-presence |  | Online | The slicer went offline. | `slicer = 0` |  | [`nim_manager_w22.cpp:126`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/nim_manager_w22.cpp#L126) |
 | 12 | Online | status | `!force && !app && !slicer` | Online | Nobody is listening, so the status is dropped. |  |  | [`nim_w25.cpp:134`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/nim_w25.cpp#L134) |
@@ -92,10 +92,10 @@ stateDiagram-v2
 | --- | --- | --- |
 | `connect` | Connect | The application starts the NIM connection. |
 | `login-reply` | Login reply | The SDK reports one login step. |
-| `app-presence` | App on or off | The SDK reports that the phone app came online or went offline. |
+| `app-presence` | Phone app on or off | The SDK reports that the phone app came online or went offline. |
 | `slicer-presence` | Slicer on or off | The SDK reports that the slicer came online or went offline. |
 | `status` | Send status | The application has a status message for the group. |
-| `direct-message` | Direct message | The application sends a message to the app and the slicer accounts. |
+| `direct-message` | Direct message | The application sends a message to the phone app and the slicer accounts. |
 | `receipt` | Receipt | The SDK reports that the awaited message was sent. |
 | `relogin` | Automatic relogin | The SDK logged in again by itself. |
 | `disconnect` | Disconnected | The SDK lost its connection. |

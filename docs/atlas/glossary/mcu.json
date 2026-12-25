@@ -9,7 +9,7 @@
   },
   {
     "term": "Block (Klipper)",
-    "meaning": "A message between host and board: length, sequence number, one or more commands, checksum and the end byte 0x7E. 64 bytes at most."
+    "meaning": "A message between host and board: length, sequence number, one or more commands, checksum and the end byte 0x7E. It has 64 bytes at most."
   },
   {
     "term": "BOOT0",
@@ -41,7 +41,7 @@
   },
   {
     "term": "IAP",
-    "meaning": "In-application programming: new firmware is written by a bootloader that is itself stored in flash. Used for the extruder board."
+    "meaning": "In-application programming: new firmware is written by a bootloader that is itself stored in flash. It is used for the extruder board."
   },
   {
     "term": "Idle line interrupt",
@@ -49,11 +49,11 @@
   },
   {
     "term": "ISP",
-    "meaning": "In-system programming: new firmware is written by the loader in the processor's ROM. Used for the mainboard."
+    "meaning": "In-system programming: new firmware is written by the loader in the processor's ROM. It is used for the mainboard."
   },
   {
     "term": "IWDG",
-    "meaning": "Independent watchdog of the processor. It restarts the chip if the firmware does not reset its counter in time. Used on the extruder board only."
+    "meaning": "Independent watchdog of the processor. It restarts the chip if the firmware does not reset its counter in time. Only the extruder board uses it."
   },
   {
     "term": "Move pool",
@@ -65,7 +65,7 @@
   },
   {
     "term": "NAK",
-    "meaning": "Byte 0x15 in the bootloader protocol: the last block was bad, send it again. In the Klipper protocol an ACK with an unexpected number has the same effect."
+    "meaning": "Byte 0x15 in the bootloader protocol. It means that the last block was bad and must be sent again. In the Klipper protocol an ACK with an unexpected number has the same effect."
   },
   {
     "term": "Need-reset flag",

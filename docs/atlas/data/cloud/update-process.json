@@ -5,7 +5,7 @@
   "parent": "cloud-overview",
   "subsystem": "cloud",
   "kind": "fsm",
-  "summary": "UpdateManager checks for new packages, downloads them, compares MD5 sums and runs an install script per package. Two error paths leave it waiting for good until the application restarts.",
+  "summary": "UpdateManager checks for new packages, downloads them, compares MD5 sums and runs an install script per package. After two of the errors it keeps waiting until the application restarts.",
   "stateVar": "m_process",
   "sources": [
     {"function": "checkUpdatePthread", "file": "lab/firmwareexe-rebrew/src/firmwareexe/check_update_pthread_w46.cpp", "va": "0x154c50", "basis": "source"},
@@ -43,11 +43,11 @@
   "events": [
     {"id": "check", "label": "Check thread runs", "doc": "The check thread wakes up, normally every three seconds."},
     {"id": "download-ended", "label": "Download ended", "doc": "The download thread reports its result."},
-    {"id": "install", "label": "Install", "doc": "The user presses the update button."},
+    {"id": "install", "label": "Install", "doc": "The user taps the update button."},
     {"id": "unpacked", "label": "Unpacked", "doc": "All archives are unpacked into temporary folders."},
     {"id": "scripts-ended", "label": "Scripts ended", "doc": "The install scripts of the packages have run."},
     {"id": "dialog-opened", "label": "Dialog opened", "doc": "The user opens the update dialog."},
-    {"id": "timer", "label": "36 h", "doc": "The check thread counted down 43200 rounds of three seconds."}
+    {"id": "timer", "label": "36 h pass", "doc": "The check thread counted down 43200 rounds of three seconds."}
   ],
   "initial": "idle",
   "states": [
@@ -84,7 +84,7 @@
     {"from": "*", "to": "*", "event": "timer", "doc": "The timer has no effect in this state.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/check_update_pthread_w46.cpp:43"}
   ],
   "notes": [
-    "The matched code names errorOccured as the callback for a finished download. That name cannot be confirmed from the comparison, and downloadFinishedCB has the same parameters. The simulator uses downloadFinishedCB.",
+    "The matched code names errorOccured as the callback for a finished download. That name cannot be confirmed from the comparison, and downloadFinishedCB has the same parameters. The model uses downloadFinishedCB.",
     "The 36 hours are 43200 rounds of three seconds and leave out the time spent in the checks."
   ],
   "findings": [

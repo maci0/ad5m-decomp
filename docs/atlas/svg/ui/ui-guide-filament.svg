@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 997 1133" width="997" height="1133" role="img" aria-labelledby="t d" data-machine="ui-guide-filament" data-body="0 82 997 1051">
-<title id="t">Guide: load the filament</title><desc id="d">A one-second timer walks through six numbered states: heat to 220 degrees, push 200 mm of filament, count down 40 seconds. It gives up after three hot readings in a row or ten minutes.</desc>
+<title id="t">Setup guide: load filament</title><desc id="d">A one-second timer walks through six numbered states: the nozzle heats to 220 degrees, 200 mm of filament are pushed, and a countdown of 40 seconds runs. The page gives up after three readings in a row that are too hot, or after ten minutes.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
@@ -26,7 +26,7 @@
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
 <path class="fa-bg" d="M16,0 H997 V1133 H0 V16 Z"/>
-<g class="fa-header"><text class="fa-title" x="24" y="38">Guide: load the filament</text>
+<g class="fa-header"><text class="fa-title" x="24" y="38">Setup guide: load filament</text>
 <text class="fa-sub" x="24" y="58">State machine, level 3, ui: 7 states, 15 transitions</text>
 <line class="fa-rule" x1="24" y1="72" x2="973" y2="72"/></g>
 <g class="fa-body" transform="translate(0.0,82)">

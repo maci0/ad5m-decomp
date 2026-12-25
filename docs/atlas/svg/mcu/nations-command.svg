@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 704 1722" width="704" height="1722" role="img" aria-labelledby="t d" data-machine="nations-command" data-body="0 82 704 1640">
-<title id="t">NationsCommand</title><desc id="d">The factory tool that loads firmware into the mainboard processor through the loader in its ROM. It holds a boot pin, restarts the chip, erases, writes 128 byte pieces and checks the result.</desc>
+<title id="t">NationsCommand</title><desc id="d">The factory tool that loads firmware into the mainboard processor through the loader in its ROM. It holds a boot pin, restarts the chip, erases it, writes the file in 128 byte pieces and checks the result.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

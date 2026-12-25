@@ -32,7 +32,7 @@
     {"id": "open", "label": "Open", "doc": "The camera is to be opened."},
     {"id": "capture-error", "label": "Capture error", "doc": "Reading from the camera failed."},
     {"id": "close", "label": "Close", "doc": "The camera is to be closed."},
-    {"id": "pause-over", "label": "200 ms", "doc": "One pause in the wait for the thread ends."}
+    {"id": "pause-over", "label": "200 ms pass", "doc": "One pause in the wait for the thread ends."}
   ],
   "initial": "none",
   "states": [

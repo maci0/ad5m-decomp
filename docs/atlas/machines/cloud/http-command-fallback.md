@@ -45,7 +45,7 @@ stateDiagram-v2
 | --- | --- | --- | --- | --- |
 | Stopped |  | initial | No polling thread runs. |  |
 | Standby |  | normal | The thread runs while MQTT delivers the commands. |  |
-| Polling |  | normal | The thread is the only way commands reach the printer. |  |
+| Polling |  | normal | The thread is the only way for commands to reach the printer. |  |
 | Stopping |  | normal | The caller waits for the thread to end. |  |
 
 ## Transitions
@@ -62,7 +62,7 @@ stateDiagram-v2
 | 7 | Polling | mqtt-up |  | Standby | MQTT delivers commands again. The thread keeps running. | `mqttOnline = 1` |  | [`http_cmd_manager.cpp:90`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/http_cmd_manager.cpp#L90) |
 | 8 | Standby | mqtt-up |  | Standby | The thread already runs, so only address and token are updated. |  |  | [`httpcmd_start_w56.cpp:67`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/httpcmd_start_w56.cpp#L67) |
 | 9 | Polling | mqtt-lost |  | Polling | The thread already runs, so only address and token are updated. |  |  | [`httpcmd_start_w56.cpp:67`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/httpcmd_start_w56.cpp#L67) |
-| 10 | Polling | heartbeat | `!heartbeatOk` | Polling | The request failed. The old interval stays. | returns `false` |  | [`tu_http_cmd_w65.cpp:649`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/tu_http_cmd_w65.cpp#L649) |
+| 10 | Polling | heartbeat | `!heartbeatOk` | Polling | The request failed, and the old interval stays. | returns `false` |  | [`tu_http_cmd_w65.cpp:649`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/tu_http_cmd_w65.cpp#L649) |
 | 11 | Polling | heartbeat | `serverInterval < 1 \|\| serverInterval > 600` | Polling | The server sent an interval outside 1 to 600 seconds. The printer uses 3 seconds. | `interval = 3`<br>`commandDue = hasCommand`<br>returns `hasCommand` |  | [`tu_http_cmd_w65.cpp:688`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/tu_http_cmd_w65.cpp#L688) |
 | 12 | Polling | heartbeat |  | Polling | The printer takes over the interval and learns whether a command waits. | `interval = serverInterval`<br>`commandDue = hasCommand`<br>returns `hasCommand` |  | [`tu_http_cmd_w65.cpp:693`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/tu_http_cmd_w65.cpp#L693) |
 | 13 | Standby | stop |  | Stopping | The caller blocks until the thread ends. |  |  | [`http_cmd_manager.cpp:79`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/http_cmd_manager.cpp#L79) |
@@ -73,8 +73,8 @@ stateDiagram-v2
 
 | Event | Label | Meaning |
 | --- | --- | --- |
-| `mqtt-up` | MQTT up | The message link is established. |
-| `mqtt-lost` | MQTT lost | The message link broke. |
+| `mqtt-up` | MQTT up | The MQTT link is established. |
+| `mqtt-lost` | MQTT lost | The MQTT link broke. |
 | `heartbeat` | Heartbeat answer | The server answers the heartbeat, or the request fails. |
 | `stop` | Stop | The application closes its cloud links. |
 | `thread-ended` | Thread ended | The polling thread left its loop. |
@@ -111,5 +111,5 @@ stateDiagram-v2
 
 ## Open questions and notes
 
-- The thread loop and the function that fetches commands are not matched. Whether heartbeats also run in standby is open; the simulator shows them only while polling.
+- The thread loop and the function that fetches commands are not matched. Whether heartbeats also run in standby is open; the model shows them only while polling.
 - The network object of this class is created with the argument 10. It is probably a time-out in seconds, which was not confirmed.

@@ -5,7 +5,7 @@
   "parent": "printer-print-job",
   "subsystem": "printer",
   "kind": "sequence",
-  "summary": "The steps between the start key and the first line of the file: a preparation thread, an optional bed measurement, bed heating with a cooling fan for a bed that is too hot, and a three second pause.",
+  "summary": "The steps between the Start button and the first line of the file: a preparation thread, an optional bed measurement, heating the bed (with a cooling fan if it is too hot), and a three second pause.",
   "sources": [
     {
       "function": "Print::initPrintStep",
@@ -93,7 +93,7 @@
       "role": "input",
       "type": "bool",
       "init": 0,
-      "doc": "The owner cancelled during the preparation."
+      "doc": "The user cancelled during the preparation."
     },
     {
       "name": "prep_error",
@@ -143,7 +143,7 @@
     {
       "id": "start",
       "label": "Start",
-      "doc": "The print page has opened and the keys become active."
+      "doc": "The print page has opened and the buttons become active."
     },
     {
       "id": "measure",
@@ -162,7 +162,7 @@
     },
     {
       "id": "wait-3s",
-      "label": "Three seconds",
+      "label": "3 s pass",
       "doc": "A single timer of 3000 milliseconds runs out."
     },
     {
@@ -198,7 +198,7 @@
       "id": "prep-result",
       "label": "Result",
       "kind": "choice",
-      "doc": "A cancel counts before an error."
+      "doc": "A cancel is handled before an error."
     },
     {
       "id": "bed-on",
@@ -212,7 +212,7 @@
       "id": "bed-check",
       "label": "Bed too hot?",
       "kind": "choice",
-      "doc": "The program checks for a cancel and compares the bed with its target."
+      "doc": "The application checks for a cancel and compares the bed with its target."
     },
     {
       "id": "heating",
@@ -253,7 +253,7 @@
       "from": "opened",
       "to": "preparing",
       "event": "start",
-      "doc": "The stop and pause keys become active and the preparation thread starts.",
+      "doc": "The stop and pause buttons become active and the preparation thread starts.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w24.cpp:156"
     },
     {
@@ -354,8 +354,8 @@
     }
   ],
   "notes": [
-    "The order of measuring and heating follows the step list: Homing, Calibration, Move to start position, Preheating. The function that starts the measurement has no matched body.",
-    "doPreparation, delayStartPrint and the check that the temperatures are reached have no matched body. A cancel after the bed check is therefore not modelled.",
+    "The order of measuring and heating follows the step list: Homing, Calibration, Move to start position, Preheating. The function that starts the measurement is not matched.",
+    "doPreparation, delayStartPrint and the check that the temperatures are reached are not matched. A cancel after the bed check is therefore not modelled.",
     "The unit of the added time is not named in the code. It is added for bed targets above 79 degrees."
   ],
   "findings": [

@@ -5,7 +5,7 @@
   "parent": "mcu-overview",
   "subsystem": "mcu",
   "kind": "protocol",
-  "summary": "The first 64 KiB of the extruder board's flash. It waits on the serial port for 'A' (start the firmware) or 'C' (erase and receive new firmware).",
+  "summary": "The bootloader fills the first 64 KiB of the extruder board's flash. It waits on the serial port for 'A' (start the firmware) or 'C' (erase and receive new firmware).",
   "stateVar": "g_iap_state",
   "sources": [
     {
@@ -174,7 +174,7 @@
     {
       "id": "restart",
       "label": "Restarting",
-      "doc": "The flash is locked and the chip is about to restart.",
+      "doc": "The flash is locked, and the chip is about to restart.",
       "value": "4"
     },
     {
@@ -217,7 +217,7 @@
         "BSP_Init",
         "uart_iap_init"
       ],
-      "doc": "The mark is cleared but there is no valid firmware, so the bootloader stays.",
+      "doc": "The mark is cleared, but there is no valid firmware, so the bootloader stays.",
       "src": "lab/eboard-iap-rebrew/src/main.c:61"
     },
     {
@@ -228,7 +228,7 @@
         "BSP_Init",
         "uart_iap_init"
       ],
-      "doc": "After power on the board always waits for the printer's main processor.",
+      "doc": "After power on the board always waits for the host.",
       "src": "lab/eboard-iap-rebrew/src/main.c:62"
     },
     {
@@ -249,7 +249,7 @@
       "actions": [
         "locked = 1"
       ],
-      "doc": "The printer wants to start normally.",
+      "doc": "The host wants to start normally.",
       "src": "lab/eboard-iap-rebrew/src/n32g45x_it.c:116"
     },
     {
@@ -260,7 +260,7 @@
       "actions": [
         "locked = 1"
       ],
-      "doc": "The printer wants to load new firmware.",
+      "doc": "The host wants to load new firmware.",
       "src": "lab/eboard-iap-rebrew/src/n32g45x_it.c:122"
     },
     {
@@ -297,7 +297,7 @@
         "frame_ready = 1",
         "stale = 0"
       ],
-      "doc": "The block waits for the main loop. Its number is not looked at.",
+      "doc": "The block waits for the main loop. Its number is not checked.",
       "src": "lab/eboard-iap-rebrew/src/n32g45x_it.c:131"
     },
     {
@@ -363,7 +363,7 @@
       "from": "receive",
       "to": "receive",
       "event": "byte-a",
-      "doc": "'A' is ignored too. The printer has to send the end byte first.",
+      "doc": "'A' is ignored too. The host has to send the end byte first.",
       "src": "lab/eboard-iap-rebrew/src/n32g45x_it.c:113"
     },
     {
@@ -384,7 +384,7 @@
       "from": "receive",
       "to": "eot",
       "event": "eot",
-      "doc": "The printer has sent the last block.",
+      "doc": "The host has sent the last block.",
       "src": "lab/eboard-iap-rebrew/src/n32g45x_it.c:127"
     },
     {

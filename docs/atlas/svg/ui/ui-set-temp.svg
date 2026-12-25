@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 866 618" width="866" height="618" role="img" aria-labelledby="t d" data-machine="ui-set-temp" data-body="0 82 866 536">
-<title id="t">Temperature entry dialog</title><desc id="d">The dialog behind the nozzle and bed fields. Its plus and minus keys respect both limits, the digit keys only the upper one, and OK checks nothing.</desc>
+<title id="t">Temperature entry dialog</title><desc id="d">The dialog behind the nozzle and bed fields. Its plus and minus buttons respect both limits, the digit keys respect only the upper one, and OK checks nothing.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

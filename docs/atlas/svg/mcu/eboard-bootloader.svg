@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 774 1467" width="774" height="1467" role="img" aria-labelledby="t d" data-machine="eboard-bootloader" data-body="0 82 774 1385">
-<title id="t">Extruder board bootloader (factory)</title><desc id="d">The first 64 KiB of the extruder board's flash. It waits on the serial port for 'A' (start the firmware) or 'C' (erase and receive new firmware).</desc>
+<title id="t">Extruder board bootloader (factory)</title><desc id="d">The bootloader fills the first 64 KiB of the extruder board's flash. It waits on the serial port for 'A' (start the firmware) or 'C' (erase and receive new firmware).</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

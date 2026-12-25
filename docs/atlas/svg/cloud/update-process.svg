@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 969 1460" width="969" height="1460" role="img" aria-labelledby="t d" data-machine="update-process" data-body="0 82 969 1378">
-<title id="t">Firmware update</title><desc id="d">UpdateManager checks for new packages, downloads them, compares MD5 sums and runs an install script per package. Two error paths leave it waiting for good until the application restarts.</desc>
+<title id="t">Firmware update</title><desc id="d">UpdateManager checks for new packages, downloads them, compares MD5 sums and runs an install script per package. After two of the errors it keeps waiting until the application restarts.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

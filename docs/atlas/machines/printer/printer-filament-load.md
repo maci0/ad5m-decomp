@@ -4,7 +4,7 @@ Generated from [`data/printer/printer-filament-load.json`](../../data/printer/pr
 
 [Atlas](../../README.md) / [Printing and motion control](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Printer control](printer-overview.md)
 
-The Load and Change panels heat the nozzle to 220 degrees, push 200 or 300 mm of filament and count down. The state number advances once a second. Overheating and a limit of ten minutes stop the run.
+The Load and Change panels heat the nozzle to 220 degrees, push 200 or 300 mm of filament and count down. Their state number advances once a second. Overheating and a limit of ten minutes stop the run.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/printer-filament-load)
 
@@ -56,20 +56,20 @@ stateDiagram-v2
 
 | State | Value | Kind | Meaning | Machine |
 | --- | --- | --- | --- | --- |
-| Idle | `0` | initial | The panel shows the filament type and the start key. |  |
+| Idle | `0` | initial | The panel shows the filament type and the Start button. |  |
 | Heating | `1` | normal | The panel shows the measured and the wanted temperature. |  |
 | Hot | `2` | normal | The nozzle is between 2 degrees below and 19 degrees above the target. |  |
 | Feed command | `3` | normal | The next tick sends the extrusion. |  |
 | Countdown | `4` | normal | The extruder pushes filament while the panel counts down. |  |
 | Countdown over | `5` | normal | The next tick ends the run. |  |
-| Finished | `5` | normal | The panel says "Loading finished.". The heater is off and the timer stands still. |  |
+| Finished | `5` | normal | The panel says "Loading finished." The heater is off and the timer stands still. |  |
 | Aborted |  | normal | The panel resets itself after three seconds. |  |
 
 ## Transitions
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Idle | start |  | Heating | The nozzle heats and the timer starts. Without a print the motors are released, with an open print page the head moves to X 108, Y 108. | `heater = 1`<br>`ticks = 0`<br>`too_hot = 0`<br>`countdown = panel ? (tpu ? 75 : 45) : (tpu ? 100 : 40)` |  | [`ff_batch11_dialogs.cpp:1681`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp#L1681) |
+| 0 | Idle | start |  | Heating | The nozzle heats and the timer starts. Without a print the motors are released; with an open print page the head moves to X 108, Y 108. | `heater = 1`<br>`ticks = 0`<br>`too_hot = 0`<br>`countdown = panel ? (tpu ? 75 : 45) : (tpu ? 100 : 40)` |  | [`ff_batch11_dialogs.cpp:1681`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp#L1681) |
 | 1 | Heating | tick | `nozzle > 400 && too_hot >= 2` | Aborted | A third reading above 400 degrees in a row ends the run. The timer stops. | `ticks += 1`<br>`too_hot += 1` |  | [`twins_1600_w40.cpp:163`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp#L163) |
 | 2 | Heating | tick | `nozzle > 400` | Heating | A reading above 400 degrees is counted and nothing else happens in this second. | `ticks += 1`<br>`too_hot += 1` |  | [`twins_1600_w40.cpp:159`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp#L159) |
 | 3 | Heating | tick | `ticks >= 600` | Aborted | The run has taken more than 600 seconds. The timer stops. | `ticks += 1`<br>`too_hot = 0` |  | [`twins_1600_w40.cpp:171`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp#L171) |
@@ -88,23 +88,23 @@ stateDiagram-v2
 | 16 | Feed command | tick | `panel == 1` | Countdown | The Change panel pushes 300 mm. | `ticks += 1`<br>`too_hot = 0`<br>`feed_left = 300 * 60 / (tpu ? 120 : 300)`<br>returns `G1 E300 F<speed>` |  | [`twins_1600_w40.cpp:263`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp#L263) |
 | 17 | Feed command | tick |  | Countdown | The Load panel pushes 200 mm. | `ticks += 1`<br>`too_hot = 0`<br>`feed_left = 200 * 60 / (tpu ? 120 : 300)`<br>returns `G1 E200 F<speed>` |  | [`twins_1600_w40.cpp:192`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp#L192) |
 | 18 | Countdown | tick | `countdown <= 1` | Countdown over | The countdown has reached zero. | `ticks += 1`<br>`too_hot = 0`<br>`countdown = 0`<br>`feed_left = max(0, feed_left - 1)` |  | [`twins_1600_w40.cpp:199`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp#L199) |
-| 19 | Countdown | tick |  | Countdown | One second less remains. | `ticks += 1`<br>`too_hot = 0`<br>`countdown -= 1`<br>`feed_left = max(0, feed_left - 1)` |  | [`twins_1600_w40.cpp:196`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp#L196) |
+| 19 | Countdown | tick |  | Countdown | The countdown drops by one second. | `ticks += 1`<br>`too_hot = 0`<br>`countdown -= 1`<br>`feed_left = max(0, feed_left - 1)` |  | [`twins_1600_w40.cpp:196`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp#L196) |
 | 20 | Countdown over | tick |  | Finished | The timer stops, the heater goes off and the pages are unlocked. | `ticks += 1`<br>`too_hot = 0`<br>`heater = 0`<br>`feed_left = max(0, feed_left - 1)` |  | [`twins_1600_w40.cpp:209`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/twins_1600_w40.cpp#L209) |
-| 21 | Heating | cancel |  | Idle | The owner answers Yes to "Are you sure to cancel load?". The heater goes off and the panel resets. | `heater = 0` |  | [`small_sweep_w45.cpp:407`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/small_sweep_w45.cpp#L407) |
+| 21 | Heating | cancel |  | Idle | The user answers Yes to "Are you sure to cancel load?". The heater goes off and the panel resets. | `heater = 0` |  | [`small_sweep_w45.cpp:407`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/small_sweep_w45.cpp#L407) |
 | 22 | Aborted | three-seconds |  | Idle | The heater goes off and the panel resets without a question. | `heater = 0` |  | [`small_sweep_w45.cpp:392`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/small_sweep_w45.cpp#L392) |
 | 23 | Finished | close |  | Idle | The panel resets without a question. |  |  | [`ff_batch11_dialogs.cpp:1696`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp#L1696) |
-| 24 | Finished | again |  | Heating | The state returns to 0 and the start key is pressed by the program. | `heater = 1`<br>`feed_left = 0`<br>`countdown = panel ? (tpu ? 75 : 45) : (tpu ? 100 : 40)` |  | [`ff_batch7_ui2.cpp:879`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui2.cpp#L879) |
+| 24 | Finished | again |  | Heating | The state returns to 0, and the application triggers the Start button itself. | `heater = 1`<br>`feed_left = 0`<br>`countdown = panel ? (tpu ? 75 : 45) : (tpu ? 100 : 40)` |  | [`ff_batch7_ui2.cpp:879`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui2.cpp#L879) |
 
 ## Events
 
 | Event | Label | Meaning |
 | --- | --- | --- |
-| `start` | Tap Start | The owner starts the run. |
-| `tick` | One second | The timer of the panel runs out. |
-| `three-seconds` | Three seconds | The delay after an abort is over. |
-| `cancel` | Cancel and confirm | The owner closes the panel and answers the question with Yes. |
-| `close` | Tap Start or Close | The owner leaves the finished run. |
-| `again` | Tap Again | The owner repeats the run. |
+| `start` | Tap Start | The user starts the run. |
+| `tick` | 1 s passes | The timer of the panel runs out. |
+| `three-seconds` | 3 s pass | The delay after an abort is over. |
+| `cancel` | Cancel and confirm | The user closes the panel and answers the question with Yes. |
+| `close` | Tap Start or Close | The user leaves the finished run. |
+| `again` | Tap Again | The user repeats the run. |
 
 ## Variables
 
@@ -118,7 +118,7 @@ stateDiagram-v2
 | `ticks` | internal | int | 0 | 0 to  | Seconds since the start. |
 | `too_hot` | internal | int | 0 | 0 to  | Readings above 400 degrees in a row. |
 | `countdown` | output | int | 40 | 0 to  | Seconds until the panel reports success. |
-| `feed_left` | output | int | 0 | 0 to  | Seconds of extrusion that remain, computed from length and speed of the G-code. |
+| `feed_left` | output | int | 0 | 0 to  | Seconds of extrusion that remain, computed from the length and speed in the G-code. |
 
 ## Sources
 
@@ -137,7 +137,7 @@ stateDiagram-v2
 
 ## Machines inside this one
 
-- [Unloading filament](printer-filament-unload.md): The unload panel first pushes 50 mm, pulls back 10 mm, switches the heater off, waits 15 seconds and pulls out another 40 mm. The whole program stands still during the wait.
+- [Unloading filament](printer-filament-unload.md): The unload panel first pushes 50 mm, pulls back 10 mm, switches the heater off, waits 15 seconds and pulls out another 40 mm. The whole application stands still during the wait.
 
 ## Findings
 

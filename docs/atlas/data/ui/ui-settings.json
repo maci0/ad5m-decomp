@@ -5,7 +5,7 @@
   "parent": "ui-overview",
   "subsystem": "ui",
   "kind": "dispatcher",
-  "summary": "Six tabs. The network tab holds one of five panels at a time, the two filter switches exclude each other, and closing the page switches the heaters off when no print is running.",
+  "summary": "The settings page has six tabs. The network tab holds one of five panels at a time, and the two filter switches exclude each other. Closing the page switches the heaters off when no print is running.",
   "stateVar": "tabWidget index",
   "sources": [
     {"function": "Settings::on_tabWidget_currentChanged", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp", "va": "0x785d4", "basis": "source"},
@@ -26,7 +26,7 @@
   ],
   "variables": [
     {"name": "printing", "role": "input", "type": "bool", "init": 0, "doc": "A print page object exists."},
-    {"name": "flashCloudOn", "role": "input", "type": "bool", "init": 1, "doc": "FlashCloud is switched on in the configuration file."},
+    {"name": "flashCloudOn", "role": "input", "type": "bool", "init": 1, "doc": "FlashCloud is switched on in the settings file."},
     {"name": "polarCloudOn", "role": "input", "type": "bool", "init": 0, "doc": "The second cloud is switched on. The code calls it PrinterOs, its icon file polarcloud."},
     {"name": "panel", "role": "internal", "type": "int", "init": 0, "values": {"0": "none", "1": "Wi-Fi", "2": "Ethernet", "3": "hotspot", "4": "static address", "5": "network mode"}, "doc": "The open panel of the network tab."},
     {"name": "cloudPanel", "role": "internal", "type": "int", "init": 0, "values": {"0": "none", "1": "FlashCloud", "2": "PrinterOs"}, "doc": "The open panel of the cloud tab."},
@@ -56,12 +56,12 @@
   ],
   "initial": "manual",
   "states": [
-    {"id": "manual", "label": "Move", "value": "0", "machine": "ui-jog", "doc": "Axis buttons, step sizes and homing."},
-    {"id": "network", "label": "Network", "value": "1", "doc": "Buttons for five connection panels."},
-    {"id": "cloud", "label": "Cloud", "value": "2", "doc": "Account pages of two cloud services."},
-    {"id": "calibration", "label": "Calibration", "value": "3", "machine": "ui-calibration", "doc": "Check boxes for leveling, vibration and PID."},
-    {"id": "camera", "label": "Camera", "value": "4", "machine": "ui-camera-gallery", "doc": "Camera and time-lapse switches, pictures and videos."},
-    {"id": "filter", "label": "Filter", "value": "5", "doc": "Two switches for the air filter loop."},
+    {"id": "manual", "label": "Move", "value": "0", "machine": "ui-jog", "doc": "The tab has axis buttons, step sizes and homing."},
+    {"id": "network", "label": "Network", "value": "1", "doc": "The tab has buttons for five connection panels."},
+    {"id": "cloud", "label": "Cloud", "value": "2", "doc": "The tab has the account pages of two cloud services."},
+    {"id": "calibration", "label": "Calibration", "value": "3", "machine": "ui-calibration", "doc": "The tab has check boxes for leveling, vibration test and PID tuning."},
+    {"id": "camera", "label": "Camera", "value": "4", "machine": "ui-camera-gallery", "doc": "The tab has switches for camera and time-lapse, and the pictures and videos."},
+    {"id": "filter", "label": "Filter", "value": "5", "doc": "The tab has two switches for the air filter loop."},
     {"id": "closed", "label": "Page closed", "kind": "final", "doc": "The page object is gone."}
   ],
   "transitions": [
@@ -72,7 +72,7 @@
     {"from": "*", "to": "cloud", "event": "tab-cloud", "calls": ["initSettingCloudWidget"], "doc": "No service is on, so no panel opens.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:819"},
     {"from": "*", "to": "calibration", "event": "tab-calibration", "calls": ["initSettingCalibrationWidget"], "doc": "The calibration view returns to its start: leveling and vibration checked, PID not.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:822"},
     {"from": "*", "to": "camera", "event": "tab-camera", "calls": ["initSettingCameraWidget"], "doc": "The switches are set from the running camera and the stored video setting.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:825"},
-    {"from": "*", "to": "filter", "event": "tab-filter", "calls": ["initSettingFilterWidget"], "doc": "The two switches are set from the configuration file.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:828"},
+    {"from": "*", "to": "filter", "event": "tab-filter", "calls": ["initSettingFilterWidget"], "doc": "The two switches are set from the settings file.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:828"},
     {"from": "network", "to": "network", "event": "tap-wifi", "actions": ["panel = 1"], "doc": "The four other panels close and the Wi-Fi panel is created if it does not exist yet.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/settings_ui.cpp:1402"},
     {"from": "network", "to": "network", "event": "tap-ethernet", "actions": ["panel = 2"], "doc": "The four other panels close and the Ethernet panel is created if it does not exist yet.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/settings_ui.cpp:1424"},
     {"from": "network", "to": "network", "event": "tap-hotspot", "actions": ["panel = 3"], "doc": "The four other panels close and the hotspot panel is created if it does not exist yet.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/settings_ui.cpp:1439"},
@@ -82,7 +82,7 @@
     {"from": "cloud", "to": "cloud", "event": "tap-printeros", "actions": ["cloudPanel = 2"], "doc": "The FlashCloud panel closes and the PrinterOs panel opens.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/settings_ui.cpp:1498"},
     {"from": "camera", "to": "camera", "event": "tap-camera", "guard": "cameraBusy", "doc": "The last camera operation is not finished, so the tap is dropped.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/tu_settings_w66.cpp:1112"},
     {"from": "camera", "to": "camera", "event": "tap-camera", "guard": "cameraOn", "actions": ["cameraOn = 0"], "calls": ["closeCamera", "setCameraVideoStatus"], "doc": "The camera stops. The time-lapse video setting is switched off with it.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/tu_settings_w66.cpp:1123"},
-    {"from": "camera", "to": "camera", "event": "tap-camera", "actions": ["cameraOn = 1"], "calls": ["openCamera"], "doc": "The camera starts. A wait box covers the page for two seconds.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/tu_settings_w66.cpp:1133"},
+    {"from": "camera", "to": "camera", "event": "tap-camera", "actions": ["cameraOn = 1"], "calls": ["openCamera"], "doc": "The camera starts. A wait dialog covers the page for two seconds.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/tu_settings_w66.cpp:1133"},
     {"from": "filter", "to": "filter", "event": "tap-internal", "guard": "filterMode == 1", "actions": ["filterMode = 0"], "calls": ["closeLoopFan"], "doc": "The loop fan stops.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:1032"},
     {"from": "filter", "to": "filter", "event": "tap-internal", "actions": ["filterMode = 1"], "calls": ["openInternalLoopFan"], "doc": "The internal loop starts and the external switch goes off.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:1040"},
     {"from": "filter", "to": "filter", "event": "tap-external", "guard": "filterMode == 2", "actions": ["filterMode = 0"], "calls": ["closeLoopFan"], "doc": "The loop fan stops.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_kb_temp.cpp:1049"},
@@ -91,7 +91,7 @@
     {"from": "*", "to": "closed", "event": "leave", "doc": "A print is running, so the heaters are left alone.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/settings_methods_w4.cpp:405"}
   ],
   "notes": [
-    "Settings::doCameraOpFinished has no reconstructed body. How the busy mark is cleared and the switch redrawn after a camera start is not covered.",
+    "Settings::doCameraOpFinished is not matched. How the busy mark is cleared and the switch redrawn after a camera start is not covered.",
     "The tab order comes from the addTab calls in settings_ui_qt.cpp."
   ]
 }

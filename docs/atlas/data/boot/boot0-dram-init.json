@@ -13,9 +13,9 @@
   ],
   "variables": [
     { "name": "internal_zq", "role": "input", "type": "bool", "init": 0, "doc": "Bit 16 of the option word: use only the calibration resistor inside the chip." },
-    { "name": "skip_scan", "role": "input", "type": "bool", "init": 1, "doc": "Bit 0 of the option word: trust the stored memory layout. Set in the stock header." },
-    { "name": "self_refresh", "role": "input", "type": "bool", "init": 0, "doc": "Bit 30 of the option word: let the memory refresh itself when idle. Clear in the stock header." },
-    { "name": "write_test", "role": "input", "type": "bool", "init": 1, "doc": "Bit 28 of the option word: test the memory after setup. Set in the stock header." },
+    { "name": "skip_scan", "role": "input", "type": "bool", "init": 1, "doc": "Bit 0 of the option word: trust the stored memory layout. It is set in the stock header." },
+    { "name": "self_refresh", "role": "input", "type": "bool", "init": 0, "doc": "Bit 30 of the option word: let the memory refresh itself when idle. It is clear in the stock header." },
+    { "name": "write_test", "role": "input", "type": "bool", "init": 1, "doc": "Bit 28 of the option word: test the memory after setup. It is set in the stock header." },
     { "name": "pmic", "role": "input", "type": "bool", "init": 0, "doc": "A power management chip answers. The fallback routine in the published patch always says no." },
     {
       "name": "ram_type",
@@ -186,7 +186,7 @@
       "event": "step",
       "guard": "!write_test",
       "calls": ["handler_super_standby"],
-      "doc": "The test is disabled and the setup ends here.",
+      "doc": "The test is disabled, and the setup ends here.",
       "src": "tools/build/patches/stock-boot0-reconstruction.patch:5111"
     },
     {

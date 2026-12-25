@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1683 1138" width="1683" height="1138" role="img" aria-labelledby="t d" data-machine="ui-overview" data-body="0 82 1683 1056">
-<title id="t">Touchscreen application</title><desc id="d">The Qt program behind the touchscreen, from its start-up box to the power-off question. A row of buttons switches between pages; dialogs, errors and the idle picture appear on top of them.</desc>
+<title id="t">Touchscreen application</title><desc id="d">The Qt application behind the touchscreen, from its start-up dialog to the power-off question. A row of buttons switches between pages. Dialogs, errors and the idle picture appear on top of them.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

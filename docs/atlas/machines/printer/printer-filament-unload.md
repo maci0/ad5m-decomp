@@ -4,7 +4,7 @@ Generated from [`data/printer/printer-filament-unload.json`](../../data/printer/
 
 [Atlas](../../README.md) / [Printing and motion control](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Printer control](printer-overview.md) / [Loading and changing filament](printer-filament-load.md)
 
-The unload panel first pushes 50 mm, pulls back 10 mm, switches the heater off, waits 15 seconds and pulls out another 40 mm. The whole program stands still during the wait.
+The unload panel first pushes 50 mm, pulls back 10 mm, switches the heater off, waits 15 seconds and pulls out another 40 mm. The whole application stands still during the wait.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/printer-filament-unload)
 
@@ -20,7 +20,7 @@ stateDiagram-v2
     state "Heating" as s1
     state "Hot" as s2
     state "Push and pull" as s3
-    state "Program asleep" as s4
+    state "Application asleep" as s4
     state "Settling" as s5
     state "Almost done" as s6
     state "Finished" as s7
@@ -59,14 +59,14 @@ stateDiagram-v2
 
 | State | Value | Kind | Meaning | Machine |
 | --- | --- | --- | --- | --- |
-| Idle | `0` | initial | The panel shows the filament type and the start key. |  |
+| Idle | `0` | initial | The panel shows the filament type and the Start button. |  |
 | Heating | `1` | normal | The nozzle heats to 220 degrees. |  |
 | Hot | `2` | normal | The nozzle is between 2 degrees below and 19 degrees above the target. |  |
 | Push and pull | `3` | normal | The next tick sends the extruder moves. |  |
-| Program asleep | `3` | normal | sleep(15) runs in the thread that draws the screen and reads the touch panel. On entry: `frozen = 1`. |  |
+| Application asleep | `3` | normal | sleep(15) runs in the thread that draws the screen and reads the touch panel. On entry: `frozen = 1`. |  |
 | Settling | `4` | normal | Twenty more seconds pass. |  |
 | Almost done | `5` | normal | The next tick ends the run. |  |
-| Finished | `5` | normal | The panel says "UnLoad finished.". |  |
+| Finished | `5` | normal | The panel says "UnLoad finished." |  |
 | Aborted |  | normal | The panel closes itself after three seconds. |  |
 | Closed |  | final | The heater is off and the panel is gone. |  |
 
@@ -90,25 +90,25 @@ stateDiagram-v2
 | 13 | Heating | tick | `nozzle >= target - 2 && nozzle <= target + 19` | Hot | The nozzle is close enough to its target. | `ticks += 1`<br>`too_hot = 0` |  | [`filament_qren_w41.cpp:302`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp#L302) |
 | 14 | Heating | tick |  | Heating | The panel shows the new temperature. | `ticks += 1`<br>`too_hot = 0` |  | [`filament_qren_w41.cpp:299`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp#L299) |
 | 15 | Hot | tick |  | Push and pull | The panel says "Heating completed. Unloading...". | `ticks += 1`<br>`too_hot = 0` |  | [`filament_qren_w41.cpp:312`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp#L312) |
-| 16 | Push and pull | tick |  | Program asleep | 50 mm go forward, 10 mm come back, and the heater goes off. Then the function sleeps. | `ticks += 1`<br>`too_hot = 0`<br>`filament_mm = 50 - 10`<br>`heater = 0` |  | [`filament_qren_w41.cpp:322`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp#L322) |
-| 17 | Program asleep | fifteen-seconds |  | Settling | The filament has cooled and is pulled out another 40 mm. | `frozen = 0`<br>`filament_mm -= 40` |  | [`filament_qren_w41.cpp:326`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp#L326) |
+| 16 | Push and pull | tick |  | Application asleep | 50 mm go forward, 10 mm come back, and the heater goes off. Then the function sleeps. | `ticks += 1`<br>`too_hot = 0`<br>`filament_mm = 50 - 10`<br>`heater = 0` |  | [`filament_qren_w41.cpp:322`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp#L322) |
+| 17 | Application asleep | fifteen-seconds |  | Settling | The filament has cooled and is pulled out another 40 mm. | `frozen = 0`<br>`filament_mm -= 40` |  | [`filament_qren_w41.cpp:326`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp#L326) |
 | 18 | Settling | tick | `count >= 19` | Almost done | The twentieth second has passed. | `ticks += 1`<br>`too_hot = 0`<br>`count = 0` |  | [`filament_qren_w41.cpp:334`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp#L334) |
-| 19 | Settling | tick |  | Settling | One second more. | `ticks += 1`<br>`too_hot = 0`<br>`count += 1` |  | [`filament_qren_w41.cpp:331`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp#L331) |
+| 19 | Settling | tick |  | Settling | Another second has passed. | `ticks += 1`<br>`too_hot = 0`<br>`count += 1` |  | [`filament_qren_w41.cpp:331`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp#L331) |
 | 20 | Almost done | tick |  | Finished | The timer stops and the heater gets its off command again. | `ticks += 1`<br>`too_hot = 0`<br>`heater = 0` |  | [`filament_qren_w41.cpp:345`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp#L345) |
 | 21 | Finished | close |  | Closed | A finished run closes without a question. |  |  | [`ff_batch11_dialogs.cpp:1738`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp#L1738) |
 | 22 | Heating | close | `confirm` | Closed | The heater goes off and the panel closes. | `heater = 0` |  | [`ff_batch11_dialogs.cpp:1734`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp#L1734) |
-| 23 | Heating | close |  | Heating | The owner answers No and the run goes on. |  |  | [`ff_batch11_dialogs.cpp:1730`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp#L1730) |
+| 23 | Heating | close |  | Heating | The user answers No and the run goes on. |  |  | [`ff_batch11_dialogs.cpp:1730`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp#L1730) |
 | 24 | Aborted | three-seconds |  | Closed | The heater goes off and the panel closes without a question. | `heater = 0` |  | [`ff_batch11_dialogs.cpp:1734`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp#L1734) |
 
 ## Events
 
 | Event | Label | Meaning |
 | --- | --- | --- |
-| `start` | Tap Start | The owner starts the run. |
-| `tick` | One second | The timer of the panel runs out. |
-| `fifteen-seconds` | Fifteen seconds | The sleep inside the timer function ends. |
-| `three-seconds` | Three seconds | The delay after an abort is over. |
-| `close` | Tap Close | The owner closes the panel. |
+| `start` | Tap Start | The user starts the run. |
+| `tick` | 1 s passes | The timer of the panel runs out. |
+| `fifteen-seconds` | 15 s pass | The sleep inside the timer function ends. |
+| `three-seconds` | 3 s pass | The delay after an abort is over. |
+| `close` | Tap Close | The user closes the panel. |
 
 ## Variables
 
@@ -135,7 +135,7 @@ stateDiagram-v2
 
 ## Findings
 
-- The 15 second sleep blocks the interface thread. No touch, no temperature display and no cancel works during that time.
+- The 15 second sleep blocks the interface thread. During that time the screen ignores every touch, the temperature display stands still and Cancel does not work.
 
 ## Open questions and notes
 

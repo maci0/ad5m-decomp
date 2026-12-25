@@ -4,7 +4,7 @@ Generated from [`data/network/lan-discovery.json`](../../data/network/lan-discov
 
 [Atlas](../../README.md) / [Local network and camera](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Network connection](network-overview.md)
 
-The printer answers search requests from slicers on the local network. The service opens a multicast and a broadcast socket and runs one thread, and a failed start can block the next one.
+The printer answers search requests from slicers on the local network. The service opens a multicast and a broadcast socket and runs one thread. A failed start can block the next one.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/lan-discovery)
 
@@ -64,7 +64,7 @@ stateDiagram-v2
 | --- | --- | --- |
 | `start` | Start | The main window has a new address and starts discovery on that interface. |
 | `stop` | Stop | The main window has no network any more, or the printer gets a new name. |
-| `mode-change` | LAN mode switch | The user changes LAN-only mode. |
+| `mode-change` | LAN-only switch | The user changes LAN-only mode. |
 
 ## Variables
 

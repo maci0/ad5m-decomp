@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1490 787" width="1490" height="787" role="img" aria-labelledby="t d" data-machine="domain-refresh" data-body="0 82 1490 705">
-<title id="t">Service address lookup</title><desc id="d">A background thread keeps the cloud address of this region up to date. It asks every six hours, every 30 seconds while a sign-in code is on screen, and faster again after errors.</desc>
+<title id="t">Service address lookup</title><desc id="d">A background thread keeps the cloud address of this region up to date. It asks every six hours, every 30 seconds while a sign-in code is on the screen, and faster again after errors.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

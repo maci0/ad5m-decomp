@@ -5,7 +5,7 @@
   "parent": "printer-leveling",
   "subsystem": "printer",
   "kind": "sequence",
-  "summary": "SAVE_CONFIG makes Klipper write its config file and restart. The program sets a flag, waits with fixed pauses, opens the socket again and listens anew.",
+  "summary": "SAVE_CONFIG makes Klipper write its config file and restart. The application sets a flag, waits for fixed times, opens the socket again and subscribes to the messages once more.",
   "sources": [
     {
       "function": "GuiderLevelPrint::saveCfg",
@@ -102,18 +102,18 @@
     },
     {
       "id": "two-seconds",
-      "label": "Two seconds",
+      "label": "2 s pass",
       "doc": "The first pause is over."
     },
     {
       "id": "thirteen-seconds",
-      "label": "Thirteen seconds",
+      "label": "13 s pass",
       "doc": "The pause for the restart of Klipper is over."
     },
     {
       "id": "second",
-      "label": "One second",
-      "doc": "The next attempt to connect."
+      "label": "1 s passes",
+      "doc": "The time for the next connection attempt has come."
     }
   ],
   "initial": "idle",
@@ -147,7 +147,7 @@
     {
       "id": "resubscribe",
       "label": "Listen again",
-      "doc": "The empty command of type 1 is sent as after the program start."
+      "doc": "The empty command of type 1 is sent as after the application start."
     },
     {
       "id": "saved",
@@ -182,7 +182,7 @@
       "calls": [
         "SerialObject::apiClientOpen"
       ],
-      "doc": "The program asks the client for a connection.",
+      "doc": "The application asks the client for a connection.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:2188"
     },
     {
@@ -206,7 +206,7 @@
       "actions": [
         "attempts += 1"
       ],
-      "doc": "No socket exists. This is the only case that makes the outer loop repeat.",
+      "doc": "No socket could be created. This is the only case that makes the outer loop repeat.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_dialogs.cpp:2189"
     },
     {
@@ -238,11 +238,11 @@
     }
   ],
   "notes": [
-    "The calibration page and the PID key of the debug page use the same steps and the same pauses.",
-    "The function that reads the save flag has no matched body, and no matched function closes the socket after SAVE_CONFIG. Whether the old descriptor is still set at the check is therefore an input."
+    "The calibration page and the PID button of the debug page use the same steps and the same pauses.",
+    "The function that reads the save flag is not matched, and no matched function closes the socket after SAVE_CONFIG. Whether the old descriptor is still set at the check is therefore an input."
   ],
   "findings": [
     "The outer loop \"while open fails, sleep one second\" looks like the wait for Klipper, but the inner function already waits without a limit. The outer loop only repeats if no socket can be created.",
-    "The save key of the debug page opens the connection once and ignores the result."
+    "The save button of the debug page opens the connection once and ignores the result."
   ]
 }

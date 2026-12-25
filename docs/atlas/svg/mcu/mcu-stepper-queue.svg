@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1014 863" width="1014" height="863" role="img" aria-labelledby="t d" data-machine="mcu-stepper-queue" data-body="0 82 1014 781">
-<title id="t">Stepper queue</title><desc id="d">The host sends moves as step count, interval and change per step. The board plays them back to one motor and refuses new ones after a stop until the step clock is set again.</desc>
+<title id="t">Stepper queue</title><desc id="d">The host sends moves as step count, interval and change per step. The board plays them back to one motor. After a stop it refuses new ones until the step clock is set again.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

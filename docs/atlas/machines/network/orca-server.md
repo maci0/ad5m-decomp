@@ -4,7 +4,7 @@ Generated from [`data/network/orca-server.json`](../../data/network/orca-server.
 
 [Atlas](../../README.md) / [Local network and camera](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Network connection](network-overview.md)
 
-OrcaSlicer controls the printer through an HTTP server inside the application. It restarts one second after every address change and accepts requests only in LAN-only mode, with serial number and access code.
+OrcaSlicer controls the printer through an HTTP server inside the application. The server restarts one second after every address change. It accepts requests only in LAN-only mode, with serial number and access code.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/orca-server)
 
@@ -72,7 +72,7 @@ stateDiagram-v2
 | 13 | Check request | automatic | `!jsonOk` | Listening | The body cannot be read, so the slicer gets an error. | `answer = 3` |  | [`firmwareexe-orcaserver-lan-api.md:34`](../../../../docs/reverse-engineering/stock-ui/firmwareexe-orcaserver-lan-api.md#L34) |
 | 14 | Check request | automatic | `!serialOk` | Listening | The serial number belongs to another printer. | `answer = 4` |  | [`firmwareexe-orcaserver-lan-api.md:35`](../../../../docs/reverse-engineering/stock-ui/firmwareexe-orcaserver-lan-api.md#L35) |
 | 15 | Check request | automatic | `!codeOk` | Listening | The access code is wrong. | `answer = 5` |  | [`firmwareexe-orcaserver-lan-api.md:37`](../../../../docs/reverse-engineering/stock-ui/firmwareexe-orcaserver-lan-api.md#L37) |
-| 16 | Check request | automatic |  | Listening | The slicer learns that nozzle, bed, light and fans can be controlled and the chamber heater cannot. | `answer = 1` |  | [`orca_server_w4.cpp:552`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/orca_server_w4.cpp#L552) |
+| 16 | Check request | automatic |  | Listening | The slicer learns that nozzle, bed, light and fans can be controlled, but the chamber heater cannot. | `answer = 1` |  | [`orca_server_w4.cpp:552`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/orca_server_w4.cpp#L552) |
 | 17 | Listening | lan-mode-off |  | Listening | The server keeps running and answers with an error from now on. | `lanMode = 0` |  | [`ff_batch11_mainwindow.cpp:1441`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp#L1441) |
 | 18 | any state | lan-mode-off |  | same state | No server object exists. Only the setting changes. | `lanMode = 0` |  | [`ff_batch11_mainwindow.cpp:1443`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp#L1443) |
 
@@ -81,10 +81,10 @@ stateDiagram-v2
 | Event | Label | Meaning |
 | --- | --- | --- |
 | `address` | Address set | The main window stores a printer address, new or unchanged. |
-| `one-second` | 1 s | The delay of one planned start ends. |
+| `one-second` | 1 s passes | The delay of one planned start ends. |
 | `request` | Capability request | A slicer asks what this printer can control. |
-| `lan-mode-on` | LAN mode on | The user turns on LAN-only mode while a network is up. |
-| `lan-mode-off` | LAN mode off | The user turns off LAN-only mode. |
+| `lan-mode-on` | LAN-only on | The user turns on LAN-only mode while a network is up. |
+| `lan-mode-off` | LAN-only off | The user turns off LAN-only mode. |
 
 ## Variables
 

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1193 1845" width="1193" height="1845" role="img" aria-labelledby="t d" data-machine="printer-filament-unload" data-body="0 82 1193 1763">
-<title id="t">Unloading filament</title><desc id="d">The unload panel first pushes 50 mm, pulls back 10 mm, switches the heater off, waits 15 seconds and pulls out another 40 mm. The whole program stands still during the wait.</desc>
+<title id="t">Unloading filament</title><desc id="d">The unload panel first pushes 50 mm, pulls back 10 mm, switches the heater off, waits 15 seconds and pulls out another 40 mm. The whole application stands still during the wait.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
@@ -177,8 +177,8 @@
 <line class="fa-split" x1="697" y1="760" x2="938" y2="760"/>
 <g class="fa-edge fa-stay" data-edge="8"><rect class="fa-hit" x="701" y="766" width="233" height="17"/><text x="711" y="778.5"><tspan class="fa-ev">tick</tspan><tspan class="fa-gd" dx="7">[nozzle &gt; 400] / ticks += 1 …</tspan></text></g>
 <g class="fa-state" data-state="frozen-wait">
-<path d="M756,927 H890 V971 H746 V937 Z"/>
-<text x="818" y="954" text-anchor="middle">Program asleep</text>
+<path d="M741,927 H905 V971 H731 V937 Z"/>
+<text x="818" y="954" text-anchor="middle">Application asleep</text>
 </g>
 <g class="fa-state" data-state="settling">
 <path d="M707,1109 H938 V1199 H697 V1119 Z"/>

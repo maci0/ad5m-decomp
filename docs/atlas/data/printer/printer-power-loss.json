@@ -93,7 +93,7 @@
       "init": 100,
       "min": 50,
       "max": 150,
-      "doc": "Speed in percent that the owner sets during the print."
+      "doc": "Speed in percent that the user sets during the print."
     },
     {
       "name": "live_z",
@@ -102,7 +102,7 @@
       "init": 0,
       "min": -500,
       "max": 500,
-      "doc": "Z offset in hundredths of a millimeter that the owner sets during the print."
+      "doc": "Z offset in hundredths of a millimeter that the user sets during the print."
     },
     {
       "name": "record_nozzle",
@@ -181,12 +181,12 @@
     {
       "id": "speed-change",
       "label": "Speed changed",
-      "doc": "The owner or the app changes the speed."
+      "doc": "The user or the phone app changes the speed."
     },
     {
       "id": "z-change",
       "label": "Z offset changed",
-      "doc": "The owner or the app changes the Z offset."
+      "doc": "The user or the phone app changes the Z offset."
     },
     {
       "id": "mesh-saved",
@@ -196,16 +196,16 @@
     {
       "id": "power-cut",
       "label": "Power cut and restart",
-      "doc": "The power fails, comes back, and the program has started again."
+      "doc": "The power fails, comes back, and the application has started again."
     },
     {
       "id": "accept",
       "label": "Continue the print",
-      "doc": "The owner wants to continue."
+      "doc": "The user wants to continue."
     },
     {
       "id": "one-second",
-      "label": "One second",
+      "label": "1 s passes",
       "doc": "The progress timer runs out."
     },
     {
@@ -249,7 +249,7 @@
     {
       "id": "restarted",
       "label": "After the restart",
-      "doc": "The program looks for an interrupted print one second after the home page opens."
+      "doc": "The application looks for an interrupted print one second after the home page opens."
     },
     {
       "id": "searching",
@@ -327,7 +327,7 @@
       "from": "restarted",
       "to": "searching",
       "event": "accept",
-      "doc": "A dialog opens while the program looks for the saved place.",
+      "doc": "A dialog opens while the application looks for the saved place.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/print_w9.cpp:75"
     },
     {
@@ -369,7 +369,7 @@
       "from": "warming",
       "to": "recording",
       "event": "fans-set",
-      "doc": "Part fan and chamber fan return to their saved speeds and the print goes on.",
+      "doc": "The part fan and the chamber fan return to their saved speeds, and the print goes on.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/serial_object_w4.cpp:347"
     },
     {
@@ -406,11 +406,11 @@
     }
   ],
   "notes": [
-    "checkRocoveryPrint and the function that sets the flag to ON have no matched body. How the owner is asked, and what happens after a refusal, is not shown.",
+    "checkRocoveryPrint and the function that sets the flag to ON are not matched. How the user is asked, and what happens after a refusal, is not shown.",
     "The order of searching and heating is assumed. The matched functions show both steps but not their caller.",
     "The print API note adds that the file position is sought and the axes are homed again before printing."
   ],
   "findings": [
-    "The record is written by several functions, each with the whole file, for single changes such as one tap on the speed key."
+    "Several functions write the record, and each writes the whole file, even for a single change such as one tap on the speed button."
   ]
 }

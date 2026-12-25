@@ -5,7 +5,7 @@
   "parent": "ui-overview",
   "subsystem": "ui",
   "kind": "fsm",
-  "summary": "The dialog behind the nozzle and bed fields. Its plus and minus keys respect both limits, the digit keys only the upper one, and OK checks nothing.",
+  "summary": "The dialog behind the nozzle and bed fields. Its plus and minus buttons respect both limits, the digit keys respect only the upper one, and OK checks nothing.",
   "stateVar": "text field",
   "sources": [
     {"function": "SetTempDialog::SetTempDialog", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ctor_set_temp_dialog_w19.cpp", "va": "0x1178f8", "basis": "source"},
@@ -31,7 +31,7 @@
   ],
   "events": [
     {"id": "open-nozzle", "label": "Tap nozzle temperature", "doc": "The home page opens the dialog for the extruder."},
-    {"id": "open-bed", "label": "Tap bed temperature", "doc": "The home page opens the dialog for the build plate."},
+    {"id": "open-bed", "label": "Tap bed temperature", "doc": "The home page opens the dialog for the bed."},
     {"id": "plus", "label": "Plus", "doc": "Raises the number by one."},
     {"id": "minus", "label": "Minus", "doc": "Lowers the number by one."},
     {"id": "digit-zero", "label": "Digit 0", "doc": "Appends a zero."},

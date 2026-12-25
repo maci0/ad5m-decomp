@@ -5,7 +5,7 @@
   "parent": "mcu-overview",
   "subsystem": "mcu",
   "kind": "lifecycle",
-  "summary": "Starts the newest version of the printer software and falls back to one older version if it fails. A version that runs for 30 seconds makes the tool delete the other one.",
+  "summary": "The stock tool that starts the newest version of the touchscreen application and falls back to one older version if it fails. Once a version has run for 30 seconds, the tool deletes the other one.",
   "sources": [
     {
       "function": "Startup",
@@ -72,7 +72,7 @@
       "role": "input",
       "type": "bool",
       "init": 0,
-      "doc": "The program ends with exit code 0."
+      "doc": "The application ends with exit code 0."
     },
     {
       "name": "seconds",
@@ -88,7 +88,7 @@
       "role": "internal",
       "type": "int",
       "init": 0,
-      "doc": "Seconds the program has been running."
+      "doc": "Seconds the application has been running."
     },
     {
       "name": "fallback",
@@ -121,17 +121,17 @@
     {
       "id": "time",
       "label": "Time passes",
-      "doc": "The program keeps running."
+      "doc": "The application keeps running."
     },
     {
       "id": "exit",
-      "label": "Program ends",
-      "doc": "The program ends by itself or crashes."
+      "label": "Application ends",
+      "doc": "The application ends by itself or crashes."
     },
     {
       "id": "cannot-start",
-      "label": "Program cannot start",
-      "doc": "The file is missing or is not a program."
+      "label": "Cannot be started",
+      "doc": "The application file is missing or is not a program."
     }
   ],
   "initial": "scanning",
@@ -144,23 +144,23 @@
     {
       "id": "newest",
       "label": "Newest version runs",
-      "doc": "The printer runs the latest software."
+      "doc": "The printer runs the latest version of the application."
     },
     {
       "id": "older",
       "label": "Fallback version runs",
-      "doc": "The printer runs the older software."
+      "doc": "The printer runs the older version of the application."
     },
     {
       "id": "ended-ok",
       "label": "Ended normally",
-      "doc": "The program ended with code 0 and the tool ends too. It does not start it again.",
+      "doc": "The application ended with code 0, and the tool ends too. It does not start the application again.",
       "kind": "final"
     },
     {
       "id": "failed",
       "label": "Failed",
-      "doc": "No version could be kept running. The tool ends and the printer has no user interface.",
+      "doc": "No version could be kept running. The tool ends, and the printer has no user interface.",
       "kind": "final"
     }
   ],
@@ -229,7 +229,7 @@
         "alive += seconds",
         "watched = alive > 30"
       ],
-      "doc": "The program runs on.",
+      "doc": "The application runs on.",
       "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:329"
     },
     {
@@ -256,7 +256,7 @@
         "alive += seconds",
         "watched = alive > 30"
       ],
-      "doc": "The program runs on.",
+      "doc": "The application runs on.",
       "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:329"
     },
     {
@@ -265,7 +265,7 @@
       "event": "exit",
       "guard": "exit_ok",
       "returns": "true",
-      "doc": "The program ended on purpose.",
+      "doc": "The application ended on purpose.",
       "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:311"
     },
     {
@@ -288,7 +288,7 @@
       "to": "failed",
       "event": "exit",
       "returns": "false",
-      "doc": "The program crashed and there is no other version.",
+      "doc": "The application crashed, and there is no other version.",
       "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:46"
     },
     {
@@ -335,6 +335,6 @@
   ],
   "notes": [
     "The library and software folders have their own fallback versions. The model uses one count for both.",
-    "The page belongs to the tools of this slice. ffstartup runs on the Linux side and does not talk to the motion boards."
+    "This page belongs to the tools of this slice. ffstartup runs on the Linux side and does not talk to the motion boards."
   ]
 }

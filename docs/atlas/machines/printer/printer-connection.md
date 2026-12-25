@@ -4,7 +4,7 @@ Generated from [`data/printer/printer-connection.json`](../../data/printer/print
 
 [Atlas](../../README.md) / [Printing and motion control](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Printer control](printer-overview.md)
 
-One object owns the socket to Klipper, /tmp/uds. It is created at the first use, retries once a second without a limit, and then asks for the temperatures every second.
+One object owns the socket to Klipper, /tmp/uds. It is created at the first use and retries once a second without a limit. Once connected, it asks for the temperatures every second.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/printer-connection)
 
@@ -42,7 +42,7 @@ stateDiagram-v2
 | --- | --- | --- | --- | --- |
 | No client |  | initial | The shared object has no client yet. |  |
 | Connecting |  | normal | connect() is repeated every second. The calling thread blocks here. |  |
-| Connected |  | normal | The socket is open but nothing listens to Klipper messages yet. |  |
+| Connected |  | normal | The socket is open, but nothing listens to Klipper messages yet. |  |
 | Listening |  | normal | Replies and status messages reach their handlers. | [Klipper messages](printer-messages.md) |
 | Polling |  | normal | A thread asks for the temperatures every second while messages keep arriving. | [Klipper messages](printer-messages.md) |
 | Closed |  | normal | The buffers are cleared and the descriptor is gone. |  |
@@ -67,14 +67,14 @@ stateDiagram-v2
 
 | Event | Label | Meaning |
 | --- | --- | --- |
-| `first-use` | First use | Any part of the program asks for the shared connection object. |
+| `first-use` | First use | Any part of the application asks for the shared connection object. |
 | `try-connect` | Next attempt | One second has passed and connect() is called again. |
 | `socket-fails` | No socket | The system refuses to create a socket. |
-| `subscribe` | Subscribe | The program connects its signals and sends an empty command of type 1. |
+| `subscribe` | Subscribe | The application connects its signals and sends an empty command of type 1. |
 | `start-timer` | Start status timer | The main window starts its timers. |
-| `second` | One second | The background thread wakes up. |
+| `second` | 1 s passes | The background thread wakes up. |
 | `close-client` | Close | The socket is closed on purpose. |
-| `reopen` | Reopen | The program asks for the connection again, for example after saving the Klipper config. |
+| `reopen` | Reopen | The application asks for the connection again, for example after saving the Klipper config. |
 
 ## Variables
 
@@ -107,11 +107,11 @@ stateDiagram-v2
 
 ## Findings
 
-- The connection loop has no limit and no way to cancel it. Without Klipper the program waits here until power off.
+- The connection loop has no limit and no way to cancel it. Without Klipper the application waits here until power off.
 - SerialObject::serialClose, startRecvPthread and doApiAsyncRecv sound like part of this lifecycle. The first only writes a log line and the other two are empty.
 
 ## Open questions and notes
 
-- sendGcodeCmd, startM105 and hostHeartCheckTemperature have no matched body. What command type 1 sends is not shown; the local print API note lists a console subscription.
+- sendGcodeCmd, startM105 and hostHeartCheckTemperature are not matched. What command type 1 sends is not shown; the local print API note lists a console subscription.
 - No matched function calls apiClientClose.
 - In the model the subscribe step is needed after every new connection.

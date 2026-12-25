@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 615 599" width="615" height="599" role="img" aria-labelledby="t d" data-machine="lan-discovery" data-body="0 82 615 517">
-<title id="t">LAN discovery</title><desc id="d">The printer answers search requests from slicers on the local network. The service opens a multicast and a broadcast socket and runs one thread, and a failed start can block the next one.</desc>
+<title id="t">LAN discovery</title><desc id="d">The printer answers search requests from slicers on the local network. The service opens a multicast and a broadcast socket and runs one thread. A failed start can block the next one.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

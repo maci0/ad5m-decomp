@@ -5,7 +5,7 @@
   "parent": "ad5m",
   "subsystem": "mcu",
   "kind": "lifecycle",
-  "summary": "Two N32G455 processors run Klipper v0.11: the mainboard moves the axes and the bed heater, the extruder board feeds filament and heats the nozzle. This page follows one of them from power on to printing, shutdown and update.",
+  "summary": "Two N32G455 processors run Klipper v0.11. The mainboard moves the axes and heats the bed, the extruder board feeds filament and heats the nozzle. This page follows one of them from power on to printing, shutdown and update.",
   "sources": [
     {
       "function": "main",
@@ -79,7 +79,7 @@
     {
       "id": "byte-a",
       "label": "Host sends 'A'",
-      "doc": "The main processor tells the extruder board to start its firmware."
+      "doc": "The host, which is the main processor with Linux, tells the extruder board to start its firmware."
     },
     {
       "id": "byte-c",
@@ -152,7 +152,7 @@
     {
       "id": "bootloader",
       "label": "Bootloader",
-      "doc": "The extruder board waits for the main processor.",
+      "doc": "The extruder board waits for the host.",
       "machine": "eboard-bootloader"
     },
     {

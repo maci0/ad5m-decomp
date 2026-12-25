@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 1156" width="520" height="1156" role="img" aria-labelledby="t d" data-machine="printer-save-config" data-body="0 82 520 1074">
-<title id="t">Saving the Klipper config</title><desc id="d">SAVE_CONFIG makes Klipper write its config file and restart. The program sets a flag, waits with fixed pauses, opens the socket again and listens anew.</desc>
+<title id="t">Saving the Klipper config</title><desc id="d">SAVE_CONFIG makes Klipper write its config file and restart. The application sets a flag, waits for fixed times, opens the socket again and subscribes to the messages once more.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

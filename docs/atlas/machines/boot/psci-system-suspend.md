@@ -42,7 +42,7 @@ stateDiagram-v2
 
 | State | Value | Kind | Meaning | Machine |
 | --- | --- | --- | --- | --- |
-| Linux runs |  | initial | Normal operation in the normal world. |  |
+| Linux runs |  | initial | Linux runs as usual in the normal world. |  |
 | Copy program |  | normal | The memory cache is switched off and the standby program goes to the start of SRAM. |  |
 | Set parameters |  | normal | Timer, check settings, wake type and power chip data are placed next to the program. |  |
 | SRAM program runs |  | normal | The processor runs only from SRAM. The main memory sleeps. | [Standby program in SRAM](sram-standby.md) |
@@ -59,7 +59,7 @@ stateDiagram-v2
 | 1 | Copy program | step | `audio_wake` | Set parameters | The program is in SRAM. The audio interrupt selects the audio type. | `standby_type = 2` |  | [`type.S:23`](../../../../vendor/optee/standby-host-src/type.S#L23) |
 | 2 | Copy program | step |  | Set parameters | The program is in SRAM. The normal type is used. | `standby_type = 1` |  | [`type.S:26`](../../../../vendor/optee/standby-host-src/type.S#L26) |
 | 3 | Set parameters | step |  | SRAM program runs | OP-TEE prints a line and jumps into the SRAM program. |  |  | [`suspend.S:171`](../../../../vendor/optee/standby-host-src/suspend.S#L171) |
-| 4 | SRAM program runs | step |  | Back in OP-TEE | The SRAM program returned like a normal function. No reset happened. |  | `standby_host_mmu_enable`<br>`standby_host_mmu_disable` | [`suspend.S:172`](../../../../vendor/optee/standby-host-src/suspend.S#L172) |
+| 4 | SRAM program runs | step |  | Back in OP-TEE | The SRAM program returned like a normal function, without a reset. |  | `standby_host_mmu_enable`<br>`standby_host_mmu_disable` | [`suspend.S:172`](../../../../vendor/optee/standby-host-src/suspend.S#L172) |
 | 5 | Back in OP-TEE | step |  | Linux runs | Linux continues at the saved address. | returns `0` |  | [`system-suspend.c:22`](../../../../vendor/optee/standby-host-src/system-suspend.c#L22) |
 | 6 | SRAM program runs | wake-by-reset |  | Resume entry | A magic number in the real-time clock block tells OP-TEE that this start is a wake and not a boot. |  |  | [`0030-source-core-mmu-ree-fs-sm2-and-boot-fixes.patch:200`](../../../../vendor/optee/stock-patches/0030-source-core-mmu-ree-fs-sm2-and-boot-fixes.patch#L200) |
 | 7 | Resume entry | step | `core >= 2` | Core parked | Only cores 0 and 1 exist. |  |  | [`resume.S:33`](../../../../vendor/optee/standby-host-src/resume.S#L33) |

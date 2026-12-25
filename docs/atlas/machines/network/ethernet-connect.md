@@ -48,8 +48,8 @@ stateDiagram-v2
 | Check address |  | choice | The application looks for an address on the wired interface. On entry: `tries++`. |  |
 | Waiting |  | normal | The DHCP client has no address yet. The next check follows in a second. |  |
 | Online |  | normal | The printer uses the wired address. |  |
-| No address |  | normal | No address arrived in time and nothing tries again. |  |
-| Unplugged |  | normal | The cable is out. Ethernet stays switched on. |  |
+| No address |  | normal | No address arrived in time, and nothing tries again. |  |
+| Unplugged |  | normal | The cable is out, but Ethernet stays switched on. |  |
 
 ## Transitions
 
@@ -74,9 +74,9 @@ stateDiagram-v2
 
 | Event | Label | Meaning |
 | --- | --- | --- |
-| `switch` | Ethernet switch | The user presses the Ethernet switch. |
-| `one-second` | 1 s | The pause between two address checks ends. |
-| `ten-seconds` | 10 s | Ten address checks pass in one step, to save clicks in the simulator. |
+| `switch` | Ethernet switch | The user taps the Ethernet switch. |
+| `one-second` | 1 s passes | The pause between two address checks ends. |
+| `ten-seconds` | 10 s pass | Ten address checks pass in one step, to save clicks in the simulator. |
 | `cable-out` | Cable out | The link state changes from up to down. |
 | `cable-in` | Cable in | The link state changes from down to up. |
 
@@ -85,9 +85,9 @@ stateDiagram-v2
 | Variable | Role | Type | Initial | Range or values | Meaning |
 | --- | --- | --- | ---: | --- | --- |
 | `hasIp` | input | bool | 1 |  | The wired interface has an address when the application looks. |
-| `dhcp` | input | bool | 1 |  | The configuration uses DHCP for the wired interface. |
+| `dhcp` | input | bool | 1 |  | The settings file selects DHCP for the wired interface. |
 | `cable` | internal | bool | 1 |  | The kernel reports a link on the wired interface. |
-| `enabled` | internal | bool | 0 |  | Ethernet is switched on in the configuration. |
+| `enabled` | internal | bool | 0 |  | Ethernet is switched on in the settings file. |
 | `tries` | internal | int | 0 | 0 to 50 | Address checks in this attempt. |
 | `address` | output | bool | 0 |  | The main window stores the wired address. |
 
@@ -111,4 +111,4 @@ stateDiagram-v2
 ## Open questions and notes
 
 - The matched code names the same counter field m_wifiFailCount in one file and m_wifiStatus in another.
-- Checks that are still planned when Ethernet is switched off go on until they reach 50. The simulator leaves them out.
+- Checks that are still planned when Ethernet is switched off go on until they reach 50. The model leaves them out.

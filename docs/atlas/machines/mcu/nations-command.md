@@ -4,7 +4,7 @@ Generated from [`data/mcu/nations-command.json`](../../data/mcu/nations-command.
 
 [Atlas](../../README.md) / [Motion boards and their tools](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Motion boards](mcu-overview.md)
 
-The factory tool that loads firmware into the mainboard processor through the loader in its ROM. It holds a boot pin, restarts the chip, erases, writes 128 byte pieces and checks the result.
+The factory tool that loads firmware into the mainboard processor through the loader in its ROM. It holds a boot pin, restarts the chip, erases it, writes the file in 128 byte pieces and checks the result.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/nations-command)
 
@@ -77,7 +77,7 @@ stateDiagram-v2
 | 5 | Asking for chip data | reply |  | Erasing | The chip is silent or reports an error. The tool prints what it has and goes on. |  | `erase_flash_by_file_size` | [`ISPCommand.cpp:270`](../../../../lab/tools-rebrew/nationscommand/ISPCommand.cpp#L270) |
 | 6 | Erasing | reply | `chip_ok` | Writing | The whole chip is empty now, not only the part the file needs. | `pages_erased = 256`<br>`left = pieces` | `download_file_to_flash` | [`ISPCommand.cpp:333`](../../../../lab/tools-rebrew/nationscommand/ISPCommand.cpp#L333) |
 | 7 | Erasing | reply |  | Failed | The erase was not confirmed. A chip that never answered is noticed here for the first time. | returns `-1` |  | [`ISPCommand.cpp:360`](../../../../lab/tools-rebrew/nationscommand/ISPCommand.cpp#L360) |
-| 8 | Writing | reply | `chip_ok && left > 1` | Writing | The piece is written. The next one goes out. | `left--` | `flash_download` | [`ISPCommand.cpp:490`](../../../../lab/tools-rebrew/nationscommand/ISPCommand.cpp#L490) |
+| 8 | Writing | reply | `chip_ok && left > 1` | Writing | The piece is written, and the next one goes out. | `left--` | `flash_download` | [`ISPCommand.cpp:490`](../../../../lab/tools-rebrew/nationscommand/ISPCommand.cpp#L490) |
 | 9 | Writing | reply | `chip_ok` | File written | The last piece is written. | `left = 0` |  | [`ISPCommand.cpp:495`](../../../../lab/tools-rebrew/nationscommand/ISPCommand.cpp#L495) |
 | 10 | Writing | reply |  | Failed | One piece was not confirmed. The tool does not try again. | returns `-1` |  | [`ISPCommand.cpp:452`](../../../../lab/tools-rebrew/nationscommand/ISPCommand.cpp#L452) |
 | 11 | File written | automatic | `verify` | Checking | The chip is asked to compare its flash with the checksum of the file. |  | `check_download_file` | [`main.cpp:82`](../../../../lab/tools-rebrew/nationscommand/main.cpp#L82) |

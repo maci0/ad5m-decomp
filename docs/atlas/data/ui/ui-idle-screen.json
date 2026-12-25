@@ -20,7 +20,7 @@
     {"function": "MachineInfo::on_btnLcd_clicked", "file": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp", "va": "0x19fc54", "basis": "source"}
   ],
   "variables": [
-    {"name": "protectOn", "role": "internal", "type": "bool", "init": 1, "doc": "The LCD protection setting in the configuration file. The value on a new printer was not checked."},
+    {"name": "protectOn", "role": "internal", "type": "bool", "init": 1, "doc": "The LCD protection setting in the settings file. The value on a new printer was not checked."},
     {"name": "minutes", "role": "output", "type": "int", "init": 0, "min": 0, "max": 15, "doc": "Minutes on the idle timer."}
   ],
   "events": [
@@ -32,22 +32,22 @@
   ],
   "initial": "counting",
   "states": [
-    {"id": "counting", "label": "Timer running", "doc": "Nobody touches the screen. The 15 minute timer counts.", "entry": ["minutes = 0"]},
+    {"id": "counting", "label": "Timer running", "doc": "Nobody touches the screen, and the 15 minute timer counts.", "entry": ["minutes = 0"]},
     {"id": "touched", "label": "Finger down", "doc": "The timer is stopped while a finger rests on the screen.", "entry": ["minutes = 0"]},
     {"id": "covered", "label": "Screen covered", "doc": "A borderless 800 by 480 picture button lies over everything. The timer keeps repeating."},
     {"id": "covered-touched", "label": "Finger on the cover", "machine": "ui-qt-dispatch", "doc": "The press reached the application, and the cover waits for the click to finish."}
   ],
   "transitions": [
     {"from": "counting", "to": "covered", "event": "minutes-pass", "guard": "protectOn", "actions": ["minutes = 15"], "calls": ["lowerLcdDisplay", "emitShowLcdProtect", "LcdProtect::show"], "doc": "The setting is on, so the cover opens on top of the current page.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1223"},
-    {"from": "counting", "to": "counting", "event": "minutes-pass", "actions": ["minutes = 0"], "doc": "The setting is off. The timeout only writes a log line.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1227"},
+    {"from": "counting", "to": "counting", "event": "minutes-pass", "actions": ["minutes = 0"], "doc": "The setting is off, so the timeout only writes a log line.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1227"},
     {"from": "covered", "to": "covered", "event": "minutes-pass", "doc": "The cover is already open, so the repeated timeout does nothing.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1219"},
     {"from": "counting", "to": "touched", "event": "press", "calls": ["QTimer::stop"], "doc": "The press stops the idle timer.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp:866"},
     {"from": "touched", "to": "counting", "event": "release", "calls": ["QTimer::start"], "doc": "The release restarts the idle timer from zero.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp:872"},
     {"from": "covered", "to": "covered-touched", "event": "press", "calls": ["QTimer::stop"], "doc": "The press stops the repeating timer. The cover takes the touch, so the page below does not react.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch8_ui_dialogs.cpp:866"},
     {"from": "covered-touched", "to": "counting", "event": "release", "calls": ["QTimer::start", "LcdProtect::close"], "doc": "The release restarts the timer and completes a click on the cover, which closes.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_utils.cpp:316"},
     {"from": "covered", "to": "counting", "event": "dialog", "calls": ["LcdProtect::close"], "doc": "A new dialog closes the cover before it shows itself.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/auto_close_dialog.cpp:94"},
-    {"from": "counting", "to": "counting", "event": "toggle-setting", "guard": "protectOn", "actions": ["protectOn = 0"], "doc": "The owner turns screen protection off.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp:1534"},
-    {"from": "counting", "to": "counting", "event": "toggle-setting", "actions": ["protectOn = 1"], "doc": "The owner turns screen protection on.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp:1537"}
+    {"from": "counting", "to": "counting", "event": "toggle-setting", "guard": "protectOn", "actions": ["protectOn = 0"], "doc": "The user turns screen protection off.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp:1534"},
+    {"from": "counting", "to": "counting", "event": "toggle-setting", "actions": ["protectOn = 1"], "doc": "The user turns screen protection on.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp:1537"}
   ],
   "notes": [
     "lowerLcdDisplay only emits a signal and higherLcdDisplay only logs. The function that writes the backlight level, LcdDisplay::setLcdDisplayLevel, is not called by either.",

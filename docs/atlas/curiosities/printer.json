@@ -1,6 +1,6 @@
 [
   {
-    "title": "Success while the filament still moves",
+    "title": "The panel reports success while filament still moves",
     "category": "bug",
     "machine": "printer-filament-load",
     "text": "The Change panel pushes 300 mm of PLA at 300 mm per minute, which takes 60 seconds, but it counts only 45. With TPU the push takes 150 seconds and the panel counts 75. When the count ends, the panel reports success and switches the heater off. The Load panel pushes 200 mm and counts the exact time.",
@@ -30,7 +30,7 @@
     "basis": "source"
   },
   {
-    "title": "Waiting forever with a hot nozzle",
+    "title": "A lost line leaves the nozzle hot forever",
     "category": "bug",
     "machine": "printer-leveling",
     "text": "After the probe calibration the thread waits until a console line with \"z=\" delivers the height. The loop has no time limit. If the line is lost, the thread waits forever with targets of 60 degrees for the bed and 230 degrees for the nozzle.",
@@ -69,7 +69,7 @@
     "basis": "source"
   },
   {
-    "title": "The digit 3 instead of the end",
+    "title": "The end byte is replaced by the digit 3",
     "category": "bug",
     "machine": "printer-messages",
     "text": "Messages end with the byte 0x03. The second reader, clientRecvSync, should cut the text there. It writes the character \"3\" over the end byte instead of a zero, so the text gets an extra 3 and whatever follows it. No caller exists in the reconstructed source.",
@@ -80,10 +80,10 @@
     "basis": "source"
   },
   {
-    "title": "Silence is blamed on memory",
+    "title": "A timeout drops the file caches",
     "category": "odd",
     "machine": "printer-messages",
-    "text": "If Klipper sends nothing before the timeout, the program tells the kernel to drop its file caches. It then saves the kernel log and the memory figures to files, flushes the storage and waits again.",
+    "text": "If Klipper sends nothing before the timeout, the application tells the kernel to drop its file caches. It then saves the kernel log and the memory figures to files, flushes the storage and waits again.",
     "evidence": [
       "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:56",
       "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:57",
@@ -93,13 +93,13 @@
     "basis": "source"
   },
   {
-    "title": "The check that only sleeps",
+    "title": "The Klipper start check only sleeps",
     "category": "odd",
     "machine": "printer-overview",
     "machines": [
       "printer-connection"
     ],
-    "text": "A thread named pthreadCheckKlipperStart decides when Klipper is ready. It sleeps ten seconds and then reports success. It never asks Klipper.",
+    "text": "A thread named pthreadCheckKlipperStart decides when Klipper is ready. It sleeps ten seconds and then reports success, without ever asking Klipper.",
     "evidence": [
       "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_controllers.cpp:392",
       "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_controllers.cpp:393"
@@ -107,7 +107,7 @@
     "basis": "source"
   },
   {
-    "title": "One byte too far",
+    "title": "A full ls output overruns the buffer by one byte",
     "category": "bug",
     "machine": "printer-overview",
     "text": "Two functions that look for the motion boards and for /tmp/printer read the output of ls into a buffer of 128 bytes and then write a zero behind the last byte. If the output fills the buffer, the zero lands outside. The normal output is much shorter.",
@@ -120,7 +120,7 @@
     "basis": "source"
   },
   {
-    "title": "A settings file without a safety net",
+    "title": "A power cut can empty the settings file",
     "category": "bug",
     "machine": "printer-config-file",
     "text": "Every change opens the settings file for writing, which empties it, and then writes the whole text again. No temporary file is used. If the power fails between the two steps, all settings are lost and not only the changed one.",
@@ -134,7 +134,7 @@
     "title": "35 writes for one missing section",
     "category": "odd",
     "machine": "printer-config-file",
-    "text": "If the section \"general\" is missing, the program sets 34 defaults one after the other. Each setter writes and flushes the whole file, and one more write follows at the end.",
+    "text": "If the section \"general\" is missing, the application sets 34 defaults one after the other. Each setter writes and flushes the whole file, and one more write follows at the end.",
     "evidence": [
       "lab/firmwareexe-rebrew/src/firmwareexe/config_file.cpp:363",
       "lab/firmwareexe-rebrew/src/firmwareexe/config_w10.cpp:110",
@@ -143,7 +143,7 @@
     "basis": "source"
   },
   {
-    "title": "Bed too cold, says the nozzle",
+    "title": "The bed check logs the nozzle temperature",
     "category": "odd",
     "machine": "printer-heat-fans",
     "text": "The function that heats the bed refuses to work if the bed sensor reads below -10 degrees. The line it writes to the log speaks of the nozzle temperature.",
@@ -154,10 +154,10 @@
     "basis": "source"
   },
   {
-    "title": "Two temperatures that lead nowhere",
+    "title": "Two temperatures from the phone app are ignored",
     "category": "odd",
     "machine": "printer-heat-fans",
-    "text": "The phone app can send temperatures for the bed, the right nozzle, the left nozzle and the chamber. The program logs all four and uses the first two.",
+    "text": "The phone app can send temperatures for the bed, the right nozzle, the left nozzle and the chamber. The application logs all four and uses the first two.",
     "evidence": [
       "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:748",
       "lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp:749",
@@ -167,7 +167,7 @@
     "basis": "source"
   },
   {
-    "title": "Functions without a body",
+    "title": "Four serial functions are empty or only log",
     "category": "dead",
     "machine": "printer-connection",
     "text": "startRecvPthread and doApiAsyncRecv are empty, and the thread function pthreadAsyncRecv returns at once. serialClose writes \"close serial device\" to the log and closes nothing.",
@@ -180,7 +180,7 @@
     "basis": "source"
   },
   {
-    "title": "Vibration values built and thrown away",
+    "title": "The setup guide discards the vibration values",
     "category": "dead",
     "machine": "printer-leveling",
     "text": "When Klipper recommends an input shaper, the setup guide cuts the type and the frequency out of the text and builds the matching command. The command is never sent. The two functions that react to the start of the calculation are empty.",
@@ -193,10 +193,10 @@
     "basis": "source"
   },
   {
-    "title": "A runout message that forgets the side",
+    "title": "The runout message drops the extruder side",
     "category": "odd",
     "machine": "printer-filament-runout",
-    "text": "When filament is missing, the program chooses between \"Left extruder\" and \"Right extruder\". The next line replaces the choice with \"Not detected the filament.\"",
+    "text": "When filament is missing, the application chooses between \"Left extruder\" and \"Right extruder\". The next line replaces the choice with \"Not detected the filament.\"",
     "evidence": [
       "lab/firmwareexe-rebrew/src/firmwareexe/print_w12.cpp:155",
       "lab/firmwareexe-rebrew/src/firmwareexe/print_w12.cpp:157",
@@ -205,7 +205,7 @@
     "basis": "source"
   },
   {
-    "title": "An old error hides the empty spool",
+    "title": "An old error code hides a filament runout",
     "category": "bug",
     "machine": "printer-filament-runout",
     "text": "The code E0113 for missing filament is stored only if no other code is stored. The reset after an error clears a flag and a number but not the stored text, and no matched function removes a code other than E0113. After such an error a runout no longer shows up as a code.",
@@ -217,13 +217,13 @@
     "basis": "source"
   },
   {
-    "title": "Fifteen seconds without a screen",
+    "title": "Unloading freezes the screen for 15 seconds",
     "category": "odd",
     "machine": "printer-filament-unload",
     "machines": [
       "printer-filament-load"
     ],
-    "text": "The unload panel sleeps 15 seconds inside a timer function of the interface. During that time the program draws nothing and reacts to no touch. No function in the reconstructed source creates this panel; the Unload tab opens the Change panel instead.",
+    "text": "The unload panel sleeps 15 seconds inside a timer function of the interface. During that time the application draws nothing and reacts to no touch. No function in the reconstructed source creates this panel; the Unload tab opens the Change panel instead.",
     "evidence": [
       "lab/firmwareexe-rebrew/src/firmwareexe/filament_qren_w41.cpp:322",
       "lab/firmwareexe-rebrew/src/firmwareexe/filament_w15.cpp:102"
@@ -231,10 +231,10 @@
     "basis": "source"
   },
   {
-    "title": "Again inherits the clock",
+    "title": "Again does not reset the time limit",
     "category": "bug",
     "machine": "printer-filament-load",
-    "text": "A run ends after 600 seconds. The key Again restarts the run but does not reset the counter; only a full reset of the panel does. Several runs in a row share the 600 seconds, so a later one can end early.",
+    "text": "A run ends after 600 seconds. The Again button restarts the run but does not reset the counter; only a full reset of the panel does. Several runs in a row share the 600 seconds, so a later one can end early.",
     "evidence": [
       "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui2.cpp:876",
       "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch7_ui2.cpp:879",
@@ -243,7 +243,7 @@
     "basis": "source"
   },
   {
-    "title": "A comma brings the object back",
+    "title": "A comma in a name brings a skipped object back",
     "category": "bug",
     "machine": "printer-exclude-objects",
     "machines": [
@@ -257,7 +257,7 @@
     "basis": "source"
   },
   {
-    "title": "The buzzer that leaves files open",
+    "title": "Each buzzer stop leaves a file open",
     "category": "bug",
     "machine": "printer-buzzer",
     "text": "Each stop opens the enable file of the PWM output, writes \"0\" and never closes it. Each stop of a running player costs one file descriptor.",
@@ -283,7 +283,7 @@
     "basis": "source"
   },
   {
-    "title": "Waiting for a text that cannot come",
+    "title": "A wait for a text that never appears",
     "category": "bug",
     "machine": "printer-save-config",
     "text": "After saving, guiderPrintSaveValue looks at the temperature line up to 60 times, as long as it contains \"ok T:0\". The function that builds the line starts it with \"ok B:\", so the loop ends at the first look. No caller exists in the reconstructed source.",

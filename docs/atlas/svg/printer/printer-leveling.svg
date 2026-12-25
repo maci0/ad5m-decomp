@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 1704" width="520" height="1704" role="img" aria-labelledby="t d" data-machine="printer-leveling" data-body="0 82 520 1622">
-<title id="t">Probe height and bed mesh</title><desc id="d">The full leveling run of the setup guide and the calibration page. With bed and nozzle hot, Klipper finds the height of the bed. The nozzle then makes short wiping moves and cools down before 25 points are measured.</desc>
+<title id="t">Probe height and bed mesh</title><desc id="d">The full leveling run of the setup guide and the calibration page. With the bed and nozzle hot, Klipper finds the height of the bed. The nozzle then makes short wiping moves and cools down before 25 points are measured.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

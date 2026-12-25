@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1218 1188" width="1218" height="1188" role="img" aria-labelledby="t d" data-machine="network-overview" data-body="0 82 1218 1106">
-<title id="t">Network connection</title><desc id="d">The touchscreen application uses one network at a time: Wi-Fi, Ethernet or its own hotspot. The stored printer address decides whether LAN discovery, the LAN server and the cloud clients run.</desc>
+<title id="t">Network connection</title><desc id="d">The touchscreen application uses one network at a time: Wi-Fi, Ethernet or its own hotspot. The stored printer address decides whether LAN discovery, the LAN HTTP server and the cloud clients run.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

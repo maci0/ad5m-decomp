@@ -25,7 +25,7 @@
   "events": [
     {"id": "start", "label": "Start", "doc": "The message link came up and the application starts the status upload."},
     {"id": "upload-done", "label": "Upload done", "doc": "One status upload returned."},
-    {"id": "one-second", "label": "1 s", "doc": "One second passes."},
+    {"id": "one-second", "label": "1 s passes", "doc": "One second passes."},
     {"id": "quick-request", "label": "Quick request", "doc": "A command or a change on the printer asks for a fresh upload."},
     {"id": "stop", "label": "Stop", "doc": "The network goes down or the printer leaves its account."}
   ],
@@ -47,7 +47,7 @@
     {"from": "uploading", "to": "waiting", "event": "upload-done", "actions": ["waitLeft = 5"], "doc": "The status is with the cloud. The thread waits before the next one.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/free_funcs_w13.cpp:448"},
     {"from": "waiting", "to": "check-stop", "event": "one-second", "guard": "quick", "actions": ["quick = 0", "waitLeft = 0"], "doc": "A fresh upload was requested, so the wait ends early and the stored status text is cleared.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/free_funcs_w13.cpp:455"},
     {"from": "waiting", "to": "waiting", "event": "one-second", "guard": "waitLeft > 1", "actions": ["waitLeft--"], "doc": "The thread keeps waiting.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/free_funcs_w13.cpp:461"},
-    {"from": "waiting", "to": "check-stop", "event": "one-second", "actions": ["waitLeft = 0"], "doc": "Five seconds passed.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/free_funcs_w13.cpp:464"},
+    {"from": "waiting", "to": "check-stop", "event": "one-second", "actions": ["waitLeft = 0"], "doc": "Five seconds have passed.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/free_funcs_w13.cpp:464"},
     {"from": "check-stop", "to": "uploading", "guard": "stopFlag && threads > 1", "actions": ["stopFlag = 0", "threads--"], "doc": "One of two threads ends and clears the stop flag. The other one never sees it.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/free_funcs_w13.cpp:471"},
     {"from": "check-stop", "to": "stopped", "guard": "stopFlag", "actions": ["stopFlag = 0", "threads = 0"], "doc": "The thread ends as requested.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/free_funcs_w13.cpp:466"},
     {"from": "check-stop", "to": "uploading", "doc": "The next status upload starts.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/free_funcs_w13.cpp:441"},

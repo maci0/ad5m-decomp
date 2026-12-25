@@ -36,10 +36,10 @@ that defines the template.
 
 | Module | Contents | Functions matched | Bytes matched | Share of bytes |
 | --- | --- | ---: | ---: | ---: |
-| Main window | Program start, the main window with its status bar and page stack, and the home page. | 350 of 390 | 107,348 of 176,532 | 60.81% |
+| Main window | Application start, the main window with its status bar and page stack, and the home page. | 350 of 390 | 107,348 of 176,532 | 60.81% |
 | Settings pages | Settings, machine information, language, license, log viewer and account pages. | 405 of 437 | 183,968 of 224,370 | 81.99% |
 | File browser | Lists print files on internal storage and USB, shows thumbnails and copies files. | 88 of 103 | 32,416 of 63,512 | 51.04% |
-| Setup guide | The first-run guide: language, network, filament, leveling and account pages. | 179 of 185 | 91,172 of 104,318 | 87.40% |
+| Setup guide | The setup guide: language, network, filament, leveling and account pages. | 179 of 185 | 91,172 of 104,318 | 87.40% |
 | On-screen keyboard | The touch keyboard used for names and passwords. | 56 of 57 | 30,254 of 31,722 | 95.37% |
 | Dialogs | Confirmation, error, progress and wait dialogs. | 235 of 235 | 57,564 of 57,564 | 100.00% |
 | Images and QR codes | Compiled-in Qt resources and translations, QR code pages and generated images. | 60 of 62 | 26,258 of 29,996 | 87.54% |
@@ -58,23 +58,23 @@ that defines the template.
 | Firmware update | Checks for, downloads, verifies and starts firmware updates. | 167 of 169 | 72,564 of 74,314 | 97.65% |
 | Wi-Fi | Scans, joins and monitors Wi-Fi networks, and runs the printer's own hotspot. | 142 of 167 | 49,436 of 94,022 | 52.58% |
 | Ethernet and addresses | Wired network page and static address settings. | 39 of 40 | 26,946 of 27,836 | 96.80% |
-| Local HTTP server | The HTTP and multicast service that slicers on the local network use to find the printer and send jobs. | 74 of 89 | 31,978 of 77,292 | 41.37% |
-| Local TCP server | The vendor protocol server for desktop software: commands, status and file transfer. | 192 of 201 | 45,498 of 58,946 | 77.19% |
+| Local HTTP server | The LAN HTTP server and multicast service that slicers use to find the printer and send jobs. | 74 of 89 | 31,978 of 77,292 | 41.37% |
+| Local TCP server | The server on the LAN control port for desktop software: commands, status and file transfer. | 192 of 201 | 45,498 of 58,946 | 77.19% |
 | Camera | Opens the camera, takes pictures and serves the video stream. | 110 of 119 | 48,956 of 76,174 | 64.27% |
 | Live video | Publishes camera video over RTMP and builds the signed stream addresses. | 38 of 42 | 20,850 of 30,552 | 68.24% |
 | Pictures and time-lapse | Pages that show, play and copy saved pictures and time-lapse videos. | 77 of 85 | 33,578 of 57,790 | 58.10% |
 | System services | USB hot-plug, screen brightness and lock, serial number scanner, buzzer, crash reports, threads, logging and shared helpers. | 113 of 131 | 45,640 of 73,984 | 61.69% |
-| Alibaba Cloud OSS SDK | Object storage client linked into the program, with its own copies of jsoncpp and tinyxml2. | 3,158 of 3,158 | 381,396 of 381,396 | 100.00% |
+| Alibaba Cloud OSS SDK | Object storage client linked into the application, with its own copies of jsoncpp and tinyxml2. | 3,158 of 3,158 | 381,396 of 381,396 | 100.00% |
 | jsoncpp | JSON reader and writer used by the application, version 1.9.0. | 396 of 396 | 66,708 of 66,708 | 100.00% |
 | cpp-httplib | Header-only HTTP server and client, version 0.14.3. | 98 of 99 | 43,082 of 43,114 | 99.93% |
 | Eclipse Paho MQTT | MQTT client: the C library 1.3.13 and its C++ wrapper 1.2. | 662 of 669 | 154,382 of 155,436 | 99.32% |
-| Boost 1.58.0 | Regular expression, shared pointer and exception templates compiled into the program. | 707 of 707 | 117,384 of 117,384 | 100.00% |
+| Boost 1.58.0 | Regular expression, shared pointer and exception templates compiled into the application. | 707 of 707 | 117,384 of 117,384 | 100.00% |
 | socket.io client | Inline parts of the socket.io C++ client used by the Polar Cloud client. | 26 of 26 | 734 of 734 | 100.00% |
 | zlib and minizip | Compression, version 1.2.11, with the minizip archive code. | 143 of 143 | 41,858 of 41,858 | 100.00% |
 | librtmp | RTMP streaming protocol from RTMPDump 2.4. | 152 of 153 | 38,100 of 38,112 | 99.97% |
 | libqrencode | QR code encoder, version 4.0.2. | 43 of 43 | 5,590 of 5,590 | 100.00% |
-| Qt templates | Qt 4.8.6 container and string code instantiated inside the program. | 141 of 141 | 15,458 of 15,458 | 100.00% |
-| C++ standard library | libstdc++ containers, strings, streams and iterators instantiated inside the program (GCC 4.9.4). | 9,283 of 9,294 | 493,276 of 496,060 | 99.44% |
+| Qt templates | Qt 4.8.6 container and string code instantiated inside the application. | 141 of 141 | 15,458 of 15,458 | 100.00% |
+| C++ standard library | libstdc++ containers, strings, streams and iterators instantiated inside the application (GCC 4.9.4). | 9,283 of 9,294 | 493,276 of 496,060 | 99.44% |
 | C runtime | Start-up and file status helpers linked from eglibc 2.19. | 5 of 5 | 96 of 96 | 100.00% |
 
 The original translation unit is known for 9,605 functions in 252 files.

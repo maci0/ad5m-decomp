@@ -4,7 +4,7 @@ Generated from [`data/boot/boot0-main.json`](../../data/boot/boot0-main.json) by
 
 [Atlas](../../README.md) / [Boot, system start and recovery](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Boot chain](boot-overview.md)
 
-The first program loaded from the eMMC. It opens the serial port, listens for one key, trains the memory, loads the boot package and tells U-Boot what it found. Every failure ends in one error exit.
+The first program loaded from the eMMC. It opens the serial port, listens for one key, trains the memory, loads the boot package and tells U-Boot what it found. Every failure ends in the same error exit.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/boot0-main)
 
@@ -53,15 +53,15 @@ stateDiagram-v2
 | --- | --- | --- | --- | --- |
 | Serial setup |  | initial | The program opens the serial console on UART3. |  |
 | Clocks and voltages |  | normal | Clocks and supply voltages are set for the memory setup. |  |
-| Recovery request? |  | choice | The program looks for a request for USB recovery from before the reset. |  |
+| Recovery request? |  | choice | The program looks for a request for FEL mode from before the reset. |  |
 | Debug pins |  | normal | The program header decides whether the JTAG pins are connected. |  |
-| Console key |  | normal | One read of the serial port decides between normal start, recovery and message level. |  |
+| Console key |  | normal | One read of the serial port decides between a normal start, recovery and the message level. |  |
 | Memory setup |  | normal | The memory controller is started and tested. | [Memory setup](boot0-dram-init.md) |
 | Read boot package |  | normal | The boot package is read from the eMMC into memory. |  |
 | Copy items |  | normal | Each part of the package goes to the address where it will run. | [Boot package items](toc1-load.md) |
 | Fill handoff data |  | normal | U-Boot gets the memory size, memory settings, key and message level. |  |
 | Next stage runs |  | final | boot0 is finished and never gets control back. |  |
-| Error exit |  | final | The shared exit for every failure and for key 2. The flashing guide names FEL as its target. |  |
+| Error exit |  | final | Every failure and key 2 share this exit. The flashing guide names FEL as its target. |  |
 
 ## Transitions
 
@@ -81,7 +81,7 @@ stateDiagram-v2
 | 11 | Read boot package | step | `!package_ok` | Error exit | No usable package was found. |  |  | [`stock-boot0-reconstruction.patch:2607`](../../../../tools/build/patches/stock-boot0-reconstruction.patch#L2607) |
 | 12 | Read boot package | step |  | Copy items | The package is good, and its parts are spread over the memory. |  | `load_image` | [`stock-boot0-reconstruction.patch:2605`](../../../../tools/build/patches/stock-boot0-reconstruction.patch#L2605) |
 | 13 | Copy items | step |  | Fill handoff data | The findings are written into the header of the U-Boot copy in memory. |  | `update_uboot_info` | [`stock-boot0-reconstruction.patch:2639`](../../../../tools/build/patches/stock-boot0-reconstruction.patch#L2639) |
-| 14 | Fill handoff data | step |  | Next stage runs | Caches go off again and boot0 jumps away for good. |  | `mmu_disable` | [`stock-boot0-reconstruction.patch:2643`](../../../../tools/build/patches/stock-boot0-reconstruction.patch#L2643) |
+| 14 | Fill handoff data | step |  | Next stage runs | The caches go off again, and boot0 jumps away for good. |  | `mmu_disable` | [`stock-boot0-reconstruction.patch:2643`](../../../../tools/build/patches/stock-boot0-reconstruction.patch#L2643) |
 
 ## Events
 
@@ -93,7 +93,7 @@ stateDiagram-v2
 
 | Variable | Role | Type | Initial | Range or values | Meaning |
 | --- | --- | --- | ---: | --- | --- |
-| `fel_flag` | input | bool | 0 |  | Software left a request for USB recovery in a register that survives a reset. |
+| `fel_flag` | input | bool | 0 |  | Software left a request for FEL mode in a register that survives a reset. |
 | `key` | input | int | 0 | 0 = none, 1 = 2, 2 = d, 3 = q | The character waiting on the serial console. |
 | `dram_mb` | input | int | 128 | 0 to 256 | Memory size in MB found by the memory setup. 0 means that the setup failed. |
 | `package_ok` | input | bool | 1 |  | The boot package loads from the eMMC without an error. |

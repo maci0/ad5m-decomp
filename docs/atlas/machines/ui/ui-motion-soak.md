@@ -4,7 +4,7 @@ Generated from [`data/ui/ui-motion-soak.json`](../../data/ui/ui-motion-soak.json
 
 [Atlas](../../README.md) / [Touchscreen](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Touchscreen application](ui-overview.md) / [Information page and engineering console](ui-info-page.md)
 
-Two timers chase each other to repeat eight long moves. A tap on Stop counts only while the first timer runs: Start clears the stop flag at the beginning of every round.
+Two timers start each other to repeat eight long moves. A tap on Stop counts only while the first timer runs, because Start clears the stop flag at the beginning of every round.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/ui-motion-soak)
 
@@ -44,7 +44,7 @@ stateDiagram-v2
 | 0 | Idle | tap-start |  | Round sent | Eight moves go out at the speed in the field and the first timer starts. | `stopFlag = 0`<br>`moves += 8` | `sendGcodeCmd` | [`ff_batch10_ui_core.cpp:2159`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp#L2159) |
 | 1 | Round sent | tap-stop |  | Round sent | The flag is set. The moves already sent still run. | `stopFlag = 1` |  | [`flashforge_ui.cpp:623`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/flashforge_ui.cpp#L623) |
 | 2 | Round sent | timer | `stopFlag` | Idle | The flag is set, so the test ends. |  |  | [`ff_batch11_moreinfo.cpp:840`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp#L840) |
-| 3 | Round sent | timer |  | Gap between rounds | The program waits for the end of the moves, counts the round and arms the short timer. | `rounds += 1` | `M400`<br>`QTimer::singleShot 100` | [`ff_batch11_moreinfo.cpp:844`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp#L844) |
+| 3 | Round sent | timer |  | Gap between rounds | The application waits for the end of the moves, counts the round and arms the short timer. | `rounds += 1` | `M400`<br>`QTimer::singleShot 100` | [`ff_batch11_moreinfo.cpp:844`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_moreinfo.cpp#L844) |
 | 4 | Gap between rounds | tap-stop |  | Gap between rounds | The flag is set, but nothing reads it before the next round. | `stopFlag = 1` |  | [`flashforge_ui.cpp:623`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/flashforge_ui.cpp#L623) |
 | 5 | Gap between rounds | timer |  | Round sent | The timer calls the Start function. It clears the flag first, so a Stop from the gap is lost. | `lostStops += stopFlag`<br>`stopFlag = 0`<br>`moves += 8` | `on_xyStart_clicked` | [`ff_batch10_ui_core.cpp:2150`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/ff_batch10_ui_core.cpp#L2150) |
 | 6 | Idle | tap-stop |  | Idle | The flag is set without effect, since the next Start clears it. | `stopFlag = 1` |  | [`flashforge_ui.cpp:623`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/flashforge_ui.cpp#L623) |

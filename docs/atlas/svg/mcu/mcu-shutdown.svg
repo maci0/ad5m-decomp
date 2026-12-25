@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 933 711" width="933" height="711" role="img" aria-labelledby="t d" data-machine="mcu-shutdown" data-body="0 82 933 629">
-<title id="t">Shutdown and restart</title><desc id="d">How a board stops everything after a fault, keeps the first reason, and gets back to work by a clear command or a chip restart.</desc>
+<title id="t">Shutdown and restart</title><desc id="d">How a board stops everything after a fault, keeps the first reason, and gets back to work through a clear command or a chip restart.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

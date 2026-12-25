@@ -5,7 +5,7 @@
   "parent": "optee-smc-dispatch",
   "subsystem": "boot",
   "kind": "fsm",
-  "summary": "The processor has two cores. Linux starts and stops the second one through OP-TEE, and restarts the whole system the same way. This machine follows core 1 through on, off and suspend.",
+  "summary": "The processor has two cores. Linux starts and stops the second one through OP-TEE, and restarts the whole system the same way. The model follows core 1 through on, off and suspend.",
   "sources": [
     { "function": "psci_cpu_on", "file": "vendor/optee/standby-host-src/cpu-control.S", "basis": "source" },
     { "function": "psci_affinity_info", "file": "vendor/optee/standby-host-src/cpu-control.S", "basis": "source" },

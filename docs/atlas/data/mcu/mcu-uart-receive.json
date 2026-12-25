@@ -268,7 +268,7 @@
         "fill = 0"
       ],
       "returns": "-1",
-      "doc": "More garbage is discarded in silence.",
+      "doc": "More garbage is discarded without a reply.",
       "src": "lab/mcu-rebrew/src/mcu/command.c:260"
     }
   ],

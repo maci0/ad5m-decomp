@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 935" width="880" height="935" role="img" aria-labelledby="t d" data-machine="cloud-overview" data-body="0 82 880 853">
-<title id="t">Cloud services</title><desc id="d">How the touchscreen application joins the FlashForge cloud: find the service address, register the printer, open a message link, and fall back to HTTP polling when that link drops. LAN-only mode keeps all of it off.</desc>
+<title id="t">Cloud services</title><desc id="d">How the touchscreen application joins the FlashForge cloud: it finds the service address, registers the printer, opens a message link, and falls back to HTTP polling when that link drops. LAN-only mode keeps all of it off.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

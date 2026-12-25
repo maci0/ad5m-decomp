@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 932 700" width="932" height="700" role="img" aria-labelledby="t d" data-machine="ui-keyboard" data-body="0 82 932 618">
-<title id="t">On-screen keyboard</title><desc id="d">One dialog with four key sets serves names and Wi-Fi passwords. Enter checks for empty text and length only when the caller asked for it.</desc>
+<title id="t">On-screen keyboard</title><desc id="d">One dialog with four key sets serves names and Wi-Fi passwords. Enter checks for empty text and for the length only when the caller asked for it.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

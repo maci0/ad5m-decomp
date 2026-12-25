@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1635 639" width="1635" height="639" role="img" aria-labelledby="t d" data-machine="ui-qt-dispatch" data-body="0 82 1635 557">
-<title id="t">From signal to slot</title><desc id="d">How Qt runs a method by number. Every button tap and signal passes through generated code that subtracts the methods of each class in turn. The main window alone has 149 of them.</desc>
+<title id="t">From signal to slot</title><desc id="d">How Qt runs a method by its number. Every button tap and signal passes through generated code that subtracts the methods of each class in turn. The main window alone has 149 of them.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

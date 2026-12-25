@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 896 715" width="896" height="715" role="img" aria-labelledby="t d" data-machine="printer-filament-runout" data-body="0 82 896 633">
-<title id="t">Filament runout</title><desc id="d">The runout sensor reports missing filament. The printer posts error code E0113, and a running print pauses. Another stored error code keeps E0113 from being posted.</desc>
+<title id="t">Filament runout</title><desc id="d">When the runout sensor reports missing filament, the printer posts error code E0113 and a running print pauses. If another error code is already stored, E0113 is not posted.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

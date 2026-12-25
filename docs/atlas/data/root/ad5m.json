@@ -5,7 +5,7 @@
   "parent": null,
   "subsystem": "root",
   "kind": "lifecycle",
-  "summary": "The whole printer, from mains power to a running print and back. The boot chain starts Linux, init starts the touchscreen application, and that application drives the motion controllers, the cloud and the local network. The same path ends in an update, a shutdown or a repair.",
+  "summary": "The whole printer, from mains power to a running print and back. The boot chain starts Linux, init starts the touchscreen application, and the application drives the motion boards, the cloud and the local network. An update, a shutdown and a repair are part of the same path.",
   "sources": [
     { "function": "The five upgrade paths", "file": "docs/board-notes/fw-upgrade-mechanisms.md", "basis": "doc" },
     { "function": "Unbrick & Recovery Playbook", "file": "docs/FLASHING-AND-RECOVERY.md", "basis": "doc" },
@@ -21,18 +21,18 @@
       "role": "input",
       "type": "bool",
       "init": 1,
-      "doc": "The bootloaders, kernel and device tree on the eMMC are intact. Set to 0 to see a printer that never reaches Linux."
+      "doc": "The bootloaders, kernel and device tree on the eMMC are intact. Set this to 0 to see a printer that never reaches Linux."
     },
     { "name": "usb_package", "role": "input", "type": "bool", "init": 0, "doc": "A USB stick with a stock firmware package is in the front port at power on." },
     { "name": "app_ok", "role": "input", "type": "bool", "init": 1, "doc": "The installed touchscreen application can start." },
-    { "name": "mcu_update", "role": "internal", "type": "bool", "init": 0, "doc": "The Update flag file, which tells the next start to flash both motion controllers." }
+    { "name": "mcu_update", "role": "internal", "type": "bool", "init": 0, "doc": "The Update flag file, which tells the next start to flash both motion boards." }
   ],
   "events": [
     { "id": "power-on", "label": "Power on", "doc": "The mains switch is turned on." },
     { "id": "phase-done", "label": "Phase ends", "doc": "The current phase finishes on its own." },
     { "id": "restart", "label": "Pull stick, restart", "doc": "The user removes the USB stick and power-cycles the printer." },
     { "id": "start-print", "label": "Start print", "doc": "A job is started from the touchscreen, the cloud or the local network." },
-    { "id": "print-done", "label": "Print done", "doc": "The motion controllers report that the file has finished." },
+    { "id": "print-done", "label": "Print done", "doc": "The motion boards report that the file has finished." },
     { "id": "cloud-connect", "label": "Cloud connects", "doc": "The application has a network link and contacts the vendor cloud." },
     { "id": "lan-connect", "label": "Slicer connects", "doc": "A slicer on the local network talks to the printer." },
     { "id": "link-lost", "label": "Link closes", "doc": "The remote connection ends." },
@@ -43,8 +43,8 @@
   ],
   "initial": "off",
   "states": [
-    { "id": "off", "label": "Off", "doc": "No power. The eMMC keeps the firmware, the settings and any update flag." },
-    { "id": "boot-chain", "label": "Boot chain", "machine": "boot-overview", "doc": "The processor runs its ROM, boot0, OP-TEE and U-Boot, one after the other." },
+    { "id": "off", "label": "Off", "doc": "The printer has no power. The eMMC keeps the firmware, the settings and any Update flag." },
+    { "id": "boot-chain", "label": "Boot chain", "machine": "boot-overview", "doc": "The processor runs its boot ROM, boot0, OP-TEE and U-Boot, one after the other." },
     { "id": "linux-start", "label": "Linux starts", "machine": "linux-init", "doc": "The kernel is up and init runs the system start scripts." },
     {
       "id": "usb-install",
@@ -52,15 +52,15 @@
       "machine": "firmware-update-paths",
       "doc": "The installer from the stick runs before the touchscreen application is allowed to start."
     },
-    { "id": "install-parked", "label": "Install finished", "doc": "The start script sleeps on purpose, so the application does not run on half-updated files." },
-    { "id": "controller-flash", "label": "Controller flash", "machine": "mcu-overview", "doc": "Both motion controllers receive new firmware over their serial ports." },
-    { "id": "app-start", "label": "Application starts", "machine": "ui-supervisor", "doc": "The supervisor picks an installed version and launches it." },
+    { "id": "install-parked", "label": "Install finished", "doc": "The start script sleeps on purpose, so that the application does not run on half-updated files." },
+    { "id": "controller-flash", "label": "Motion board flash", "machine": "mcu-overview", "doc": "Both motion boards receive new firmware over their serial ports." },
+    { "id": "app-start", "label": "Application starts", "machine": "ui-supervisor", "doc": "The supervisor picks an installed version of the application and launches it." },
     { "id": "klipper-link", "label": "Waiting for Klipper", "doc": "The application tries to reach the Klipper host process through a local socket." },
     { "id": "ready", "label": "Ready", "machine": "ui-overview", "doc": "The home screen responds and the printer waits for work." },
-    { "id": "printing", "label": "Printing", "machine": "printer-overview", "doc": "The job runs. Heating, motion and sensors go through the motion controllers." },
+    { "id": "printing", "label": "Printing", "machine": "printer-overview", "doc": "The job runs. The motion boards handle heating, motion and sensors." },
     { "id": "cloud-session", "label": "Cloud session", "machine": "cloud-overview", "doc": "The printer is registered with the vendor cloud and accepts commands from it." },
-    { "id": "lan-session", "label": "Local network session", "machine": "network-overview", "doc": "A computer on the same network reads the status or sends a file." },
-    { "id": "app-down", "label": "Application down", "doc": "Linux still runs, but nothing draws the touchscreen." },
+    { "id": "lan-session", "label": "LAN session", "machine": "network-overview", "doc": "A computer on the same network reads the status or sends a file." },
+    { "id": "app-down", "label": "Application down", "doc": "Linux still runs, but nothing draws on the touchscreen." },
     { "id": "recovery", "label": "Recovery", "machine": "recovery-decision", "doc": "Someone has to repair the firmware by hand." }
   ],
   "transitions": [
@@ -68,7 +68,7 @@
       "from": "off",
       "to": "boot-chain",
       "event": "power-on",
-      "doc": "Power resets the processor, and its ROM reads the first boot stage from the eMMC.",
+      "doc": "Power resets the processor, and its boot ROM reads the first boot stage from the eMMC.",
       "src": "docs/FLASHING-AND-RECOVERY.md:133"
     },
     {
@@ -114,7 +114,7 @@
       "to": "install-parked",
       "event": "phase-done",
       "actions": ["mcu_update = 1"],
-      "doc": "The new files are in place and the flag for the controller update is set for the next start.",
+      "doc": "The new files are in place, and the Update flag is set so that the next start flashes the motion boards.",
       "src": "docs/board-notes/fw-upgrade-mechanisms.md:60"
     },
     {
@@ -130,7 +130,7 @@
       "to": "boot-chain",
       "event": "phase-done",
       "actions": ["mcu_update = 0"],
-      "doc": "The start script forces a reboot, so the new controller firmware meets a fresh application.",
+      "doc": "The start script forces a reboot, so the new motion board firmware meets a freshly started application.",
       "src": "docs/board-notes/fw-upgrade-mechanisms.md:97"
     },
     {
@@ -173,7 +173,7 @@
       "from": "ready",
       "to": "lan-session",
       "event": "lan-connect",
-      "doc": "The built-in web server answers slicers on the local network.",
+      "doc": "The LAN HTTP server answers slicers on the local network.",
       "src": "docs/reverse-engineering/stock-ui/firmwareexe-reverse-engineering.md:156"
     },
     {
@@ -215,7 +215,7 @@
       "from": "lan-session",
       "to": "ready",
       "event": "link-lost",
-      "doc": "Restarting or stopping the local server closes the session.",
+      "doc": "Restarting or stopping the LAN HTTP server closes the session.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/ff_batch11_mainwindow.cpp:1386"
     },
     {
@@ -229,7 +229,7 @@
       "from": "printing",
       "to": "app-down",
       "event": "app-crash",
-      "doc": "The screen dies during a print. What Klipper then does with the job is outside this machine.",
+      "doc": "The screen dies during a print. What Klipper then does with the job is outside this model.",
       "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:296"
     },
     {
@@ -256,8 +256,8 @@
     }
   ],
   "notes": [
-    "Cloud, local network and printing run at the same time on the real printer. The simulator shows them one at a time.",
-    "The quoted start script does not show what clears the Update flag after the controllers are flashed. The model clears it so that the boot can continue.",
+    "On the real printer the cloud, the local network and printing run at the same time. The model shows them one at a time.",
+    "The quoted start script does not show what clears the Update flag after the motion boards are flashed. The model clears it so that the boot can continue.",
     "The flashing guide speaks of automatic reboots after a USB install, while the quoted start script sleeps for 100000 seconds. The model waits for the user."
   ]
 }

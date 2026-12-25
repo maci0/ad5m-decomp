@@ -117,7 +117,7 @@
     {
       "id": "send-command",
       "label": "Send a command",
-      "doc": "Any part of the program sends a line of G-code."
+      "doc": "Any part of the application sends a line of G-code."
     },
     {
       "id": "readable",
@@ -159,8 +159,8 @@
     },
     {
       "id": "dump",
-      "label": "Dump logs",
-      "doc": "The program frees file caches and saves the kernel log and memory figures under /data/logFiles."
+      "label": "Collect logs",
+      "doc": "The application frees file caches and saves the kernel log and memory figures under /data/logFiles."
     },
     {
       "id": "received",
@@ -234,7 +234,7 @@
     {
       "from": "received",
       "to": "waiting",
-      "doc": "No end byte yet. The loop waits for more.",
+      "doc": "There is no end byte yet, so the loop waits for more.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:70"
     },
     {
@@ -244,7 +244,7 @@
       "actions": [
         "dumps += 1"
       ],
-      "doc": "The program treats silence as a system problem and collects evidence.",
+      "doc": "The application treats silence as a system problem and collects evidence.",
       "src": "lab/firmwareexe-rebrew/src/firmwareexe/clientapi_cfg_w42.cpp:56"
     },
     {
@@ -313,7 +313,7 @@
     }
   ],
   "notes": [
-    "The sorting step comes from the local print API note. doQueryResponse, doApiResponse and sendGcodeCmd have no matched body.",
+    "The sorting step comes from the local print API note. doQueryResponse, doApiResponse and sendGcodeCmd are not matched.",
     "If several messages arrive together, the caller gets them as one text with the 0x03 bytes still between them, because the cut is made at the last one.",
     "The timeout length is a parameter of the call; its value at the call sites is not shown."
   ],

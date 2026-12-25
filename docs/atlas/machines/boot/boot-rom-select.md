@@ -4,7 +4,7 @@ Generated from [`data/boot/boot-rom-select.json`](../../data/boot/boot-rom-selec
 
 [Atlas](../../README.md) / [Boot, system start and recovery](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Boot chain](boot-overview.md)
 
-The ROM inside the processor tries two copies of boot0 on the eMMC. When neither can be read it opens FEL, a USB recovery mode that works even on an empty eMMC. The printer has no connector for it, only solder pads.
+The boot ROM inside the processor tries two copies of boot0 on the eMMC. When neither can be read it opens FEL, a USB recovery mode that works even on an empty eMMC. The printer has no connector for it, only solder pads.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/boot-rom-select)
 
@@ -38,22 +38,22 @@ stateDiagram-v2
 | State | Value | Kind | Meaning | Machine |
 | --- | --- | --- | --- | --- |
 | Off |  | initial | The processor has no power. |  |
-| Reading first copy |  | normal | The ROM reads boot0 at sector 16. |  |
-| Reading second copy |  | normal | The ROM reads the spare boot0 at sector 256. |  |
-| boot0 runs |  | normal | A valid copy was found and has control. Later stages follow. | [boot0 main program](boot0-main.md) |
-| FEL mode |  | normal | The ROM waits for commands on the internal USB port. Nothing on the eMMC is needed. |  |
+| Reading first copy |  | normal | The boot ROM reads boot0 at sector 16. |  |
+| Reading second copy |  | normal | The boot ROM reads the spare boot0 at sector 256. |  |
+| boot0 runs |  | normal | A valid copy was found and has control. The later stages follow. | [boot0 main program](boot0-main.md) |
+| FEL mode |  | normal | The boot ROM waits for commands on the internal USB port. Nothing on the eMMC is needed. |  |
 
 ## Transitions
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Off | power-on |  | Reading first copy | The ROM starts with the first copy. | `slot = 0` |  | [`FLASHING-AND-RECOVERY.md:133`](../../../../docs/FLASHING-AND-RECOVERY.md#L133) |
-| 1 | Reading first copy | read-done | `cmd_grounded` | FEL mode | The eMMC does not answer, so the ROM gives up on it and opens USB recovery. |  |  | [`FLASHING-AND-RECOVERY.md:345`](../../../../docs/FLASHING-AND-RECOVERY.md#L345) |
-| 2 | Reading first copy | read-done | `primary_ok` | boot0 runs | The normal case: the first copy is good and runs. | `slot = 1` |  | [`FLASHING-AND-RECOVERY.md:133`](../../../../docs/FLASHING-AND-RECOVERY.md#L133) |
-| 3 | Reading first copy | read-done |  | Reading second copy | The first copy is damaged, so the ROM turns to the spare one. |  |  | [`FLASHING-AND-RECOVERY.md:134`](../../../../docs/FLASHING-AND-RECOVERY.md#L134) |
+| 0 | Off | power-on |  | Reading first copy | The boot ROM starts with the first copy. | `slot = 0` |  | [`FLASHING-AND-RECOVERY.md:133`](../../../../docs/FLASHING-AND-RECOVERY.md#L133) |
+| 1 | Reading first copy | read-done | `cmd_grounded` | FEL mode | The eMMC does not answer, so the boot ROM gives up on it and opens FEL mode. |  |  | [`FLASHING-AND-RECOVERY.md:345`](../../../../docs/FLASHING-AND-RECOVERY.md#L345) |
+| 2 | Reading first copy | read-done | `primary_ok` | boot0 runs | In the normal case the first copy is good and runs. | `slot = 1` |  | [`FLASHING-AND-RECOVERY.md:133`](../../../../docs/FLASHING-AND-RECOVERY.md#L133) |
+| 3 | Reading first copy | read-done |  | Reading second copy | The first copy is damaged, so the boot ROM turns to the spare one. |  |  | [`FLASHING-AND-RECOVERY.md:134`](../../../../docs/FLASHING-AND-RECOVERY.md#L134) |
 | 4 | Reading second copy | read-done | `backup_ok` | boot0 runs | The printer starts from the spare copy. The user sees no difference. | `slot = 2` |  | [`FLASHING-AND-RECOVERY.md:134`](../../../../docs/FLASHING-AND-RECOVERY.md#L134) |
-| 5 | Reading second copy | read-done |  | FEL mode | Both copies are damaged. The ROM opens USB recovery without any button. |  |  | [`FLASHING-AND-RECOVERY.md:347`](../../../../docs/FLASHING-AND-RECOVERY.md#L347) |
-| 6 | boot0 runs | key-2 |  | FEL mode | boot0 notices the key and jumps back into the ROM. |  |  | [`FLASHING-AND-RECOVERY.md:344`](../../../../docs/FLASHING-AND-RECOVERY.md#L344) |
+| 5 | Reading second copy | read-done |  | FEL mode | Both copies are damaged. The boot ROM opens FEL mode without any button. |  |  | [`FLASHING-AND-RECOVERY.md:347`](../../../../docs/FLASHING-AND-RECOVERY.md#L347) |
+| 6 | boot0 runs | key-2 |  | FEL mode | boot0 notices the key and jumps back into the boot ROM. |  |  | [`FLASHING-AND-RECOVERY.md:344`](../../../../docs/FLASHING-AND-RECOVERY.md#L344) |
 | 7 | boot0 runs | efex-command |  | FEL mode | U-Boot has a command that enters the same mode. |  |  | [`FLASHING-AND-RECOVERY.md:343`](../../../../docs/FLASHING-AND-RECOVERY.md#L343) |
 | 8 | FEL mode | write-boot0 |  | Off | Both copies are replaced. This also removes the old spare, so a wrong image damages both. | `primary_ok = 1`<br>`backup_ok = 1`<br>`cmd_grounded = 0` |  | [`FLASHING-AND-RECOVERY.md:551`](../../../../docs/FLASHING-AND-RECOVERY.md#L551) |
 
@@ -62,7 +62,7 @@ stateDiagram-v2
 | Event | Label | Meaning |
 | --- | --- | --- |
 | `power-on` | Power on | The processor leaves reset. |
-| `read-done` | Read finishes | The ROM has tried to read a boot0 copy. |
+| `read-done` | Read finishes | The boot ROM has tried to read a boot0 copy. |
 | `key-2` | Key 2 on serial | The character 2 arrives on the serial console while boot0 starts. |
 | `efex-command` | efex in U-Boot | Someone types efex at the U-Boot prompt. |
 | `write-boot0` | Write boot0 over USB | A computer writes both boot0 copies through FEL. |
@@ -87,5 +87,5 @@ stateDiagram-v2
 
 ## Open questions and notes
 
-- The ROM code is not in this repository. What it checks before it accepts a copy is unknown; the packer shows a magic text, a length and a checksum in the boot0 header.
+- The boot ROM code is not in this repository. What it checks before it accepts a copy is unknown; the packer shows a magic text, a length and a checksum in the boot0 header.
 - FEL is routed to the internal USB0 pads only. The USB socket on the front is a different port that can act as host only.

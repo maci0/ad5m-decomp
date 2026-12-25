@@ -4,7 +4,7 @@ Generated from [`data/boot/boot-overview.json`](../../data/boot/boot-overview.js
 
 [Atlas](../../README.md) / [Boot, system start and recovery](README.md) / [Adventurer 5M firmware](../root/ad5m.md)
 
-Six programs hand the processor to each other before the home screen appears: the mask ROM, boot0, OP-TEE, U-Boot, the Linux kernel and init. Break one of the inputs to see where the chain stops and what is left to repair it with.
+Six programs hand the processor to each other before the home screen appears: the boot ROM, boot0, OP-TEE, U-Boot, the Linux kernel and init. Break one of the inputs to see where the chain stops and what is left to repair it with.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/boot-overview)
 
@@ -17,14 +17,14 @@ Six programs hand the processor to each other before the home screen appears: th
 ```mermaid
 stateDiagram-v2
     state "Off" as s0
-    state "Mask ROM" as s1
+    state "Boot ROM" as s1
     state "boot0" as s2
     state "OP-TEE" as s3
     state "U-Boot" as s4
     state "Linux kernel" as s5
     state "init" as s6
     state "Printer start script" as s7
-    state "Printer software" as s8
+    state "Application" as s8
     state "FEL mode" as s9
     state "No Linux" as s10
     [*] --> s0
@@ -50,24 +50,24 @@ stateDiagram-v2
 | State | Value | Kind | Meaning | Machine |
 | --- | --- | --- | --- | --- |
 | Off |  | initial | The processor has no power. |  |
-| Mask ROM |  | normal | Code inside the chip looks for boot0. It cannot be changed or erased. | [Boot ROM and FEL](boot-rom-select.md) |
-| boot0 |  | normal | The first program from the eMMC. It sets up the memory and loads the boot package. | [boot0 main program](boot0-main.md) |
-| OP-TEE |  | normal | The secure-world system. It stays resident and later serves power requests from Linux. | [OP-TEE request dispatch](optee-smc-dispatch.md) |
-| U-Boot |  | normal | The bootloader with a command shell. It reads its settings and loads Linux. | [U-Boot start command](uboot-bootcmd.md) |
+| Boot ROM |  | normal | Code inside the chip looks for boot0. It cannot be changed or erased. | [Boot ROM and FEL](boot-rom-select.md) |
+| boot0 |  | normal | The first program from the eMMC sets up the memory and loads the boot package. | [boot0 main program](boot0-main.md) |
+| OP-TEE |  | normal | The operating system of the secure world. It stays resident and later serves power requests from Linux. | [OP-TEE request dispatch](optee-smc-dispatch.md) |
+| U-Boot |  | normal | This bootloader has a command shell. It reads its settings and loads Linux. | [U-Boot start command](uboot-bootcmd.md) |
 | Linux kernel |  | normal | The kernel starts its drivers and mounts the root file system. |  |
 | init |  | normal | The first Linux process runs the system start scripts. | [Linux init](linux-init.md) |
-| Printer start script |  | normal | The script checks for updates, then starts the printer software. | [Printer start script](auto-run.md) |
-| Printer software |  | normal | The supervisor and the touchscreen application run. | [Application supervisor](ui-supervisor.md) |
-| FEL mode |  | normal | The ROM waits for a computer on an internal USB port. The screen is black. |  |
-| No Linux |  | normal | U-Boot works, but Linux does not reach the start script. USB updates never run. | [Recovery decision](recovery-decision.md) |
+| Printer start script |  | normal | The script checks for updates and then starts the supervisor. | [Printer start script](auto-run.md) |
+| Application |  | normal | The supervisor and the touchscreen application run. | [Application supervisor](ui-supervisor.md) |
+| FEL mode |  | normal | The boot ROM waits for a computer on an internal USB port. The screen is black. |  |
+| No Linux |  | normal | U-Boot works, but Linux does not reach the start script, so USB updates never run. | [Recovery decision](recovery-decision.md) |
 
 ## Transitions
 
 | # | From | Event | Guard | To | Meaning | Actions | Calls | Source |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Off | power-on |  | Mask ROM | The processor always starts in its own ROM. |  |  | [`FLASHING-AND-RECOVERY.md:133`](../../../../docs/FLASHING-AND-RECOVERY.md#L133) |
-| 1 | Mask ROM | next | `!boot0_ok` | FEL mode | With both boot0 copies damaged, the ROM falls back to its USB recovery mode. |  |  | [`FLASHING-AND-RECOVERY.md:347`](../../../../docs/FLASHING-AND-RECOVERY.md#L347) |
-| 2 | Mask ROM | next |  | boot0 | The ROM loads boot0 from the eMMC and runs it. |  |  | [`FLASHING-AND-RECOVERY.md:133`](../../../../docs/FLASHING-AND-RECOVERY.md#L133) |
+| 0 | Off | power-on |  | Boot ROM | The processor always starts in its own boot ROM. |  |  | [`FLASHING-AND-RECOVERY.md:133`](../../../../docs/FLASHING-AND-RECOVERY.md#L133) |
+| 1 | Boot ROM | next | `!boot0_ok` | FEL mode | With both boot0 copies damaged, the boot ROM falls back to FEL, its USB recovery mode. |  |  | [`FLASHING-AND-RECOVERY.md:347`](../../../../docs/FLASHING-AND-RECOVERY.md#L347) |
+| 2 | Boot ROM | next |  | boot0 | The boot ROM loads boot0 from the eMMC and runs it. |  |  | [`FLASHING-AND-RECOVERY.md:133`](../../../../docs/FLASHING-AND-RECOVERY.md#L133) |
 | 3 | boot0 | next | `!package_ok` | FEL mode | boot0 cannot load the boot package and takes its error exit. |  |  | [`stock-boot0-reconstruction.patch:2607`](../../../../tools/build/patches/stock-boot0-reconstruction.patch#L2607) |
 | 4 | boot0 | next |  | OP-TEE | boot0 has copied OP-TEE, U-Boot and the device tree into memory and jumps to the next stage. |  |  | [`stock-boot0-reconstruction.patch:2643`](../../../../tools/build/patches/stock-boot0-reconstruction.patch#L2643) |
 | 5 | OP-TEE | next |  | U-Boot | OP-TEE receives the address of U-Boot from boot0 and continues there. |  |  | [`stock-boot0-reconstruction.patch:2347`](../../../../tools/build/patches/stock-boot0-reconstruction.patch#L2347) |
@@ -76,8 +76,8 @@ stateDiagram-v2
 | 8 | Linux kernel | next | `!rootfs_ok` | No Linux | A broken init or start script stops the boot before the update check. |  |  | [`partition-map.md:38`](../../../../docs/board-notes/partition-map.md#L38) |
 | 9 | Linux kernel | next |  | init | The kernel starts the program named in its command line. |  |  | [`environment.txt:8`](../../../../br-external/board/ad5m/stock/environment.txt#L8) |
 | 10 | init | next |  | Printer start script | The last act of the system start script is to launch the printer script in the background. |  |  | [`rcS:62`](../../../../br-external/board/ad5m/stock/rootfs-overlay/etc/init.d/rcS#L62) |
-| 11 | Printer start script | next |  | Printer software | The start script replaces itself with the supervisor. |  |  | [`auto_run.sh:114`](../../../../br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh#L114) |
-| 12 | Printer software | reboot |  | Mask ROM | Linux asks OP-TEE to restart. OP-TEE arms the watchdog, and the processor begins again in its ROM. |  |  | [`system-reset.S:19`](../../../../vendor/optee/standby-host-src/system-reset.S#L19) |
+| 11 | Printer start script | next |  | Application | The start script replaces itself with the supervisor. |  |  | [`auto_run.sh:114`](../../../../br-external/board/ad5m/stock/rootfs-overlay/opt/auto_run.sh#L114) |
+| 12 | Application | reboot |  | Boot ROM | Linux asks OP-TEE to restart. OP-TEE arms the watchdog, and the processor begins again in its boot ROM. |  |  | [`system-reset.S:19`](../../../../vendor/optee/standby-host-src/system-reset.S#L19) |
 | 13 | FEL mode | repair |  | Off | A computer writes boot0 and the boot package back over USB. | `boot0_ok = 1`<br>`package_ok = 1` |  | [`FLASHING-AND-RECOVERY.md:553`](../../../../docs/FLASHING-AND-RECOVERY.md#L553) |
 | 14 | No Linux | repair |  | Off | Kernel files can be written from the U-Boot prompt. A damaged root file system needs an eMMC reader or a bootloader that exports the disk. | `kernel_ok = 1`<br>`rootfs_ok = 1` |  | [`FLASHING-AND-RECOVERY.md:528`](../../../../docs/FLASHING-AND-RECOVERY.md#L528) |
 
@@ -111,16 +111,16 @@ stateDiagram-v2
 
 ## Machines inside this one
 
-- [Boot ROM and FEL](boot-rom-select.md): The ROM inside the processor tries two copies of boot0 on the eMMC. When neither can be read it opens FEL, a USB recovery mode that works even on an empty eMMC. The printer has no connector for it, only solder pads.
-- [Firmware update paths](firmware-update-paths.md): Stock firmware can be replaced in six ways: a USB package, a plain USB script, the controller update flag, the software and the kernel or library installers inside a package, and a cloud download. All of them end in a script that runs with full rights.
-- [Linux init](linux-init.md): The first Linux process mounts the file systems, runs the system start script once and then keeps a login on the serial port alive. On shutdown it stops the services in reverse order. This is the open replacement for the stock scripts, with the same order of steps.
+- [Boot ROM and FEL](boot-rom-select.md): The boot ROM inside the processor tries two copies of boot0 on the eMMC. When neither can be read it opens FEL, a USB recovery mode that works even on an empty eMMC. The printer has no connector for it, only solder pads.
+- [Firmware update paths](firmware-update-paths.md): Stock firmware can be replaced in six ways: a USB package, a plain USB script, the Update flag for the motion boards, the software and the kernel or library installers inside a package, and a cloud download. All of them end in a script that runs with full rights.
+- [Linux init](linux-init.md): The first Linux process mounts the file systems, runs the system start script once and then keeps a login on the serial port alive. On shutdown it stops the services in reverse order. The model follows the open replacement for the stock scripts, which has the same order of steps.
 - [OP-TEE request dispatch](optee-smc-dispatch.md): After boot, OP-TEE only runs when Linux calls it. A call number selects the service: processor power, wake sources for standby, or a set of vendor helpers. Two of these helpers read and write any mapped register that Linux names.
 - [Recovery decision](recovery-decision.md): Which repair fits which symptom. The further the printer still gets through its start, the easier the repair: from a USB stick, through a serial cable, to an eMMC reader or a debug probe. Set the inputs to the tools you have.
 - [U-Boot start command](uboot-bootcmd.md): U-Boot waits three seconds for a key and then runs its stored command: build the kernel command line, start the audio signal processor, load the kernel and device tree from the FAT partition, and start Linux.
-- [boot0 main program](boot0-main.md): The first program loaded from the eMMC. It opens the serial port, listens for one key, trains the memory, loads the boot package and tells U-Boot what it found. Every failure ends in one error exit.
+- [boot0 main program](boot0-main.md): The first program loaded from the eMMC. It opens the serial port, listens for one key, trains the memory, loads the boot package and tells U-Boot what it found. Every failure ends in the same error exit.
 
 ## Open questions and notes
 
 - The jump from boot0 to OP-TEE is only declared in the published patch. Its body and the code in OP-TEE that continues to U-Boot were not found in this repository.
 - The state after the error exit of boot0 follows the flashing guide, which names FEL as the target of that exit.
-- The init and start script stages describe the open replacement root file system. The stock scripts differ in detail; see the update path machines.
+- The init and start script stages describe the open replacement root file system. The stock scripts differ in detail; the update path machines describe them.

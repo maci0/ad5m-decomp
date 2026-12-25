@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1211 1206" width="1211" height="1206" role="img" aria-labelledby="t d" data-machine="mcu-overview" data-body="0 82 1211 1124">
-<title id="t">Motion boards</title><desc id="d">Two N32G455 processors run Klipper v0.11: the mainboard moves the axes and the bed heater, the extruder board feeds filament and heats the nozzle. This page follows one of them from power on to printing, shutdown and update.</desc>
+<title id="t">Motion boards</title><desc id="d">Two N32G455 processors run Klipper v0.11. The mainboard moves the axes and heats the bed, the extruder board feeds filament and heats the nozzle. This page follows one of them from power on to printing, shutdown and update.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

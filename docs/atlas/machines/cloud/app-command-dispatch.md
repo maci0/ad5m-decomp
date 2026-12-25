@@ -4,7 +4,7 @@ Generated from [`data/cloud/app-command-dispatch.json`](../../data/cloud/app-com
 
 [Atlas](../../README.md) / [Cloud services](README.md) / [Adventurer 5M firmware](../root/ad5m.md) / [Cloud services](cloud-overview.md)
 
-Commands from the phone app, the slicer or the web arrive as JSON over MQTT or HTTP polling and share one parser. Each command name leads to one handler, and most handlers end with a fresh status upload.
+Commands from the phone app, the slicer or the web arrive as JSON over MQTT or HTTP polling. One parser handles both: each command name leads to one handler, and most handlers end with a fresh status upload.
 
 [Open in the simulator](https://maci0.github.io/ad5m-decomp/#/m/app-command-dispatch)
 
@@ -69,7 +69,7 @@ stateDiagram-v2
 | --- | --- | --- | --- | --- |
 | Listening |  | initial | The printer waits for the next command. |  |
 | Parse |  | choice | The JSON is parsed and the command name is looked up. |  |
-| Printer state |  | choice | The handler passes a state change to the print screen. |  |
+| Printer state |  | choice | The handler passes a state change to the print page. |  |
 | Job control |  | choice | The handler passes pause, resume or cancel to the main window. |  |
 | Heaters |  | choice | The handler sets bed and nozzle targets. |  |
 | Fans |  | choice | The handler switches the filter fans. |  |
@@ -78,7 +78,7 @@ stateDiagram-v2
 | Camera |  | choice | The handler opens or closes the video stream. |  |
 | Auto power-off |  | choice | The handler stores the automatic power-off setting. |  |
 | Rename |  | choice | The handler stores a new printer name. |  |
-| Calibration |  | choice | The handler starts bed leveling or vibration compensation. |  |
+| Calibration |  | choice | The handler starts bed leveling or the vibration test. |  |
 | Log request |  | choice | The handler starts the thread that packs and uploads log files. |  |
 | Unregister |  | choice | The handler removes the printer from its account. |  |
 
@@ -100,12 +100,12 @@ stateDiagram-v2
 | 11 | Parse | automatic | `cmd == 10` | Log request | The message asks for the printer log files. |  |  | [`firmwareexe-cloud-command-surface.md:41`](../../../../docs/reverse-engineering/stock-ui/firmwareexe-cloud-command-surface.md#L41) |
 | 12 | Parse | automatic | `cmd == 11` | Unregister | The message removes the printer from its account. |  |  | [`firmwareexe-cloud-command-surface.md:40`](../../../../docs/reverse-engineering/stock-ui/firmwareexe-cloud-command-surface.md#L40) |
 | 13 | Parse | automatic |  | Printer state | The message changes the printer state, for example after a finished job. |  |  | [`firmwareexe-cloud-command-surface.md:33`](../../../../docs/reverse-engineering/stock-ui/firmwareexe-cloud-command-surface.md#L33) |
-| 14 | Printer state | automatic |  | Listening | The print screen gets the requested state change. |  |  | [`app_client_w4.cpp:719`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp#L719) |
+| 14 | Printer state | automatic |  | Listening | The print page gets the requested state change. |  |  | [`app_client_w4.cpp:719`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp#L719) |
 | 15 | Job control | automatic |  | Listening | The action goes on as text. This handler does not compare the job id with the running job. |  |  | [`app_client_w4.cpp:712`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp#L712) |
 | 16 | Heaters | automatic |  | Listening | Targets of zero or more are sent to the heaters. Values for a left nozzle and the chamber are logged and ignored. | `bedTarget = bedArg >= 0 ? bedArg : bedTarget`<br>`nozzleTarget = nozzleArg >= 0 ? nozzleArg : nozzleTarget`<br>`freshStatus = 1` |  | [`app_client_w4.cpp:756`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp#L756) |
 | 17 | Fans | automatic |  | Listening | The main window switches the fans. | `freshStatus = 1` |  | [`app_client_w4.cpp:726`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp#L726) |
-| 18 | Print tuning | automatic | `printPageOpen` | Listening | The print screen applies the new values to the running job. | `freshStatus = 1` |  | [`app_client_w4.cpp:738`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp#L738) |
-| 19 | Print tuning | automatic |  | Listening | No print screen is open, so the command is dropped without an answer from this handler. |  |  | [`app_client_w4.cpp:737`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp#L737) |
+| 18 | Print tuning | automatic | `printPageOpen` | Listening | The print page applies the new values to the running job. | `freshStatus = 1` |  | [`app_client_w4.cpp:738`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp#L738) |
+| 19 | Print tuning | automatic |  | Listening | No print page is open, so the command is dropped without an answer from this handler. |  |  | [`app_client_w4.cpp:737`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp#L737) |
 | 20 | Light | automatic | `open` | Listening | The chamber light turns on. | `light = 1`<br>`freshStatus = 1` |  | [`app_client_w4.cpp:778`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp#L778) |
 | 21 | Light | automatic |  | Listening | The chamber light turns off. | `light = 0`<br>`freshStatus = 1` |  | [`app_client_w4.cpp:781`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp#L781) |
 | 22 | Camera | automatic |  | Listening | The printer flushes its disk cache and opens or closes the video stream. |  | `rtmp-stream` | [`app_client_w4.cpp:801`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp#L801) |
@@ -131,11 +131,11 @@ stateDiagram-v2
 | `open` | input | bool | 1 |  | The argument says open. Used by the light and auto power-off commands. |
 | `bedArg` | input | int | 60 | -1 to 500 | Requested bed temperature in degrees C. A negative value means no change. |
 | `nozzleArg` | input | int | 220 | -1 to 500 | Requested nozzle temperature in degrees C. A negative value means no change. |
-| `printPageOpen` | input | bool | 0 |  | The print screen exists, which means a job is on. |
-| `bedTarget` | output | int | 0 |  | Bed target passed to the motion system. |
-| `nozzleTarget` | output | int | 0 |  | Nozzle target passed to the motion system. |
+| `printPageOpen` | input | bool | 0 |  | The print page exists, which means that a job is on. |
+| `bedTarget` | output | int | 0 |  | Bed target passed to Klipper. |
+| `nozzleTarget` | output | int | 0 |  | Nozzle target passed to Klipper. |
 | `light` | output | bool | 0 |  | The chamber light is on. |
-| `autoOff` | output | bool | 0 |  | Automatic power-off is enabled in the configuration. |
+| `autoOff` | output | bool | 0 |  | Automatic power-off is enabled in the settings file. |
 | `freshStatus` | output | bool | 0 |  | The last command asked for an immediate status upload. |
 
 ## Sources
@@ -166,5 +166,5 @@ stateDiagram-v2
 ## Open questions and notes
 
 - The parser body (AppClient::parseResponse) is not matched. The link from command name to handler comes from the documented command table.
-- The table names other handlers for the temperature and print setting commands than the matched code suggests. This machine follows the arguments of the handlers and the LAN API notes.
+- The table names other handlers for the temperature and print setting commands than the matched code suggests. This model follows the arguments of the handlers and the LAN API notes.
 - The table also lists commands for a new print job, the user profile, and a refresh of the device details. They are left out here.

@@ -16,9 +16,9 @@
   ],
   "variables": [
     {"name": "hasAddress", "role": "input", "type": "bool", "init": 1, "doc": "The main window has a printer address."},
-    {"name": "flashCloud", "role": "input", "type": "bool", "init": 1, "doc": "FlashCloud is enabled in the configuration."},
+    {"name": "flashCloud", "role": "input", "type": "bool", "init": 1, "doc": "FlashCloud is enabled in the settings file."},
     {"name": "flashStarts", "role": "input", "type": "bool", "init": 1, "doc": "The FlashCloud client starts without an error."},
-    {"name": "polarCloud", "role": "input", "type": "bool", "init": 0, "doc": "Polar Cloud is enabled in the configuration."},
+    {"name": "polarCloud", "role": "input", "type": "bool", "init": 0, "doc": "Polar Cloud is enabled in the settings file."},
     {"name": "lanMode", "role": "internal", "type": "bool", "init": 0, "doc": "LAN-only mode is on."},
     {"name": "clockSync", "role": "output", "type": "bool", "init": 0, "doc": "The clock was set from the network once in this run."},
     {"name": "deletedClient", "role": "internal", "type": "bool", "init": 0, "doc": "The FlashCloud client was deleted, but the pointer to it is still stored."},
@@ -27,14 +27,14 @@
   "events": [
     {"id": "network-up", "label": "Network up", "doc": "An address was found and connectNetworkDo runs."},
     {"id": "network-down", "label": "Network down", "doc": "The printer address is cleared."},
-    {"id": "lan-mode-on", "label": "LAN mode on", "doc": "The user turns on LAN-only mode."},
-    {"id": "lan-mode-off", "label": "LAN mode off", "doc": "The user turns off LAN-only mode."}
+    {"id": "lan-mode-on", "label": "LAN-only on", "doc": "The user turns on LAN-only mode."},
+    {"id": "lan-mode-off", "label": "LAN-only off", "doc": "The user turns off LAN-only mode."}
   ],
   "initial": "idle",
   "states": [
     {"id": "idle", "label": "Idle", "doc": "No cloud client runs."},
     {"id": "flash-step", "label": "FlashCloud step", "doc": "The older cloud client is started if it is enabled.", "kind": "choice"},
-    {"id": "polar-step", "label": "Polar step", "doc": "Polar Cloud is started if it is enabled.", "kind": "choice"},
+    {"id": "polar-step", "label": "Polar Cloud step", "doc": "Polar Cloud is started if it is enabled.", "kind": "choice"},
     {"id": "app-step", "label": "FlashForge cloud step", "doc": "The FlashForge cloud is started unless LAN-only mode is on.", "kind": "choice"},
     {"id": "running", "label": "Running", "doc": "All enabled clients were started."},
     {"id": "running-lan", "label": "Running, LAN only", "doc": "The FlashForge cloud was left out."},
@@ -54,7 +54,7 @@
     {"from": "app-step", "to": "running", "calls": ["app-registration"], "doc": "The printer registers with the FlashForge cloud.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_methods_w4.cpp:884"},
     {"from": "*", "to": "idle", "event": "network-down", "doc": "The FlashForge cloud links are closed. This function does not stop the other two clients.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/main_window_w13.cpp:221"},
     {"from": "idle", "to": "idle", "event": "lan-mode-on", "doc": "The screen asks for a network connection. LAN-only mode stays off.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ui_methods_1k_w17.cpp:187"},
-    {"from": "*", "to": "running-lan", "event": "lan-mode-on", "guard": "!lanMode", "actions": ["lanMode = 1"], "calls": ["orca-server"], "doc": "The FlashForge cloud links are closed and the LAN server restarts.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ui_methods_1k_w17.cpp:197"},
+    {"from": "*", "to": "running-lan", "event": "lan-mode-on", "guard": "!lanMode", "actions": ["lanMode = 1"], "calls": ["orca-server"], "doc": "The FlashForge cloud links are closed and the LAN HTTP server restarts.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ui_methods_1k_w17.cpp:197"},
     {"from": "idle", "to": "idle", "event": "lan-mode-off", "guard": "lanMode", "actions": ["lanMode = 0"], "doc": "The setting is changed. The cloud follows once a network is up.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ui_methods_1k_w17.cpp:178"},
     {"from": "*", "to": "running", "event": "lan-mode-off", "guard": "lanMode", "actions": ["lanMode = 0"], "calls": ["app-registration"], "doc": "The printer registers with the FlashForge cloud again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/ui_methods_1k_w17.cpp:183"}
   ],

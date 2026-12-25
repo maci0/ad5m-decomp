@@ -36,9 +36,9 @@
   ],
   "initial": "entered",
   "states": [
-    { "id": "entered", "label": "Program entered", "doc": "Own variables are cleared and the stack moves into SRAM." },
+    { "id": "entered", "label": "Program entered", "doc": "The program clears its own variables, and the stack moves into SRAM." },
     { "id": "sum-before", "label": "First checksum", "doc": "The configured block of main memory is added up." },
-    { "id": "memory-off", "label": "Memory to sleep", "doc": "Other bus masters are locked out and the memory refreshes itself." },
+    { "id": "memory-off", "label": "Memory to sleep", "doc": "Other bus masters are locked out, and the memory refreshes itself." },
     { "id": "clocks-low", "label": "Clocks down", "doc": "The main clocks move to a slow source." },
     { "id": "asleep", "label": "Asleep", "doc": "The core stands still until an interrupt arrives." },
     { "id": "busy-wait", "label": "Counting down", "doc": "The core runs a counted loop. It does not sleep here." },

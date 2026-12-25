@@ -15,7 +15,7 @@
     { "name": "items_left", "role": "internal", "type": "int", "init": 0, "doc": "Items of the table that have not been handled yet." },
     { "name": "uboot_base", "role": "output", "type": "bool", "init": 0, "doc": "The address of U-Boot is known." },
     { "name": "optee_base", "role": "output", "type": "bool", "init": 0, "doc": "The address of OP-TEE is known." },
-    { "name": "monitor_base", "role": "output", "type": "bool", "init": 0, "doc": "The address of a separate secure monitor is known. Never set with the stock package." },
+    { "name": "monitor_base", "role": "output", "type": "bool", "init": 0, "doc": "The address of a separate secure monitor is known. It is never set with the stock package." },
     { "name": "dtb_copied", "role": "output", "type": "bool", "init": 0, "doc": "The device tree for U-Boot has been copied." }
   ],
   "events": [
@@ -23,8 +23,8 @@
     { "id": "item-u-boot", "label": "Item u-boot", "doc": "The next table entry is named u-boot." },
     { "id": "item-optee", "label": "Item optee", "doc": "The next table entry is named optee." },
     { "id": "item-dtb", "label": "Item dtb", "doc": "The next table entry is named dtb." },
-    { "id": "item-monitor", "label": "Item monitor", "doc": "The next table entry is a secure monitor. Not in the stock package." },
-    { "id": "item-logo", "label": "Item logo", "doc": "The next table entry is a boot picture. Not in the stock package." },
+    { "id": "item-monitor", "label": "Item monitor", "doc": "The next table entry is a secure monitor. The stock package has none." },
+    { "id": "item-logo", "label": "Item logo", "doc": "The next table entry is a boot picture. The stock package has none." },
     { "id": "item-unknown", "label": "Unknown item", "doc": "The next table entry has a name the code does not know." }
   ],
   "initial": "header",

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 708 1185" width="708" height="1185" role="img" aria-labelledby="t d" data-machine="printer-overview" data-body="0 82 708 1103">
-<title id="t">Printer control</title><desc id="d">How the touchscreen program takes the printer from power on to a finished job. It talks to Klipper, the motion software, and hands each activity to one of the machines below.</desc>
+<title id="t">Printer control</title><desc id="d">How the touchscreen application takes the printer from power on to a finished job. It talks to Klipper, the program that moves the motors, and hands each activity to one of the machines below.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
@@ -140,7 +140,7 @@
 </g>
 <g class="fa-state fa-sub-machine" data-state="file-page" data-child="printer-precheck">
 <path d="M282,406 H424 V468 H272 V416 Z"/>
-<text x="348" y="433" text-anchor="middle">File page</text>
+<text x="348" y="433" text-anchor="middle">File preview</text>
 <text class="fa-child" x="348" y="452" text-anchor="middle">has its own machine</text>
 </g>
 <g class="fa-state fa-sub-machine" data-state="printing" data-child="printer-print-job">

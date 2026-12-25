@@ -281,7 +281,7 @@ def render() -> str:
     base = y - gutter
     via(c, base, base + 34)
     c.rect(LEFT, base + 34, INNER, 1, TRACE)
-    c.text(LEFT + 40, base + 24, "Power on: the mask ROM loads boot0", BOLD, 14, GOLD)
+    c.text(LEFT + 40, base + 24, "Power on: the boot ROM loads boot0", BOLD, 14, GOLD)
     c.text(
         LEFT,
         base + 58,

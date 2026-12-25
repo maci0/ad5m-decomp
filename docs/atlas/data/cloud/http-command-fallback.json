@@ -28,8 +28,8 @@
     {"name": "interval", "role": "output", "type": "int", "init": 3, "min": 1, "max": 600, "doc": "Current poll interval in seconds."}
   ],
   "events": [
-    {"id": "mqtt-up", "label": "MQTT up", "doc": "The message link is established."},
-    {"id": "mqtt-lost", "label": "MQTT lost", "doc": "The message link broke."},
+    {"id": "mqtt-up", "label": "MQTT up", "doc": "The MQTT link is established."},
+    {"id": "mqtt-lost", "label": "MQTT lost", "doc": "The MQTT link broke."},
     {"id": "heartbeat", "label": "Heartbeat answer", "doc": "The server answers the heartbeat, or the request fails."},
     {"id": "stop", "label": "Stop", "doc": "The application closes its cloud links."},
     {"id": "thread-ended", "label": "Thread ended", "doc": "The polling thread left its loop."}
@@ -38,7 +38,7 @@
   "states": [
     {"id": "stopped", "label": "Stopped", "doc": "No polling thread runs."},
     {"id": "standby", "label": "Standby", "doc": "The thread runs while MQTT delivers the commands."},
-    {"id": "polling", "label": "Polling", "doc": "The thread is the only way commands reach the printer."},
+    {"id": "polling", "label": "Polling", "doc": "The thread is the only way for commands to reach the printer."},
     {"id": "stopping", "label": "Stopping", "doc": "The caller waits for the thread to end."}
   ],
   "transitions": [
@@ -52,7 +52,7 @@
     {"from": "polling", "to": "standby", "event": "mqtt-up", "actions": ["mqttOnline = 1"], "doc": "MQTT delivers commands again. The thread keeps running.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/http_cmd_manager.cpp:90"},
     {"from": "standby", "to": "standby", "event": "mqtt-up", "doc": "The thread already runs, so only address and token are updated.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/httpcmd_start_w56.cpp:67"},
     {"from": "polling", "to": "polling", "event": "mqtt-lost", "doc": "The thread already runs, so only address and token are updated.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/httpcmd_start_w56.cpp:67"},
-    {"from": "polling", "to": "polling", "event": "heartbeat", "guard": "!heartbeatOk", "returns": "false", "doc": "The request failed. The old interval stays.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/tu_http_cmd_w65.cpp:649"},
+    {"from": "polling", "to": "polling", "event": "heartbeat", "guard": "!heartbeatOk", "returns": "false", "doc": "The request failed, and the old interval stays.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/tu_http_cmd_w65.cpp:649"},
     {"from": "polling", "to": "polling", "event": "heartbeat", "guard": "serverInterval < 1 || serverInterval > 600", "actions": ["interval = 3", "commandDue = hasCommand"], "returns": "hasCommand", "doc": "The server sent an interval outside 1 to 600 seconds. The printer uses 3 seconds.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/tu_http_cmd_w65.cpp:688"},
     {"from": "polling", "to": "polling", "event": "heartbeat", "actions": ["interval = serverInterval", "commandDue = hasCommand"], "returns": "hasCommand", "doc": "The printer takes over the interval and learns whether a command waits.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/tu_http_cmd_w65.cpp:693"},
     {"from": "standby", "to": "stopping", "event": "stop", "doc": "The caller blocks until the thread ends.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/http_cmd_manager.cpp:79"},
@@ -60,7 +60,7 @@
     {"from": "stopping", "to": "stopped", "event": "thread-ended", "doc": "The thread is gone and can be started again.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/http_cmd_manager.cpp:82"}
   ],
   "notes": [
-    "The thread loop and the function that fetches commands are not matched. Whether heartbeats also run in standby is open; the simulator shows them only while polling.",
+    "The thread loop and the function that fetches commands are not matched. Whether heartbeats also run in standby is open; the model shows them only while polling.",
     "The network object of this class is created with the argument 10. It is probably a time-out in seconds, which was not confirmed."
   ],
   "findings": [

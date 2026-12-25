@@ -78,11 +78,11 @@ stateDiagram-v2
 
 | Event | Label | Meaning |
 | --- | --- | --- |
-| `m28` | M28 | The program announces a file with name and size. |
+| `m28` | M28 | The sender announces a file with name and size. |
 | `data` | Data block | A block of file data arrives. |
-| `m29` | M29 | The program ends the transfer. |
+| `m29` | M29 | The sender ends the transfer. |
 | `other-code` | Other code | Another G or M code arrives. |
-| `one-second` | 1 s | The transfer watch fires. |
+| `one-second` | 1 s passes | The transfer watch fires. |
 
 ## Variables
 

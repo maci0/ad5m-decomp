@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 829 1160" width="829" height="1160" role="img" aria-labelledby="t d" data-machine="mcu-i2c-transfer" data-body="0 82 829 1078">
-<title id="t">I2C transfer</title><desc id="d">Reads or writes a chip on the I2C bus. The board waits for each status flag and has 5 ms for the whole transfer; then it shuts down.</desc>
+<title id="t">I2C transfer</title><desc id="d">The board reads or writes a chip on the I2C bus. It waits for each status flag and allows 5 ms for the whole transfer. When that time is over, it shuts down.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}

@@ -5,7 +5,7 @@
   "parent": "ui-overview",
   "subsystem": "ui",
   "kind": "dispatcher",
-  "summary": "How Qt runs a method by number. Every button tap and signal passes through generated code that subtracts the methods of each class in turn. The main window alone has 149 of them.",
+  "summary": "How Qt runs a method by its number. Every button tap and signal passes through generated code that subtracts the methods of each class in turn. The main window alone has 149 of them.",
   "sources": [
     {"function": "MainWindow::emitShowLcdProtect", "file": "lab/firmwareexe-rebrew/src/firmwareexe/moc_main_window.cpp", "va": "0x2666b4", "basis": "source"},
     {"function": "MainWindow::qt_metacall", "file": "lab/firmwareexe-rebrew/src/firmwareexe/moc_metacall.cpp", "va": "0x267944", "basis": "source"},
@@ -22,7 +22,7 @@
     {"name": "returned", "role": "output", "type": "int", "init": 0, "min": -149, "max": 200, "doc": "Number handed back to the caller of qt_metacall."}
   ],
   "events": [
-    {"id": "emit-signal", "label": "Signal is sent", "doc": "Program code calls a signal function such as emitShowLcdProtect."},
+    {"id": "emit-signal", "label": "Signal is sent", "doc": "Application code calls a signal function such as emitShowLcdProtect."},
     {"id": "call-by-number", "label": "qt_metacall", "doc": "Qt calls the virtual function of the receiver with a method number."},
     {"id": "call-direct", "label": "qt_static_metacall", "doc": "Qt uses the function pointer stored in the class description."},
     {"id": "slot-returns", "label": "Slot returns", "doc": "The method that ran has finished."}
@@ -32,18 +32,18 @@
     {"id": "waiting", "label": "Nothing to do", "doc": "No call is in progress."},
     {"id": "signal-out", "label": "Signal handed to Qt", "doc": "QMetaObject::activate looks for connected methods. That code is in the Qt library."},
     {"id": "after-base", "label": "Base class has looked", "kind": "choice", "doc": "The base class was asked first and returned a number."},
-    {"id": "switch", "label": "Switch over 149 methods", "kind": "choice", "doc": "One case per method, signals first and slots after them."},
-    {"id": "method-runs", "label": "Method runs", "doc": "An ordinary C++ call with arguments taken from the pointer array."}
+    {"id": "switch", "label": "Switch over 149 methods", "kind": "choice", "doc": "There is one case per method, signals first and slots after them."},
+    {"id": "method-runs", "label": "Method runs", "doc": "This is an ordinary C++ call with arguments taken from the pointer array."}
   ],
   "transitions": [
     {"from": "waiting", "to": "signal-out", "event": "emit-signal", "calls": ["QMetaObject::activate"], "doc": "A signal has no hand-written body. The generated one passes the number of the signal, here 0, to Qt.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/moc_main_window.cpp:142"},
     {"from": "signal-out", "to": "after-base", "event": "call-by-number", "actions": ["byNumber = 1"], "calls": ["QMainWindow::qt_metacall"], "doc": "The base class QMainWindow gets the request first and takes its own methods off the number.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/moc_metacall.cpp:136"},
     {"from": "signal-out", "to": "switch", "event": "call-direct", "actions": ["byNumber = 0"], "doc": "The number already counts from the first method of this class.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/moc_main_window_metacall.cpp:168"},
     {"from": "after-base", "to": "waiting", "guard": "methodId < 0", "actions": ["returned = methodId"], "doc": "The number is negative, so a base class has run the method already.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/moc_metacall.cpp:138"},
-    {"from": "after-base", "to": "waiting", "guard": "!isInvoke", "actions": ["returned = methodId"], "doc": "Not a method call. The number goes back unchanged.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/moc_metacall.cpp:144"},
+    {"from": "after-base", "to": "waiting", "guard": "!isInvoke", "actions": ["returned = methodId"], "doc": "The request is not a method call. The number goes back unchanged.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/moc_metacall.cpp:144"},
     {"from": "after-base", "to": "switch", "guard": "methodId < 149", "calls": ["qt_static_metacall"], "doc": "The number is below 149 and belongs to MainWindow.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/moc_metacall.cpp:141"},
     {"from": "after-base", "to": "waiting", "actions": ["returned = methodId - 149"], "doc": "The number is too high for this class. 149 is taken off, so that a derived class could go on counting.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/moc_metacall.cpp:142"},
-    {"from": "switch", "to": "waiting", "guard": "!isInvoke", "doc": "Not a method call, so the function does nothing.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/moc_main_window_metacall.cpp:168"},
+    {"from": "switch", "to": "waiting", "guard": "!isInvoke", "doc": "The request is not a method call, so the function does nothing.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/moc_main_window_metacall.cpp:168"},
     {"from": "switch", "to": "method-runs", "guard": "methodId == 0", "actions": ["ran = 0"], "calls": ["emitShowLcdProtect"], "doc": "Number 0 is a signal. Calling it sends that signal again, which is how signals can be chained.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/moc_main_window_metacall.cpp:171"},
     {"from": "switch", "to": "method-runs", "guard": "methodId == 2", "actions": ["ran = 2"], "calls": ["emitDebugMemInfo"], "doc": "Number 2 takes an argument. It is read as an int from the second entry of the pointer array.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/moc_main_window_metacall.cpp:173"},
     {"from": "switch", "to": "method-runs", "guard": "methodId == 20", "actions": ["ran = 20"], "calls": ["showLcdProtect"], "doc": "Number 20 opens the cover of the idle screen.", "src": "lab/firmwareexe-rebrew/src/firmwareexe/moc_main_window_metacall.cpp:191"},

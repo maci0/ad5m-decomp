@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1111 849" width="1111" height="849" role="img" aria-labelledby="t d" data-machine="printer-precheck" data-body="0 82 1111 767">
-<title id="t">File page before a print</title><desc id="d">The page between choosing a file and starting it. It unpacks 3mf files, offers leveling, and refuses to start with a broken temperature sensor or while another job exists.</desc>
+<title id="t">File preview before a print</title><desc id="d">The page between choosing a file and starting it. It unpacks 3mf files, offers leveling, and refuses to start with a broken temperature sensor or while another job exists.</desc>
 <style>
 .fa-bg{fill:#1a0d14}
 .fa-title{font:750 21px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:112%;fill:#fbeef0}
@@ -26,7 +26,7 @@
 </style>
 <defs><marker id="fa-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
 <path class="fa-bg" d="M16,0 H1111 V849 H0 V16 Z"/>
-<g class="fa-header"><text class="fa-title" x="24" y="38">File page before a print</text>
+<g class="fa-header"><text class="fa-title" x="24" y="38">File preview before a print</text>
 <text class="fa-sub" x="24" y="58">State machine, level 2, printer: 8 states, 16 transitions</text>
 <line class="fa-rule" x1="24" y1="72" x2="1087" y2="72"/></g>
 <g class="fa-body" transform="translate(0.0,82)">

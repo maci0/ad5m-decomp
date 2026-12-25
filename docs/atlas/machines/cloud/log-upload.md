@@ -55,7 +55,7 @@ stateDiagram-v2
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Idle | request |  | Packing | A thread starts to pack the log files. | `uploaded = 0` |  | [`app_client_w4.cpp:819`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp#L819) |
 | 1 | Failed | request |  | Packing | A new request starts from the beginning. | `uploaded = 0` |  | [`app_client_w4.cpp:819`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w4.cpp#L819) |
-| 2 | Packing | packed | `!haveToken` | Asking for storage | The token is missing. That is logged, and the upload goes on without it. |  |  | [`app_client_w10.cpp:668`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w10.cpp#L668) |
+| 2 | Packing | packed | `!haveToken` | Asking for storage | The token is missing. The application logs that and goes on without it. |  |  | [`app_client_w10.cpp:668`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w10.cpp#L668) |
 | 3 | Packing | packed |  | Asking for storage | The archive and the token go to the uploader. |  |  | [`app_client_w10.cpp:670`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/app_client_w10.cpp#L670) |
 | 4 | Asking for storage | config-reply | `!configOk` | Failed | The cloud gave no storage address. | returns `false` |  | [`oss_log_uploader.cpp:124`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/oss_log_uploader.cpp#L124) |
 | 5 | Asking for storage | config-reply |  | Open archive | The printer has an address and prepares the file. |  |  | [`oss_log_uploader.cpp:128`](../../../../lab/firmwareexe-rebrew/src/firmwareexe/oss_log_uploader.cpp#L128) |

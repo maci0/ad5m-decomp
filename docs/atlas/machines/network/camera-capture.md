@@ -78,7 +78,7 @@ stateDiagram-v2
 | `open` | Open | The camera is to be opened. |
 | `capture-error` | Capture error | Reading from the camera failed. |
 | `close` | Close | The camera is to be closed. |
-| `pause-over` | 200 ms | One pause in the wait for the thread ends. |
+| `pause-over` | 200 ms pass | One pause in the wait for the thread ends. |
 
 ## Variables
 

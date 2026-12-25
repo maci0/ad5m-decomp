@@ -31,7 +31,7 @@
   "initial": "read-versions",
   "states": [
     { "id": "read-versions", "label": "Read versions", "doc": "The program folders are searched for version numbers." },
-    { "id": "start-newest", "label": "Start newest", "doc": "Leftovers and all but the two newest versions are deleted, then the newest is started." },
+    { "id": "start-newest", "label": "Start newest", "doc": "Leftovers and all versions except the newest and one fallback are deleted, then the newest is started." },
     { "id": "newest-running", "label": "Newest runs", "doc": "The newest application is on the screen. A second thread watches it." },
     { "id": "start-previous", "label": "Start previous", "doc": "The newest version failed, and the one before it is started." },
     { "id": "previous-running", "label": "Previous runs", "doc": "The older application is on the screen." },
@@ -53,7 +53,7 @@
       "event": "step",
       "actions": ["previous_kept = previous_installed"],
       "calls": ["removeTempFolder", "removeOldVersions"],
-      "doc": "Old versions beyond the last two are removed.",
+      "doc": "Every version except the newest and one fallback is removed. With three or more installed, a faulty comparison makes the first old one found the fallback, not the second newest.",
       "src": "lab/tools-rebrew/ffstartup-arm/src/core/startup.go:39"
     },
     {
@@ -164,7 +164,7 @@
     }
   ],
   "notes": [
-    "Kernel, controller and library folders follow the same rule: their older versions are deleted together with the older application.",
+    "Kernel, motion board and library folders follow the same rule: their older versions are deleted together with the older application.",
     "The open replacement supervisor works differently. It restarts a crashed application after a pause of one second and keeps no second version."
   ]
 }
