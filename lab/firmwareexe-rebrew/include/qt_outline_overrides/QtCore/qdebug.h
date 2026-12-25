@@ -121,7 +121,11 @@ public:
 #else
     QDebug &operator<<(const char* t);
 #endif
+#ifndef REBREW_OUTLINE_QDEBUG_QSTR
     inline QDebug &operator<<(const QString & t) { stream->ts << '\"' << t  << '\"'; return maybeSpace(); }
+#else
+    QDebug &operator<<(const QString & t);
+#endif
     inline QDebug &operator<<(const QStringRef & t) { return operator<<(t.toString()); }
     inline QDebug &operator<<(const QLatin1String &t) { stream->ts << '\"'  << t.latin1() << '\"'; return maybeSpace(); }
     inline QDebug &operator<<(const QByteArray & t) { stream->ts  << '\"' << t << '\"'; return maybeSpace(); }
