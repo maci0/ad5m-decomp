@@ -347455,3 +347455,123 @@ similarity = 82.857142
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-25T17:11:41+00:00"
+
+["FIRMWAREEXE.0x000aafb8"]
+size = 1678
+updated_by = "test"
+updated_at = "2026-12-25T17:48:20+00:00"
+cflags = "-O2 -std=gnu++11 -ffunction-sections -DQT_NO_EXCEPTIONS --param=inline-unit-growth=74 -I../../build/upstream-libs/qt-4.8.6/include"
+status = "RELOC"
+similarity = 77.851239
+
+["FIRMWAREEXE.0x000aafb8".verification]
+source_hash = "9abb0f946e35bbcac2308ff8e75d63a40f697834649295f599fbb97e59b4276a"
+reference_hash = "8377da2d3c55cdad540f2cc43d5d307dd79f69040fb7d6065b45f6d4ee35eeb5"
+reference_size = "1678"
+headers_hash = "0f06982f1dc4d15d2d199437c5bfdb3c54e425f59dd5d932b65520812bb80bbc"
+compiler_hash = "41892f4260565814d243c17c5a7cdec703ae7e015ed08047edddb0bbf28ba92d"
+toolchain = "(default)"
+cflags = "-O2 -std=gnu++11 -ffunction-sections -DQT_NO_EXCEPTIONS --param=inline-unit-growth=74 -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0xaafb8"
+context_hash = ""
+defines = "(none)"
+input_hash = "ffa72a9d82b1d59e7e7e3f9f68699afb6ecb143859cee08022230308f6e3fe3a"
+aligned_pairs = 471
+target_instructions = 605
+candidate_instructions = 605
+hunks = 81
+similarity = 77.851239
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-25T17:48:20+00:00"
+
+["FIRMWAREEXE.0x00169934"]
+size = 1232
+updated_by = "test"
+updated_at = "2026-12-25T17:48:45+00:00"
+cflags = "-O2 -std=gnu++11 -ffunction-sections -DQT_NO_EXCEPTIONS -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork --param max-inline-insns-single=35"
+status = "RELOC"
+similarity = 76.404494
+
+["FIRMWAREEXE.0x00169934".verification]
+source_hash = "ec4628733b10b8fb12fe38355876543c831c51b9e9d1948d1b6e9a83272b22c6"
+reference_hash = "23b56172754f9c1321ff17c5ce434b0737b26edc3c2dd691af59da56845fdbbe"
+reference_size = "1232"
+headers_hash = "21a2523e918b21fcd4b5165275319638b69079836e56711992aeec6900f6957f"
+compiler_hash = "41892f4260565814d243c17c5a7cdec703ae7e015ed08047edddb0bbf28ba92d"
+toolchain = "(default)"
+cflags = "-O2 -std=gnu++11 -ffunction-sections -DQT_NO_EXCEPTIONS -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork --param max-inline-insns-single=35"
+module = "FIRMWAREEXE"
+va = "0x169934"
+context_hash = ""
+defines = "(none)"
+input_hash = "56ece15805bbbdfc51ecd6d5e3709a9f83045d49517f82f1314a1260fe3dac75"
+aligned_pairs = 340
+target_instructions = 445
+candidate_instructions = 445
+hunks = 85
+similarity = 76.404494
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-25T17:48:45+00:00"
+
+["FIRMWAREEXE.0x000ade60"]
+size = 2824
+updated_by = "test"
+updated_at = "2026-12-25T18:23:03+00:00"
+cflags = "-O2 -std=gnu++11 -ffunction-sections -DQT_NO_EXCEPTIONS --param=inline-unit-growth=75 -I../../build/upstream-libs/qt-4.8.6/include"
+status = "RELOC"
+similarity = 83.022774
+
+["FIRMWAREEXE.0x000ade60".verification]
+source_hash = "6c148ed8c25883a2aef5240403d21b0c5357253023a30b926a8f66264f2ccb73"
+reference_hash = "6fd6e63680b1c9b2654d19c9f233b0c273cc6e16a759c4ef2475dd86cfd50c0e"
+reference_size = "2824"
+headers_hash = "0f06982f1dc4d15d2d199437c5bfdb3c54e425f59dd5d932b65520812bb80bbc"
+compiler_hash = "41892f4260565814d243c17c5a7cdec703ae7e015ed08047edddb0bbf28ba92d"
+toolchain = "(default)"
+cflags = "-O2 -std=gnu++11 -ffunction-sections -DQT_NO_EXCEPTIONS --param=inline-unit-growth=75 -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0xade60"
+context_hash = ""
+defines = "(none)"
+input_hash = "e701391d0eb6492ee947269f1b5fa3bc7131cbddf553edb88a9b4153c2e49ef4"
+aligned_pairs = 802
+target_instructions = 966
+candidate_instructions = 966
+hunks = 149
+similarity = 83.022774
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-25T18:23:03+00:00"
+
+["FIRMWAREEXE.0x001658b4"]
+size = 1188
+updated_by = "test"
+updated_at = "2026-12-25T18:23:24+00:00"
+cflags = "-O2 -std=gnu++11 -ffunction-sections -DQT_NO_EXCEPTIONS -Iinclude/qt_outline_overrides -DREBREW_OUTLINE_QSTRING_DTOR -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork --param max-inline-insns-single=35"
+status = "RELOC"
+similarity = 67.307692
+
+["FIRMWAREEXE.0x001658b4".verification]
+source_hash = "89fd466fa818afcb7322062b8006d9219cb7e82e3cbdc393d2c1ff942eddec82"
+reference_hash = "c81240a011386399f5738818b4dbc00e8219f31a7b15c0fe4e1e3456a2ff1946"
+reference_size = "1188"
+headers_hash = "9c68b66f3697d8bf245509546e4d4466969fea9b3f9941359f3da842efcc4c5d"
+compiler_hash = "41892f4260565814d243c17c5a7cdec703ae7e015ed08047edddb0bbf28ba92d"
+toolchain = "(default)"
+cflags = "-O2 -std=gnu++11 -ffunction-sections -DQT_NO_EXCEPTIONS -Iinclude/qt_outline_overrides -DREBREW_OUTLINE_QSTRING_DTOR -I../../build/upstream-libs/qt-4.8.6/include -I../../build/upstream-libs/qt-4.8.6/include/QtCore -I../../build/upstream-libs/qt-4.8.6/include/QtGui -I../../build/upstream-libs/qt-4.8.6/include/QtNetwork --param max-inline-insns-single=35"
+module = "FIRMWAREEXE"
+va = "0x1658b4"
+context_hash = ""
+defines = "(none)"
+input_hash = "66f906837ea3e240236cf0df664285c11fc77f90bd63816aae35317d71925d66"
+aligned_pairs = 280
+target_instructions = 416
+candidate_instructions = 416
+hunks = 96
+similarity = 67.307692
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-25T18:23:24+00:00"
