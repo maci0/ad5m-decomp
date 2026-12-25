@@ -31,7 +31,7 @@ Every claim traces to a function, an address or a file in the repository. The ma
 - Clean-room source only. No stock binaries, extracted vendor images, vendor logos or FlashForge artwork may be committed or published.
 - Match status comes from `lab/*/rebrew-functions.toml`; class and signal data from `lab/firmwareexe-rebrew/metadata/`. The site must generate its numbers from these files.
 - `EXACT` means identical bytes. `RELOC` means identical instructions with relocated operands ignored, so a call target or string address can still differ; known cases exist (`0x49744`, `0x1a999c`).
-- `firmwareExe` is unfinished: 352 of 18,989 functions remain unmatched as of 2026-12-25.
+- `firmwareExe` is unfinished: 347 of 18,989 functions remain unmatched as of 2026-12-25.
 - The project is independent and not affiliated with FlashForge.
 
 ## Evidence on Hand

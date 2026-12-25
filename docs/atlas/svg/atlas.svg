@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 640" width="1120" height="640" role="img" aria-labelledby="t d">
-<title id="t">firmwareExe by module</title><desc id="d">Block area shows the size of the machine code. Hatching shows the share without matching source yet: 21.89% of all function bytes.</desc>
+<title id="t">firmwareExe by module</title><desc id="d">Block area shows the size of the machine code. Hatching shows the share without matching source yet: 21.08% of all function bytes.</desc>
 <style>.h{font:750 26px 'Anybody Variable',Anybody,'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;font-stretch:115%;fill:#fbeef0}.s{font:400 14px 'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif;fill:#cfb0ba}.n{font:600 13px 'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif}.b{font:400 11.5px 'Instrument Sans Variable','Segoe UI',system-ui,'Helvetica Neue',Arial,sans-serif}</style>
 <defs><pattern id="open" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#1a0d14" fill-opacity=".72"/><rect width="1.6" height="7" fill="#8d7a80"/></pattern></defs>
 <path fill="#1a0d14" d="M20,0 H1120 V640 H0 V20 Z"/>
 <text class="h" x="28" y="46">firmwareExe by module</text>
-<text class="s" x="28" y="70">18,637 of 18,989 functions match, 4,130 of them byte for byte. Block area is code size, and hatching is code not matched yet.</text>
+<text class="s" x="28" y="70">18,642 of 18,989 functions match, 4,130 of them byte for byte. Block area is code size, and hatching is code not matched yet.</text>
 <g><title>C++ standard library: 9,283 of 9,294 functions, 493,276 of 496,060 bytes matched</title><rect x="29.5" y="93.5" width="260.4" height="272.9" fill="#5c394b"/>
 <rect x="29.5" y="364.9" width="260.4" height="1.5" fill="url(#open)"/>
 <text class="n" x="38.5" y="112.5" fill="#fbeef0">C++ standard library</text>
@@ -19,10 +19,10 @@
 <text class="n" x="301.9" y="112.5" fill="#11080d">FlashForge app service</text>
 <text class="b" x="301.9" y="128.5" fill="#11080d">47% of bytes</text>
 </g>
-<g><title>Print jobs: 193 of 237 functions, 99,574 of 225,328 bytes matched</title><rect x="292.9" y="261" width="202.5" height="157.6" fill="#f58a4c"/>
-<rect x="292.9" y="330.6" width="202.5" height="87.9" fill="url(#open)"/>
+<g><title>Print jobs: 195 of 237 functions, 117,468 of 225,328 bytes matched</title><rect x="292.9" y="261" width="202.5" height="157.6" fill="#f58a4c"/>
+<rect x="292.9" y="343.2" width="202.5" height="75.4" fill="url(#open)"/>
 <text class="n" x="301.9" y="280" fill="#11080d">Print jobs</text>
-<text class="b" x="301.9" y="296" fill="#11080d">44% of bytes</text>
+<text class="b" x="301.9" y="296" fill="#11080d">52% of bytes</text>
 </g>
 <g><title>Settings pages: 405 of 437 functions, 183,968 of 224,370 bytes matched</title><rect x="292.9" y="421.6" width="202.5" height="156.9" fill="#f0689e"/>
 <rect x="292.9" y="550.2" width="202.5" height="28.3" fill="url(#open)"/>
@@ -62,10 +62,10 @@
 <g><title>Local HTTP server: 74 of 89 functions, 31,978 of 77,292 bytes matched</title><rect x="1003" y="93.5" width="87.5" height="122" fill="#5fb4f0"/>
 <rect x="1003" y="144" width="87.5" height="71.6" fill="url(#open)"/>
 </g>
-<g><title>Camera: 110 of 119 functions, 48,956 of 76,174 bytes matched</title><rect x="633.3" y="218.5" width="87.6" height="120.2" fill="#b795f5"/>
-<rect x="633.3" y="295.8" width="87.6" height="42.9" fill="url(#open)"/>
+<g><title>Camera: 111 of 119 functions, 50,510 of 76,174 bytes matched</title><rect x="633.3" y="218.5" width="87.6" height="120.2" fill="#b795f5"/>
+<rect x="633.3" y="298.2" width="87.6" height="40.5" fill="url(#open)"/>
 <text class="n" x="642.3" y="237.5" fill="#11080d">Camera</text>
-<text class="b" x="642.3" y="253.5" fill="#11080d">64% of bytes</text>
+<text class="b" x="642.3" y="253.5" fill="#11080d">66% of bytes</text>
 </g>
 <g><title>Firmware update: 167 of 169 functions, 72,564 of 74,314 bytes matched</title><rect x="633.3" y="341.7" width="87.6" height="117.2" fill="#5fb4f0"/>
 <rect x="633.3" y="456.1" width="87.6" height="2.8" fill="url(#open)"/>
@@ -73,11 +73,11 @@
 <text class="n" x="642.3" y="376.7" fill="#11080d">update</text>
 <text class="b" x="642.3" y="392.7" fill="#11080d">97% of bytes</text>
 </g>
-<g><title>System services: 113 of 131 functions, 45,640 of 73,984 bytes matched</title><rect x="633.3" y="461.9" width="87.6" height="116.6" fill="#c3d95a"/>
-<rect x="633.3" y="533.8" width="87.6" height="44.7" fill="url(#open)"/>
+<g><title>System services: 114 of 131 functions, 48,342 of 73,984 bytes matched</title><rect x="633.3" y="461.9" width="87.6" height="116.6" fill="#c3d95a"/>
+<rect x="633.3" y="538.1" width="87.6" height="40.4" fill="url(#open)"/>
 <text class="n" x="642.3" y="480.9" fill="#11080d">System</text>
 <text class="n" x="642.3" y="496.9" fill="#11080d">services</text>
-<text class="b" x="642.3" y="512.9" fill="#11080d">61% of bytes</text>
+<text class="b" x="642.3" y="512.9" fill="#11080d">65% of bytes</text>
 </g>
 <g><title>jsoncpp: 396 of 396 functions, 66,708 of 66,708 bytes matched</title><rect x="723.9" y="218.5" width="98.7" height="93" fill="#5c394b"/>
 <text class="n" x="732.9" y="237.5" fill="#fbeef0">jsoncpp</text>
@@ -103,8 +103,8 @@
 <text class="n" x="834.6" y="237.5" fill="#11080d">Filament</text>
 <text class="b" x="834.6" y="253.5" fill="#11080d">100% of bytes</text>
 </g>
-<g><title>Pictures and time-lapse: 77 of 85 functions, 33,578 of 57,790 bytes matched</title><rect x="915.9" y="218.5" width="86" height="92.1" fill="#b795f5"/>
-<rect x="915.9" y="272.1" width="86" height="38.6" fill="url(#open)"/>
+<g><title>Pictures and time-lapse: 78 of 85 functions, 40,068 of 57,790 bytes matched</title><rect x="915.9" y="218.5" width="86" height="92.1" fill="#b795f5"/>
+<rect x="915.9" y="282.4" width="86" height="28.2" fill="url(#open)"/>
 </g>
 <g><title>Dialogs: 235 of 235 functions, 57,564 of 57,564 bytes matched</title><rect x="1004.9" y="218.5" width="85.6" height="92.1" fill="#f0689e"/>
 <text class="n" x="1013.9" y="237.5" fill="#11080d">Dialogs</text>

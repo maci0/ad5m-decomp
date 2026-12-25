@@ -96,7 +96,6 @@
     "slot_click_btn_clicked is not matched. That a tap opens ShowBigPicture or PlayCameraVideo, or toggles the check box, was read from its call list in the stock binary.",
     "Selecting, copying and deleting work the same in the video list. The model shows them for pictures only.",
     "The question of the single-file pages is left out: \"Yes\" stands for Delete followed by Yes.",
-    "playVideo is not matched. That it calls finishPlayVideo at the end was read from the call list of the stock binary.",
     "The constructor does not set the flag of the \"All\" button, so its first value depends on old memory contents. The model starts with 0."
   ]
 }

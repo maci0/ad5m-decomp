@@ -10,7 +10,7 @@ every transition cites the line that causes it.
 
 ![firmwareExe by module: area shows machine code size, hatching shows unmatched code](svg/atlas.svg)
 
-102 machines, 705 states, 1,718 transitions and 119 curiosities. In `firmwareExe`, 18,637 of 18,989 functions match (98.15%), which is 2,768,830 of 3,559,576 bytes of code (77.79%). In 4,130 of them every byte is identical. The others have the same instructions, but their addresses are not compared ([details](coverage.md#what-matched-means)).
+102 machines, 705 states, 1,718 transitions and 119 curiosities. In `firmwareExe`, 18,642 of 18,989 functions match (98.17%), which is 2,797,470 of 3,559,576 bytes of code (78.59%). In 4,130 of them every byte is identical. The others have the same instructions, but their addresses are not compared ([details](coverage.md#what-matched-means)).
 
 Each machine page has a drawing, a Mermaid chart and tables of states, transitions, events, variables
 and sources. The interactive atlas runs the same definitions: set the inputs, fire events and watch the
