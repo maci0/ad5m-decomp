@@ -1,8 +1,8 @@
-# AD5M vs AD5M Pro — Stock Firmware Delta
+# AD5M vs AD5M Pro: stock firmware delta
 
 Read-only analysis (no repo source modified; blobs referenced by path + SHA-256).
 
-**Summary:** Base AD5M and AD5M Pro share the same SoC (Allwinner T113-S3), dual-MCU board (`mcu` + `eboard`), Klipper `printer.base.cfg`, and `firmwareExe` codebase. They differ only by: (1) build-time model string & UI skin in `firmwareExe`, (2) `MACHINE`+USB `PID` gate in `flashforge_init.sh`, and (3) runtime JSON flags in `/opt/config/Adventurer5M.json` (camera, filtration fans, dual filament sensors). All "Pro" Klipper objects (`chamber_fan`, `adxl345`, `weightValue` MAX31856, `tvocValue` MAX31865, dual filament sensors, `chamber_led`) exist in both; one ReForge image serves both.
+Summary: Base AD5M and AD5M Pro share the same SoC (Allwinner T113-S3), dual-MCU board (`mcu` + `eboard`), Klipper `printer.base.cfg`, and `firmwareExe` codebase. They differ only by: (1) build-time model string and UI skin in `firmwareExe`, (2) `MACHINE`+USB `PID` gate in `flashforge_init.sh`, and (3) runtime JSON flags in `/opt/config/Adventurer5M.json` (camera, filtration fans, dual filament sensors). All "Pro" Klipper objects (`chamber_fan`, `adxl345`, `weightValue` MAX31856, `tvocValue` MAX31865, dual filament sensors, `chamber_led`) exist in both; one ReForge image serves both.
 
 ---
 
@@ -10,60 +10,60 @@ Read-only analysis (no repo source modified; blobs referenced by path + SHA-256)
 
 | role | artifact | provenance |
 |---|---|---|
-| **base 5M** rootfs (pristine stock, 3.1.3) | `tools/recovery/archive/Adventurer5M-factory.tar.xz` (sha256 `06375d…632e1`) | community dump (ghzserg) |
-| base 5M `firmwareExe` (3.1.3) | inside ↑ at `opt/PROGRAM/software/3.1.3/firmwareExe` — sha256 `53ef28ff…bf9a4` | — |
-| **Pro** app overlay 3.1.3 / 5.0.3 / 5.1.2 / 5.1.4 | `fw-analysis/pro-<ver>.tgz` → `software-<ver>.tar.xz` | FF-official OTA (re-hosted) |
-| Pro `firmwareExe` 3.1.3 | `fw-analysis/sw-3.1.3/firmwareExe` — sha256 `473c0aa2…266c76` | — |
-| Pro `firmwareExe` 5.1.2 | `fw-analysis/sw-5.1.2/firmwareExe` — sha256 `ce817fc5…34cf081` | — |
+| base 5M rootfs (pristine stock, 3.1.3) | `tools/recovery/archive/Adventurer5M-factory.tar.xz` (sha256 `06375d…632e1`) | community dump (ghzserg) |
+| base 5M `firmwareExe` (3.1.3) | inside the archive above at `opt/PROGRAM/software/3.1.3/firmwareExe`, sha256 `53ef28ff…bf9a4` | n/a |
+| Pro app overlay 3.1.3 / 5.0.3 / 5.1.2 / 5.1.4 | `fw-analysis/pro-<ver>.tgz`, which contains `software-<ver>.tar.xz` | FF-official OTA (re-hosted) |
+| Pro `firmwareExe` 3.1.3 | `fw-analysis/sw-3.1.3/firmwareExe`, sha256 `473c0aa2…266c76` | n/a |
+| Pro `firmwareExe` 5.1.2 | `fw-analysis/sw-5.1.2/firmwareExe`, sha256 `ce817fc5…34cf081` | n/a |
 | Pro base rootfs (forge-x-modified golden) | `tests/qemu-harness/build/stock-clean-rootfs.ext4` | local golden (debugfs) |
 | ReForge overlay cfg | `br-external/board/reforge/rootfs-overlay/etc/reforge/printer.base.cfg` | repo |
 
 **Caveat on the Pro `printer.base.cfg`:** the only locally-available Pro *base rootfs* is the
-**forge-x-modified** `stock-clean-rootfs.ext4` — its `printer.cfg` carries
+forge-x-modified `stock-clean-rootfs.ext4`: its `printer.cfg` carries
 `[include ./mod/config/stock.cfg]` and `[include ./mod_data/user.cfg]`, so its
 `printer.base.cfg` has been edited by forge-x (heater_bed relocated into `printer.cfg`,
 `[controller_fan driver_fan]` added, `chamber_led`/`pcb_fan` removed from base, servo
-`initial_angle` 90→115). The FF OTA `software-*.tar.xz` overlays carry **no** printer cfg /
-model JSON at all (verified: they contain only `firmwareExe`, `client/`, `network/`, scripts)
-— those live in the factory-programmed base rootfs. So the **apples-to-apples model delta**
-below is taken from the **pristine base-5M factory cfg** + the **same-version (3.1.3)
-firmwareExe string diff**, not from the forge-x-touched Pro ext4.
+`initial_angle` 90 to 115). The FF OTA `software-*.tar.xz` overlays carry no printer cfg /
+model JSON at all (verified: they contain only `firmwareExe`, `client/`, `network/`, scripts).
+Those live in the factory-programmed base rootfs. So the like-for-like model delta
+below is taken from the pristine base-5M factory cfg + the same-version (3.1.3)
+firmwareExe string diff, not from the forge-x-touched Pro ext4.
 
 ---
 
 ## 1. Hardware / firmware deltas
 
-The pristine **base-5M** `opt/config/printer.base.cfg` already contains the full hardware
-suite. There is **no separate "Pro" base.cfg** in any locally-available pristine artifact; the
+The pristine base-5M `opt/config/printer.base.cfg` already contains the full hardware
+suite. There is no separate "Pro" base.cfg in any locally-available pristine artifact; the
 same object set appears in the forge-x Pro golden and in the ReForge overlay. Objects present
 in the base 5M stock cfg:
 
 | capability | klipper object / pins (base-5M stock) | Pro-only? |
 |---|---|---|
-| Build volume | `position_max: 125` X/Y, Z `position_max: 230`; `bed_mesh` mesh ±105; `corexy` | **No** — identical 220×220×220 class on both |
-| Hotend | `[extruder] max_temp: 350`, `rotation_distance: 4.7`, `tmc2209 extruder run_current 0.8` (in `printer.cfg`) | **No** — same 300 °C-class hotend, same `extruderType "0.4-300"` JSON |
-| Chamber fan | `[fan_generic chamber_fan] pin:PC6 hardware_pwm:True enable_pin:PC7` | **No** — present in base cfg |
-| Chamber heater | only a `verify_heater`/error string `chamber_heater not heating…` in binary; **no `[heater_chamber]` block** in either cfg | n/a — **neither model has an actively-heated chamber**; "chamber" = passive enclosure + fan + circulation |
-| Internal/external fan (circulation/filter) | `[fan_generic internal_fan] pin:PB8`, `[fan_generic external_fan] pin:PB6` | **No** — both have the pins; runtime-gated by JSON `internalFan`/`externalFan`/`filterAir` |
-| ADXL345 (input shaping) | `[adxl345] cs_pin: eboard:PA4` (+ sw SPI on eboard), `[resonance_tester]` | **No** — on `eboard` for both models |
-| Load cell (weight) | `[temperature_sensor weightValue] sensor_type: MAX31856 sensor_pin: PD5 … gcode_id: W` | **No** — present in base cfg (used for the strain-gauge bed-touch probe / `load_cell_tare`) |
-| Air-quality / TVOC | `[temperature_sensor tvocValue] sensor_type: MAX31865 sensor_pin: PD4 … gcode_id: V` | **No** — present in base cfg too |
-| Filament runout | `[filament_switch_sensor e0_sensor] switch_pin: !PB14` + `[filament_switch_sensor e1_sensor] switch_pin: PE1` (dual) | **No** — both have both sensors; JSON gates each (`leftFilamentDetect`/`rightFilamentDetect`) |
-| Probe / auto-level | `[probe] pin: !PB4`, three `output_pin level_h1..h3` (PG2/3/4), `[servo my_servo] pin:PC9` | **No** — identical |
-| Camera | `getCameraExist == true` + `mjpg-streamer` in both binaries | **No binary gate** — runtime JSON `cameraInfo.cameraStatus` |
-| Power button / soft power-off | `[gcode_button btn_power] pin:!PC15`, `[output_pin power_off] PC14`, `clear_power_off PG1` | **No** — identical |
+| Build volume | `position_max: 125` X/Y, Z `position_max: 230`; `bed_mesh` mesh ±105; `corexy` | No, identical 220×220×220 class on both |
+| Hotend | `[extruder] max_temp: 350`, `rotation_distance: 4.7`, `tmc2209 extruder run_current 0.8` (in `printer.cfg`) | No, same 300 °C-class hotend, same `extruderType "0.4-300"` JSON |
+| Chamber fan | `[fan_generic chamber_fan] pin:PC6 hardware_pwm:True enable_pin:PC7` | No, present in base cfg |
+| Chamber heater | only a `verify_heater`/error string `chamber_heater not heating…` in binary; no `[heater_chamber]` block in either cfg | n/a: neither model has an actively heated chamber; "chamber" means a passive enclosure with a fan and circulation |
+| Internal/external fan (circulation/filter) | `[fan_generic internal_fan] pin:PB8`, `[fan_generic external_fan] pin:PB6` | No, both have the pins; switched at runtime by JSON `internalFan`/`externalFan`/`filterAir` |
+| ADXL345 (input shaping) | `[adxl345] cs_pin: eboard:PA4` (+ sw SPI on eboard), `[resonance_tester]` | No, on `eboard` for both models |
+| Load cell (weight) | `[temperature_sensor weightValue] sensor_type: MAX31856 sensor_pin: PD5 … gcode_id: W` | No, present in base cfg (used for the strain-gauge bed-touch probe / `load_cell_tare`) |
+| Air-quality / TVOC | `[temperature_sensor tvocValue] sensor_type: MAX31865 sensor_pin: PD4 … gcode_id: V` | No, present in base cfg too |
+| Filament runout | `[filament_switch_sensor e0_sensor] switch_pin: !PB14` + `[filament_switch_sensor e1_sensor] switch_pin: PE1` (dual) | No, both have both sensors; JSON switches each (`leftFilamentDetect`/`rightFilamentDetect`) |
+| Probe / auto-level | `[probe] pin: !PB4`, three `output_pin level_h1..h3` (PG2/3/4), `[servo my_servo] pin:PC9` | No, identical |
+| Camera | `getCameraExist == true` + `mjpg-streamer` in both binaries | No, not gated in the binary; runtime JSON `cameraInfo.cameraStatus` |
+| Power button / soft power-off | `[gcode_button btn_power] pin:!PC15`, `[output_pin power_off] PC14`, `clear_power_off PG1` | No, identical |
 
-**Net:** no Klipper object is *exclusive* to the Pro at the config level. The Pro's
-marketing differentiators (camera, internal/external filtration fans, IP-cam streaming) are
-**the same hardware pins gated by JSON flags**. The accelerometer, load cell, dual filament
-sensors and chamber fan are on **both** boards.
+No Klipper object is exclusive to the Pro at the config level. The Pro's
+advertised extras (camera, internal/external filtration fans, IP-cam streaming) are
+the same hardware pins gated by JSON flags. The accelerometer, load cell, dual filament
+sensors and chamber fan are on both boards.
 
 ---
 
 ## 2. MCU / Klipper config
 
-**Both models are dual-MCU** — this is the most important structural finding, and the
-`eboard` is **NOT** Pro-only:
+Both models are dual-MCU. This is the most important structural finding, and the
+`eboard` is not Pro-only:
 
 ```
 [mcu eboard]      # toolhead/extruder board
@@ -75,18 +75,18 @@ baud: 230400
 ```
 
 The extruder, its TMC2209, the toolhead ADXL345, the heat-break fan, and the part-cooling
-fan all hang off `eboard:` pins (`step_pin: eboard:PB14`, `adxl345 cs_pin: eboard:PA4`,
+fan are all on `eboard:` pins (`step_pin: eboard:PB14`, `adxl345 cs_pin: eboard:PA4`,
 `heater_fan pin: eboard:PB4`, `fan_generic fanM106 pin: eboard:PB5`), identically on base 5M
 and Pro. Mainboard carries the XY/Z steppers, bed, chamber/internal/external fans, probe,
-servo, load cell (MAX31856 on PD5–PD8) and TVOC (MAX31865 on PD4/PE3–PE5).
+servo, load cell (MAX31856 on PD5 to PD8) and TVOC (MAX31865 on PD4/PE3 to PE5).
 
-Stepper currents (TMC2209, `sense_resistor:0.10`) — identical across models:
+Stepper currents (TMC2209, `sense_resistor:0.10`) are identical across models:
 `stepper_x`/`stepper_y` `run_current: 0.9`, `stepper_z` `run_current/hold 0.6`,
 `extruder` `run_current/hold 0.8`. Endstops: X `!eboard:PA15`, Y `!eboard:PB11`, Z `PB15`.
 
-**No Pro-only MCU object exists.** The MCU firmware shipped in the OTA `control-*.tar.xz`
-(`Mainboard.bin` + `Eboard.hex`) is the **same version `control-2.2.3`** across every Pro OTA
-(3.1.3 → 5.1.4), and matches what the base-5M base rootfs expects.
+No Pro-only MCU object exists. The MCU firmware shipped in the OTA `control-*.tar.xz`
+(`Mainboard.bin` + `Eboard.hex`) is the same version `control-2.2.3` across every Pro OTA
+(3.1.3 to 5.1.4), and matches what the base-5M base rootfs expects.
 
 ---
 
@@ -94,25 +94,25 @@ Stepper currents (TMC2209, `sense_resistor:0.10`) — identical across models:
 
 ### One multi-model binary, build-time model identity
 
-`firmwareExe` is a single Qt/C++ app that contains **both** models compiled in. Proof — same
-version (3.1.3), base-5M vs Pro, string diff:
+`firmwareExe` is a single Qt/C++ app that contains both models compiled in. Evidence from the same
+version (3.1.3), in a base-5M vs Pro string diff:
 
 * base-5M binary literal: `Machine Type: Flashforge Adventurer 5M`; Pro binary literal:
   `Machine Type: Flashforge Adventurer 5M Pro`. Each build hard-codes exactly one.
-* **but** the base-5M binary still contains the Pro UI assets (`morePro.png`, `bedPro.png`,
+* The base-5M binary still contains the Pro UI assets (`morePro.png`, `bedPro.png`,
   `extruderPro.png`, `homeInfoPro.png`) and the Pro binary contains the base assets
   (`changeFilament.png`, `ad5m.png`). The widget objects `widgetADM` and `widgetADMPRO`
   exist in both. So the UI skin is selected from a model flag, with both skins present.
 * Pro-only strings at 3.1.3 are essentially: the `Adventurer5Mpro` / `Adventurer 5M Pro`
   machine literals, the extra Pro icon variants (`changeFilamentPro.png`, `loadStepPro.png`,
-  `ad5mpro.png`, `ADMPro.png`), and a fan-icon set. **No Pro-only hardware/driver code.**
-* Config-file path is the **same** for both: the binary opens
+  `ad5mpro.png`, `ADMPro.png`), and a fan-icon set. No Pro-only hardware/driver code.
+* Config-file path is the same for both: the binary opens
   `/opt/config/Adventurer5M.json` (class `GetConfigFile` / `getConfigFile()`) regardless of
-  model — there is *no* `Adventurer5MPro.json` path in either binary.
+  model; there is no `Adventurer5MPro.json` path in either binary.
 
 The total raw string delta (~960 lines each way at 3.1.3) is dominated by compiler/RTTI
 artifacts and UI asset naming, not feature code; camera, polar-cloud, flash-cloud, chamber
-fan, `weightValue`, `tvocValue` strings are **byte-identical present in both**.
+fan, `weightValue`, `tvocValue` strings are byte-identical in both.
 
 ### Version maps (Pro OTA line; `fw-analysis/pro-*.tgz`)
 
@@ -123,11 +123,11 @@ fan, `weightValue`, `tvocValue` strings are **byte-identical present in both**.
 | 5.1.2 | 5.1.2 | 2.5.0 | 2.1.6 | 2.2.3 |
 | 5.1.4 | 5.1.4 | 2.5.0 | 2.1.6 | 2.2.3 |
 
-Kernel (`2.1.6`) and MCU control fw (`2.2.3`) are pinned across the whole 3.x→5.x range;
+Kernel (`2.1.6`) and MCU control fw (`2.2.3`) are pinned across the whole 3.x to 5.x range;
 only `software`/`library` advance. The base 5M factory tar is on the `3.1.3` software line
 (same `software-3.1.3` app + `control-2.2.3` MCU fw).
 
-### OTA channel gate (the real model separation point)
+### OTA channel gate (what separates the two models)
 
 `flashforge_init.sh` inside each Pro OTA hard-codes the channel identity and refuses a
 mismatched package:
@@ -142,18 +142,18 @@ fi
 SSID_NAME="Adventurer5M Pro"
 ```
 
-So the **Pro OTA is gated to `Adventurer5MPro` / USB-PID `0024`**. The base 5M uses a
+So the Pro OTA is gated to `Adventurer5MPro` / USB-PID `0024`. The base 5M uses a
 different USB-PID identity (the binaries' log-zip password is `FFP0286`, i.e. product 0286,
 on both; the OTA `MACHINE`/`PID` pair is the authoritative model gate). The check is skipped
-when `/opt/screwflag` (factory/jig flag) exists. **Practical consequence:** you cannot flash a
-base-5M OTA onto a Pro or vice-versa through the stock path — the installer enforces the
+when `/opt/screwflag` (factory/jig flag) exists. You cannot flash a
+base-5M OTA onto a Pro or vice versa through the stock path: the installer enforces the
 `MACHINE`+`PID` match even though the underlying binary supports both.
 
 ---
 
 ## 4. Cloud / feature flags
 
-All cloud/connectivity features are **identical code in both binaries**, gated by the
+All cloud/connectivity features are identical code in both binaries, gated by the
 per-machine JSON (`/opt/config/Adventurer5M.json`), not by model:
 
 * `cameraInfo.cameraStatus` (mjpg-streamer / `getCameraExist`), `cameraVideo`
@@ -164,20 +164,20 @@ per-machine JSON (`/opt/config/Adventurer5M.json`), not by model:
   `rightFilamentDetect`, `lcdProtect`, `ledStatus`, `buzzerStatus`
 
 Cloud endpoints (`update.flashforge.com`, `cloud.sz3dp.com`, `api.fdmcloud.flashforge.com`,
-RTMP `rtmp://115.231.29.49:2045/Adventurer5M/<serial>`) appear in both. There is **no
-Pro-exclusive cloud/camera capability** — the Pro simply ships with the camera physically
+RTMP `rtmp://115.231.29.49:2045/Adventurer5M/<serial>`) appear in both. There is no
+Pro-exclusive cloud/camera capability: the Pro ships with the camera physically
 populated and `cameraStatus:true` by default, while the base 5M ships camera-absent
 (`cameraStatus:false`). The three bundled JSON templates illustrate the defaults:
 `Adventurer5M.json` (the live one), `guider3Ultra.json` (`filterAir:true`, name
-"Adventurer 5 M"), `ad5m.json` (name "Guider 3 Ultra") — these are FF's internal
+"Adventurer 5 M"), `ad5m.json` (name "Guider 3 Ultra"). These are FF's internal
 machine-profile templates, all sharing the same schema.
 
 ---
 
 ## 5. Implication for ReForge
 
-**Ship one image + one `printer.base.cfg`** (`br-external/board/reforge/rootfs-overlay/etc/reforge/printer.base.cfg` already carries the full superset; its tighter `position_max: 110.1` / `homing_speed: 25` / `second_homing_speed` are ReForge tuning choices, not a model split):
+Ship one image and one `printer.base.cfg` (`br-external/board/reforge/rootfs-overlay/etc/reforge/printer.base.cfg` already carries the full superset; its tighter `position_max: 110.1` / `homing_speed: 25` / `second_homing_speed` are ReForge tuning choices, not a model split):
 1. Treat camera, filtration fans, and `e1_sensor` as runtime-optional (do not hard-fail if unpopulated).
 2. Do not expose `[heater_chamber]` (neither model has active chamber heating).
 3. Match `MACHINE`+`PID` (`Adventurer5MPro`/`0024` for Pro) only when emitting stock-OTA-compatible packages.
-4. No build-volume (~220×220×220 CoreXY) or hotend (300 °C single extruder) split.
+4. Do not split by build volume (~220×220×220 CoreXY) or hotend (300 °C single extruder).

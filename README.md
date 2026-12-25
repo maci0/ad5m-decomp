@@ -4,51 +4,51 @@
 
 # AD5M stock firmware decompilation
 
-This project rewrites the firmware of the **FlashForge Adventurer 5M and 5M Pro** 3D printers as source code, with builds that equal the original files byte for byte as the goal. The bootloaders, kernel, secure OS and microcontroller firmware already do; in the touchscreen application, 98.15% of the functions are matched so far.
+This project rewrites the firmware of the FlashForge Adventurer 5M and 5M Pro 3D printers as source code. The goal is a build that equals the original files byte for byte. The bootloaders, kernel, secure OS and microcontroller firmware already meet that goal; in the touchscreen application, 98.15% of the functions are matched so far.
 
 ## [Explore the firmware atlas](https://maci0.github.io/ad5m-decomp/)
 
-An interactive map of the firmware: every function of the touchscreen application as a cell on a chip, runnable state machines, and the storage and memory layout.
+The atlas is an interactive map of the firmware. It draws every function of the touchscreen application as a cell on a chip, has state machines you can run, and shows the storage and memory layout.
 
-The work is clean-room and covers the stock firmware and OS image for the Allwinner T113-S3 (R528, `sun8iw20`). The [ReForge OS](https://github.com/maci0/reforge) replacement OS is a separate project.
+The work is clean-room and covers the stock firmware and OS image for the printer's Allwinner T113-S3 processor (R528, `sun8iw20`). [ReForge OS](https://github.com/maci0/reforge), a replacement OS, is a separate project.
 
 ## Progress
 
 | Part | What it does | Rebuilt | State |
 |---|---|---:|---|
-| [`firmwareExe`](lab/firmwareexe-rebrew/README.md) | Touchscreen UI, cloud, Wi-Fi, camera, updates, Klipper host bridge | 18,637 / 18,989 functions (98.15%) | **In progress**, 352 to match |
+| [`firmwareExe`](lab/firmwareexe-rebrew/README.md) | Touchscreen UI, cloud, Wi-Fi, camera, updates, Klipper host bridge | 18,637 / 18,989 functions (98.15%) | In progress, 352 to match |
 | [First-party tools](lab/tools-rebrew/README.md) | Buzzer, UART diagnostics, MCU flashing, supervisor | 271 / 271 functions | Complete |
 | [OP-TEE](lab/optee-rebrew/README.md) | Secure boot, crypto, keybox, power standby | 300,248 / 300,248 B | Complete |
 | [Motion MCUs](lab/mcu-rebrew/README.md) | Klipper v0.11 on the mainboard and extruder board | 72,420 / 72,420 B | Complete |
-| [Extruder bootloader](lab/eboard-iap-rebrew/README.md) | Factory 64-KiB IAP bootloader | 9,356 / 9,356 B | Complete |
-| [HiFi4 DSP](lab/dsp-rebrew/README.md) | FreeRTOS audio core, unused at printer runtime | 261,240 / 261,240 B | Complete |
+| [Extruder bootloader](lab/eboard-iap-rebrew/README.md) | Factory 64-KiB bootloader that takes firmware updates over serial (IAP) | 9,356 / 9,356 B | Complete |
+| [HiFi4 DSP](lab/dsp-rebrew/README.md) | FreeRTOS firmware for the audio core, unused at printer runtime | 261,240 / 261,240 B | Complete |
 
-By size, `firmwareExe` stands at 2,768,830 of 3,559,576 B of `.text` (77.79%). Its matches come in two kinds:
+By size, `firmwareExe` is at 2,768,830 of 3,559,576 B of machine code in `.text` (77.79%). A function can match in two ways:
 
-- **EXACT** (4,130 functions) compares every byte.
-- **RELOC** (14,507 functions) compares instructions and ignores addresses, so a call target or string can still be wrong. [Known cases exist](lab/firmwareexe-rebrew/README.md#what-reloc-does-not-check).
+- EXACT (4,130 functions): every byte is the same.
+- RELOC (14,507 functions): the instructions are the same, but addresses are not compared, so a call target or string can still be wrong. [Known cases exist](lab/firmwareexe-rebrew/README.md#what-reloc-does-not-check).
 
 Everything around these parts, from boot0 and U-Boot to the kernel, partitions and libraries, is in the [status tracker](docs/board-notes/full-firmware-rebuild-tracker.md).
 
 <details>
 <summary>Targets, toolchains and checks</summary>
 
-- **[`lab/firmwareexe-rebrew/`](lab/firmwareexe-rebrew/README.md)**: `p6` `/opt/PROGRAM/firmwareExe`, 9.95 MB with unstripped `.symtab`, Qt 4.8.6 GUI. Linaro GCC 4.9.4 (`4.9-2017.01`), Qt 4.8.6, `eglibc 2.19`. 881 / 881 TUs compile. 6,922 linked functions (1,663,560 B) are spliced into a copy of the stock file, keeping stock operands where ours differ, so its SHA-256 `7cb00b58…` equals stock by construction. 29/29 `DT_NEEDED` satisfied.
-- **[`lab/tools-rebrew/`](lab/tools-rebrew/README.md)**: `play` 106/106, `serial-test` 24/24, `NationsCommand` (mainboard ISP) 78/78, `IAPCommand` (extruder board IAP) 26/26 and the Go supervisor `ffstartup-arm` 37/37, all EXACT (5/5 binaries). Linaro GCC 4.9.4 (`4.9-2017.01`), Go `1.10.4` (`GOARM=5`).
-- **[`lab/optee-rebrew/`](lab/optee-rebrew/README.md)**: `optee.bin` (300,248 B, 0 diffs, `7ccd7a54…`) and SRAM `standby.bin` (8,400 B), both in TOC1. 1,229/1,229 `.ARM.exidx`, 7/7 sections, 0 warnings. Linaro GCC 5.3.1 (`arm-linux-gnueabi`, Thumb-2 / ARM).
-- **[`lab/mcu-rebrew/`](lab/mcu-rebrew/README.md)**: two N32G455 images from one `#ifdef` Klipper v0.11.0 tree. Mainboard (`ttyS5`) `Mainboard-20230831.bin`, 38,812 B, 334/334 functions, SHA-256 `8b5d42a7…`. Extruder board (`ttyS1`) `Eboard-20231012.hex`, 33,608 B, 300/300, SHA-256 `fd56bf0b…`. `gcc-arm-none-eabi` `10.3-2021.10` (`-O2 -fno-shrink-wrap -ffixed-r10`, Thumb-2), N32G45x SDK. Also a clean-room GCC replacement for the extruder bootloader, `eboard_iap_64k.bin` (padded to 64 KiB; the documents record its raw size as 1,156, 1,180 and 1,220 B, and no committed file settles it), built by [`build-stock-mcu.py`](lab/mcu-rebrew/build-stock-mcu.py).
-- **[`lab/eboard-iap-rebrew/`](lab/eboard-iap-rebrew/README.md)**: `ad5mpro_eboard_bootloader.elf` at `0x08000000`, 9,356 B active in a 64-KiB SWD dump, 0 diffs, SHA-256 `8b28b92a…`. 63/63 C + 16/16 RT functions, `SP = 0x20002908`, `Reset = 0x080001ad`. XMODEM-1K over `USART1` DMA, `BKP_DAT1 == 0x1234` warm-reset bypass. Keil MDK 5.29 ARMCC 5.06u6 (`build 750`, `--cpu=Cortex-M4.fp -O0 --c99 -D__MICROLIB`) via Wine, N32G45x SDK.
-- **[`lab/dsp-rebrew/`](lab/dsp-rebrew/README.md)**: `dsp0.elf` (261,240 B) and `dsp0.part` (1 MiB) in `p5`. 31/31 sections, 58/58 kernel C functions, 12/12 checks. Cadence Xtensa XCC 14.04 (`RI-2020.4`, `aw_axi_cfg0`).
+- [`lab/firmwareexe-rebrew/`](lab/firmwareexe-rebrew/README.md): the Qt 4.8.6 GUI at `/opt/PROGRAM/firmwareExe` on `p6`, 9.95 MB with an unstripped `.symtab`. Built with Linaro GCC 4.9.4 (`4.9-2017.01`), Qt 4.8.6 and `eglibc 2.19`. 881 / 881 translation units compile. 6,922 linked functions (1,663,560 B) are spliced into a copy of the stock file, keeping stock operands where ours differ, so its SHA-256 `7cb00b58…` equals stock by construction. 29/29 `DT_NEEDED` libraries are satisfied.
+- [`lab/tools-rebrew/`](lab/tools-rebrew/README.md): `play` 106/106 functions, `serial-test` 24/24, `NationsCommand` (flashes the mainboard MCU) 78/78, `IAPCommand` (flashes the extruder board MCU) 26/26 and the Go supervisor `ffstartup-arm` 37/37, all EXACT (5/5 binaries). Built with Linaro GCC 4.9.4 (`4.9-2017.01`) and Go `1.10.4` (`GOARM=5`).
+- [`lab/optee-rebrew/`](lab/optee-rebrew/README.md): `optee.bin` (300,248 B, 0 diffs, `7ccd7a54…`) and the SRAM program `standby.bin` (8,400 B), both in TOC1. 1,229/1,229 `.ARM.exidx` functions and 7/7 sections match, with 0 warnings. Built with Linaro GCC 5.3.1 (`arm-linux-gnueabi`, Thumb-2 / ARM).
+- [`lab/mcu-rebrew/`](lab/mcu-rebrew/README.md): two N32G455 images from one Klipper v0.11.0 tree that uses `#ifdef` for the differences. The mainboard (`ttyS5`) runs `Mainboard-20230831.bin`, 38,812 B, 334/334 functions, SHA-256 `8b5d42a7…`. The extruder board (`ttyS1`) runs `Eboard-20231012.hex`, 33,608 B, 300/300 functions, SHA-256 `fd56bf0b…`. Built with `gcc-arm-none-eabi` `10.3-2021.10` (`-O2 -fno-shrink-wrap -ffixed-r10`, Thumb-2) and the N32G45x SDK. [`build-stock-mcu.py`](lab/mcu-rebrew/build-stock-mcu.py) also builds `eboard_iap_64k.bin`, a clean-room GCC replacement for the extruder bootloader. It is 1,260 B, padded to 64 KiB.
+- [`lab/eboard-iap-rebrew/`](lab/eboard-iap-rebrew/README.md): `ad5mpro_eboard_bootloader.elf` at `0x08000000`, 9,356 B active in a 64-KiB SWD dump, 0 diffs, SHA-256 `8b28b92a…`. 63/63 C and 16/16 runtime functions match; `SP = 0x20002908`, `Reset = 0x080001ad`. It receives XMODEM-1K over `USART1` DMA and starts the application at once on a warm reset with `BKP_DAT1 == 0x1234`. Built with Keil MDK 5.29 ARMCC 5.06u6 (`build 750`, `--cpu=Cortex-M4.fp -O0 --c99 -D__MICROLIB`) under Wine and the N32G45x SDK.
+- [`lab/dsp-rebrew/`](lab/dsp-rebrew/README.md): `dsp0.elf` (261,240 B) and `dsp0.part` (1 MiB) in `p5`. 31/31 sections and 58/58 kernel C functions match, and 12/12 checks pass. Built with Cadence Xtensa XCC 14.04 (`RI-2020.4`, `aw_axi_cfg0`).
 
 </details>
 
 ![AD5M stock firmware stack in boot order, with the reconstruction state of each part](docs/assets/stack-architecture.svg)
 
-Stock AD5M MCUs run Klipper **v0.11**; ReForge's source-built Klipper 13 is a separate replacement-OS upgrade.
+The stock MCUs run Klipper v0.11. The Klipper 13 that ReForge builds from source is a separate upgrade for the replacement OS.
 
 ## Quickstart: rebuild from source
 
-This builds and verifies a 7.8 GB eMMC image with the stock layout, in four stages. [`docs/REBUILDING-FROM-SOURCE.md`](docs/REBUILDING-FROM-SOURCE.md) has the full walkthrough: toolchain URLs, checksums, source pins, verification inputs and L0 to L4 commands.
+This builds and verifies a 7.8 GB eMMC image with the stock layout, in four stages. [`docs/REBUILDING-FROM-SOURCE.md`](docs/REBUILDING-FROM-SOURCE.md) has the full walkthrough: toolchain URLs, checksums, source pins, verification inputs and the commands for each layer (L0 to L4).
 
 ```bash
 # 0. Init pinned shallow third_party/ submodules, stage Qt 4.8.6 headers, check/fetch toolchains
@@ -81,7 +81,7 @@ python3 tools/build/build-stock-disk-image.py \
 python3 tools/build/build-stock-disk-image.py --verify build/stock-os/ad5m-stock.img
 ```
 
-Pass `--dry-run` to `build-stock-bootchain.sh` or `build-stock-rootfs.sh` to preview stages without toolchains.
+Pass `--dry-run` to `build-stock-bootchain.sh` or `build-stock-rootfs.sh` to preview the stages without toolchains.
 
 To put an image on a printer, or to recover one, follow [`docs/FLASHING-AND-RECOVERY.md`](docs/FLASHING-AND-RECOVERY.md) (USB, FEL, MCU, UART, SWD). A rebuilt image has not been booted on a printer yet (tracker item G12).
 
@@ -93,8 +93,8 @@ To put an image on a printer, or to recover one, follow [`docs/FLASHING-AND-RECO
 
 ## Hardware and tuning notes
 
-- **[Forge-X overclocking and extra RAM](docs/board-notes/forge-x-overclock-and-ram-mods.md)**: CPU `1008` to `1392 MHz` (`sunxi-pwm-regulator`), eMMC `25` to `150 MHz` (`6×`), `+7,232 kB` software Extra RAM (reclaims DSP0 and unused OP-TEE SHM/TA; retains 1 MiB `TEE_RAM`).
-- **[256 MB RAM SoC swap](docs/board-notes/t113-s4-256mb-ram-upgrade.md)**: pin-compatible T113-S3 (128 MB) to T113-S4 (`T113M4020DC0`, 256 MB) upgrade, FEL wiring, 256 MB `boot0`.
+- [Forge-X overclocking and extra RAM](docs/board-notes/forge-x-overclock-and-ram-mods.md): raises the CPU clock from `1008` to `1392 MHz` (`sunxi-pwm-regulator`) and the eMMC clock from `25` to `150 MHz` (`6×`). A software change adds `+7,232 kB` of RAM by reclaiming the DSP0 and unused OP-TEE SHM/TA regions; the 1 MiB `TEE_RAM` stays reserved.
+- [256 MB RAM SoC swap](docs/board-notes/t113-s4-256mb-ram-upgrade.md): replaces the T113-S3 (128 MB) with the pin-compatible T113-S4 (`T113M4020DC0`, 256 MB). Covers the FEL wiring and the 256 MB `boot0`.
 
 ## Repository layout
 
@@ -114,4 +114,4 @@ To put an image on a printer, or to recover one, follow [`docs/FLASHING-AND-RECO
 - [`maci0/ff5adm-fw-archive`](https://github.com/maci0/ff5adm-fw-archive): stock firmware archive, 29 official OTA releases through 5.2.0
 - [`maci0/rebrew`](https://github.com/maci0/rebrew): the matching decompilation toolkit
 
-Independent project, not affiliated with FlashForge.
+This is an independent project, not affiliated with FlashForge.

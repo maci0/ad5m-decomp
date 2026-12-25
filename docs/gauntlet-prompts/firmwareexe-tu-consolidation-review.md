@@ -14,11 +14,11 @@ Applicability:
 3. Set `REBREW_TOOLCHAIN_OVERLAY_DIR="$PWD/toolchains"` in `lab/firmwareexe-rebrew/`.
 
 Workflow:
-1. **Identify fragmented TUs:** use `metadata/tu-coverage.txt` (`STT_FILE` + ARM mapping symbols from `tools/cpp_elf_import.py tus` / `make import-firmwareexe-meta`) and `skeletons/*.cpp` to verify each function's original TU. Target classes split across `ff_batch*_*.cpp` (`MainWindow`, `SerialObject`, `Settings`, `MoreInfo`, `MachineInfo`, `AppClient`, `NetworkWifi`, `Guider*`); cross-check `.symtab` VA contiguity for local statics and `moc_*.cpp`.
-2. **Safe TU merging:** group functions from the same original class/TU into named `.cpp` files (`mainwindow.cpp`, `serialobject.cpp`, `settings.cpp`) **only** when compiler flags are compatible (never merge `-O0` `ffsdk` with `-O2` Qt TUs). Keep `moc_*.cpp` separated or clearly grouped. Update bindings via `rebrew` tooling (never hand-edit `rebrew-functions.toml`) or verify via `rebrew test --all` with zero duplicate VAs.
+1. Identify fragmented TUs: use `metadata/tu-coverage.txt` (`STT_FILE` + ARM mapping symbols from `tools/cpp_elf_import.py tus` / `make import-firmwareexe-meta`) and `skeletons/*.cpp` to verify each function's original TU. Target classes split across `ff_batch*_*.cpp` (`MainWindow`, `SerialObject`, `Settings`, `MoreInfo`, `MachineInfo`, `AppClient`, `NetworkWifi`, `Guider*`); cross-check `.symtab` VA contiguity for local statics and `moc_*.cpp`.
+2. Safe TU merging: group functions from the same original class/TU into named `.cpp` files (`mainwindow.cpp`, `serialobject.cpp`, `settings.cpp`) **only** when compiler flags are compatible (never merge `-O0` `ffsdk` with `-O2` Qt TUs). Keep `moc_*.cpp` separated or clearly grouped. Update bindings via `rebrew` tooling (never hand-edit `rebrew-functions.toml`) or verify via `rebrew test --all` with zero duplicate VAs.
 
 Rules:
-- Consolidate 1–3 cohesive class TUs per run.
+- Consolidate 1 to 3 cohesive class TUs per run.
 - After each move/merge, run `rebrew test <new-file>` and `rebrew test --all --no-promote` (0 regressions, 0 duplicate VAs, equal/higher matched counts/bytes).
 - Preserve format=3 `// ADDRESS:` / `// SYMBOL:` annotations and zero inline asm.
 
@@ -28,6 +28,6 @@ Current TU count (`src/firmwareexe/*.cpp`) and fragmented clusters.
 ## Executive Summary
 Files merged/renamed and net TU reduction.
 ## Consolidation Details
-Source → target mapping, verified VA ranges, compiler-flag compatibility.
+Source to target mapping, verified VA ranges, compiler-flag compatibility.
 ## Verification Ledger
 Before/after `rebrew test --all --no-promote` counts (equal or higher, 0 failures).

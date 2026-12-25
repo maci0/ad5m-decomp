@@ -19,8 +19,8 @@ Compiler config (`lab/firmwareexe-rebrew/rebrew-project.toml`):
 - Some `ffsdk::*` TUs use `-O0` (check prologue / `r7` frame-pointer spills before choosing `-O0` vs `-O2`).
 - Staged Qt 4.8.6 headers (`QT_ARCH_ARM`, `Q_WS_QWS`, `QT_NO_DEBUG`) emit exact ARMv7 `QBasicAtomicInt` (`ldrex`/`add.w`/`strex`/`teq` + `dmb sy`) and `QMutexLocker` sequences with zero inline asm.
 
-Workflow (target 10–40 newly matched functions per run):
-1. Pick cohesive unmatched class clusters (small/medium 16–1,500 B first) from `lab/firmwareexe-rebrew/metadata/tu-coverage.txt`, `skeletons/<tu>.cpp`, and `rebrew todo --json`. Check `include/classes/<Class>.h` and `metadata/qt4-metaobjects.txt` for RTTI bases, vtable slots, and signals/slots.
+Workflow (target 10 to 40 newly matched functions per run):
+1. Pick cohesive unmatched class clusters (small/medium 16 to 1,500 B first) from `lab/firmwareexe-rebrew/metadata/tu-coverage.txt`, `skeletons/<tu>.cpp`, and `rebrew todo --json`. Check `include/classes/<Class>.h` and `metadata/qt4-metaobjects.txt` for RTTI bases, vtable slots, and signals/slots.
 2. Inspect disassembly via `rebrew binary asm show 0x<VA> --size <N>` (or `arm-linux-gnueabi-objdump -d`) and `c++filt`.
 3. Write idiomatic C++11 using real Qt 4.8.6 headers. Place `// ADDRESS: 0x<VA>` (and `// SYMBOL: <mangled>` if needed) above each definition. Never write forbidden format-3 tags (`// STATUS:`, `// SIZE:`, `// CFLAGS:`, `// ORIGIN:`, `// FUNCTION:`, `// STUB:`, `// LIBRARY:`).
 4. Register each new VA's `.symtab` `SIZE` (and `CFLAGS` if using `-I../../build/upstream-libs/qt-4.8.6/include` or `-O0`) via Rebrew's API (`python3 -c 'from pathlib import Path; from rebrew.metadata.functions import set_fields; set_fields(Path("."), 0x<VA>, {"SIZE": <N>, "CFLAGS": "..."}, module="FIRMWAREEXE")'`), or `rebrew test` skips it (`SKIP — no SIZE`).

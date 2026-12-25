@@ -16,11 +16,11 @@ Local hardening (diverges from the pristine upstream sha256
 `f53450ae` copy above): the ioctl handlers validate `group` against
 `SUNXI_PWM_MAX_GROUP` before indexing `pwm[8]`, check the NULL `pwm[i]`
 before dereferencing it on disable, free `code_group` on every error
-path, return `-EFAULT` on `copy_from_user` failure, and store a
+path, return `-EFAULT` on `copy_from_user` failure, store a
 per-channel copy in `chip_data` instead of a pointer into the freed
-`code_group`, and keeps `pwm_config`'s signed return in an `int` so
+`code_group`, keep `pwm_config`'s signed return in an `int` so
 the `< 0` error checks are not dead (an `unsigned int ret` made them
-always false), and checks `pwm_enable`'s return with the same
+always false), and check `pwm_enable`'s return with the same
 range-unwind (previously ignored, so an enable failure returned 0). The embedded patch copy remains the byte-identical
 stock reproduction; sync these fixes there before using either copy
 as build input.

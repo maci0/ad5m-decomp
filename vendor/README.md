@@ -1,10 +1,10 @@
-# Vendor Sources, Patches & Runtime Components
+# Vendor sources, patches, and runtime components
 
 Clean-room platform sources, minimal patches against pinned upstream trees, and retained GNU runtime sources for stock firmware builds.
 
-> **Toolchains & upstream tarballs are never committed.** Stage toolchains in gitignored `vendor/toolchains/` and upstream Buildroot in `vendor/buildroot/` — see [`docs/REBUILDING-FROM-SOURCE.md`](../docs/REBUILDING-FROM-SOURCE.md).
+> **Toolchains & upstream tarballs are never committed.** Stage toolchains in gitignored `vendor/toolchains/` and upstream Buildroot in `vendor/buildroot/`; see [`docs/REBUILDING-FROM-SOURCE.md`](../docs/REBUILDING-FROM-SOURCE.md).
 
-## Directory Layout
+## Directory layout
 
 | Path | Description |
 |---|---|

@@ -1,15 +1,15 @@
-# eMMC Partition Map — FlashForge AD5M / AD5M Pro
+# eMMC partition map: FlashForge AD5M / AD5M Pro
 
 Canonical `/dev/mmcblk0` layout: GPT offsets, sizes, filesystems, mountpoints, and brick-safety tiers.
 
-**Source of truth:** GPT from `tools/recovery/golden.img.gz` (unit `kunos` clean stock dump; `golden.img.gz.sha256`, `golden.size`), verified against `tools/recovery/forge-x-20260531-152104.partitions.txt` (`/proc/partitions` on the same unit).
+Source of truth: the GPT from `tools/recovery/golden.img.gz` (clean stock dump of unit `kunos`; `golden.img.gz.sha256`, `golden.size`), verified against `tools/recovery/forge-x-20260531-152104.partitions.txt` (`/proc/partitions` on the same unit).
 
-**Boot-path correction (2026-10-25):** Partition geometry and `p4` Android image remain captured evidence, but validated redundant envs run `boot_uImage`, loading `uImage` and `sunxi.dtb` from FAT `p1`, not `p4` ([boot reference](https://github.com/maci0/reforge/blob/main/docs/boot.md#1-the-boot-chain-verified), [rebuild evidence](stock-bringup-rebuild.md#reference-identity-and-configured-boot-path), [artifact hashes](stock-boot-artifacts.json)). Earlier claims that `p4` is the active kernel source are superseded.
+**Boot-path correction (2026-10-25):** The partition geometry and the `p4` Android image remain captured evidence, but the validated redundant envs run `boot_uImage`, which loads `uImage` and `sunxi.dtb` from FAT `p1`, not `p4` ([boot reference](https://github.com/maci0/reforge/blob/main/docs/boot.md#1-the-boot-chain-verified), [rebuild evidence](stock-bringup-rebuild.md#reference-identity-and-configured-boot-path), [artifact hashes](stock-boot-artifacts.json)). Earlier claims that `p4` is the active kernel source are superseded.
 
-## Disk Geometry
+## Disk geometry
 
-- **Device:** Allwinner T113-S3 onboard eMMC — 7,634,944 KiB = **7,456 MiB ≈ 7.28 GiB** (8 GB nominal), 512 B sectors.
-- **Partition table:** Protective MBR + GPT (`gpt=1`). Cmdline `partitions=NAME@mmcblkPART:…` defines the names used by init, `auto_run.sh`, and forge-x.
+- Device: Allwinner T113-S3 onboard eMMC, 7,634,944 KiB = 7,456 MiB ≈ 7.28 GiB (8 GB nominal), 512 B sectors.
+- Partition table: protective MBR + GPT (`gpt=1`). The cmdline `partitions=NAME@mmcblkPART:…` defines the names used by init, `auto_run.sh`, and forge-x.
 
 ## The seven partitions
 
@@ -23,13 +23,13 @@ Canonical `/dev/mmcblk0` layout: GPT offsets, sizes, filesystems, mountpoints, a
 | **p6** | `rootfs` | 219 148 | 2 621 440 | 107.0 | 1 280.0 | ext4 | `/` | The stock Buildroot rootfs. Contains `/opt/klipper`, `/opt/PROGRAM` (firmwareExe + MCU updater), `/etc/init.d/`, the QT UI assets, etc. ReForge live mode creates `/reforge` here; the installer adds `/etc/init.d/S01reforge`. The installed chroot is on p7. | ⚠ **CONDITIONAL** — file-level changes are revertible only while SSH or the stock updater remains reachable. Breaking init or recovery files can require Path B. |
 | **p7** | `UDISK` | 2 840 588 | 12 429 267 | 1 387.0 | 6 069.0 | ext4 | `/data` | User data partition. **All user gcodes, klippy logs, moonraker SQLite DB**, forge-x's `/data/.mod/.forge-x/` chroot, ReForge install's `/data/.mod/.reforge/`, the eMMC swapfile (if any), `wpa_supplicant.conf` for WiFi creds. | ✅ **SAFE TIER** — file-level changes avoid the boot chain, but deletion or corruption can still lose user data |
 
-## Allocated Space and Unused Tail
+## Allocated space and unused tail
 
-- Partitions span **LBA 73 728 → 15 269 854** inclusive (~36.0 → 7,456.0 MiB).
-- First **36 MiB** (LBA 0 → 73 727): reserved space for `boot0` (BROM SPL), GPT, and pad.
-- `p7` ends at LBA 15 269 854; final 33 sectors (of 15 269 888) hold Backup GPT (**no unused tail**).
+- Partitions span LBA 73 728 to 15 269 854 inclusive (~36.0 to 7,456.0 MiB).
+- The first 36 MiB (LBA 0 to 73 727) are reserved for `boot0` (BROM SPL), GPT, and pad.
+- `p7` ends at LBA 15 269 854; the final 33 sectors (of 15 269 888) hold the Backup GPT, so there is no unused tail.
 
-## Brick-Safety Boundary
+## Brick-safety boundary
 
 | Revertible while SSH or stock updater reachable | Recovery = eMMC-reader-only on this unit |
 |---|---|
@@ -37,14 +37,14 @@ Canonical `/dev/mmcblk0` layout: GPT offsets, sizes, filesystems, mountpoints, a
 | **p7 /data** (user data, configs, swap) | **active kernel/DTB on p1** (or selected boot image) if userspace becomes unreachable (no SSH, no FEL) |
 | | **p6 critical-path files:** broken `/init`, `/etc/inittab`, `rcS`, or hanging `/etc/preinit` |
 
-**This unit has neither FEL (internal USB0 pads) nor UART (no 3.3 V adapter).** Without opening the case for an eMMC reader (RUNBOOK Path B), recovery relies on Path A: a stock-format `.tgz` on USB, flashed by `/opt/auto_run.sh` (`rcS:50`), which requires reaching `rcS` via a working `p1` kernel/DTB and init.
-- **Safe:** keeps `auto_run.sh` running and SSH reachable.
-- **Hard-brick:** prevents reaching `auto_run.sh` (Path B eMMC reader required).
+**This unit has neither FEL (internal USB0 pads) nor UART (no 3.3 V adapter).** Without opening the case for an eMMC reader (RUNBOOK Path B), recovery relies on Path A: a stock-format `.tgz` on USB, flashed by `/opt/auto_run.sh` (`rcS:50`). Path A requires reaching `rcS`, which needs a working `p1` kernel/DTB and init.
+- A change is safe if it keeps `auto_run.sh` running and SSH reachable.
+- A change is a hard brick if it prevents reaching `auto_run.sh` (Path B eMMC reader required).
 
-## ReForge Footprint
+## ReForge footprint
 
-- **Live mode:** skips install, creates `/reforge` on `p6`, binds `/data` (`p7`) into chroot ([write topology](https://github.com/maci0/reforge/blob/main/docs/live-mode.md#write-topology)).
-- **Install mode** (USB `.tgz`, Plan 3): writes `/data/.mod/.reforge/` on **p7**, adds `/etc/init.d/S01reforge` boot hook on `p6` (forge-x uses `S00`), creates `/reforge` mountpoint on first boot; leaves bootloader, env, kernel, and DSP untouched ([boot.md](https://github.com/maci0/reforge/blob/main/docs/boot.md), [`flashforge_init.sh`](https://github.com/maci0/reforge/blob/main/packaging/flashforge_init.sh)):
+- Live mode skips the install, creates `/reforge` on `p6` and binds `/data` (`p7`) into the chroot ([write topology](https://github.com/maci0/reforge/blob/main/docs/live-mode.md#write-topology)).
+- Install mode (USB `.tgz`, Plan 3) writes `/data/.mod/.reforge/` on `p7`, adds the `/etc/init.d/S01reforge` boot hook on `p6` (forge-x uses `S00`), and creates the `/reforge` mountpoint on first boot. It leaves bootloader, env, kernel, and DSP untouched ([boot.md](https://github.com/maci0/reforge/blob/main/docs/boot.md), [`flashforge_init.sh`](https://github.com/maci0/reforge/blob/main/packaging/flashforge_init.sh)):
 
 ```
 /data/.mod/.reforge/
@@ -57,9 +57,9 @@ Canonical `/dev/mmcblk0` layout: GPT offsets, sizes, filesystems, mountpoints, a
 └── var/www/mainsail/       Mainsail web assets
 ```
 
-Rootfs ships initial `lkg/` (created by installer if absent); `S99ok` refreshes `lkg/` and resets `trial.count` ([OTA rollback](https://github.com/maci0/reforge/blob/main/docs/ota.md#safety--boot-trial--last-known-good-lkg)).
+The rootfs ships the initial `lkg/` (the installer creates it if absent). `S99ok` refreshes `lkg/` and resets `trial.count` ([OTA rollback](https://github.com/maci0/reforge/blob/main/docs/ota.md#safety--boot-trial--last-known-good-lkg)).
 
-## Capturing / Verifying the Layout
+## Capturing and verifying the layout
 
 Over SSH:
 ```sh
@@ -68,12 +68,12 @@ cat /proc/cmdline
 sfdisk -d /dev/mmcblk0        # full GPT + UUIDs (on device or host)
 ```
 
-From captured dump (host, rootless; GPT fits in first ~50 KB after protective MBR):
+From a captured dump (on the host, rootless; the GPT fits in the first ~50 KB after the protective MBR):
 ```sh
 gzip -dc tools/recovery/golden.img.gz | dd bs=1M count=2 of=/tmp/golden-head.img
 sfdisk -d /tmp/golden-head.img
 ```
 
-## See Also
+## See also
 
 - [`docs/boot.md`](https://github.com/maci0/reforge/blob/main/docs/boot.md) · [`tools/recovery/RUNBOOK.md`](https://github.com/maci0/reforge/blob/main/tools/recovery/RUNBOOK.md) · [`docs/board-notes/README.md`](README.md) · [`device-overview.md`](device-overview.md) · [`forge-x-20260531-152104.partitions.txt`](https://github.com/maci0/reforge/blob/main/tools/recovery/forge-x-20260531-152104.partitions.txt) · `tools/recovery/golden.img.gz` ([recovery source notes](https://github.com/maci0/reforge/blob/main/tools/recovery/recovery-sources.md))

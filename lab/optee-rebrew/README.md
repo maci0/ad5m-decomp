@@ -2,32 +2,32 @@
 
 Rebrew workspace for Allwinner T113 (`sun8iw20p1`) stock `optee.bin` (`300,248 B`, SHA-256 `7ccd7a54ae2142f68d6bac60e3e2b36ccbfa2ec677aa6ce84342cc6f1b821c99`), wrapped at `0x41b00000` as ARM32 Thumb-2 ELF (`arch = "arm32-thumb"`).
 
-Catalogs 54 vendor functions across 10 TUs via thin `#include` wrappers in `src/optee/` pointing directly at `../../vendor/optee/` (no code duplication):
+It catalogs 54 vendor functions across 10 TUs. Thin `#include` wrappers in `src/optee/` point at `../../vendor/optee/`, so no code is duplicated:
 - 49 from `vendor/optee/vendor-ce-sid/` (SID/efuse, CE/SS hardware AES, keybox, hash, TA preprocess, SMC/DRM, CAN driver/SMC)
 - 5 from `vendor/optee/vendor-ta-core/sunxi_utils.c` (`sunxi_utils.ta` pseudo-TA)
 
-> **Dependencies:** [`DEPENDENCIES.md`](DEPENDENCIES.md) covers OP-TEE OS `3.7.0`, `libmpa`, `libtomcrypt`, `libutils`/`ldelf`, vendor services, and SRAM `standby.bin`.
+> Dependencies: [`DEPENDENCIES.md`](DEPENDENCIES.md) covers OP-TEE OS `3.7.0`, `libmpa`, `libtomcrypt`, `libutils`/`ldelf`, vendor services, and SRAM `standby.bin`.
 
-## Reconstruction Metrics
+## Reconstruction metrics
 
 | Metric | Value | Notes |
 |---|---|---|
-| **Whole-binary byte match (`optee.bin`)** | **300,248 / 300,248 B (100.00%)** | **`0` differing bytes** — SHA-256 `7ccd7a54ae2142f68d6bac60e3e2b36ccbfa2ec677aa6ce84342cc6f1b821c99` |
-| **100% byte-identical sections** | **7 / 7 sections (0 diffs)** | `header`, `standby`, `.text`, `.rodata`, `.ARM.exidx`, `.ARM.extab`, `.data` — all **0 diffs** |
-| **`.ARM.exidx` functions matched** | **1,229 / 1,229 (100.00%)** | Both size-matched AND exact-VA matched (`0` differing bytes / 9,832 B) |
-| **`.text` byte match** | **180,224 / 180,224 B (100.00%)** | **`0` differing bytes** |
-| **`.rodata` byte match** | **73,968 / 73,968 B (100.00%)** | **`0` differing bytes** |
-| **Source-only TOC1 (`sunxi-package*.bin`)** | **1,343,488 / 1,343,488 B (100.00%)** | **`0` differing bytes** (`9345c28b…` & `8f6d7336…`) |
-| **Rebrew cataloged vendor functions** | **54 functions (7,268 B, 10 TUs)** | `rebrew test --all --no-promote`: **54 / 54 clean** |
-| **Dual-build determinism** | **Pass (`0` warnings under `WARNS=3`)** | Reference-free dual clean builds `cmp -s` exit 0 (`7ccd7a54…`) |
-| **Toolchain** | **Linaro GCC 5.3.1 (`2016.05`)** | `arm-linux-gnueabi`, Thumb-2 carrier / ARM standby |
+| Whole-binary byte match (`optee.bin`) | 300,248 / 300,248 B (100.00%) | `0` differing bytes, SHA-256 `7ccd7a54ae2142f68d6bac60e3e2b36ccbfa2ec677aa6ce84342cc6f1b821c99` |
+| Byte-identical sections | 7 / 7 sections (0 diffs) | `header`, `standby`, `.text`, `.rodata`, `.ARM.exidx`, `.ARM.extab`, `.data`, all 0 diffs |
+| `.ARM.exidx` functions matched | 1,229 / 1,229 (100.00%) | Size and virtual address both match (`0` differing bytes in 9,832 B) |
+| `.text` byte match | 180,224 / 180,224 B (100.00%) | `0` differing bytes |
+| `.rodata` byte match | 73,968 / 73,968 B (100.00%) | `0` differing bytes |
+| Source-only TOC1 (`sunxi-package*.bin`) | 1,343,488 / 1,343,488 B (100.00%) | `0` differing bytes (`9345c28b…` and `8f6d7336…`) |
+| Rebrew cataloged vendor functions | 54 functions (7,268 B, 10 TUs) | `rebrew test --all --no-promote`: 54 / 54 clean |
+| Dual-build determinism | Pass (`0` warnings under `WARNS=3`) | Two clean builds made without the stock reference compare equal (`cmp -s` exit 0, `7ccd7a54…`) |
+| Toolchain | Linaro GCC 5.3.1 (`2016.05`) | `arm-linux-gnueabi`, Thumb-2 carrier / ARM standby |
 
 ## Setup
 
-Run from repository root:
+Run from the repository root:
 
-### 1. Host Prerequisites & `rebrew` (`>= 6.147.0`)
-Requires `arch = "arm32-thumb"`, POSIX rooted `-I`, `-isystem`/`-include` rewriting (`maci0/rebrew` PR #99), and Python packages (`pyelftools`, `cryptography`, `pycryptodome`):
+### 1. Host prerequisites and `rebrew` (`>= 6.147.0`)
+Requires a `rebrew` with `arch = "arm32-thumb"` and POSIX rooted `-I`, `-isystem`/`-include` rewriting (`maci0/rebrew` PR #99), and the Python packages (`pyelftools`, `cryptography`, `pycryptodome`):
 
 ```bash
 sudo apt-get update && sudo apt-get install -y \
@@ -51,8 +51,8 @@ TOOLCHAIN_BIN="$PWD/vendor/toolchains/gcc-linaro-5.3.1-2016.05-x86_64_arm-linux-
 sed -i "s|^host_path = .*|host_path = \"$TOOLCHAIN_BIN\"|" lab/optee-rebrew/toolchains/linaro-arm-5.3.1.toml
 ```
 
-### 3. Upstream `optee_os` `3.7.0` & Full Carrier Build
-[`build-stock-optee.sh`](../../tools/build/build-stock-optee.sh) verifies commit tarball `a2fa5018cb595a9cd9ab62e82c7485ca57a62084` (tag `3.7.0`, archive root `optee_os-a2fa5018cb595a9cd9ab62e82c7485ca57a62084/`), applies `vendor/optee/stock-patches/` + vendor sources (never flashing), and generates headers in `build/optee-carrier/stage4-a/build/include/generated/conf.h` needed by Rebrew:
+### 3. Upstream `optee_os` `3.7.0` and full carrier build
+[`build-stock-optee.sh`](../../tools/build/build-stock-optee.sh) verifies commit tarball `a2fa5018cb595a9cd9ab62e82c7485ca57a62084` (tag `3.7.0`, archive root `optee_os-a2fa5018cb595a9cd9ab62e82c7485ca57a62084/`), applies `vendor/optee/stock-patches/` and the vendor sources (it never flashes), and generates the headers in `build/optee-carrier/stage4-a/build/include/generated/conf.h` that Rebrew needs:
 
 ```bash
 mkdir -p build/optee-carrier
@@ -66,15 +66,15 @@ OPTEE_STOCK_METADATA=1 ./tools/build/build-stock-optee.sh \
   build/optee-carrier/stage4-a
 ```
 
-### 4. Obtain & Wrap Stock `optee.bin` (Verification Only)
-Never commit stock `optee.bin` (`300,248 B`, SHA-256 `7ccd7a54ae2142f68d6bac60e3e2b36ccbfa2ec677aa6ce84342cc6f1b821c99`) or `standby.bin` (`8,400 B`, SHA-256 `4b3d43d353d9419e107d556a2e4ded905ad658a59816ae0c18097b8b67decdca`). Obtain from `maci0/reforge-dsp-inputs`, stock eMMC/`golden.img.gz` (`python3 tools/recovery/extract-stock-boot.py tools/recovery/golden.img.gz build/stock-boot-reference`), or [`maci0/ff5adm-fw-archive`](https://github.com/maci0/ff5adm-fw-archive), then verify and wrap into `original/optee-rebrew/stock-optee.elf` (`.text` @ `0x41b00000`):
+### 4. Obtain and wrap stock `optee.bin` (verification only)
+Never commit stock `optee.bin` (`300,248 B`, SHA-256 `7ccd7a54ae2142f68d6bac60e3e2b36ccbfa2ec677aa6ce84342cc6f1b821c99`) or `standby.bin` (`8,400 B`, SHA-256 `4b3d43d353d9419e107d556a2e4ded905ad658a59816ae0c18097b8b67decdca`). Obtain them from `maci0/reforge-dsp-inputs`, the stock eMMC/`golden.img.gz` (`python3 tools/recovery/extract-stock-boot.py tools/recovery/golden.img.gz build/stock-boot-reference`), or [`maci0/ff5adm-fw-archive`](https://github.com/maci0/ff5adm-fw-archive), then verify and wrap into `original/optee-rebrew/stock-optee.elf` (`.text` @ `0x41b00000`):
 
 ```bash
 echo "7ccd7a54ae2142f68d6bac60e3e2b36ccbfa2ec677aa6ce84342cc6f1b821c99  /path/to/optee.bin" | sha256sum -c -
 python3 lab/optee-rebrew/wrap-stock-optee.py /path/to/optee.bin
 ```
 
-### 5. Verify with Rebrew & 0-Diff Carrier Check
+### 5. Verify with Rebrew and run the 0-diff carrier check
 From `lab/optee-rebrew/`:
 
 ```bash

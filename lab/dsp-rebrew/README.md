@@ -1,35 +1,35 @@
 # Stock FreeRTOS DSP reconstruction with Rebrew
 
 This project targets the original Xtensa `aw_axi_cfg0` ELF, SHA-256
-`61ed4f199ca3b15f96c245a709282e1a4798b14d0f23a5e2930577487ebd20d1` (**261,240
-bytes**, all 31 sections) and the full 1-MiB `dsp0.part` flash partition,
+`61ed4f199ca3b15f96c245a709282e1a4798b14d0f23a5e2930577487ebd20d1` (261,240
+bytes, all 31 sections) and the full 1-MiB `dsp0.part` flash partition,
 SHA-256 `3ce7c4ff5b9953986c63193acde1ca8783fe6a0a1ef12df9f8983cbdc018efb1`
-(**1,048,576 bytes**). Both the **complete packed DSP0 ELF and the full 1-MiB
-`dsp0.part` partition now reproduce 100% byte-identically** from pristine
+(1,048,576 bytes). Both the complete packed DSP0 ELF and the full 1-MiB
+`dsp0.part` partition reproduce byte-identically from pristine
 `pdscomp/oc-freertos-dsp-xt` + [`stock-dsp.patch`](stock-dsp.patch) +
 [`cohort-candidate.config`](cohort-candidate.config) as documented in
 [Complete byte-identical DSP0 ELF](#complete-byte-identical-dsp0-elf).
 
-> **Dependencies & Component Inventory:** See [`DEPENDENCIES.md`](DEPENDENCIES.md) for the complete breakdown of FreeRTOS v10.x, Allwinner HiFi4 DSP SDK (`rtos-hal`), `newlib`/`libgloss`, and Cadence Xtensa HAL components.
+> [`DEPENDENCIES.md`](DEPENDENCIES.md) lists the components: FreeRTOS v10.x, Allwinner HiFi4 DSP SDK (`rtos-hal`), `newlib`/`libgloss`, and Cadence Xtensa HAL.
 
-## Reconstruction Metrics
+## Reconstruction metrics
 
 | Metric | Value | Notes |
 |---|---|---|
-| **Whole-binary match (`dsp0.elf`)** | **261,240 / 261,240 B (100.00%)** | `0` differing bytes (`61ed4f19…`) |
-| **Flash partition match (`dsp0.part`)** | **1,048,576 / 1,048,576 B (100.00%)** | `0` differing bytes (`3ce7c4ff…`, incl. 392-B tail) |
-| **ELF sections matched** | **31 / 31 (100.00%)** | ELF header, 12 phdrs, all 31 sections + shdrs |
-| **Kernel C component proof** | **58 / 58 functions (100.00%)** | 10,305 / 10,305 init B, 263,152 B BSS (`cca2466d…`) |
-| **Rebrew standalone function proofs** | **2 / 2 verified** | `fls` (`0x32020b10`, 95 B, `EXACT`) + `main` (`0x3200bb60`, 28 B) |
-| **Dual-build determinism** | **Pass (12 / 12 checks)** | Clean reference-free rebuilds via Docker & `unshare` |
-| **Toolchain** | **Cadence Xtensa XCC 14.04 (`RI-2020.4`)** | `aw_axi_cfg0`, `-O3 -g3` (`reforge/xtensa-xcc`) |
+| Whole-binary match (`dsp0.elf`) | 261,240 / 261,240 B (100.00%) | `0` differing bytes (`61ed4f19…`) |
+| Flash partition match (`dsp0.part`) | 1,048,576 / 1,048,576 B (100.00%) | `0` differing bytes (`3ce7c4ff…`, incl. 392-B tail) |
+| ELF sections matched | 31 / 31 (100.00%) | ELF header, 12 phdrs, all 31 sections + shdrs |
+| Kernel C component proof | 58 / 58 functions (100.00%) | 10,305 / 10,305 init B, 263,152 B BSS (`cca2466d…`) |
+| Rebrew standalone function proofs | 2 / 2 verified | `fls` (`0x32020b10`, 95 B, `EXACT`) + `main` (`0x3200bb60`, 28 B) |
+| Dual-build determinism | Pass (12 / 12 checks) | Clean rebuilds without the stock reference, through Docker and `unshare` |
+| Toolchain | Cadence Xtensa XCC 14.04 (`RI-2020.4`) | `aw_axi_cfg0`, `-O3 -g3` (`reforge/xtensa-xcc`) |
 
-## Setup Instructions
+## Setup instructions
 
 Follow these steps from the root of a fresh `ad5m-decomp` checkout:
 
-### 1. Install Host Prerequisites & `rebrew` (`>= 6.147.0`)
-Requires Python 3.11+, a host C compiler (`gcc`, used to build upstream `freertos/pack/dsp_pack.c`), and either **Docker** (default) or Linux rootless **`unshare`** (`util-linux` + user-namespace overlayfs, `--backend unshare`, merged in `maci0/rebrew` PR #86):
+### 1. Install host prerequisites and `rebrew` (`>= 6.147.0`)
+Requires Python 3.11+, a host C compiler (`gcc`, used to build upstream `freertos/pack/dsp_pack.c`), and either Docker (default) or Linux rootless `unshare` (`util-linux` + user-namespace overlayfs, `--backend unshare`, merged in `maci0/rebrew` PR #86):
 
 ```bash
 # Ubuntu / Debian host packages
@@ -41,10 +41,10 @@ pipx install "git+https://github.com/maci0/rebrew.git"
 rebrew --version   # expect >= 6.147.0
 ```
 
-### 2. Download & Load Cadence Xtensa XCC 14.04 (`RI-2020.4`, `aw_axi_cfg0`)
+### 2. Download and load Cadence Xtensa XCC 14.04 (`RI-2020.4`, `aw_axi_cfg0`)
 The pinned Xtensa XCC 14.04 toolchain container image (`reforge/xtensa-xcc:14.04-ri2020.4-aw_axi_cfg0`, release image ID `sha256:3764bd12e1d4d26147146decdc18ef744486e3550b13e9bb9bc006e953faa0d9`) is distributed as a GitHub release asset on the private inputs repository:
 
-- **Release URL:** <https://github.com/maci0/reforge-dsp-inputs/releases/tag/xtensa-xcc-14.04-aw_axi_cfg0>
+- Release URL: <https://github.com/maci0/reforge-dsp-inputs/releases/tag/xtensa-xcc-14.04-aw_axi_cfg0>
 
 Download the release tarball and load it into Docker (or stage it for Rebrew's `--backend unshare` image cache):
 
@@ -58,20 +58,20 @@ docker load -i build/toolchains/xtensa-xcc-14.04-aw_axi_cfg0.tar.gz
 docker images --digests reforge/xtensa-xcc:14.04-ri2020.4-aw_axi_cfg0
 ```
 
-The overlay profile in [`toolchains/xtensa-xcc.toml`](toolchains/xtensa-xcc.toml) already references `reforge/xtensa-xcc:14.04-ri2020.4-aw_axi_cfg0` — no path edits are needed.
+The overlay profile in [`toolchains/xtensa-xcc.toml`](toolchains/xtensa-xcc.toml) already references `reforge/xtensa-xcc:14.04-ri2020.4-aw_axi_cfg0`, so no path edits are needed.
 
-### 3. Clone Upstream FreeRTOS DSP Source (Pinned Commit)
+### 3. Clone upstream FreeRTOS DSP source (pinned commit)
 ```bash
 git clone https://github.com/pdscomp/oc-freertos-dsp-xt.git build/oc-freertos-dsp-xt
 git -C build/oc-freertos-dsp-xt checkout 91148809209fa0d5eb4591273fd08233cf9cc48f
 ```
 
-### 4. Obtain & Stage Stock Reference Inputs (Optional, Verification Only)
+### 4. Obtain and stage stock reference inputs (optional, verification only)
 Stock binaries are **never committed** and are **never read during compilation, linking, stripping, or packing**. To run byte-identical verification or `rebrew test --all --no-promote`, obtain `dsp0.elf` and `dsp0.part` from one of:
 
-- **Private inputs repository:** `maci0/reforge-dsp-inputs` (`dsp0.elf` / `dsp0.part`)
-- **Stock eMMC dump (`golden.img.gz`):** extract the boot partitions yourself (the `dsp0` partition is 1 MiB `p5`, and the packed ELF is its leading `261,240` bytes)
-- **Stock FlashForge OTA archive:** [`maci0/ff5adm-fw-archive`](https://github.com/maci0/ff5adm-fw-archive)
+- Private inputs repository: `maci0/reforge-dsp-inputs` (`dsp0.elf` / `dsp0.part`)
+- Stock eMMC dump (`golden.img.gz`): extract the boot partitions yourself (the `dsp0` partition is 1 MiB `p5`, and the packed ELF is its leading `261,240` bytes)
+- Stock FlashForge OTA archive: [`maci0/ff5adm-fw-archive`](https://github.com/maci0/ff5adm-fw-archive)
 
 Stage `stock.elf` where [`rebrew-project.toml`](rebrew-project.toml) expects it (`original/dsp-rebrew/stock.elf`, relative to the repository root) and verify both SHA-256 digests:
 
@@ -85,7 +85,7 @@ echo "61ed4f199ca3b15f96c245a709282e1a4798b14d0f23a5e2930577487ebd20d1  original
 echo "3ce7c4ff5b9953986c63193acde1ca8783fe6a0a1ef12df9f8983cbdc018efb1  build/stock-dsp-rebuild/dsp0.part" | sha256sum -c -
 ```
 
-### 5. Verify Toolchain, Rebrew Function Proofs & Full Byte-Identical Rebuild
+### 5. Verify the toolchain, Rebrew function proofs and full byte-identical rebuild
 ```bash
 # 1. Verify Rebrew overlay, doctor, and standalone function proofs
 (
@@ -112,15 +112,15 @@ cmp build/dsp-full-b/dsp0.part build/stock-dsp-rebuild/dsp0.part
 
 ---
 
-## Compiler Profile & Rebrew Integration
+## Compiler profile and Rebrew integration
 
-- **Docker image:** `reforge/xtensa-xcc:14.04-ri2020.4-aw_axi_cfg0` (ID `sha256:3764bd12e1d4d26147146decdc18ef744486e3550b13e9bb9bc006e953faa0d9`, originally `sha256:c398e497143e99013d9dd5e677cbc2f06e1ad446d74ab37eb9961c0fb5222165`); app `.comment` records `-O3 -g3` (runtime libs use their own flags). Upstream Xtensa support merged in `maci0/rebrew` PRs #56 & #86 (13,338 tests / 40 skips; see upstream `docs/XTENSA.md`).
-- **Local investigation artifacts (`../../build/stock-dsp-rebuild/`):** `stock.i64`, `ida.log`, `ida-stock.json`, `baseline-O2.elf`, `candidate-O3.elf`, `candidate-cohort.elf` (`.text` 87,232 vs 92,784; `.rodata` 23,912 vs 24,384; `.data` 16,680 vs 16,948; BSS 281,840 vs 281,832; stock includes `notifier.c` and `sunxi_dma_core.c`; stock `main` at `0x3200bb60` unconditionally starts sound card, UART console, scheduler), and `source/`.
-- **Standalone function proofs (`src/dsp0/`):** `fls` (`0x32020b10`, 95 B, `EXACT`) and `main` (`0x3200bb60`, 28 B after 4 call relaxations; wrong-callee control rejected; [`main-rebrew-proof.json`](main-rebrew-proof.json)). No firmware was flashed.
+- Docker image: `reforge/xtensa-xcc:14.04-ri2020.4-aw_axi_cfg0` (ID `sha256:3764bd12e1d4d26147146decdc18ef744486e3550b13e9bb9bc006e953faa0d9`, originally `sha256:c398e497143e99013d9dd5e677cbc2f06e1ad446d74ab37eb9961c0fb5222165`); app `.comment` records `-O3 -g3` (runtime libs use their own flags). Upstream Xtensa support merged in `maci0/rebrew` PRs #56 and #86 (13,338 tests / 40 skips; see upstream `docs/XTENSA.md`).
+- Local investigation artifacts (`../../build/stock-dsp-rebuild/`): `stock.i64`, `ida.log`, `ida-stock.json`, `baseline-O2.elf`, `candidate-O3.elf`, `candidate-cohort.elf` (`.text` 87,232 vs 92,784; `.rodata` 23,912 vs 24,384; `.data` 16,680 vs 16,948; BSS 281,840 vs 281,832; stock includes `notifier.c` and `sunxi_dma_core.c`; stock `main` at `0x3200bb60` unconditionally starts sound card, UART console, scheduler), and `source/`.
+- Standalone function proofs (`src/dsp0/`): `fls` (`0x32020b10`, 95 B, `EXACT`) and `main` (`0x3200bb60`, 28 B after 4 call relaxations; wrong-callee control rejected; [`main-rebrew-proof.json`](main-rebrew-proof.json)). No firmware was flashed.
 
 ## Complete byte-identical DSP0 ELF
 
-The complete 261,240-byte stock DSP0 ELF now reproduces 100% byte-identically
+The complete 261,240-byte stock DSP0 ELF reproduces byte-identically
 from pristine `https://github.com/pdscomp/oc-freertos-dsp-xt` at commit
 `91148809209fa0d5eb4591273fd08233cf9cc48f` with
 [`cohort-candidate.config`](cohort-candidate.config) and
@@ -150,10 +150,10 @@ non-overlay cache/tmp filesystem and `maci0/rebrew` PR #86).
 
 Two independent clean builds produce identical 261,240-byte ELFs and 1,048,576-byte
 `dsp0.part` partitions matching stock byte-for-byte:
-- **`dsp0.elf`:** 261,240 bytes, all 31 sections, ELF header, 12 program headers,
-  and section header table — SHA-256
+- `dsp0.elf`: 261,240 bytes, all 31 sections, ELF header, 12 program headers,
+  and section header table, SHA-256
   `61ed4f199ca3b15f96c245a709282e1a4798b14d0f23a5e2930577487ebd20d1`.
-- **`dsp0.part`:** 1,048,576 bytes (1 MiB) — SHA-256
+- `dsp0.part`: 1,048,576 bytes (1 MiB), SHA-256
   `3ce7c4ff5b9953986c63193acde1ca8783fe6a0a1ef12df9f8983cbdc018efb1`. The 392
   non-zero tail bytes at `0x3fc78..0x3fe00` come from the stock 64-KiB unzeroed
   transfer buffer rounded up to a 512-byte sector write (repeating

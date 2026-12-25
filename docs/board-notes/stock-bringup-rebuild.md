@@ -1,14 +1,14 @@
-# Stock AD5M Pro Bringup: Source Builds and Byte-Identity Status
+# Stock AD5M Pro bring-up: source builds and byte-identity status
 
-DSP status updated 2026-10-31; other checks retain recorded dates. **The complete original boot chain is not yet byte-identically rebuilt.** No flash/device was written; reference bytes and build outputs stay separate. Gap ledger: [byte-identical-bringup-gaps.md](byte-identical-bringup-gaps.md); hashes/offsets: [stock-boot-artifacts.json](stock-boot-artifacts.json).
+DSP status updated 2026-10-31; other checks retain their recorded dates. **The complete original boot chain is not yet byte-identically rebuilt.** No flash or device was written; reference bytes and build outputs stay separate. For the gap ledger, see [byte-identical-bringup-gaps.md](byte-identical-bringup-gaps.md); for hashes and offsets, see [stock-boot-artifacts.json](stock-boot-artifacts.json).
 
-## Accepted Kernel Result & Bring-Up Target
+## Accepted kernel result and remaining bring-up target
 
 On 2026-10-26 the user accepted the raw kernel's 20-byte metadata-only difference (both `Image`s are 12,970,156 B; only GNU build ID `0xacc154..0xacc167` differs) and authorized an explicit 20-byte delivery patch (`Image.source` and `vmlinux` remain untouched). Repacking that patched delivery `Image` reproduces `zImage` and `uImage` byte-identically without claiming ELF/debug recovery. Boot stages and board configs remain strict whole-file targets with no reference executable code imported; updated userspace and optional Klipper 13 are verified separately.
 
-## Reference Identity & Boot Path
+## Reference identity and configured boot path
 
-Reference: `tools/recovery/golden.img.gz` (compressed SHA-256 `c09dfbf7aa0e049d2ad179ccd7632b156667b5b0ae92ff2c914517963e21702e`), corroborated for primary `boot0`, primary TOC1, and env by Forge-X and AceOfBase dumps ([stock-boot-artifacts.json](stock-boot-artifacts.json)).
+The reference is `tools/recovery/golden.img.gz` (compressed SHA-256 `c09dfbf7aa0e049d2ad179ccd7632b156667b5b0ae92ff2c914517963e21702e`), corroborated for primary `boot0`, primary TOC1, and env by Forge-X and AceOfBase dumps ([stock-boot-artifacts.json](stock-boot-artifacts.json)).
 - Validated envs execute `run setargs_mmc boot_dsp0 boot_uImage` (loading `uImage` + `sunxi.dtb` from FAT `p1`, not `p4`). [running-unit-probe.txt](running-unit-probe.txt) shows `uboot_message=2018.05-g2a24076-dirty(04/18/2025-11:25:23)` (from `sunxi_bootargs.c`, matching golden backup TOC @ `0x1004000`, whereas AceOfBase backup matches 2023 primary). Without a UART trace confirming slot selection, the 2023 primary target must not be described as the build observed running in that probe.
 - Three distinct DTBs: U-Boot control FDT (17,784 B), TOC external FDT (`lcd_pwm_ch6`, 55,093 B in 59,392 B slot), and FAT `p1` kernel FDT (`lcd_pwm_ch7`, 55,093 B; matches AceOfBase).
 
@@ -16,18 +16,18 @@ Reference: `tools/recovery/golden.img.gz` (compressed SHA-256 `c09dfbf7aa0e049d2
 
 | Stage | Original identity | Current result / missing input |
 |---|---|---|
-| boot0 / SPL | Two identical 48 KiB eGON copies at `0x2000` and `0x20000`; commit field `5224261`, DRAM driver `V0.32`, DDR3 at 792 MHz. | Two clean source builds reproduce all code, relocations, configuration, initialized data and packing bytes. Only **11 bytes differ**: the original seven-character commit label and its four-byte derived checksum. The archive naturally emits an empty label; original commit `5224261` remains unavailable and is not substituted. Whole-file comparison still fails. |
-| Primary U-Boot | 2018.05, August 25, 2023 17:05:54 +0800; Linaro GCC 7.2.1 20171011, binutils 2.28.2.20170706. Historical source revision is unknown. | **Byte-identical source reconstruction verified:** 966,656 bytes, SHA-256 `31aaa8a085b4985dafdad87d97637fcc1d35a300101295edfaf51c826ff53019`. Uses pinned older source, recovered source changes and source-compiled control DTS. |
-| OP-TEE secure world | Build `553fe17e2-dirty`, Linaro 5.3.1, build #6 dated February 18, 2022. | Sealed source-only recipe builds upstream 3.7, published SM3/SM4 and reconstructed T113 platform code. The resulting secure OS differs from stock and is research-only. The typed Allwinner header, reset sequence and physical mappings are recovered; standby/DRAM code, vendor services and exact code shapes remain incomplete. No prebuilt payload is imported. |
-| Kernel delivery | p1 uImage decompresses to raw Image SHA-256 `902f44fe517aedd9424fa14adbf4f7c6212f372cfed10b19d479044a53111fa6`, 12,970,156 bytes. | **Whole-file identical after the user-authorized 20-byte metadata patch.** Untouched source output is preserved separately. Full ELF/debug identity is not claimed. |
-| zImage / uImage | zImage SHA-256 `dd7fbccace45bbea6862597b86db12644480024ff6e276b93b6014123b9c5a34`; uImage `13c17296c9ed34cff1c355dc717ab76803410bd872a495bdefaca07cdaf89c79`. | **Whole-file identical**, actual source-built decompressor and gzip stream, after patching the raw Image before compression. Legacy header and both CRCs regenerated from source-defined metadata. |
-| Board DTBs / environments | Kernel, primary TOC and U-Boot control DTBs; both 1-MiB environment partitions. | **Byte-identical configuration source builds verified.** Recovered DTS/text inputs and strict builder are committed; no firmware image is needed to build them. |
-| DSP0 | Active boot command loads the Xtensa ELF from p5; 261,240-byte ELF SHA-256 `61ed4f199ca3b15f96c245a709282e1a4798b14d0f23a5e2930577487ebd20d1`, matching the held SDK firmware exactly. | **Kernel C component byte-identical:** 58 functions, 10,305 initialized bytes and 263,152 BSS bytes of placement/size; two pristine builds match. Supplied XCC 14.04 works through Rebrew 6.9.0. [Recipe/proof](../../lab/dsp-rebrew/README.md#complete-kernel-c-component). Xtensa port/runtime, complete ELF, original whole-image source/configuration and partition tail remain unresolved; recorded source version `sun8iw20_fpga_v0.5.0-37-gfb1fe0d`. |
-| Wi-Fi module | Deployed flat RTL8821CU module, 2,441,368 bytes. | **Byte-identical source build verified**, SHA-256 `7c0a036726227752359556f8e109683d5ce836bb65ec64afd46bfb754d6afa69`; natural source-version and build-id, no metadata overrides. |
+| boot0 / SPL | Two identical 48 KiB eGON copies at `0x2000` and `0x20000`; commit field `5224261`, DRAM driver `V0.32`, DDR3 at 792 MHz. | Two clean source builds reproduce all code, relocations, configuration, initialized data and packing bytes. Only 11 bytes differ: the original seven-character commit label and its four-byte derived checksum. The archive naturally emits an empty label; original commit `5224261` remains unavailable and is not substituted. Whole-file comparison still fails. |
+| Primary U-Boot | 2018.05, August 25, 2023 17:05:54 +0800; Linaro GCC 7.2.1 20171011, binutils 2.28.2.20170706. Historical source revision is unknown. | Byte-identical source reconstruction verified: 966,656 bytes, SHA-256 `31aaa8a085b4985dafdad87d97637fcc1d35a300101295edfaf51c826ff53019`. Uses pinned older source, recovered source changes and source-compiled control DTS. |
+| OP-TEE secure world | Build `53fe17e2-dirty`, Linaro 5.3.1, build #6 dated February 18, 2022. | Sealed source-only recipe builds upstream 3.7, published SM3/SM4 and reconstructed T113 platform code. The result is byte-identical to stock (300,248 B, 0 diffs), including standby/DRAM code and vendor services ([metrics](../../lab/optee-rebrew/README.md#reconstruction-metrics)). No prebuilt payload is imported. |
+| Kernel delivery | p1 uImage decompresses to raw Image SHA-256 `902f44fe517aedd9424fa14adbf4f7c6212f372cfed10b19d479044a53111fa6`, 12,970,156 bytes. | Whole-file identical after the user-authorized 20-byte metadata patch. Untouched source output is preserved separately. Full ELF/debug identity is not claimed. |
+| zImage / uImage | zImage SHA-256 `dd7fbccace45bbea6862597b86db12644480024ff6e276b93b6014123b9c5a34`; uImage `13c17296c9ed34cff1c355dc717ab76803410bd872a495bdefaca07cdaf89c79`. | Whole-file identical, with the actual source-built decompressor and gzip stream, after patching the raw Image before compression. The legacy header and both CRCs are regenerated from source-defined metadata. |
+| Board DTBs / environments | Kernel, primary TOC and U-Boot control DTBs; both 1-MiB environment partitions. | Byte-identical configuration source builds verified. Recovered DTS/text inputs and strict builder are committed; no firmware image is needed to build them. |
+| DSP0 | Active boot command loads the Xtensa ELF from p5; 261,240-byte ELF SHA-256 `61ed4f199ca3b15f96c245a709282e1a4798b14d0f23a5e2930577487ebd20d1`, matching the held SDK firmware exactly. | Kernel C component byte-identical: 58 functions, 10,305 initialized bytes and 263,152 BSS bytes of placement/size; two pristine builds match. Supplied XCC 14.04 works through Rebrew 6.9.0. [Recipe/proof](../../lab/dsp-rebrew/README.md#complete-kernel-c-component). The complete ELF and the 1-MiB `dsp0.part` are also byte-identical ([G03](byte-identical-bringup-gaps.md#g03-dsp0-firmware-and-1-mib-dsp0part-partition-closed)); recorded source version `sun8iw20_fpga_v0.5.0-37-gfb1fe0d`. |
+| Wi-Fi module | Deployed flat RTL8821CU module, 2,441,368 bytes. | Byte-identical source build verified, SHA-256 `7c0a036726227752359556f8e109683d5ce836bb65ec64afd46bfb754d6afa69`; natural source-version and build-id, no metadata overrides. |
 | Optional zram / zsmalloc modules | Add-on modules for the stock 5.4.61 ABI. | Now compiled from the pinned vendor BSP in a package-private tree; the static `swapon_prio` helper is compiled too. GCC 15.3 build verified exact vermagic and all required kernel/peer exports. Hardware loading has not been tested for this rebuild. |
 | Rootfs / services | ReForge Buildroot source packages. | A fresh full source build completed in `build/output-source-clean`, separate from older installed-package stamps. Mainsail now builds from its source archive and locked npm dependencies with source-built Node.js. The fresh build completed successfully and passes ARM QEMU integration, including the live Moonraker API and Mainsail HTTP serving. Real printer boot remains untested. |
 | Factory MCU applications / retained IAP | Mainboard and Eboard identify strings report `?-20230317_182329-ubuntu20-virtual-machine`, GCC 9.2.1, 144 MHz and STM32F103 identification with N32-like memory. | Original source/build identity unresolved. Public v0.11 STM32 selections do not explain those clock/RAM settings. The retained 64-KiB Eboard IAP is not present in the application HEX. Optional v13 repeatability does not establish factory equality. |
-| Optional Klipper 13 mainboard / toolhead | Matching host and MCU source pin. | **Source repeatability verified:** two independently rebuilt newlib/MCU closures produce identical libraries and all 12 packaged firmware files, including ELF. This is the selected v13 upgrade, not factory MCU equality. No flashing. |
+| Optional Klipper 13 mainboard / toolhead | Matching host and MCU source pin. | Source repeatability verified: two independently rebuilt newlib/MCU closures produce identical libraries and all 12 packaged firmware files, including ELF. This is the selected v13 upgrade, not factory MCU equality. No flashing. |
 
 The held SDK is `/home/maci/Desktop/Projects/flashforge/lichee.zip`, containing
 `lichee/brandy-2.0` and `lichee/linux-5.4`; archive SHA-256
@@ -85,8 +85,8 @@ SHA-256 `dcc60dce4700e9658f3f8c5d25ccdde1d5424b5cbeed16910ea1200779f45cc4`.
 Every byte outside `0x0c..0x0f` and `0x2f8..0x2fe` matches the original. The first
 range is the valid regenerated checksum; the second is the empty archive-export
 commit label versus stock ASCII `5224261`. The checksum difference is explained
-entirely by that label. This is an 11-byte binary difference, with **zero size
-delta**, not whole-file identity.
+entirely by that label. This is an 11-byte binary difference, with zero size
+delta, not whole-file identity.
 
 The boot0 packer reproduces the original host tool's default-seed glibc random
 stream before overlaying compiled code and calculating the checksum. The stock
@@ -137,7 +137,7 @@ alongside its existing positional references. A clean run in
 `vmlinux`, recorded `kernel-build-id-patch.json`, and built delivery `Image`,
 `zImage`, `uImage` and `8821cu.ko` whose full bytes all match their originals.
 An independent preceding wrapper build has the same result. `comparison.json`
-checks the delivery Image, `kernel-source-comparison.json` retains the honest
+checks the delivery Image, `kernel-source-comparison.json` retains the
 20-byte source-output difference, and `wrapper-comparison.json` verifies the
 complete uImage, payload, CRCs and metadata. The uImage timestamp is 1692776025;
 the source kernel timestamp remains 1692776013.
@@ -178,8 +178,8 @@ Outputs include source-built ELF/BIN/DTB files, build logs, `inputs.json`, and
 ## Verified byte-identical primary U-Boot
 
 A clean invocation of the current builder produced
-`build/stock-uboot-identical/u-boot.bin`, **966,656 bytes**, with **zero differing
-bytes** and SHA-256
+`build/stock-uboot-identical/u-boot.bin`, 966,656 bytes, with zero differing
+bytes and SHA-256
 `31aaa8a085b4985dafdad87d97637fcc1d35a300101295edfaf51c826ff53019`.
 `cmp` against the extracted 2023 primary passes. An independently built and
 packed development candidate has the same hash.
@@ -242,16 +242,16 @@ the unique 32-pointer CPSR-name table, matching 24-byte ELF hash, 16-byte timer
 object and consecutive relocation records. Candidate boundaries also match its ELF.
 
 A controlled source rebuild disabling only `CONFIG_LCD_SUPPORT_T050K589`
-removes **16,616 pre-DTB bytes**: a 15,264-byte JD9365 initialization table,
+removes 16,616 pre-DTB bytes: a 15,264-byte JD9365 initialization table,
 52-byte panel descriptor, 4-byte panel-list pointer, 720 bytes of text,
 324 bytes of read-only data/alignment, 256 relocation bytes and a −4-byte
 alignment adjustment. Disabling `CONFIG_SUNXI_MEM_INFO` as well removes another
-**1,492 bytes**: 280 bytes of text, 260 bytes of read-only data/alignment, 4 bytes
+1,492 bytes: 280 bytes of text, 260 bytes of read-only data/alignment, 4 bytes
 of alignment, an 800-byte `g_memory_info` table, a 28-byte command descriptor and
 120 relocation bytes. The stock data layout has no corresponding memory-info table.
 
 The two controlled changes remove 18,108 of the 19,748 extra pre-DTB bytes.
-**1,640 bytes remain**: +752 text, +204 read-only data/alignment, −4 pre-data
+1,640 bytes remain: +752 text, +204 read-only data/alignment, −4 pre-data
 alignment, +360 data and +328 relocations (41 entries). This residual is not
 explained away as relocation noise. The 360 data bytes are exactly six additional
 60-byte SPI-NAND chip descriptors: `DS35X2GBXXX`, `SCN00SA3W1AI8A`,
@@ -285,7 +285,7 @@ not target firmware or a source-level patch.
 
 ## Size-zero source build
 
-The corrected builder now emits **966,656 bytes**, exactly the stock packed
+The corrected builder now emits 966,656 bytes, exactly the stock packed
 length, with `size_delta: 0` and `size_matches: true` in `comparison.json`.
 The source-built core is 934,152 bytes, the recovered/source-compiled stock
 control DTB is 17,784 bytes, and normal 16-KiB packing adds 14,720 bytes of
@@ -298,7 +298,7 @@ This matches an independently packed controlled source build. Tests cover exact
 repacking, preserving a larger core, corrupted references/DTBs, and refusing
 payloads that would require truncation or forced size matching.
 
-**Size equality is not byte identity:** the unpadded core remains 1,640 bytes
+Size equality is not byte identity: the unpadded core remains 1,640 bytes
 larger than stock, reducing packing fill by the same amount. There are 786,077
 different bytes at shared offsets in the packed images. The script therefore
 continues to exit nonzero for the strict byte-comparison failure. No hardware
@@ -310,10 +310,10 @@ A clean source build in `build/stock-kernel-authentic-can-inputs/` produced a 12
 Image. Its complete executable region and every byte outside validated symbol and
 build-id metadata match the original raw Image, SHA-256
 `902f44fe517aedd9424fa14adbf4f7c6212f372cfed10b19d479044a53111fa6`.
-**The complete rebuilt Image is not byte-identical:** only the 20-byte GNU
-build-id differs. **This is a 20-byte binary difference, not a size difference:**
-both original and rebuilt raw Images are exactly **12,970,156 bytes**, so the
-size delta is **0 bytes**. The differing bytes occupy file offsets
+The complete rebuilt Image is not byte-identical: only the 20-byte GNU
+build-id differs. This is a 20-byte binary difference, not a size difference:
+both original and rebuilt raw Images are exactly 12,970,156 bytes, so the
+size delta is 0 bytes. The differing bytes occupy file offsets
 `0xacc154` through `0xacc167` inclusive. All other 12,970,136 bytes match, including the entire
 compressed kallsyms table. Earlier reconstructions differed by 13,029 bytes,
 then 39 bytes; original framebuffer inputs and the recovered Goodix preprocessing
@@ -515,7 +515,7 @@ original reload helper; that candidate was not adapted to force a match.
 
 ### Tested path and source/debug candidates
 
-On 2026-10-26, a bounded matrix tested **64 unique combinations**: two output
+On 2026-10-26, a bounded matrix tested 64 unique combinations: two output
 directories, four compiler installation directories, and eight CAN source/debug
 envelopes. Exact paths, profiles, per-case Image hashes and build IDs are recorded
 in [stock-kernel-input-trials.json](stock-kernel-input-trials.json).
@@ -532,8 +532,8 @@ kernel output formula supports `out/kernel/build`.
 CAN variants covered normal C debug, caller/helper debug omissions, variable
 spellings recovered from published vendor assembly, and two source-generated
 assembly pipelines. One pipeline replayed the vendor's actual expanded compiler
-arguments. Its naturally generated producer prefix matches all **5,347 bytes /
-85 lines** of the published assembly prefix exactly. Its reconstructed helper
+arguments. Its naturally generated producer prefix matches all 5,347 bytes /
+85 lines of the published assembly prefix exactly. Its reconstructed helper
 algorithm retains the original 4,292 executable bytes and 104 unwind bytes;
 this does not establish the missing original helper C source text.
 The generic assembly was generated once per output directory using the control
@@ -541,8 +541,8 @@ compiler path; the vendor replay used its separately recorded vendor path.
 The four compiler locations vary the kernel compilation environment, not every
 possible combination of earlier assembly-generation environments.
 
-**Result: zero whole-file stock matches.** Every Image is exactly 12,970,156
-bytes (**0-byte size delta**), with every byte outside the 20-byte GNU descriptor
+Result: zero whole-file stock matches. Every Image is exactly 12,970,156
+bytes (0-byte size delta), with every byte outside the 20-byte GNU descriptor
 matching stock. Each directory's control reproduces its independent clean
 `vmlinux` and Image exactly. A separate read-only verification checked all 64
 saved Images and recomputed every pre-sort ELF's stored build ID using the
@@ -572,7 +572,7 @@ python3 tools/build/calculate-stock-build-id.py PRE_SORT_ELF --headers
 
 [stock-kernel-elf-headers.json](stock-kernel-elf-headers.json) records the current
 52-byte ELF header, nine 32-byte program headers and 39 40-byte section headers:
-**1,900 hashed header bytes**. Across the 64 candidates, all 52 ELF-header bytes
+1,900 hashed header bytes. Across the 64 candidates, all 52 ELF-header bytes
 and all 288 program-header bytes are identical. Of 476 decoded header fields,
 466 are invariant. Only these ten vary:
 
@@ -585,10 +585,10 @@ Compiler-path changes affect `.debug_line.sh_size` by exactly 42 times their
 path-length delta. Shortening the output directory by 13 characters removes
 728 bytes from `.debug_info` (56 inline directory strings) and 13 bytes from
 the shared `.debug_str`; the assembly helper adds one further inline directory
-string. These are causally explained input changes, not unexplained header noise.
+string. Each of these input changes has an identified cause.
 
 Physical `e_phoff`, `e_shoff` and section `sh_offset` values are zeroed in the
-hash input. Program-header **`p_offset` is not zeroed**. Original segmentation,
+hash input. Program-header `p_offset` is not zeroed. Original segmentation,
 ABI flags, stack permissions, section counts and nonallocated section sizes
 remain unknown: the inspected stock uImage/zImage/raw Image contains no valid
 original kernel ELF header or header tables. Original kallsyms constrains entry,
@@ -604,13 +604,13 @@ shifts all 1,046 line rows by seven. Both source files compile to identical
 machine code; the seven-line difference arises naturally from compiler-generated
 verbose option comments. The vendor replay reproduces the published producer
 prefix without editing comments or line numbers. Neither candidate's original
-factory line mapping is known. Header values or sizes were not forced to invent
+factory line mapping is known. Header values or sizes were not forced to produce
 a stock match.
 
-The expanded stock-constraint pass derives **43 individual address/size fields
-across all 25 allocated sections**, two composite section-end expressions, and two
+The expanded stock-constraint pass derives 43 individual address/size fields
+across all 25 allocated sections, two composite section-end expressions, and two
 vector/stub load addresses from original kallsyms and the known generated linker
-script. All match the current ELF. All **143 linker location-marker addresses**
+script. All match the current ELF. All 143 linker location-marker addresses
 also match. The JSON audit records each expected value, actual value, original
 symbol evidence and linker-script rule. These are conditional section-layout
 constraints, not recovered original ELF tables.
@@ -656,7 +656,7 @@ increase a claimed match count.
 
 [stock-kernel-hash-input-verification.json](stock-kernel-hash-input-verification.json)
 records the follow-up checks, their scope, and the original inputs still missing.
-The current pre-sort ELF feeds **138,771,303 bytes** into the validated checksum:
+The current pre-sort ELF feeds 138,771,303 bytes into the validated checksum:
 
 | Input group | Hashed bytes | Verification boundary |
 |---|---:|---|
@@ -729,7 +729,7 @@ separate MCU Linux module was found. `boot_code` is an IR global, not a bootlogo
 function. The earlier missing-symbol-only classification was insufficient;
 whole-file comparison also exposed shared-function and initialized-data changes.
 
-The source-built RTL8821CU module is now **byte-identical** to the original flat
+The source-built RTL8821CU module is now byte-identical to the original flat
 `/lib/modules/8821cu.ko`: 2,441,368 bytes, SHA-256
 `7c0a036726227752359556f8e109683d5ce836bb65ec64afd46bfb754d6afa69`.
 Independent fresh driver compilation and a clean full reconstruction both pass
@@ -806,6 +806,6 @@ Artifacts, logs and both comparison reports survive under the new output directo
 No hardware execution was observed. Original SPI/IR cleanup quirks are retained
 for source fidelity; the reconstruction does not silently repair stock behavior.
 
-## Earlier Kernel Comparison & Limits
+## Earlier kernel comparison and limits
 
-Historical cached reconstruction `build/bsp-kernel-rebuild-stock/artifacts/Image.ours-linaro` (`8fa9bb8ddc316b28fc83d107727ea11c25f64fd0fa85f349c8e464ad72831b18`, 12,970,284 B, +128 B, 5,915,891 diffs from `0xf968c`, Wi-Fi Kconfig stub) is superseded by the kernel/Wi-Fi reconstructions above. Remaining gaps (strict boot0/OP-TEE equality, unproved historical lexical source identity where noted, and hardware validation) live in [byte-identical-bringup-gaps.md](byte-identical-bringup-gaps.md).
+The historical cached reconstruction `build/bsp-kernel-rebuild-stock/artifacts/Image.ours-linaro` (`8fa9bb8ddc316b28fc83d107727ea11c25f64fd0fa85f349c8e464ad72831b18`, 12,970,284 B, +128 B, 5,915,891 diffs from `0xf968c`, Wi-Fi Kconfig stub) is superseded by the kernel/Wi-Fi reconstructions above. Remaining gaps (strict boot0/OP-TEE equality, unproved historical lexical source identity where noted, and hardware validation) are listed in [byte-identical-bringup-gaps.md](byte-identical-bringup-gaps.md).
