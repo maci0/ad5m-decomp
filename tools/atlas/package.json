@@ -1,0 +1,23 @@
+{
+  "name": "ad5m-atlas",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validate": "bun run src/cli.ts validate",
+    "build": "bun run src/cli.ts build",
+    "check": "bun run src/cli.ts check",
+    "serve": "bun run src/cli.ts serve",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "bun test --timeout 30000"
+  },
+  "dependencies": {
+    "elkjs": "0.9.3"
+  },
+  "devDependencies": {
+    "@fontsource-variable/anybody": "^5.2.0",
+    "@fontsource-variable/instrument-sans": "^5.2.0",
+    "@fontsource-variable/martian-mono": "^5.2.0",
+    "@types/bun": "1.1.14",
+    "typescript": "^5.6.0"
+  }
+}

@@ -5,10 +5,12 @@ PRIMARY_ROOT := $(shell d=$$(git rev-parse --git-common-dir 2>/dev/null) && cd "
 REBREW ?= $(shell command -v rebrew 2>/dev/null || ([ -x .venv/bin/rebrew ] && echo "$$PWD/.venv/bin/rebrew") || ([ -x "$(PRIMARY_ROOT)/.venv/bin/rebrew" ] && echo "$(PRIMARY_ROOT)/.venv/bin/rebrew") || ([ -x ../rebrew/.venv/bin/rebrew ] && echo "$$PWD/../rebrew/.venv/bin/rebrew") || echo rebrew)
 PYTEST ?= $(shell ([ -x .venv/bin/pytest ] && echo "$$PWD/.venv/bin/pytest") || ([ -x "$(PRIMARY_ROOT)/.venv/bin/pytest" ] && echo "$(PRIMARY_ROOT)/.venv/bin/pytest") || command -v pytest 2>/dev/null || echo "python3 -m pytest")
 PYTHON ?= python3
+BUN ?= bun
 
 .PHONY: help setup setup-submodules setup-qt setup-toolchains setup-toolchains-labs setup-tools \
         check-env test-mcu test-eboard-iap test-firmwareexe build-firmwareexe test-tools-rebrew build-opt-libs \
-        test-release diagrams check-diagrams import-firmwareexe-meta
+        test-release diagrams check-diagrams import-firmwareexe-meta \
+        atlas atlas-deps atlas-check atlas-serve
 
 help:
 	@echo "maci0/ad5m-decomp — Stock Firmware Decompilation & Rebuild"
@@ -33,6 +35,9 @@ help:
 	@echo "  make test-release           Run pytest release verification suites"
 	@echo "  make diagrams               Re-render SVG architecture/layout diagrams in docs/assets/"
 	@echo "  make check-diagrams         Verify rendered SVGs match tools/docs/render-diagrams.py"
+	@echo "  make atlas                  Generate docs/atlas/ and the atlas site in tools/atlas/dist/ (needs bun and c++filt)"
+	@echo "  make atlas-check            Type-check, test and validate the atlas, and verify that docs/atlas/ is current"
+	@echo "  make atlas-serve            Build the atlas, then serve it on this computer (PORT, default 4173)"
 
 setup:
 	@./tools/setup.sh all
@@ -104,3 +109,15 @@ diagrams:
 
 check-diagrams:
 	@$(PYTHON) tools/docs/render-diagrams.py --check
+
+atlas-deps:
+	@cd tools/atlas && $(BUN) install --frozen-lockfile --silent
+
+atlas: atlas-deps
+	@cd tools/atlas && $(BUN) run build
+
+atlas-check: atlas-deps
+	@cd tools/atlas && $(BUN) run typecheck && $(BUN) run test && $(BUN) run check
+
+atlas-serve: atlas
+	@cd tools/atlas && $(BUN) run serve
