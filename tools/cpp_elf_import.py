@@ -224,13 +224,14 @@ MATCHED_STATUSES = ("EXACT", "RELOC")
 NEAR_MISS_STATUSES = ("NEAR_MATCHING", "SIZE_MISMATCH", "STUB")
 
 
-def load_rebrew_statuses(toml_path: Path | None) -> dict[int, tuple[str, str]]:
+def load_rebrew_statuses(toml_path: Path | None, thumb: bool = True) -> dict[int, tuple[str, str]]:
     """Return ``{va: (status, kind)}`` from a ``rebrew-functions.toml`` file.
 
-    VA keys are Thumb-cleared (``& ~1``) to match ``load_rebrew_rows`` and
-    ARM symbol lookup in ``extract_tus``; an odd key (0x...1) would otherwise
-    silently miss its function and downgrade a matched/near-miss row to
-    UNMATCHED. Top-level ``status`` stays authoritative: a STUB row whose
+    With ``thumb``, VA keys are Thumb-cleared (``& ~1``) to match
+    ``load_rebrew_rows`` and ARM symbol lookup in ``extract_tus``. Pass False
+    for other architectures, where functions may start at odd addresses.
+    With the wrong setting an odd key silently misses its function and
+    downgrades a matched/near-miss row to UNMATCHED. Top-level ``status`` stays authoritative: a STUB row whose
     nested verification measured EXACT is still a near miss until
     ``rebrew test`` (without ``--no-promote``) promotes it.
     """
@@ -242,9 +243,11 @@ def load_rebrew_statuses(toml_path: Path | None) -> dict[int, tuple[str, str]]:
         if not isinstance(val, dict) or "." not in key or ".verification" in key:
             continue
         try:
-            va = int(key.split(".", 1)[1], 16) & ~1
+            va = int(key.split(".", 1)[1], 16)
         except ValueError:
             continue
+        if thumb:
+            va &= ~1
         st = str(val.get("status", "UNKNOWN"))
         out[va] = (st, _row_kind(val))
     return out
@@ -2092,7 +2095,7 @@ def main() -> int:
 
     with ELFImage(args.elf) as img:
         if args.cmd == "summary":
-            statuses = load_rebrew_statuses(args.rebrew_toml)
+            statuses = load_rebrew_statuses(args.rebrew_toml, thumb=img.is_arm)
             tus = extract_tus(img, statuses, demangle=False)
             classes = extract_classes(img)
             qt_metas = extract_qt4_metaobjects(img)
@@ -2133,7 +2136,7 @@ def main() -> int:
             return 0
 
         if args.cmd == "tus":
-            statuses = load_rebrew_statuses(args.rebrew_toml)
+            statuses = load_rebrew_statuses(args.rebrew_toml, thumb=img.is_arm)
             tus = extract_tus(img, statuses, file_filter=args.filter, demangle=bool(args.emit_skeletons or args.json))
             tus.sort(key=lambda t: -(t.total_bytes - t.matched_bytes))
             if args.emit_skeletons:
@@ -2215,7 +2218,7 @@ def main() -> int:
             return 0
 
         if args.cmd == "consolidate":
-            statuses = load_rebrew_statuses(args.rebrew_toml)
+            statuses = load_rebrew_statuses(args.rebrew_toml, thumb=img.is_arm)
             rows = load_rebrew_rows(args.rebrew_toml)
             src_dir = args.src_dir
             if src_dir is None and args.rebrew_toml is not None:
@@ -2307,7 +2310,7 @@ def main() -> int:
             return 0
 
         if args.cmd == "next":
-            statuses = load_rebrew_statuses(args.rebrew_toml)
+            statuses = load_rebrew_statuses(args.rebrew_toml, thumb=img.is_arm)
             tus = extract_tus(img, statuses, file_filter=args.filter, demangle=True)
             want = tuple(args.statuses) if args.statuses else ("UNMATCHED",)
             cands = build_candidate_queue(

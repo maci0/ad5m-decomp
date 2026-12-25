@@ -102,7 +102,7 @@ import-firmwareexe-meta:
 	@$(PYTHON) tools/cpp_elf_import.py dwarf original/firmwareexe-rebrew/firmwareExe --emit-header lab/firmwareexe-rebrew/include/dwarf_types.h > /dev/null
 
 test-release:
-	@$(PYTEST) -q tests/release/test_ad5m_tools.py tests/release/test_stock_boot_img.py tests/release/test_stock_disk_image.py tests/release/test_cpp_elf_import.py
+	@$(PYTEST) -q tests/release/test_ad5m_tools.py tests/release/test_stock_boot_img.py tests/release/test_stock_disk_image.py tests/release/test_cpp_elf_import.py tools/test_consolidate_tus.py
 
 diagrams:
 	@$(PYTHON) tools/docs/render-diagrams.py

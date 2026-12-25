@@ -29,6 +29,7 @@ import importlib.util
 _spec = importlib.util.spec_from_file_location("cpp_elf_import", TOOL)
 assert _spec is not None and _spec.loader is not None
 mod = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = mod  # dataclasses look the module up while it loads
 _spec.loader.exec_module(mod)
 
 O2 = "-march=armv7-a -O2"
@@ -84,6 +85,11 @@ class TestNearMissVisibility:
         st = mod.load_rebrew_statuses(p)
         assert st[0x1000] == ("RELOC", "FUNCTION")
         assert st[0x2000] == ("STUB", "FUNCTION")
+
+    def test_odd_address_kept_without_thumb(self, tmp_path: Path):
+        p = tmp_path / "t.toml"
+        p.write_text('["SAMPLE.0x00401159"]\nstatus = "EXACT"\n', encoding="utf-8")
+        assert list(mod.load_rebrew_statuses(p, thumb=False)) == [0x401159]
 
     def test_near_miss_counts_and_skeleton_exclusion(self, tmp_path: Path):
         tu = mod.TranslationUnit(file="x.cpp", functions=[
