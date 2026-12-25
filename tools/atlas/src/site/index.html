@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>AD5M Atlas: a 3D printer's firmware, drawn as a chip</title>
+    <meta name="description" content="A map of the software in the FlashForge Adventurer 5M Pro 3D printer. Each function is one cell of a chip. You can also run the printer's state machines and look up its memory maps." />
+    <meta name="theme-color" content="#11080d" />
+    <meta name="color-scheme" content="dark" />
+    <meta property="og:title" content="AD5M Atlas" />
+    <meta property="og:description" content="The firmware of a 3D printer, drawn as a chip. Each cell is one function, colored where matching source exists." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://maci0.github.io/ad5m-decomp/" />
+    <meta property="og:image" content="https://maci0.github.io/ad5m-decomp/brand/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="brand/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <a class="brand" href="#/" aria-label="AD5M Atlas, home">
+        <img src="brand/mark.svg" width="30" height="30" alt="" />
+        <span>AD5M Atlas</span>
+      </a>
+      <nav id="nav" class="nav" aria-label="Main"></nav>
+      <button id="find" class="find" type="button" aria-haspopup="dialog">
+        <span class="find-icon"></span><span class="find-text">Search</span><kbd>/</kbd>
+      </button>
+      <button id="burger" class="burger" type="button" aria-haspopup="dialog" aria-label="Menu"></button>
+    </header>
+    <main id="main" tabindex="-1">
+      <noscript><p class="page">The atlas draws its maps with JavaScript. The same data is in the <a href="https://github.com/maci0/ad5m-decomp">repository</a>.</p></noscript>
+    </main>
+    <div id="toasts" class="toasts" role="status"></div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
