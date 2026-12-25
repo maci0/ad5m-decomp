@@ -1,5 +1,5 @@
 #!/bin/sh
-# /etc/init.d/rcS — System startup script for AD5M / 5M Pro open stock-ABI rootfs.
+# /etc/init.d/rcS: System startup script for AD5M / 5M Pro open stock-ABI rootfs.
 # Clean replacement for stock Tina rcS: preserves MAC provisioning, S??* init
 # ordering, tinyalsa audio routing, OpenSSL SONAME symlinks, and /opt/auto_run.sh
 # while omitting unused vendor daemons and cloud telemetry.

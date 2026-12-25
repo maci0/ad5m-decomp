@@ -13,7 +13,7 @@ BUN ?= bun
         atlas atlas-deps atlas-check atlas-serve
 
 help:
-	@echo "maci0/ad5m-decomp — Stock Firmware Decompilation & Rebuild"
+	@echo "maci0/ad5m-decomp: Stock Firmware Decompilation & Rebuild"
 	@echo ""
 	@echo "Setup targets:"
 	@echo "  make setup                  Init submodules, stage Qt 4.8.6 headers, install lab toolchains & rebrew/pytest"

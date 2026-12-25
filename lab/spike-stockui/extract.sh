@@ -24,7 +24,7 @@ done
 
 # Confirm extracted/ is gitignored via git check-ignore.
 if ! git -C "${REPO_ROOT}" check-ignore -q "lab/spike-stockui/extracted/firmwareExe"; then
-    die "lab/spike-stockui/extracted/ is NOT gitignored — add 'extracted/' to lab/spike-stockui/.gitignore before extracting!"
+    die "lab/spike-stockui/extracted/ is NOT gitignored; add 'extracted/' to lab/spike-stockui/.gitignore before extracting!"
 fi
 log "Confirmed: lab/spike-stockui/extracted/ is gitignored."
 
@@ -49,7 +49,7 @@ if [ -f "${FW_EXE}" ]; then
     record "${EXTRACTED}/firmwareExe" "${FW_EXE}"
     log "  firmwareExe: $(du -sh "${EXTRACTED}/firmwareExe" | cut -f1)  $(file "${EXTRACTED}/firmwareExe" | cut -d: -f2 | sed 's/^ //')"
 else
-    warn "firmwareExe not found at ${FW_EXE} — will try loop mount"
+    warn "firmwareExe not found at ${FW_EXE}; will try loop mount"
 fi
 
 # Step 2: env.cfg + ffstartup.cfg from fw-analysis
@@ -81,14 +81,14 @@ cleanup_loop() {
 }
 
 if [ "${SKIP_LOOP_MOUNT}" = "1" ]; then
-    warn "SKIP_LOOP_MOUNT=1 — skipping loop mount; Qt/tslib libs will not be extracted."
+    warn "SKIP_LOOP_MOUNT=1: skipping loop mount; Qt/tslib libs will not be extracted."
 elif [ ! -f "${ROOTFS_IMG}" ]; then
-    warn "stock-rootfs.ext4 not found at ${ROOTFS_IMG} — skipping Qt/tslib extraction."
+    warn "stock-rootfs.ext4 not found at ${ROOTFS_IMG}; skipping Qt/tslib extraction."
 elif [ "$(id -u)" -ne 0 ]; then
-    warn "Not running as root — loop mount requires sudo.  Re-run with: sudo $0"
+    warn "Not running as root: loop mount requires sudo.  Re-run with: sudo $0"
     warn "Skipping Qt/tslib lib extraction."
 elif ! command -v losetup >/dev/null 2>&1 || ! command -v mountpoint >/dev/null 2>&1; then
-    warn "losetup/mountpoint not found on PATH — skipping Qt/tslib lib extraction."
+    warn "losetup/mountpoint not found on PATH; skipping Qt/tslib lib extraction."
     warn "Install util-linux and re-run with: sudo $0"
 else
     trap cleanup_loop EXIT INT TERM
@@ -165,7 +165,7 @@ fi
 
 # Step 4: verify firmwareExe extracted (fail closed) and print summary
 if [ ! -f "${EXTRACTED}/firmwareExe" ]; then
-    die "firmwareExe was not extracted from any source (fw-analysis or rootfs) — check FW_ANALYSIS_DIR / ROOTFS_IMG"
+    die "firmwareExe was not extracted from any source (fw-analysis or rootfs); check FW_ANALYSIS_DIR / ROOTFS_IMG"
 fi
 log ""
 log "=== Extraction complete ==="
@@ -185,4 +185,4 @@ log "Manifest:"
 sed 's/^/  /' "${EXTRACTED}/manifest.txt"
 
 log ""
-log "IMPORTANT: ${EXTRACTED}/ is gitignored — do NOT commit blobs."
+log "IMPORTANT: ${EXTRACTED}/ is gitignored: do NOT commit blobs."

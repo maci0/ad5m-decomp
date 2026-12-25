@@ -5,16 +5,16 @@ Extracts structural metadata from unstripped (or partially DWARF-annotated) ELF
 binaries (such as FlashForge's ``firmwareExe``) that Rebrew does not yet import
 automatically:
 
-  1. ``tus``      — ``STT_FILE`` translation unit grouping + Rebrew coverage map
+  1. ``tus``:      ``STT_FILE`` translation unit grouping + Rebrew coverage map
                     + optional per-TU ``.cpp`` skeleton scaffolding.
-  2. ``classes``  — Itanium C++ ABI RTTI (``_ZTI*`` inheritance & base offsets),
+  2. ``classes``:  Itanium C++ ABI RTTI (``_ZTI*`` inheritance & base offsets),
                     vtables (``_ZTV*`` slot layouts), demangled method inventory,
                     and optional C++ ``.h`` class header scaffolding.
-  3. ``qt-meta``  — Qt 4 ``QMetaObject`` (``staticMetaObject``) parser extracting
+  3. ``qt-meta``:  Qt 4 ``QMetaObject`` (``staticMetaObject``) parser extracting
                     superclass, signals, slots, properties, enums, and classinfo.
-  4. ``dwarf``    — DWARF ``.debug_info`` struct/typedef/prototype extractor.
-  5. ``summary``  — Combined high-level inventory of all four metadata sources.
-  6. ``consolidate`` — Read-only plan for folding fragmented reconstructed
+  4. ``dwarf``:    DWARF ``.debug_info`` struct/typedef/prototype extractor.
+  5. ``summary``:  Combined high-level inventory of all four metadata sources.
+  6. ``consolidate``: Read-only plan for folding fragmented reconstructed
                     sources (``ff_batch*_*.cpp`` / ``lib_batch*_*.cpp``) back
                     into their original class/TU-owned files. Groups matched
                     functions by original ``STT_FILE`` TU, splits moc TU
@@ -23,7 +23,7 @@ automatically:
                     and unbound VAs, and emits the exact ``rebrew source
                     rehome`` commands plus per-target verification commands.
                     Never edits sources, metadata, or the toml itself.
-  7. ``next``       — Ranked unmatched first-party candidate queue for the
+  7. ``next``:       Ranked unmatched first-party candidate queue for the
                     matching lanes: demangled-owner library filter (Qt /
                     libstdc++ templates / boost / Json / mqtt / AlibabaCloud
                     OSS / paho C / rtmp / zlib / libqrencode), clone-suffix
@@ -609,11 +609,11 @@ def build_candidate_queue(
 ) -> list[Candidate]:
     """Ranked first-party unmatched candidates, smallest-owner-cluster first.
 
-    Excludes library TUs/owners, GCC clone suffixes (``.isra.N`` etc. —
+    Excludes library TUs/owners, GCC clone suffixes (``.isra.N`` etc.;
     compiler-generated, never a hand-matchable body), and
     ``_GLOBAL__sub_I`` initializers. Ranking: owner-cluster candidate
     count descending (cohesive class clusters first, per the matching
-    brief), then size ascending, then VA — so ``--limit 40`` yields one
+    brief), then size ascending, then VA, so ``--limit 40`` yields one
     class's small methods rather than 40 unrelated singletons.
     """
     cands: list[Candidate] = []

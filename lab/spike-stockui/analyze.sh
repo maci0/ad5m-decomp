@@ -17,7 +17,7 @@ for tool in file readelf strings nm c++filt python3; do
     command -v "${tool}" >/dev/null 2>&1 || die "required tool not found on PATH: ${tool} (install binutils / file)"
 done
 
-[ -f "${FW_EXE}" ] || die "firmwareExe not found at ${FW_EXE} — run extract.sh first."
+[ -f "${FW_EXE}" ] || die "firmwareExe not found at ${FW_EXE}; run extract.sh first."
 
 echo "============================================================"
 echo " firmwareExe Static Analysis"
@@ -108,18 +108,18 @@ h2 "Launch arguments (from ffstartup.cfg AppArgs)"
 grep -E '(AppArgs|AppName|EnvFile)' "${SCRIPT_DIR}/extracted/ffstartup.cfg" 2>/dev/null || true
 
 h2 "Required devices"
-echo "  /dev/fb0         — framebuffer (LinuxFB backend, 480×800 portrait)"
-echo "  /dev/input/event0 — touchscreen (tslib calibration via TSLIB_TSDEVICE)"
+echo "  /dev/fb0:         framebuffer (LinuxFB backend, 480×800 portrait)"
+echo "  /dev/input/event0: touchscreen (tslib calibration via TSLIB_TSDEVICE)"
 echo ""
 echo "  NOTE: env.cfg declares QT_QPA_PLATFORM=linuxfb:tty=/dev/fb0:size=480x800"
 echo "  (device is 480 wide x 800 tall portrait, rotated by hardware)"
-echo "  Our qemu virtio-gpu fb is 800x480 landscape — rotation mismatch."
+echo "  Our qemu virtio-gpu fb is 800x480 landscape: rotation mismatch."
 echo "  QWS_DISPLAY=transformed:rot0:LinuxFB:... suggests no rotation applied,"
 echo "  meaning the app was designed for a 480x800 physical screen."
 echo "  If qemu fb is 800x480 the UI may render upside-down / clipped."
 
 h1 "6. ADDITIONAL DEPENDENCIES"
-h2 "NIM SDK (Netease IM — cloud chat SDK)"
+h2 "NIM SDK (Netease IM, cloud chat SDK)"
 strings "${FW_EXE}" | grep -iE '(nim_client|nim_subscribe|AppClient|appclient url)' | grep -vE '_ZN|_ZT' | sort -u | head -10 || true
 echo "  (libnim.so, libnim_chatroom.so = Netease IM cloud SDK for live camera/chat)"
 
@@ -128,7 +128,7 @@ strings "${FW_EXE}" | grep -E '(rtmp://|libav|ffmpeg|mjpg|:8080)' | grep -vE '_Z
 
 h2 "SSL/Crypto (OpenSSL 1.0.x)"
 readelf -d "${FW_EXE}" 2>/dev/null | grep NEEDED | grep -E '(ssl|crypto)' | awk '{print $5}' | tr -d '[]' || true
-echo "  (requires OpenSSL 1.0.x — incompatible with modern 1.1/3.x default builds)"
+echo "  (requires OpenSSL 1.0.x; incompatible with modern 1.1/3.x default builds)"
 
 h1 "7. KLIPPY SOCKET DISCOVERY MECHANISM"
 h2 "Socket existence check"

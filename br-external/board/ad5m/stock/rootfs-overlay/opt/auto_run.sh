@@ -1,5 +1,5 @@
 #!/bin/sh
-# /opt/auto_run.sh — AD5M / 5M Pro userspace bring-up, USB recovery hook, and launcher.
+# /opt/auto_run.sh: AD5M / 5M Pro userspace bring-up, USB recovery hook, and launcher.
 # Clean open-source replacement for stock auto_run.sh:
 #   1. fsck.ext4 + mount /dev/mmcblk0p7 -> /data
 #   2. Load RTL8821CU Wi-Fi module (8821cu.ko)

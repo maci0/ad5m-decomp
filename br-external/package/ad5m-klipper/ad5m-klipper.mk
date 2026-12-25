@@ -1,6 +1,6 @@
 ################################################################################
 #
-# ad5m-klipper — Pinned upstream Klipper v0.11.0 for AD5M stock-ABI p6 rootfs
+# ad5m-klipper: Pinned upstream Klipper v0.11.0 for AD5M stock-ABI p6 rootfs
 #
 ################################################################################
 

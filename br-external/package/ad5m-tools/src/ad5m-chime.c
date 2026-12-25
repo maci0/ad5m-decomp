@@ -1,5 +1,5 @@
 /*
- * ad5m-chime — Clean-room open-source replacement for FlashForge's `play`
+ * ad5m-chime: Clean-room open-source replacement for FlashForge's `play`
  * completion chime utility.
  *
  * Synthesizes a 3-note ascending update-complete arpeggio (C5-E5-G5) using a

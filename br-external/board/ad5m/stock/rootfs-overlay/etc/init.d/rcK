@@ -1,5 +1,5 @@
 #!/bin/sh
-# /etc/init.d/rcK — Stop all init scripts in /etc/init.d in reverse numerical order.
+# /etc/init.d/rcK: Stop all init scripts in /etc/init.d in reverse numerical order.
 
 # Collect S??* in ascending glob order, then replay in reverse.
 # Avoids `ls` output parsing (word-splitting breaks names with spaces).

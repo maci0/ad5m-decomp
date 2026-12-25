@@ -1,5 +1,5 @@
 /*
- * ffstartup-compat — Clean-room open-source replacement for FlashForge's
+ * ffstartup-compat: Clean-room open-source replacement for FlashForge's
  * ffstartup-arm launcher and process supervisor.
  *
  * Reads /opt/PROGRAM/ffstartup.cfg, resolves the newest semantic version

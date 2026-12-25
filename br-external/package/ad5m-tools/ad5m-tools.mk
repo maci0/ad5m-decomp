@@ -1,6 +1,6 @@
 ################################################################################
 #
-# ad5m-tools — Clean-room open-source AD5M/5M Pro userspace helpers
+# ad5m-tools: Clean-room open-source AD5M/5M Pro userspace helpers
 #
 ################################################################################
 

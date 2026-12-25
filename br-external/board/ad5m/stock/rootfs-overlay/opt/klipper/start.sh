@@ -1,5 +1,5 @@
 #!/bin/sh
-# /opt/klipper/start.sh — Launch Klipper host (klippy.py) on AD5M / 5M Pro.
+# /opt/klipper/start.sh: Launch Klipper host (klippy.py) on AD5M / 5M Pro.
 
 KLIPPER_DIR="/opt/klipper"
 KLIPPY_PY="${KLIPPER_DIR}/klippy/klippy.py"

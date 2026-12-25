@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""nations-isp — Clean-room open-source replacement for FlashForge's
+"""nations-isp: Clean-room open-source replacement for FlashForge's
 NationsCommand (Nationstech N32G45x USART ROM bootloader ISP flasher).
 
 Implements the standard Nationstech N32G45x / AN3155 USART ROM bootloader

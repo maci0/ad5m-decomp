@@ -1,5 +1,5 @@
 #!/bin/sh
-# /bin/create-rsa.sh — Generate a per-device RSA keypair (key.priv / key.pub).
+# /bin/create-rsa.sh: Generate a per-device RSA keypair (key.priv / key.pub).
 # Usage: create-rsa.sh [output_dir]   (defaults to /opt)
 
 set -e

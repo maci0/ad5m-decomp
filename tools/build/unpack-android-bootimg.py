@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""unpack-android-bootimg.py — stdlib-only Android boot-image v0 unpacker.
+"""unpack-android-bootimg.py: stdlib-only Android boot-image v0 unpacker.
 
 Unpacks AD5M Pro mmcblk0p4 (`header_version == 0`, stock U-Boot 2018.05) into
 <outdir>/{kernel,ramdisk,second,bootimg.cfg}.

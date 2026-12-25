@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""eboard-iap — Clean-room open-source replacement for FlashForge's IAPCommand
+"""eboard-iap: Clean-room open-source replacement for FlashForge's IAPCommand
 (Intel-HEX parser + XMODEM-1K serial IAP flasher for the Eboard N32G455).
 
 Speaks the verified stock FlashForge Eboard IAP wire protocol (115200 8E1):

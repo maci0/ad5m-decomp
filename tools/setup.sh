@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# tools/setup.sh — Reproducible workspace setup for maci0/ad5m-decomp.
+# tools/setup.sh: Reproducible workspace setup for maci0/ad5m-decomp.
 #
 # Subcommands:
 #   all                  Initialize shallow submodules, stage Qt 4.8.6 headers, and check environment (default)

@@ -1,5 +1,5 @@
 #!/bin/sh
-# /opt/klipper/usb_map.sh — Ensure deterministic device permissions and symlinks
+# /opt/klipper/usb_map.sh: Ensure deterministic device permissions and symlinks
 # for AD5M mainboard MCU (/dev/ttyS5) and toolhead Eboard MCU (/dev/ttyS1).
 
 MAINBOARD_UART="/dev/ttyS5"

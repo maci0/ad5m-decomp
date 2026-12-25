@@ -1,5 +1,5 @@
 #!/bin/sh
-# /bin/wifi_reconnect — wpa_cli action script invoked as:
+# /bin/wifi_reconnect: wpa_cli action script invoked as:
 #   wpa_cli -a /bin/wifi_reconnect -i wlan0
 # Maintains /var/run/wifi_connected marker file on association state changes.
 
