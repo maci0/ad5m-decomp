@@ -147,12 +147,52 @@ def main() -> int:
         check=True,
     ).stdout
 
+    # Decode .plt entries -> GOT relocation symbols so blx <_init+0x...> resolves cleanly
+    plt_to_sym: dict[int, str] = {}
+    try:
+        rel_out = subprocess.run(
+            [str(OBJDUMP), "-R", str(STOCK_ELF)],
+            text=True, capture_output=True, check=True,
+        ).stdout
+        got_to_sym: dict[int, str] = {}
+        for rl in rel_out.splitlines():
+            if "R_ARM_JUMP_SLOT" in rl:
+                rp = rl.split()
+                if len(rp) >= 3:
+                    got_to_sym[int(rp[0], 16)] = rp[2]
+        plt_out = subprocess.run(
+            [str(OBJDUMP), "-d", "-j", ".plt", str(STOCK_ELF)],
+            text=True, capture_output=True, check=True,
+        ).stdout
+        plines = plt_out.splitlines()
+        for pi, pl in enumerate(plines):
+            pm = re.match(r"^\s*([0-9a-f]+):\s+[0-9a-f]+\s+add\s+ip,\s*pc,\s*#(\d+)", pl)
+            if pm and pi + 2 < len(plines):
+                pva = int(pm.group(1), 16)
+                imm1 = int(pm.group(2))
+                l2, l3 = plines[pi + 1], plines[pi + 2]
+                m2h = re.search(r";\s*0x([0-9a-f]+)", l2)
+                m2d = re.search(r"add\s+ip,\s*ip,\s*#(\d+)", l2)
+                imm2 = int(m2h.group(1), 16) if m2h else (int(m2d.group(1)) if m2d else 0)
+                m3 = re.search(r"ldr\s+pc,\s*\[ip,\s*#(\d+)\]!", l3)
+                if m3:
+                    got = pva + 8 + imm1 + imm2 + int(m3.group(1))
+                    if got in got_to_sym:
+                        plt_to_sym[pva] = got_to_sym[got]
+    except Exception:
+        pass
+
     lines = dis.splitlines()
     raw_syms = [sym]
     for line in lines:
         m = re.search(r"<([^>+]+)", line)
         if m:
             raw_syms.append(m.group(1))
+        mb = re.search(r"\bblx?\s+([0-9a-fA-F]+)\s", line)
+        if mb:
+            tva = int(mb.group(1), 16)
+            if tva in plt_to_sym:
+                raw_syms.append(plt_to_sym[tva])
     dem = batch_demangle(raw_syms)
 
     # Track movw/movt register values & literal pool loads
@@ -181,10 +221,13 @@ def main() -> int:
             subs.append(f"+0x{off:x}: {mnem} {ops}")
 
         if mnem in ("bl", "bl.w", "blx"):
-            ms = re.search(r"<([^>+]+)", ops)
-            if ms:
-                target_sym = ms.group(1)
+            mt = re.match(r"([0-9a-fA-F]+)\s+<([^>+]+)", ops)
+            if mt:
+                tva = int(mt.group(1), 16)
+                target_sym = plt_to_sym.get(tva, mt.group(2))
                 dm = dem.get(target_sym, target_sym)
+                if tva in plt_to_sym:
+                    dm = f"{dm}@plt"
                 call_counts[dm] += 1
                 notes.append(f"CALL {dm}")
 
@@ -223,7 +266,11 @@ def main() -> int:
         suffix = f"   ; {' | '.join(notes)}" if notes else ""
         annotated_lines.append(f"+0x{off:04x} ({addr:08x}): {mnem:8s} {ops}{suffix}")
 
-    has_eh = any("__cxa_end_cleanup" in k for k in call_counts)
+    has_eh = any(
+        tok in k
+        for k in call_counts
+        for tok in ("__cxa_end_cleanup", "__cxa_begin_catch", "std::terminate")
+    )
     outline_map = [
         ("QString::~QString()", "REBREW_OUTLINE_QSTRING_DTOR"),
         ("QByteArray::~QByteArray()", "REBREW_OUTLINE_QBYTEARRAY_DTOR"),
