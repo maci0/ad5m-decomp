@@ -425,8 +425,12 @@ public:
     inline QT_ASCII_CAST_WARN_CONSTRUCTOR QString(const QByteArray &a)
         : d(fromAscii_helper(a.constData(), qstrnlen(a.constData(), a.size())))
     {}
+#ifndef REBREW_OUTLINE_QSTRING_ASSIGN_CSTR
     inline QT_ASCII_CAST_WARN QString &operator=(const char *ch)
     { return (*this = fromAscii(ch)); }
+#else
+    QT_ASCII_CAST_WARN QString &operator=(const char *ch);
+#endif
     inline QT_ASCII_CAST_WARN QString &operator=(const QByteArray &a)
     { return (*this = fromAscii(a.constData(), qstrnlen(a.constData(), a.size()))); }
     inline QT_ASCII_CAST_WARN QString &operator=(char c)
@@ -489,7 +493,11 @@ public:
 
 #ifndef QT_NO_STL
     static inline QString fromStdString(const std::string &s);
+#ifndef REBREW_OUTLINE_QSTRING_TOSTDSTRING
     inline std::string toStdString() const;
+#else
+    std::string toStdString() const;
+#endif
 # ifdef qdoc
     static inline QString fromStdWString(const std::wstring &s);
     inline std::wstring toStdWString() const;
@@ -1024,17 +1032,29 @@ inline int QByteArray::findRev(const QString &s, int from) const
 #endif // QT_NO_CAST_TO_ASCII
 
 #if !defined(QT_USE_FAST_OPERATOR_PLUS) && !defined(QT_USE_QSTRINGBUILDER)
+#ifndef REBREW_OUTLINE_QSTRING_PLUS_QSTR
 inline const QString operator+(const QString &s1, const QString &s2)
 { QString t(s1); t += s2; return t; }
+#else
+const QString operator+(const QString &s1, const QString &s2);
+#endif
 inline const QString operator+(const QString &s1, QChar s2)
 { QString t(s1); t += s2; return t; }
 inline const QString operator+(QChar s1, const QString &s2)
 { QString t(s1); t += s2; return t; }
 #  ifndef QT_NO_CAST_FROM_ASCII
+#ifndef REBREW_OUTLINE_QSTRING_PLUS_CSTR
 inline QT_ASCII_CAST_WARN const QString operator+(const QString &s1, const char *s2)
 { QString t(s1); t += QString::fromAscii(s2); return t; }
+#else
+QT_ASCII_CAST_WARN const QString operator+(const QString &s1, const char *s2);
+#endif
+#ifndef REBREW_OUTLINE_CSTR_PLUS_QSTRING
 inline QT_ASCII_CAST_WARN const QString operator+(const char *s1, const QString &s2)
 { QString t = QString::fromAscii(s1); t += s2; return t; }
+#else
+QT_ASCII_CAST_WARN const QString operator+(const char *s1, const QString &s2);
+#endif
 inline QT_ASCII_CAST_WARN const QString operator+(char c, const QString &s)
 { QString t = s; t.prepend(QChar::fromAscii(c)); return t; }
 inline QT_ASCII_CAST_WARN const QString operator+(const QString &s, char c)
@@ -1047,8 +1067,10 @@ inline QT_ASCII_CAST_WARN const QString operator+(const QString &s, const QByteA
 #endif // QT_USE_QSTRINGBUILDER
 
 #ifndef QT_NO_STL
+#ifndef REBREW_OUTLINE_QSTRING_TOSTDSTRING
 inline std::string QString::toStdString() const
 { const QByteArray asc = toAscii(); return std::string(asc.constData(), asc.length()); }
+#endif
 
 inline QString QString::fromStdString(const std::string &s)
 { return fromAscii(s.data(), int(s.size())); }

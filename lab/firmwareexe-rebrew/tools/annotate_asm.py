@@ -224,11 +224,32 @@ def main() -> int:
         annotated_lines.append(f"+0x{off:04x} ({addr:08x}): {mnem:8s} {ops}{suffix}")
 
     has_eh = any("__cxa_end_cleanup" in k for k in call_counts)
+    outline_map = [
+        ("QString::~QString()", "REBREW_OUTLINE_QSTRING_DTOR"),
+        ("QByteArray::~QByteArray()", "REBREW_OUTLINE_QBYTEARRAY_DTOR"),
+        ("QDebug::QDebug(QtMsgType)", "REBREW_OUTLINE_QDEBUG_CTOR"),
+        ("QDebug::~QDebug()", "REBREW_OUTLINE_QDEBUG_DTOR"),
+        ("QDebug::operator<<(char const*)", "REBREW_OUTLINE_QDEBUG_STR"),
+        ("QDebug::operator<<(QString const&)", "REBREW_OUTLINE_QDEBUG_QSTR"),
+        ("QDebug::operator<<(int)", "REBREW_OUTLINE_QDEBUG_INT"),
+        ("QString::toStdString() const", "REBREW_OUTLINE_QSTRING_TOSTDSTRING"),
+        ("operator+(QString const&, char const*)", "REBREW_OUTLINE_QSTRING_PLUS_CSTR"),
+        ("operator+(char const*, QString const&)", "REBREW_OUTLINE_CSTR_PLUS_QSTRING"),
+        ("operator+(QString const&, QString const&)", "REBREW_OUTLINE_QSTRING_PLUS_QSTR"),
+        ("QString::operator=(char const*)", "REBREW_OUTLINE_QSTRING_ASSIGN_CSTR"),
+    ]
+    rec_defs = [f"-D{macro}" for cname, macro in outline_map if call_counts.get(cname, 0) > 0]
+    rec_line = (
+        f"-Iinclude/qt_outline_overrides {' '.join(rec_defs)}"
+        if rec_defs
+        else "(none needed)"
+    )
     header = [
         f"=== {dem.get(sym, sym)} ===",
         f"VA: 0x{va:08x}  Size: {size} B  Symbol: {sym}",
         f"Prologue: {', '.join(pushes) or 'none'}  |  Stack: {', '.join(subs) or 'none'}",
         f"Exceptions: {'YES (__cxa_end_cleanup present -> do NOT use -fno-exceptions)' if has_eh else 'NO'}",
+        f"Recommended qt_outline flags: {rec_line}",
         f"Total calls: {sum(call_counts.values())} ({len(call_counts)} unique)",
         "",
         "--- .rodata Strings ---",
