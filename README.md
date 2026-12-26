@@ -16,24 +16,24 @@ The work is clean-room and covers the stock firmware and OS image for the printe
 
 | Part | What it does | Rebuilt | State |
 |---|---|---:|---|
-| [`firmwareExe`](lab/firmwareexe-rebrew/README.md) | Touchscreen UI, cloud, Wi-Fi, camera, updates, Klipper host bridge | 18,664 / 18,989 functions (98.29%) | In progress, 325 to match |
+| [`firmwareExe`](lab/firmwareexe-rebrew/README.md) | Touchscreen UI, cloud, Wi-Fi, camera, updates, Klipper host bridge | 18,668 / 18,989 functions (98.31%) | In progress, 321 to match |
 | [First-party tools](lab/tools-rebrew/README.md) | Buzzer, UART diagnostics, MCU flashing, supervisor | 271 / 271 functions | Complete |
 | [OP-TEE](lab/optee-rebrew/README.md) | Secure boot, crypto, keybox, power standby | 300,248 / 300,248 B | Complete |
 | [Motion MCUs](lab/mcu-rebrew/README.md) | Klipper v0.11 on the mainboard and extruder board | 72,420 / 72,420 B | Complete |
 | [Extruder bootloader](lab/eboard-iap-rebrew/README.md) | Factory 64-KiB bootloader that takes firmware updates over serial (IAP) | 9,356 / 9,356 B | Complete |
 | [HiFi4 DSP](lab/dsp-rebrew/README.md) | FreeRTOS firmware for the audio core, unused at printer runtime | 261,240 / 261,240 B | Complete |
 
-By size, `firmwareExe` is at 2,829,482 of 3,559,576 B of machine code in `.text` (79.49%). A function can match in two ways:
+By size, `firmwareExe` is at 2,834,266 of 3,559,576 B of machine code in `.text` (79.62%). A function can match in two ways:
 
 - EXACT (4,130 functions): every byte is the same.
-- RELOC (14,534 functions): the instructions are the same, but addresses are not compared, so a call target or string can still be wrong. [An audit compares them](lab/firmwareexe-rebrew/README.md#what-reloc-does-not-check) for 6,945 functions.
+- RELOC (14,538 functions): the instructions are the same, but addresses are not compared, so a call target or string can still be wrong. [An audit compares them](lab/firmwareexe-rebrew/README.md#what-reloc-does-not-check) for 6,945 functions.
 
 Everything around these parts, from boot0 and U-Boot to the kernel, partitions and libraries, is in the [status tracker](docs/board-notes/full-firmware-rebuild-tracker.md).
 
 <details>
 <summary>Targets, toolchains and checks</summary>
 
-- [`lab/firmwareexe-rebrew/`](lab/firmwareexe-rebrew/README.md): the Qt 4.8.6 GUI at `/opt/PROGRAM/firmwareExe` on `p6`, 9.95 MB with an unstripped `.symtab`. Built with Linaro GCC 4.9.4 (`4.9-2017.01`), Qt 4.8.6 and `eglibc 2.19`. 903 / 903 translation units compile. 6,967 linked functions (1,727,786 B) are spliced into a copy of the stock file, keeping stock operands where ours differ, so its SHA-256 `7cb00b58…` equals stock by construction. 29/29 `DT_NEEDED` libraries are satisfied.
+- [`lab/firmwareexe-rebrew/`](lab/firmwareexe-rebrew/README.md): the Qt 4.8.6 GUI at `/opt/PROGRAM/firmwareExe` on `p6`, 9.95 MB with an unstripped `.symtab`. Built with Linaro GCC 4.9.4 (`4.9-2017.01`), Qt 4.8.6 and `eglibc 2.19`. 906 / 906 translation units compile. 6,971 linked functions (1,732,570 B) are spliced into a copy of the stock file, keeping stock operands where ours differ, so its SHA-256 `7cb00b58…` equals stock by construction. 29/29 `DT_NEEDED` libraries are satisfied.
 - [`lab/tools-rebrew/`](lab/tools-rebrew/README.md): `play` 106/106 functions, `serial-test` 24/24, `NationsCommand` (flashes the mainboard MCU) 78/78, `IAPCommand` (flashes the extruder board MCU) 26/26 and the Go supervisor `ffstartup-arm` 37/37, all EXACT (5/5 binaries). Built with Linaro GCC 4.9.4 (`4.9-2017.01`) and Go `1.10.4` (`GOARM=5`).
 - [`lab/optee-rebrew/`](lab/optee-rebrew/README.md): `optee.bin` (300,248 B, 0 diffs, `7ccd7a54…`) and the SRAM program `standby.bin` (8,400 B), both in TOC1. 1,229/1,229 `.ARM.exidx` functions and 7/7 sections match, with 0 warnings. Built with Linaro GCC 5.3.1 (`arm-linux-gnueabi`, Thumb-2 / ARM).
 - [`lab/mcu-rebrew/`](lab/mcu-rebrew/README.md): two N32G455 images from one Klipper v0.11.0 tree that uses `#ifdef` for the differences. The mainboard (`ttyS5`) runs `Mainboard-20230831.bin`, 38,812 B, 334/334 functions, SHA-256 `8b5d42a7…`. The extruder board (`ttyS1`) runs `Eboard-20231012.hex`, 33,608 B, 300/300 functions, SHA-256 `fd56bf0b…`. Built with `gcc-arm-none-eabi` `10.3-2021.10` (`-O2 -fno-shrink-wrap -ffixed-r10`, Thumb-2) and the N32G45x SDK. [`build-stock-mcu.py`](lab/mcu-rebrew/build-stock-mcu.py) also builds `eboard_iap_64k.bin`, a clean-room GCC replacement for the extruder bootloader. It is 1,260 B, padded to 64 KiB.
