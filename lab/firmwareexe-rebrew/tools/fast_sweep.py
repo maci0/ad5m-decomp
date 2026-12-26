@@ -45,6 +45,8 @@ QT_OUTLINE_FLAGS: list[tuple[str, str]] = [
     ("QB", "-DREBREW_OUTLINE_QBYTEARRAY_DTOR"),
     ("QD", "-DREBREW_OUTLINE_QDEBUG_DTOR"),
     ("QDS", "-DREBREW_OUTLINE_QDEBUG_STR"),
+    ("QDQ", "-DREBREW_OUTLINE_QDEBUG_QSTR"),
+    ("QDC", "-DREBREW_OUTLINE_QDEBUG_CTOR"),
 ]
 TOOLCHAIN_BIN = (
     REPO_ROOT
@@ -516,6 +518,10 @@ def build_flag_matrix(
                 f"-ffunction-sections --param large-unit-insns=100 --param inline-unit-growth={n}",
             )
 
+    misp_vals = [15, 25, 35, 45] if mode == "quick" else [10, 15, 20, 25, 30, 35, 40, 45, 50]
+    for m in misp_vals:
+        add(f"misp={m}", f"--param max-inline-insns-single={m}")
+
     if mode == "full":
         for tog in ("-fno-schedule-insns2", "-fno-reorder-blocks", "-fno-tree-ch", "-fno-section-anchors"):
             for n in (10, 20, 30, 40):
@@ -531,10 +537,14 @@ def build_flag_matrix(
 # Parallel Worker
 # ---------------------------------------------------------------------------
 
+_CCACHE_BIN = "/usr/bin/ccache" if os.path.isfile("/usr/bin/ccache") else None
+
+
 def _worker_compile(args: tuple) -> list[SweepResult]:
     label, flags, compiler, src_path, tmp_dir, idx, targets = args
     obj_path = os.path.join(tmp_dir, f"obj_{idx:04d}.o")
-    cmd = [compiler, "-c", *shlex.split(flags), src_path, "-o", obj_path]
+    prefix = [_CCACHE_BIN] if _CCACHE_BIN else []
+    cmd = [*prefix, compiler, "-c", *shlex.split(flags), src_path, "-o", obj_path]
     proc = subprocess.run(cmd, cwd=str(LAB_DIR), capture_output=True, text=True)
     if proc.returncode != 0:
         err_line = (proc.stderr or "").strip().splitlines()

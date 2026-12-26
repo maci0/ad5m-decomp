@@ -140,24 +140,59 @@ def _va_to_file_offset(segments: list[tuple[int, int, int]], va: int) -> int | N
     return None
 
 
+OBJ_CACHE_DIR = BUILD_ROOT / "obj_cache"
+
+
+def _hash_include_tree() -> str:
+    """Hash all local lab include headers so any header edit invalidates cached objects."""
+    h = hashlib.sha256()
+    inc_dir = LAB_DIR / "include"
+    if inc_dir.is_dir():
+        for p in sorted(inc_dir.rglob("*")):
+            if p.is_file():
+                rel = str(p.relative_to(inc_dir)).encode("utf-8")
+                h.update(rel + b"\0" + p.read_bytes() + b"\0")
+    return h.hexdigest()[:16]
+
+
 def _compile_job(
     idx: int,
     fname: str,
     cflags: str,
     base_cflags: str,
     default_cflags: str,
-) -> tuple[int, Path | None, str]:
+    include_hash: str = "",
+    use_cache: bool = True,
+) -> tuple[int, Path | None, str, bool]:
     src_path = SRC_DIR / fname
     is_cpp = src_path.suffix in (".cpp", ".cc")
     compiler = TOOLCHAIN_BIN / ("arm-linux-gnueabi-g++" if is_cpp else "arm-linux-gnueabi-gcc")
-    obj_path = OBJ_DIR / f"{idx:03d}_{src_path.stem}.o"
-
     flags = shlex.split(base_cflags) + shlex.split(cflags if cflags else default_cflags)
+
+    if use_cache:
+        h = hashlib.sha256()
+        h.update(str(compiler).encode("utf-8") + b"\0")
+        h.update(" ".join(flags).encode("utf-8") + b"\0")
+        h.update(include_hash.encode("utf-8") + b"\0")
+        h.update(src_path.read_bytes())
+        cache_obj = OBJ_CACHE_DIR / f"{h.hexdigest()[:24]}.o"
+        if cache_obj.is_file() and cache_obj.stat().st_size > 0:
+            return idx, cache_obj, "", True
+        tmp_obj = OBJ_CACHE_DIR / f"{h.hexdigest()[:24]}.tmp.{os.getpid()}.{idx}.o"
+        cmd = [str(compiler), "-c", *flags, str(src_path), "-o", str(tmp_obj)]
+        proc = subprocess.run(cmd, cwd=str(LAB_DIR), capture_output=True, text=True)
+        if proc.returncode != 0:
+            tmp_obj.unlink(missing_ok=True)
+            return idx, None, f"compile failed ({fname}): {proc.stderr.strip()[:400]}", False
+        os.replace(tmp_obj, cache_obj)
+        return idx, cache_obj, "", False
+
+    obj_path = OBJ_DIR / f"{idx:03d}_{src_path.stem}.o"
     cmd = [str(compiler), "-c", *flags, str(src_path), "-o", str(obj_path)]
     proc = subprocess.run(cmd, cwd=str(LAB_DIR), capture_output=True, text=True)
     if proc.returncode != 0:
-        return idx, None, f"compile failed ({fname}): {proc.stderr.strip()[:400]}"
-    return idx, obj_path, ""
+        return idx, None, f"compile failed ({fname}): {proc.stderr.strip()[:400]}", False
+    return idx, obj_path, "", False
 
 
 def _reloc_byte_span(r_type: int) -> int:
@@ -395,6 +430,7 @@ def main() -> int:
     ap.add_argument("--verify", action="store_true", help="Run full post-link verification against stock firmwareExe")
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 4)), help="Parallel compile jobs")
     ap.add_argument("--output", type=Path, default=OUT_ELF, help="Output linked ELF path")
+    ap.add_argument("--no-cache", action="store_true", help="Disable content-addressed object cache and recompile all TUs")
     args = ap.parse_args()
 
     if not STOCK_ELF.is_file():
@@ -467,24 +503,34 @@ def main() -> int:
     print(f"[firmwareExe] Source selection: {fallback_count} via toml file= fallback, {skipped_no_source} skipped (no ADDRESS annotation, no toml file=)")
 
     OBJ_DIR.mkdir(parents=True, exist_ok=True)
+    OBJ_CACHE_DIR.mkdir(parents=True, exist_ok=True)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     args.output.parent.mkdir(parents=True, exist_ok=True)
 
+    use_cache = not args.no_cache
+    include_hash = _hash_include_tree() if use_cache else ""
+
     compiled_objs: dict[int, Path] = {}
     compile_errors: list[str] = []
+    cache_hits = 0
+    fresh_compiles = 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as ex:
         futs = [
-            ex.submit(_compile_job, i, fname, cf, base_cflags, default_cflags)
+            ex.submit(_compile_job, i, fname, cf, base_cflags, default_cflags, include_hash, use_cache)
             for i, ((fname, cf), _) in enumerate(job_list)
         ]
         for fut in concurrent.futures.as_completed(futs):
-            idx, obj_path, err = fut.result()
+            idx, obj_path, err, from_cache = fut.result()
             if obj_path is not None:
                 compiled_objs[idx] = obj_path
+                if from_cache:
+                    cache_hits += 1
+                else:
+                    fresh_compiles += 1
             else:
                 compile_errors.append(err)
 
-    print(f"[firmwareExe] Compiled {len(compiled_objs)}/{len(job_list)} object files ({len(compile_errors)} errors).")
+    print(f"[firmwareExe] Compiled {len(compiled_objs)}/{len(job_list)} object files ({cache_hits} cached, {fresh_compiles} compiled, {len(compile_errors)} errors).")
     if compile_errors:
         for e in compile_errors[:5]:
             print(f"  WARN: {e}", file=sys.stderr)
