@@ -151,16 +151,25 @@ def main() -> int:
         print(f"  0x{va:08x}  {sz:5d} B  {sym}")
 
     extra = shlex.split(args.extra) if args.extra else []
+    # Ensure -Iinclude/qt_outline_overrides always precedes upstream Qt4 include
+    base = list(BASE_CFLAGS)
+    if "-Iinclude/qt_outline_overrides" in extra:
+        extra = [x for x in extra if x != "-Iinclude/qt_outline_overrides"]
+        base = [
+            "-O2", "-std=gnu++11", "-ffunction-sections",
+            "-Iinclude/qt_outline_overrides", "-Iinclude",
+            "-I../../build/upstream-libs/qt-4.8.6/include",
+        ]
     configs: list[list[str]] = []
     # Plain baseline
-    configs.append(BASE_CFLAGS + extra)
+    configs.append(base + extra)
     # Fine IPA-budget sweep (large-unit-insns=lui, inline-unit-growth=min..max)
     for g in range(args.iug_min, args.iug_max + 1):
-        configs.append(BASE_CFLAGS + ["--param", f"large-unit-insns={args.lui}", "--param", f"inline-unit-growth={g}"] + extra)
+        configs.append(base + ["--param", f"large-unit-insns={args.lui}", "--param", f"inline-unit-growth={g}"] + extra)
     if args.no_eh:
-        configs.append(BASE_CFLAGS + ["-DQT_NO_EXCEPTIONS"] + extra)
+        configs.append(base + ["-DQT_NO_EXCEPTIONS"] + extra)
         for g in range(args.iug_min, args.iug_max + 1, 2):
-            configs.append(BASE_CFLAGS + ["-DQT_NO_EXCEPTIONS", "--param", f"large-unit-insns={args.lui}", "--param", f"inline-unit-growth={g}"] + extra)
+            configs.append(base + ["-DQT_NO_EXCEPTIONS", "--param", f"large-unit-insns={args.lui}", "--param", f"inline-unit-growth={g}"] + extra)
 
     target_syms = {sym for _, sym, _ in targets}
     best: dict[str, tuple[int, int, list[str]]] = {}  # sym -> (abs_delta, signed_delta, cflags)
