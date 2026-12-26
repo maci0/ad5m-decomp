@@ -348595,3 +348595,63 @@ similarity = 82.605583
 status = "RELOC"
 writer = "test"
 measured_at = "2026-12-26T11:25:42+00:00"
+
+["FIRMWAREEXE.0x000a3fa8"]
+size = 3048
+updated_by = "test"
+updated_at = "2026-12-26T12:39:37+00:00"
+cflags = "-O2 -std=gnu++11 -DQT_NO_EXCEPTIONS -Iinclude -I../../build/upstream-libs/qt-4.8.6/include"
+status = "RELOC"
+similarity = 82.342177
+
+["FIRMWAREEXE.0x000a3fa8".verification]
+source_hash = "f8724500d51d289f236ae87bd4022fcc4ee0253f0276fd9620d86947b23c907d"
+reference_hash = "4938b84349bee2fd6440cc02a39acec5f5cb55e3146d8badc16b7f75ee96fef0"
+reference_size = "3048"
+headers_hash = "63923bd5f350ee541c06dcfae2a63af95bd78f8cbc81207bf3116aafd4f71c29"
+compiler_hash = "41892f4260565814d243c17c5a7cdec703ae7e015ed08047edddb0bbf28ba92d"
+toolchain = "(default)"
+cflags = "-O2 -std=gnu++11 -DQT_NO_EXCEPTIONS -Iinclude -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0xa3fa8"
+context_hash = ""
+defines = "(none)"
+input_hash = "edf9602362e3472d8f201609fe888aad3a194fe0dfd7541779340f955dd807cf"
+aligned_pairs = 900
+target_instructions = 1093
+candidate_instructions = 1093
+hunks = 172
+similarity = 82.342177
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-26T12:39:37+00:00"
+
+["FIRMWAREEXE.0x000a4db0"]
+size = 2882
+updated_by = "test"
+updated_at = "2026-12-26T12:39:43+00:00"
+cflags = "-O2 -std=gnu++11 -DQT_NO_EXCEPTIONS -Iinclude -I../../build/upstream-libs/qt-4.8.6/include"
+status = "RELOC"
+similarity = 82.335907
+
+["FIRMWAREEXE.0x000a4db0".verification]
+source_hash = "f8724500d51d289f236ae87bd4022fcc4ee0253f0276fd9620d86947b23c907d"
+reference_hash = "4b31357830c405f4be1c3b238bdd235804f02ee4dfe46b6ac32153fcc563878e"
+reference_size = "2882"
+headers_hash = "63923bd5f350ee541c06dcfae2a63af95bd78f8cbc81207bf3116aafd4f71c29"
+compiler_hash = "41892f4260565814d243c17c5a7cdec703ae7e015ed08047edddb0bbf28ba92d"
+toolchain = "(default)"
+cflags = "-O2 -std=gnu++11 -DQT_NO_EXCEPTIONS -Iinclude -I../../build/upstream-libs/qt-4.8.6/include"
+module = "FIRMWAREEXE"
+va = "0xa4db0"
+context_hash = ""
+defines = "(none)"
+input_hash = "d67491e50fa9f0a8f5c41f516efaac6d7edd6df7f00f4cc0fe2a27007a50dd9a"
+aligned_pairs = 853
+target_instructions = 1036
+candidate_instructions = 1036
+hunks = 162
+similarity = 82.335907
+status = "RELOC"
+writer = "test"
+measured_at = "2026-12-26T12:39:43+00:00"
