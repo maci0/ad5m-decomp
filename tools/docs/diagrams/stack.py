@@ -94,7 +94,7 @@ def layers() -> list[Layer]:
                         f"{100 * funcs / total:.2f}% of functions matched ({funcs:,}/{total:,})",
                         f"{done:.2f}% of .text ({size / 1e6:.2f}/{ledger.TOTAL_BYTES / 1e6:.2f} MB)",
                         "Same instructions, addresses not compared",
-                        "906/906 TUs (1.73 MB)",
+                        "907/907 TUs (1.73 MB)",
                     ),
                     MAGENTA,
                     1.5,
